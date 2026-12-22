@@ -66,12 +66,7 @@ if __name__=='__main__':
         q=cv2.resize(np.dstack([np.zeros_like(o[...,0]),o[...,2],o[...,0]]),(size[0]//2,size[1]//2),interpolation=cv2.INTER_AREA); cv2.imwrite(OUT+f'tr_o_{tag}.jpg',q,J444); res['tr_o_'+tag]=f'tr_o_{tag}.jpg'   # R metal, G ao
     print('orm channel means (BGR)',orm.reshape(-1,3).mean(0))
     skin(np.s_[:,:],(2048,2048),'w')
-    at=json.load(open('work/arm_atlas.json')); S=at['size']      # first-person arms
-    al=cv2.resize(rd(T+'trooper_cape_d.png')[...,:3],(4096,4096),interpolation=cv2.INTER_CUBIC); A2=np.zeros((S,S,3),np.uint8); N2=np.zeros((S,S,3),np.uint8); O2=np.zeros((S,S,3),np.uint8)
-    nf=nm[...,::-1].astype(np.float32)/127.5-1; nf/=np.maximum(np.linalg.norm(nf,axis=2,keepdims=True),1e-4); nn=np.clip(np.dstack([orm[...,1],(nf[...,1]*.5+.5)*255,(nf[...,0]*.5+.5)*255])+.5,0,255).astype(np.uint8); oo=np.dstack([np.zeros_like(orm[...,0]),orm[...,2],orm[...,0]])
-    for x,y,w,h,X,Y in at['rects']:
-        X0,Y0=max(0,-x),max(0,-y); x1,y1=min(4096,x+w),min(4096,y+h); sl=np.s_[y+Y0:y1,x+X0:x1]; hh,ww=y1-y-Y0,x1-x-X0
-        for D,s in ((A2,al),(N2,nn),(O2,oo)): D[Y+Y0:Y+Y0+hh,X+X0:X+X0+ww]=s[sl]
-    for k,s,q in (('arm_b',A2,[cv2.IMWRITE_JPEG_QUALITY,91]),('arm_n',N2,J444),('arm_o',cv2.resize(O2,(S//2,S//2),interpolation=cv2.INTER_AREA),J444)): cv2.imwrite(OUT+k+'.jpg',s,q); res[k]=k+'.jpg'
+    for k in ('at4','pistol','frag','glove','sleeve'):               # painted by tools/forge straight into public/a/t
+        for q in 'bn': assert os.path.exists(OUT+f'{k}_{q}.jpg'), k; res[f'{k}_{q}']=f'{k}_{q}.jpg'
     a=rd(T+'lcac_ao.png'); a=a if a.ndim==2 else a[...,0]; cv2.imwrite(OUT+'lcac_ao.jpg',rs(a,2048),[cv2.IMWRITE_JPEG_QUALITY,80]); res['lcac_ao']='lcac_ao.jpg'
     json.dump(res,open('public/a/textures.json','w')); print(len(res),'textures', round(sum(os.path.getsize(OUT+f) for f in os.listdir(OUT))/1e6,1),'MB')

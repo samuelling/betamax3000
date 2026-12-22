@@ -8,7 +8,9 @@ export class Battle {
   after(d, f) { this.q.push([this.t + d, f]) }
   start0() { const z = crestZ(12) - 1.75; return at(11, z) }
   defend() { let n = 0; const ps = this.start0(); for (const p of W.fight) { if (Math.hypot(p.x - ps.x, p.z - ps.z) < 1.2) continue; const s = M.spawn(CAPE, p.x, p.z); s.mg = n++ % 6 === 2 } for (const x of [12, -104, -58]) this.place(x + 2.6, crestZ(x + 2.6) - .6); this.place(-126, crestZ(-128) + 7); this.place(13, 93.5); for (let i = 0; i < 7; i++) M.spawn(CAPE, -10 + i * 3, 88 + (i % 2) * 2.5).reserve = true }
-  place(x, z) { const g = new T.Group(); for (const p of prims('at4')) { const m = new T.Mesh(p.geo, p.mat); g.add(m); cast(m, 1) } g.position.set(x, height(x, z) + .10, z); g.rotation.set(0, R() * TAU, Math.PI / 2 * (R() < .5 ? 1 : -1)); scene.add(g); this.at4.push(g) }
+  tube(lod, off) { const g = new T.Group(); for (const p of prims('at4', lod)) { if (off.test(p.part)) continue; const m = new T.Mesh(p.geo, p.mat); g.add(m); cast(m, 1) } return g }
+  spent(at, yaw) { const g = this.tube(1, /^pin$|^safe$/), x = at.x + Math.cos(yaw) * .55 - Math.sin(yaw) * .3, z = at.z - Math.sin(yaw) * .55 - Math.cos(yaw) * .3; g.position.set(x, height(x, z) + .055, z); g.rotation.set(R.r(-.05, .05), yaw + R.r(.4, 1.1), R.r(-2.4, -1.2)); scene.add(g); play('step_sand', -4, .7) }
+  place(x, z) { const g = this.tube(1, /^[fr]s$/); g.position.set(x, height(x, z) + .075, z); g.rotation.set(0, R() * TAU, Math.PI / 2 * (R() < .5 ? 1 : -1)); scene.add(g); this.at4.push(g) }
   take(g) { this.at4.splice(this.at4.indexOf(g), 1); scene.remove(g); g.traverse(o => { if (o.isMesh) uncast(o) }) }
   say(who, text, d = 4.5) { const k = 'vo_' + text.toLowerCase().split(' ').map(w => w.replace(/[^a-z]/g, '')).filter(Boolean).slice(0, 3).join('_'); if (has(k)) d = Math.max(d, dur(k) + .8); S.hud?.radio(who, text, d); if (who === 'Radio' || !has(k)) play('radio', -10, R.r(.95, 1.05)); play(k, who === 'Radio' ? 1 : 2.5) }
   goal(text, pos, r = 12) { this.obj = text ? { text, pos, r } : null; S.hud?.goal(text) }

@@ -63,8 +63,8 @@ function encode(g, targets, err) {                      // one merged primitive 
   const lods = [], full = g.I.length / 3; let last = null;
   for (const t of targets) {
     let I = g.I; if (t < full) {
-      const attr = new Float32Array(g.P.length / 3 * 5); for (let i = 0; i < g.P.length / 3; i++) { attr[i * 5] = g.N[i * 3]; attr[i * 5 + 1] = g.N[i * 3 + 1]; attr[i * 5 + 2] = g.N[i * 3 + 2]; attr[i * 5 + 3] = g.U[i * 2]; attr[i * 5 + 4] = g.U[i * 2 + 1] }
-      I = MeshoptSimplifier.simplifyWithAttributes(g.I, g.P, 3, attr, 5, [.35, .35, .35, .15, .15], null, Math.max(3, Math.round(t) * 3), err || 0.08, [])[0];
+      const na = g.J ? 8 : 5, attr = new Float32Array(g.P.length / 3 * na); for (let i = 0; i < g.P.length / 3; i++) { const o = i * na; attr[o] = g.N[i * 3]; attr[o + 1] = g.N[i * 3 + 1]; attr[o + 2] = g.N[i * 3 + 2]; attr[o + 3] = g.U[i * 2]; attr[o + 4] = g.U[i * 2 + 1]; if (g.J) for (let k = 0; k < 4; k++) { const w = g.W[i * 4 + k] / 255, j = g.J[i * 4 + k]; attr[o + 5] += w * (j * .618 % 1); attr[o + 6] += w * (j * .755 % 1); attr[o + 7] += w * (j * .569 % 1) } }   // bends keep their rings of edges
+      I = MeshoptSimplifier.simplifyWithAttributes(g.I, g.P, 3, attr, na, [.35, .35, .35, .15, .15, .5, .5, .5].slice(0, na), null, Math.max(3, Math.round(t) * 3), err || 0.08, [])[0];
       if (I.length / 3 > t * 1.5) I = MeshoptSimplifier.simplifySloppy(g.I, g.P, 3, null, Math.max(3, Math.round(t) * 3), 0.25)[0];
     }
     if (!I.length) I = g.I.slice(0, 3);
@@ -109,7 +109,7 @@ const P = (id, lods, o = {}) => model(id, `ph/${id}.glb`, { lods, ...o }), Mo = 
 for (const [id, l, tex] of [['ammo_box', [2200, 500], 512], ['metal_jerrycan_green', [2200, 400], 512], ['wooden_military_crate', [2600, 400], 1024], ['old_military_crate', [2600, 500], 512], ['wooden_crate_02', [2400, 400], 512], ['Barrel_01', [2000, 400], 512], ['barrel_03', [1400, 300], 512], ['concrete_road_barrier', [2499, 500], 1024], ['concrete_road_barrier_02', [2499, 500], 1024],
 ['dead_tree_trunk_02', [6000, 1200], 1024], ['dry_branches_medium_01', [6000, 1200], 512], ['old_tyre', [1800, 400], 512], ['tree_stump_01', [3000, 600], 512], ['lateral_sea_marker', [4000, 800], 512], ['ocean_buoy', [4000, 800], 512], ['coast_rocks_01', [16000, 3500], 1024], ['coast_rocks_02', [16000, 3500], 1024], ['coast_rocks_03', [16000, 3500], 1024], ['coast_rocks_05', [6000, 1200], 1024], ['coast_land_rocks_02', [8000, 1500], 1024], ['boulder_01', [6000, 1200], 1024], ['sand_rocks_small_01', [4000, 800], 512],
 ['wooden_picnic_table', [3500, 700], 512], ['vintage_radio_transceiver', [5000, 800], 512], ['portable_generator', [6000, 900], 512], ['old_military_compressor', [8000, 1200], 512], ['flood_lights', [9000, 1500], 512], ['cement_bag', [844, 300], 512], ['shrub_04', [9000, 1800], 1024], ['shrub_02', [9000, 1800], 1024], ['lifebuoy', [2000, 400], 512], ['medical_box', [2000, 400], 512], ['plastic_crate_01', [3000, 500], 512]]) await P(id, l, { tex });
-for (const [id, l] of [['sandbag_arc', [26000, 6000]], ['sandbag_wall', [12000, 2800]], ['sandbag_low', [10000, 2200]], ['hedgehog', [756, 300]], ['container', [2400, 500]], ['dune_fence', [1400, 300]], ['pine_0', [1600, 700]], ['pine_1', [1300, 600]], ['pine_2', [1900, 800]], ['scrub', [204, 100]], ['at4', [852, 300]]]) await Mo(id, l);
+for (const [id, l] of [['sandbag_arc', [26000, 6000]], ['sandbag_wall', [12000, 2800]], ['sandbag_low', [10000, 2200]], ['hedgehog', [756, 300]], ['container', [2400, 500]], ['dune_fence', [1400, 300]], ['pine_0', [1600, 700]], ['pine_1', [1300, 600]], ['pine_2', [1900, 800]], ['scrub', [204, 100]]]) await Mo(id, l);
 for (const [id, l] of [['house_mayflower', [16000, 4000]], ['house_dawson', [14000, 4000]], ['house_american', [20000, 5000]], ['house_shabby', [9000, 2500]], ['house_suburban', [8500, 2500]]]) await Mo(id, l, { tex: 512, M: b => mul4(S(13 / Math.max(b.s[0], b.s[2])), T(-b.c[0], -b.a[1], -b.c[2])) });
 await Mo('pickup', [20000, 4500], { tex: 1024, M: fit(5.6, 1) });
 await Mo('lcac', [70000, 14000], { part: n => /Ramp/.test(n) ? 'ramp' : /PropL/.test(n) ? 'propL' : /PropR/.test(n) ? 'propR' : 'main' });
@@ -118,28 +118,14 @@ await Mo('btr90', [32000, 7000], { tex: 1024, M: fit(7.6, -1), part: n => TUR.te
 await Mo('uh60', [34000, 7000], { tex: 1024, M: b => fit(19.7, 1)(b), split: b => b.s[0] > 5 && b.s[1] < 1.2 && b.a[1] > 3 ? 'rotor' : null });
 // guns: muzzle -Z, up +Y, centred, metres
 const gunM = len => (b) => mul4(mul4(RY(Math.PI / 2), S(len / Math.max(...b.s))), T(-b.c[0], -b.c[1], -b.c[2]));
-const spearF = n => !/suppressor|empty|\/277_0|Object_[456]\/277_0/i.test(n), spearP = n => /mag 30rnd/i.test(n) ? 'mag' : /bolt carrier/i.test(n) ? 'bolt' : /charging/i.test(n) ? 'charge' : 'main';
+const spearF = n => !/suppressor|empty|\/277_0|Object_[456]\/277_0/i.test(n), spearP = n => /mag 30rnd/i.test(n) ? 'mag' : /bolt carrier/i.test(n) ? 'bolt' : /charging/i.test(n) ? 'charge' : /trigga/i.test(n) ? 'trig' : /mode&safe/i.test(n) ? 'sel' : /mag release/i.test(n) ? 'magrel' : /bolt release/i.test(n) ? 'boltrel' : /shutter/i.test(n) ? 'dust' : 'main', FG = '../../web/forge/';
 await Mo('spear', [25548], { filter: spearF, part: spearP, M: gunM(.87) }); await Mo('spear_w', [5200, 1100], { src: 'spear', filter: spearF, M: gunM(.87), err: .2 });
 const magfix = ps => { const mg = ps.filter(p => /vhs2 30rnd mag/i.test(p.name)), c = bounds(mg).c; xform(mg, mul4(mul4(T(0, -.062, .152), RX(-72 * Math.PI / 180)), T(...c.map(v => -v)))) };
 const bullF = n => !/empty/i.test(n), loose = p => /55645_3|5\.56x45/i.test(p.name);
 await Mo('bullpup_w', [6500, 1300], { src: 'bullpup', filter: bullF, M: gunM(.76), post: ps => { for (let i = ps.length - 1; i >= 0; i--) if (loose(ps[i])) ps.splice(i, 1); magfix(ps) }, err: .2 });
-await model('pistol', 'ph/service_pistol.glb', { lods: [17500], tex: 1024, filter: n => /pistol_a|slide_a|hammer_a|trigger_a|magazine_loaded/.test(n), part: n => /slide/.test(n) ? 'slide' : /magazine/.test(n) ? 'mag' : 'main', pre: ps => { const mg = ps.filter(p => p.part === 'mag'), b = bounds(mg), g = bounds(ps.filter(p => p.part === 'main')); console.log('pistol mag', b, g) } });
-// first-person arms: repack their patches of the 4096 soldier atlas into one tight sheet of their own (tools/textures.py copies the pixels)
-{
-  const ar = [await read('models/fp_arm_r.glb'), await read('models/fp_arm_l.glb')], isl = [], SZ = 4096, PAD = 6;
-  ar.forEach(({ pieces }) => pieces.forEach(p => {
-    const nv = p.P.length / 3, par = new Uint32Array(nv).map((_, i) => i), f = i => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i] } return i }, h = new Map();
-    for (let i = 0; i < nv; i++) { const k = Math.round(p.U[i * 2] * 8192) + ',' + Math.round(p.U[i * 2 + 1] * 8192), o = h.get(k); if (o === undefined) h.set(k, i); else par[f(i)] = f(o) }
-    for (let i = 0; i < p.I.length; i += 3) { par[f(p.I[i + 1])] = f(p.I[i]); par[f(p.I[i + 2])] = f(p.I[i]) }
-    const g = new Map(); for (let i = 0; i < nv; i++) { const r = f(i); let q = g.get(r); if (!q) g.set(r, q = { p, v: [], a: [9, 9], b: [-9, -9] }); q.v.push(i); for (let k = 0; k < 2; k++) { q.a[k] = Math.min(q.a[k], p.U[i * 2 + k]); q.b[k] = Math.max(q.b[k], p.U[i * 2 + k]) } } isl.push(...g.values());
-  }));
-  for (const q of isl) { q.x = Math.floor(q.a[0] * SZ) - PAD; q.y = Math.floor(q.a[1] * SZ) - PAD; q.w = Math.ceil(q.b[0] * SZ) + PAD - q.x; q.h = Math.ceil(q.b[1] * SZ) + PAD - q.y }
-  const uniq = []; for (const q of isl.sort((a, b) => b.w * b.h - a.w * a.h)) { const o = uniq.find(u => q.x >= u.x && q.y >= u.y && q.x + q.w <= u.x + u.w && q.y + q.h <= u.y + u.h); if (o) q.o = o; else uniq.push(q) }
-  let S2 = 1024; for (; ; S2 += 128) { let x = 0, y = 0, rh = 0, ok = true; for (const q of [...uniq].sort((a, b) => b.h - a.h)) { if (q.w > S2) { ok = false; break } if (x + q.w > S2) { x = 0; y += rh; rh = 0 } q.X = x; q.Y = y; x += q.w; rh = Math.max(rh, q.h); if (y + q.h > S2) { ok = false; break } } if (ok) break }
-  for (const q of isl) { const o = q.o || q; for (const i of q.v) { q.p.U[i * 2] = (q.p.U[i * 2] * SZ - o.x + o.X) / S2; q.p.U[i * 2 + 1] = (q.p.U[i * 2 + 1] * SZ - o.y + o.Y) / S2 } }
-  fs.writeFileSync('work/arm_atlas.json', JSON.stringify({ size: S2, rects: uniq.map(q => [q.x, q.y, q.w, q.h, q.X, q.Y]) })); console.log('arm atlas', S2, 'islands', uniq.length);
-  ['r', 'l'].forEach((s, i) => { const id = 'fp_arm_' + s, ps = ar[i].pieces, b = bounds(ps); models[id] = { bb: [...b.a, ...b.b], parts: { main: [...b.a, ...b.b] }, prims: [{ part: 'main', mat: 'arm', lods: encode(merge(ps), [9999]) }], lods: 1 } });
-}
+// made in tools/forge: launcher, sidearm, grenade, and the player's gloved hands and sleeves
+const node = n => n.split('/')[0]; await model('at4', FG + 'at4.glb', { lods: [18500, 3200, 600], part: node, err: .02 }); await model('pistol', FG + 'pistol.glb', { lods: [8400], part: node }); await model('frag', FG + 'frag.glb', { lods: [4200, 500], part: node });
+await model('hands', FG + 'hands.glb', { lods: [31000], part: node, err: .01 });
 // soldiers
 const { doc } = await read('models/trooper_cape.glb');
 await model('trooper', 'models/trooper_cape.glb', { lods: [40000, 9000], filter: n => !/far/.test(n), part: n => /pack/.test(n) ? 'pack' : /nvg/.test(n) ? 'nvg' : 'main' });
@@ -155,7 +141,8 @@ for (const a of doc.getRoot().listAnimations()) {
   }
   rig.clips[a.getName()] = { d: +dur.toFixed(4), n, q: put(new Uint8Array(Q.buffer)), r: put(new Uint8Array(R.buffer)) };
 }
+const hand = { rig: JSON.parse(fs.readFileSync('forge/rig.json')), grips: Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync('forge/grips.json'))).map(([k, g]) => [k, { R: g.R, t: g.t, q: g.q, left: g.left }])) };
 console.log('rig', names.join(' '), JSON.stringify(rig.parent)); console.log('rest rot nonzero', rig.rot.filter(r => Math.abs(r[3]) < .9999).length); delete rig.rot;
 const bin = Buffer.concat(chunks.map(c => Buffer.from(c.buffer, c.byteOffset, c.byteLength)));
- fs.writeFileSync('public/a/models.json', JSON.stringify({ models, mats: matdefs, rig, bin: bin.toString('base64') })); fs.writeFileSync('work/textures.json', JSON.stringify(texjobs, null, 1));
+ fs.writeFileSync('public/a/models.json', JSON.stringify({ models, mats: matdefs, rig, hand, bin: bin.toString('base64') })); fs.writeFileSync('work/textures.json', JSON.stringify(texjobs, null, 1));
 console.log('bundle MB', (fs.statSync('public/a/models.json').size / 1e6).toFixed(1), 'textures', Object.keys(texjobs).length);

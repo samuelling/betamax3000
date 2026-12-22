@@ -1,0 +1,51 @@
+// Your arms. One gloved hand and sleeve per side, bent joint by joint. The grips were solved against the real weapon surfaces
+// (tools/forge/grip.py); here they are placed on whatever is moving, blended, and given elbows. The left arm is the right one in a mirror.
+import * as T from 'three'; import { A, prims, handMat } from './assets.js'; import { clamp, lerp } from './util.js';
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Qn = () => new T.Quaternion(), N = 19, FA = 1, TW = 2, HD = 3, D = Math.PI / 180, fromR = R => Qn().setFromRotationMatrix(new T.Matrix4().set(...R[0], 0, ...R[1], 0, ...R[2], 0, 0, 0, 0, 1));
+let J, PAR, FX, SP, dT, L2, a0, u0, h0, Bf, Bu; const G = {};
+const _m = new T.Matrix4(), _z = V(), basis = (x, h, o) => o.setFromRotationMatrix(_m.makeBasis(x, h, _z.crossVectors(x, h)));
+export class Hold { constructor() { this.p = V(); this.q = Qn(); this.a = new Float32Array(21) } copy(h) { this.p.copy(h.p); this.q.copy(h.q); this.a.set(h.a); return this } }
+export function initHands() {
+  const r = A.hand.rig, v = o => r.bones.map(b => o[b] ? V(...o[b]) : null); J = v(r.rest); PAR = r.parent; FX = v(r.flex); SP = v(r.spread); dT = J[5].clone().sub(J[4]).normalize(); L2 = J[FA].length(); a0 = J[FA].clone().negate().normalize(); u0 = J[FA].clone().sub(J[0]).normalize(); h0 = V().crossVectors(u0, a0).normalize(); Bf = basis(a0, h0, Qn()).invert(); Bu = basis(u0, h0, Qn()).invert();
+  for (const [k, g] of Object.entries(A.hand.grips)) { const h = G[k] = new Hold(); h.p.set(...g.t); h.q.copy(fromR(g.R)); h.a.set(g.q); h.left = g.left }
+}
+export const grip = k => G[k];
+/** Hand pose facing a way: where the fingers point and where the back of the hand looks (in the arm's own mirrored space). */
+export const facing = (f, b) => { const z = V(...f).negate().normalize(), y = V(...b); y.addScaledVector(z, -y.dot(z)).normalize(); return Qn().setFromRotationMatrix(new T.Matrix4().makeBasis(V().crossVectors(y, z), y, z)) };
+/** mirrored copy of a placement, for the left arm */
+export const mirror = (p, q, op, oq) => { op.set(-p.x, p.y, p.z); oq.set(q.x, -q.y, -q.z, q.w) };
+const loose = (a, i, k) => i < 5 ? (i === 0 ? a[0] + 10 * k : i > 1 ? a[i] * (1 - .62 * k) : a[i]) : (i - 5) % 4 ? a[i] * (1 - .62 * k) : a[i] * (1 + .3 * k);
+const sm = u => u * u * (3 - 2 * u), H0 = new Hold(), H1 = new Hold(), Hp = new Hold(), Hn = new Hold();
+/** Fingers let go early in a move and close late, so they never pass through what they are reaching for. */
+export function regrip(a, b, u, k, out) { const o = clamp(u / .34, 0, 1), c = clamp((u - .60) / .40, 0, 1), s = sm(o), e = sm(c); for (let i = 0; i < 21; i++) { const m = lerp(loose(a, i, k), loose(b, i, k), sm(u)); out[i] = lerp(lerp(a[i], m, s), b[i], e) } return out }
+/** A hand passing through keys {t, s: stop}: place(key, hold) says where each one is right now, so hands stay on moving things. */
+export function follow(keys, t, place, out) {
+  let i = 0; while (i < keys.length - 2 && t > keys[i + 1].t) i++; const a = keys[i], b = keys[i + 1], h = b.t - a.t, u = clamp((t - a.t) / h, 0, 1); place(a, H0); place(b, H1); const u2 = u * u, u3 = u2 * u, s = sm(u); out.p.copy(H0.p).multiplyScalar(2 * u3 - 3 * u2 + 1).addScaledVector(H1.p, 3 * u2 - 2 * u3);
+  if (!a.s && i > 0) { place(keys[i - 1], Hp); out.p.addScaledVector(Hp.p.negate().add(H1.p), (u3 - 2 * u2 + u) * h / (b.t - keys[i - 1].t)) } if (!b.s && i + 2 < keys.length) { place(keys[i + 2], Hn); out.p.addScaledVector(Hn.p.sub(H0.p), (u3 - u2) * h / (keys[i + 2].t - a.t)) }
+  out.q.slerpQuaternions(H0.q, H1.q, s); if (a.g === b.g) for (let k = 0; k < 21; k++) out.a[k] = lerp(H0.a[k], H1.a[k], s); else regrip(H0.a, H1.a, u, b.loose ?? 1, out.a); return out;
+}
+/** Numbers through keys [t, x, y, z, stop]: smooth, never overshooting a turn. */
+export function track(k, t, o) {
+  let i = 0; while (i < k.length - 2 && t > k[i + 1][0]) i++; const a = k[i], b = k[i + 1], h = b[0] - a[0], u = clamp((t - a[0]) / h, 0, 1), u2 = u * u, u3 = u2 * u, r = [0, 0, 0]; for (let c = 1; c < 4; c++) { const d = b[c] - a[c], p = k[i - 1], n = k[i + 2]; let ma = 0, mb = 0; if (!a[4] && p && (a[c] - p[c]) * d > 0) ma = (b[c] - p[c]) / (b[0] - p[0]); if (!b[4] && n && (n[c] - b[c]) * d > 0) mb = (n[c] - a[c]) / (n[0] - a[0]); r[c - 1] = (2 * u3 - 3 * u2 + 1) * a[c] + (u3 - 2 * u2 + u) * h * ma + (3 * u2 - 2 * u3) * b[c] + (u3 - u2) * h * mb } return o.set(r[0], r[1], r[2]);
+}
+const qa = Array.from({ length: N }, Qn), ta = Array.from({ length: N }, () => V()), r1 = Qn(), r2 = Qn(), I = Qn(), O = V(), ONE = V(1, 1, 1), Hm = new T.Matrix4(), Lm = new T.Matrix4(), v1 = V(), v2 = V(), a1 = V(), u1 = V(), h1 = V(), E = V(), qF = Qn(), qU = Qn(), qT = Qn();
+function bone(i, r) { const p = PAR[i], q = p === HD ? I : qa[p], t = p === HD ? O : ta[p]; qa[i].multiplyQuaternions(q, r); ta[i].copy(J[i]).applyQuaternion(r).negate().add(J[i]).applyQuaternion(q).add(t) }
+function fingers(a) {
+  bone(4, r1.setFromAxisAngle(SP[4], a[0] * D).multiply(r2.setFromAxisAngle(dT, a[1] * D)).multiply(r2.setFromAxisAngle(FX[4], a[2] * D))); bone(5, r1.setFromAxisAngle(FX[5], a[3] * D)); bone(6, r1.setFromAxisAngle(FX[6], a[4] * D));
+  for (let f = 0; f < 4; f++) { const b = 7 + f * 3, k = 5 + f * 4; bone(b, r1.setFromAxisAngle(SP[b], a[k] * D).multiply(r2.setFromAxisAngle(FX[b], a[k + 1] * D))); bone(b + 1, r1.setFromAxisAngle(FX[b + 1], a[k + 2] * D)); bone(b + 2, r1.setFromAxisAngle(FX[b + 2], a[k + 3] * D)) }
+}
+export class Arm {
+  constructor(root, side) {
+    this.side = side; this.B = Array.from({ length: N }, () => new T.Matrix4()); this.g = new T.Group(); this.g.scale.x = side; root.add(this.g); this.h = new Hold(); this.elbow = V(.30, -.42, .05); this.sh = V(.20, -.24, .16); this.twist = 0; this.seed = side * 7.3; this.tight = 0;
+    for (const p of prims('hands', 0)) { const m = new T.Mesh(p.geo, handMat(p.part, this.B)); m.frustumCulled = false; this.g.add(m) }
+  }
+  /** Bend everything to the pose in this.h; t drives the small movements of living fingers. */
+  solve(t = 0) {
+    const { p, q, a } = this.h, B = this.B, s = this.seed, b = this.w ||= new Float32Array(21); for (let i = 0; i < 21; i++) b[i] = a[i]; for (let f = 0; f < 5; f++) { const k = f ? 1 + f * 4 : 2, n = Math.sin(t * (.71 + f * .13) + s + f * 1.9) * .7 + Math.sin(t * (1.63 + f * .21) + s * 2 + f) * .4; b[k + (f ? 1 : 0)] += n + this.tight; b[k + (f ? 2 : 1)] += n * .8 + this.tight }
+    fingers(b); Hm.compose(p, q, ONE); B[HD].copy(Hm); for (let i = 4; i < N; i++) B[i].multiplyMatrices(Hm, Lm.compose(ta[i], qa[i], ONE));
+    // forearm: from the wrist toward an elbow that hangs in one place, but never folding the wrist further than a wrist goes
+    const z = v1.set(0, 0, 1).applyQuaternion(q), e = v2.copy(this.elbow).sub(p).normalize().addScaledVector(z, .30).normalize(), c = e.dot(z), lim = .5; if (c < lim) { e.addScaledVector(z, -c).normalize().multiplyScalar(Math.sqrt(1 - lim * lim)).addScaledVector(z, lim) } E.copy(p).addScaledVector(e, L2); a1.copy(e).negate(); u1.copy(E).sub(this.sh).normalize(); h1.crossVectors(u1, a1); if (h1.lengthSq() < 1e-4) h1.set(1, 0, 0).addScaledVector(a1, -a1.x); h1.normalize();
+    basis(a1, h1, qF).multiply(Bf); basis(u1, h1, qU).multiply(Bu); r1.copy(qF).invert().multiply(q); let w = 2 * Math.atan2(r1.x * a0.x + r1.y * a0.y + r1.z * a0.z, r1.w); while (w > Math.PI) w -= 2 * Math.PI; while (w < -Math.PI) w += 2 * Math.PI; if (Math.abs(w - this.twist) > 4) w += w < this.twist ? 2 * Math.PI : -2 * Math.PI; this.twist = Math.abs(w) > 4 ? 0 : w; this.bend = Math.acos(clamp(e.dot(z), -1, 1)) / D;
+    qT.copy(qF).multiply(r2.setFromAxisAngle(a0, w * .62)); const put = (i, q_, j, at) => B[i].compose(v1.copy(j).applyQuaternion(q_).negate().add(at), q_, ONE); put(0, qU, J[FA], E); put(FA, qF, J[FA], E); v2.copy(J[TW]).sub(J[FA]).applyQuaternion(qF).add(E); put(TW, qT, J[TW], v2);
+  }
+}
