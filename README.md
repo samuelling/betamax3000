@@ -12,7 +12,7 @@ The forward-play beach battle in the browser (three.js, WebGL 2). Same battle as
 
 ## Asset tools (`tools/`), only needed to change assets
 `pack.mjs` models from `godot/assets` -> `public/a/models.json`; `textures.py` textures; `envbake.c` sky reflections; `sounds.mjs`; `fx/sim.c` + `fx/pack.py` the smoke, fire and dirt simulations.
-Checks: `shot.mjs` (stills), `flow.mjs` (clicks through menu, play, pause). Add `?dev` for the `D` console object.
+Checks: `shot.mjs` (stills), `flow.mjs` (clicks through menu, play, pause), `war.js` (a whole battle hands-off: `QS="lo&dev&seed=5" node tools/shot.mjs - "$(cat tools/war.js)"`). Add `?dev` for the `D` console object.
 
 ## Credits
 Scans and sky: Poly Haven (CC0), sky "Kloppenheim 06". Soldiers: MakeHuman base (CC0), sculpted in code. Everything else as in `godot/README.md`.
