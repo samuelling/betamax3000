@@ -1,9 +1,9 @@
 // Packs every model the game uses into one compressed bundle, with detail levels, merged by material and split into moving parts.
-// usage: node tools/pack.mjs            -> web/public/a/models.json, web/work/textures.json (list for tools/textures.py)
+// usage: node tools/pack.mjs            -> public/a/models.json, work/textures.json (list for tools/textures.py)
 import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer'; import fs from 'fs'; import path from 'path'; import { fetchPH } from './ph.mjs';
 await MeshoptEncoder.ready; await MeshoptSimplifier.ready;
-const A = '../godot/assets/', io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+fs.mkdirSync('work', { recursive: true }); const A = 'assets/', io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 const mul4 = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o };
 const T = (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1], S = s => [s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1];
 const RY = a => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1] };
@@ -117,7 +117,7 @@ const TUR = /0008|0009|0012|0013|0219|0918|0920/;
 await Mo('btr90', [32000, 7000], { tex: 1024, M: fit(7.6, -1), part: n => TUR.test(n) ? 'turret' : 'main', split: (b, p) => p.part === 'main' && b.b[1] < 1.35 && b.s[1] < 1.35 && Math.abs(b.c[0]) > .85 && b.s[2] < 1.4 && b.s[0] < .8 ? 'wheels' : null });
 await Mo('uh60', [34000, 7000], { tex: 1024, M: b => fit(19.7, 1)(b), split: b => b.s[0] > 5 && b.s[1] < 1.2 && b.a[1] > 3 ? 'rotor' : null });
 // the house and the lot, fetched from Poly Haven the first time
-const mid = b => T(-b.c[0], -b.a[1], -b.c[2]), H = async (id, lods, o = {}) => { await fetchPH(id); await model(id, `../../web/work/ph/${id}.glb`, { lods, tex: 512, ...o }) };
+const mid = b => T(-b.c[0], -b.a[1], -b.c[2]), H = async (id, lods, o = {}) => { await fetchPH(id); await model(id, `../work/ph/${id}.glb`, { lods, tex: 512, ...o }) };
 for (const [id, l, o] of [['Sofa_01', [4100, 900]], ['ArmChair_01', [4200, 900]], ['Rockingchair_01', [4200, 900]], ['painted_wooden_sofa', [4000, 800]], ['television_02', [2310, 500]], ['painted_wooden_cabinet', [2227, 500]], ['painted_wooden_cabinet_02', [966, 300]], ['wooden_bookshelf_worn', [2600, 500]], ['book_encyclopedia_set_01', [1500, 260]], ['hanging_picture_frame_02', [700, 120], { filter: n => !/glass/.test(n) }], ['hanging_picture_frame_03', [1100, 160], { filter: n => !/glass/.test(n) }], ['fancy_picture_frame_01', [700, 120]], ['ornate_mirror_01', [1500, 240]], ['bronze_whale_statue', [2400, 400]], ['mantel_clock_01', [1700, 260], { filter: n => !/glass/.test(n) }], ['vintage_oil_lamp', [2200, 300], { filter: n => !/glass|flame/.test(n) }], ['round_wooden_table_01', [2600, 500]], ['painted_wooden_chair_02', [1246, 360]], ['electric_stove', [3600, 600]], ['vintage_microwave', [2000, 300]], ['brass_pot_01', [1400, 240]], ['jug_01', [1600, 260]], ['vintage_day_bed', [2715, 600]], ['painted_wooden_nightstand', [470, 180]], ['vintage_wooden_drawer_01', [2600, 500]], ['vintage_suitcase', [2400, 400], { filter: n => !/_02_/.test(n), M: mid }], ['side_table_01', [900, 200]], ['CoffeeTable_01', [3400, 600]], ['potted_plant_04', [3200, 500]], ['throw_pillows_01', [2200, 400]], ['wooden_stool_01', [2200, 400]], ['rubber_duck_toy', [1400, 240]],
 ['propane_tank', [2400, 400]], ['metal_trash_can', [3000, 500], { filter: n => !/rust/.test(n), M: mid }], ['trashbag', [2200, 400]], ['plastic_monobloc_chair_01', [2400, 400]], ['standing_chalkboard_01', [1400, 260]], ['exterior_aircon_unit', [2600, 400], { filter: n => !/rusted/.test(n), M: mid }], ['life_jacket', [2200, 400]], ['CashRegister_01', [2600, 400]], ['garden_hose_wall_mounted_01', [2600, 400]], ['covered_car', [5200, 1200], { tex: 1024 }], ['utility_box_02', [2200, 400]], ['cardboard_box_01', [1600, 260]]]) await H(id, l, o);
 // ordinary cars, parked in a ring in their file, noses inward: straighten each one and give it its own four wheels
@@ -131,7 +131,7 @@ for (const [id, l, o] of [['Sofa_01', [4100, 900]], ['ArmChair_01', [4200, 900]]
 }
 // guns: muzzle -Z, up +Y, centred, metres
 const gunM = len => (b) => mul4(mul4(RY(Math.PI / 2), S(len / Math.max(...b.s))), T(-b.c[0], -b.c[1], -b.c[2]));
-const spearF = n => !/suppressor|empty|\/277_0|Object_[456]\/277_0/i.test(n), spearP = n => /mag 30rnd/i.test(n) ? 'mag' : /bolt carrier/i.test(n) ? 'bolt' : /charging/i.test(n) ? 'charge' : /trigga/i.test(n) ? 'trig' : /mode&safe/i.test(n) ? 'sel' : /mag release/i.test(n) ? 'magrel' : /bolt release/i.test(n) ? 'boltrel' : /shutter/i.test(n) ? 'dust' : 'main', FG = '../../web/forge/';
+const spearF = n => !/suppressor|empty|\/277_0|Object_[456]\/277_0/i.test(n), spearP = n => /mag 30rnd/i.test(n) ? 'mag' : /bolt carrier/i.test(n) ? 'bolt' : /charging/i.test(n) ? 'charge' : /trigga/i.test(n) ? 'trig' : /mode&safe/i.test(n) ? 'sel' : /mag release/i.test(n) ? 'magrel' : /bolt release/i.test(n) ? 'boltrel' : /shutter/i.test(n) ? 'dust' : 'main', FG = '../forge/';
 await Mo('spear', [25548], { filter: spearF, part: spearP, M: gunM(.87) }); await Mo('spear_w', [5200, 1100], { src: 'spear', filter: spearF, M: gunM(.87), err: .2 });
 const magfix = ps => { const mg = ps.filter(p => /vhs2 30rnd mag/i.test(p.name)), c = bounds(mg).c; xform(mg, mul4(mul4(T(0, -.062, .152), RX(-72 * Math.PI / 180)), T(...c.map(v => -v)))) };
 const bullF = n => !/empty/i.test(n), loose = p => /55645_3|5\.56x45/i.test(p.name);

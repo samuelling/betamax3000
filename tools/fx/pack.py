@@ -1,9 +1,9 @@
 # Packs simulated frames into 8x8 sheets: <n>_l.jpg = light from right, left, top;  <n>_a.jpg = opacity, light from behind, heat.
 import numpy as np, cv2, sys, json
-O='/home/claude/betamax/web/public/a/t/'; S=192; meta={}
+O='public/a/t/'; S=192; meta={}
 w=np.ones((256,256),np.float32); r=np.arange(256)/255.; e=np.clip(np.minimum(r,1-r)/.07,0,1); e=e*e*(3-2*e); w*=e[None,:]; top=np.clip(r/.12,0,1); w*=(top*top*(3-2*top))[:,None]
 for m in ('fireball','burst','dirt','splash','puff','flame','plume'):
-    a=np.fromfile(f'/home/claude/w/fx/{m}.f32',np.float32).reshape(64,256,256,7); q=np.percentile(a[...,6][a[...,6]>1e-3],99.5) if a[...,6].max()>1e-2 else 1.; W=w*(np.clip((1-r)/.10,0,1)[:,None] if m=='puff' else 1)
+    a=np.fromfile(f'work/fx/{m}.f32',np.float32).reshape(64,256,256,7); q=np.percentile(a[...,6][a[...,6]>1e-3],99.5) if a[...,6].max()>1e-2 else 1.; W=w*(np.clip((1-r)/.10,0,1)[:,None] if m=='puff' else 1)
     L=np.zeros((S*8,S*8,3),np.uint8); A=L.copy()
     for f in range(64):
         x=a[f]; al=x[...,5]; c=x[...,:5]/np.maximum(al,1e-3)[...,None]; k=np.clip(al*20,0,1)[...,None]

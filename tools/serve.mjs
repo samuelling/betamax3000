@@ -1,0 +1,4 @@
+// Serves dist/ on your own machine: npm start   (PORT=9000 npm start for another port)
+import http from 'http'; import fs from 'fs'; import path from 'path'; const MT = { html: 'text/html', js: 'text/javascript', json: 'application/json', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }, root = path.resolve('dist'), port = +(process.env.PORT || 8080);
+if (!fs.existsSync(root)) { console.log('Nothing built yet. Run: npm run build'); process.exit(1) }
+http.createServer((q, r) => { const f = path.join(root, path.normalize(decodeURIComponent(q.url.split('?')[0])).replace(/\/$/, '/index.html')); if (!f.startsWith(root)) { r.writeHead(403); r.end(); return } fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': MT[f.split('.').pop()] || 'application/octet-stream' }); r.end(e ? '' : d) }) }).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}`));

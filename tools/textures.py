@@ -3,7 +3,7 @@
 import cv2, numpy as np, json, os, sys, subprocess
 from multiprocessing import Pool
 cv2.setNumThreads(1)
-T='../godot/assets/tex/'; OUT='public/a/t/'; os.makedirs(OUT, exist_ok=True)
+T='assets/tex/'; OUT='public/a/t/'; os.makedirs(OUT, exist_ok=True)
 J444=[cv2.IMWRITE_JPEG_QUALITY,88,cv2.IMWRITE_JPEG_SAMPLING_FACTOR,cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444]
 J420=[cv2.IMWRITE_JPEG_QUALITY,87]
 def j4(s): return J444 if s>512 else [cv2.IMWRITE_JPEG_QUALITY,75]+J444[2:]          # small ones are props: they can take harder squeezing

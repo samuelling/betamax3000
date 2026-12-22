@@ -1,1 +1,19 @@
-{"name":"betamax-web","private":true,"type":"module","scripts":{"build":"node build.mjs"},"dependencies":{"@gltf-transform/core":"^4.5.1","@gltf-transform/extensions":"^4.5.1","@gltf-transform/functions":"^4.5.1","esbuild":"^0.28.2","meshoptimizer":"^1.3.0","sharp":"^0.35.6","three":"^0.188.0"}}
+{
+  "name": "betamax3000",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node tools/serve.mjs"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "esbuild": "^0.28.2",
+    "meshoptimizer": "^1.3.0",
+    "sharp": "^0.35.6",
+    "three": "^0.188.0"
+  },
+  "description": "Betamax: Mayflower Beach. A first-person battle on a Cape Cod beach, in the browser."
+}

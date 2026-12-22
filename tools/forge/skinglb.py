@@ -1,6 +1,6 @@
 """Glove and sleeve with their joint weights (strongest four per corner) -> one .glb: skinglb.py <work dir> <out.glb>"""
 import sys, os, numpy as np
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../tools/godot'))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gltfw import GLB
 WD, OUT = sys.argv[1:3]; g = GLB(); nodes = []
 for n in ('glove', 'sleeve'):

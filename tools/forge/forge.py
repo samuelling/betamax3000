@@ -5,7 +5,7 @@ import bpy, bmesh
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
 from scipy.ndimage import map_coordinates
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../tools/godot'))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gltfw import GLB
 
 def reset(): bpy.ops.wm.read_factory_settings(use_empty=True)
