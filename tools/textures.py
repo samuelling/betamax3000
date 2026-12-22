@@ -43,8 +43,7 @@ if __name__=='__main__':
         jobs['tile_'+i+'_b']=dict(kind='base',src=T+i+'_d.jpg',ao=T+i+'_arm.jpg',size=s); jobs['tile_'+i+'_n']=dict(kind='nr',src=T+i+'_n.jpg',rm=T+i+'_arm.jpg',size=s)
     with Pool(2) as p: res=dict(p.imap_unordered(job,list(jobs.items()),4))
     print([v for v in res.values() if v.startswith('ERR')])
-    for n in ('needles','scrub'):
-        a=rs(rd(T+n+'.png'),1024); cv2.imwrite(OUT+n+'.webp',bleed(a),[cv2.IMWRITE_WEBP_QUALITY,88]); res[n]=n+'.webp'
+    res['plants_b']='plants_b.webp'; res['plants_n']='plants_n.jpg'       # tools/forge/plants.py
     # ground layers, stacked: dry, wet, ripples, wrack pebbles, dune grass litter
     L=['coast_sand_01','damp_beach_sand','aerial_beach_01','coast_sand_rocks_02','withered_grass']; A=[];N=[];H=[]
     for i in L:

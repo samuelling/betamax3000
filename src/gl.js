@@ -44,6 +44,20 @@ vec4 ssr(vec3 P,vec3 R,float rough){ if(uPrevOn<.5||R.y<-.1) return vec4(0.); fl
 #endif
 vec3 envBRDF(vec3 f0,float r,float nv){ vec4 q=r*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04); float a=min(q.x*q.x,exp2(-9.28*nv))*q.x+q.y; vec2 ab=vec2(-1.04,1.04)*a+q.zw; return f0*ab.x+ab.y*clamp(50.*f0.g,0.,1.); }
 vec3 brdf(vec3 f0,float a,vec3 n,vec3 v,vec3 l,float nl,float nv){ vec3 h=normalize(v+l); float nh=max(dot(n,h),0.),vh=max(dot(v,h),0.),a2=a*a,k=nh*nh*(a2-1.)+1.; return min(a2/(PI*k*k)*(.5/max(mix(2.*nl*nv,nl+nv,a),1e-3)),40.)*(f0+(1.-f0)*pow(1.-vh,5.)); }
+#ifdef LEAFY
+/* sun inside a plant: look a little further toward the light at each sample; the sooner it clears, the less leaf is in the way */
+#ifndef DEEP
+#define DEEP .95
+#endif
+float csmLeaf(vec3 p){ if(uShOn<.5) return 1.; float d=-(viewMatrix*vec4(p,1.)).z, z=ign(); d*=1.+.16*z; if(d>uCsmFar.w) return .72; int i=d<uCsmFar.x?0:d<uCsmFar.y?1:d<uCsmFar.z?2:3; float tx=uCsmTex[i], a=z*6.2831853, r=(i==0?5.:i==1?3.:1.8)/2048., s=0.; vec2 e=vec2(cos(a),sin(a));
+  for(int k=0;k<10;k++){ float t=(float(k)+z)/10.; vec3 c=(uCsm[i]*vec4(p+uSunDir*(tx*1.4+.015+DEEP*t*t),1.)).xyz; s+=c.z>=1.||c.z<=0.?1.:shAt(c,float(i),e*sqrt(fract(t*3.7)),r); e=vec2(e.x*-.737369-e.y*.675490,e.x*.675490+e.y*-.737369); } return s*.1; }
+vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nl=dot(s.n,uSunDir), sh=csmLeaf(P), nv=clamp(abs(dot(s.n,V)),.05,1.), a=max(s.rough*s.rough,.01), th=s.trans; vec3 thru=s.alb*vec3(1.22,1.30,.46)+vec3(.010,.013,.002)*th, f0=vec3(.04);
+  float wrap=clamp((nl+.30)/1.30,0.,1.), back=clamp((.35-nl)/1.35,0.,1.), glow=pow(max(dot(-V,uSunDir),0.),4.);
+  vec3 c=s.em+uSunCol*sh*(s.alb*wrap*wrap*1.05+thru*th*(back*.62+glow*1.15))/PI; if(nl>0.) c+=uSunCol*sh*nl*brdf(f0,a,s.n,V,uSunDir,nl,nv)*.55*s.spec*2.*smoothstep(.35,.9,s.ao);
+  for(int i=0;i<8;i++){ vec4 p=uPL[i*2]; if(p.w<=0.) continue; vec3 L=p.xyz-P; float d2=dot(L,L), w=d2/(p.w*p.w); if(w>=1.) continue; w=1.-w*w; float l=dot(s.n,L)/sqrt(d2+1e-4); c+=uPL[i*2+1].rgb*(w*w/(d2+.35))*(s.alb*clamp((l+.3)/1.3,0.,1.)+thru*th*clamp(.4-l,0.,1.)*.5)/PI; }
+  vec3 sky=irr(s.n)*s.alb+irr(-s.n)*thru*th*.55+(irr(vec3(0.,1.,0.))+irr(vec3(0.,-1.,0.)))*.5*s.alb*.35; float so=clamp(pow(nv+s.ao,exp2(-12.*a-1.))-1.+s.ao,0.,1.);
+  return c+(sky*s.ao/PI*1.18+envAt(reflect(-V,s.n),s.rough)*envBRDF(f0,s.rough,nv)*so*.55)*uSkyK; }
+#else
 vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nv=clamp(dot(s.n,V),.03,1.), a=max(s.rough*s.rough,.003); vec3 f0=mix(vec3(.08*s.spec),s.alb,s.metal), dif=s.alb*(1.-s.metal)/PI;
   float nl=dot(s.n,uSunDir), sh=1.; vec3 c=s.em;
   if(nl>0.||s.trans>0.) sh=csm(P,gn);
@@ -55,6 +69,7 @@ vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nv=
   if(s.wet>.12&&s.rough<.5){ vec4 r=ssr(P+s.n*.03,normalize(R),s.rough); er=mix(er,r.rgb/max(uSkyK*1.25,.01),r.a*smoothstep(.5,.25,s.rough)); }
 #endif
   c+=(irr(s.n)*dif*s.ao+er*envBRDF(f0,s.rough,nv)*so*1.25)*uSkyK; return c; }
+#endif
 vec3 nrmap(vec2 xy,vec3 N,vec3 P,vec2 uv,float k){ vec3 dp1=dFdx(P),dp2=dFdy(P); vec2 du1=dFdx(uv),du2=dFdy(uv); vec3 p2=cross(dp2,N),p1=cross(N,dp1); vec3 t=p2*du1.x+p1*du2.x,b=p2*du1.y+p1*du2.y; float iv=inversesqrt(max(max(dot(t,t),dot(b,b)),1e-20)); vec3 m=vec3(xy*2.-1.,0.); m.xy*=k; m.z=sqrt(max(0.05,1.-dot(m.xy,m.xy))); return normalize(t*iv*m.x-b*iv*m.y+N*m.z); }
 `;
 /* mk: o = { uniforms, vpars, vmod (edits p, n in object space), world (replaces the object->world step: sets w, wn), fpars, surf (fills Surf s), alpha (expression, cut at .5), side, ssr, defines, blend, raw (fragment main) } */
@@ -66,9 +81,9 @@ export function mk(o) {
 #endif
  w=M*vec4(p,1.); wn=mat3(M)*n;`}\n vW=w.xyz; vN=wn; gl_Position=projectionMatrix*viewMatrix*w; ${o.vend || ''} }`;
   const side = o.side ?? T.FrontSide, uni = { ...G, ...(o.uniforms || {}) }, defs = { TAPS: Q.taps, ...(o.defines || {}) }; if (o.ssr && Q.ssr) defs.SSR = 1;
-  const F = `${COMMON}${LIGHT}\nvarying vec3 vW, vN; varying vec2 vUv; ${o.fpars || ''}\nvoid main(){ ${o.alpha ? `if((${o.alpha})<.5) discard;` : ''} vec3 N=normalize(vN); ${side === T.DoubleSide ? 'if(!gl_FrontFacing) N=-N;' : ''} Surf s; s.alb=vec3(.5); s.n=N; s.em=vec3(0.); s.rough=.8; s.metal=0.; s.ao=1.; s.spec=.5; s.trans=0.; s.wet=0.; ${o.surf || ''}\n s.n=normalize(s.n); gl_FragColor=vec4(shade(s,vW,N),1.); ${o.fend || ''} }`;
+  const F = `${COMMON}${LIGHT}\nvarying vec3 vW, vN; varying vec2 vUv; ${o.fpars || ''}\nvoid main(){ ${o.alpha ? (o.a2c ? `float A_=(${o.alpha}); A_=clamp((A_-.5)/clamp(fwidth(A_),.05,.45)+.5,0.,1.); if(A_<.04) discard;` : `if((${o.alpha})<.5) discard;`) : ''} vec3 N=normalize(vN); ${side === T.DoubleSide ? 'if(!gl_FrontFacing) N=-N;' : ''} Surf s; s.alb=vec3(.5); s.n=N; s.em=vec3(0.); s.rough=.8; s.metal=0.; s.ao=1.; s.spec=.5; s.trans=0.; s.wet=0.; ${o.surf || ''}\n s.n=normalize(s.n); gl_FragColor=vec4(shade(s,vW,N),${o.a2c ? 'A_' : '1.'}); ${o.fend || ''} }`;
   const m = new T.ShaderMaterial({ uniforms: uni, vertexShader: V, fragmentShader: o.raw ? `${COMMON}${LIGHT}\nvarying vec3 vW, vN; varying vec2 vUv; ${o.fpars || ''}\n${o.raw}` : F, side, defines: defs, transparent: !!o.blend, depthWrite: o.depthWrite ?? !o.blend, blending: o.blend || T.NoBlending });
-  m.toneMapped = false;
+  m.toneMapped = false; if (o.a2c) m.alphaToCoverage = true;
   if (o.shadow !== false) { m.userData.depth = new T.ShaderMaterial({ uniforms: uni, vertexShader: V, fragmentShader: `${COMMON}\nvarying vec3 vW, vN; varying vec2 vUv; ${o.fpars || ''}\nfloat ign(){return .5;}\nvoid main(){ ${o.alpha ? `if((${o.alpha})<.5) discard;` : ''} gl_FragColor=vec4(1.); }`, side: o.shadowSide ?? side, defines: { ...(o.defines || {}), DEPTH: 1 }, blending: T.NoBlending, colorWrite: false }); }
   mats.push(m); return m;
 }
