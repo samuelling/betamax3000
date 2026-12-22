@@ -7,7 +7,7 @@ export const G = {                                                   // uniforms
   uSH: { value: Array.from({ length: 9 }, () => new T.Vector3()) }, uEnv: { value: null }, uEnvR: { value: 6 }, uSky: { value: null }, uSkyP: { value: new T.Vector4() },
   uPL: { value: Array.from({ length: 16 }, () => new T.Vector4()) }, uRes: { value: new T.Vector2(1, 1) },
   uPrevC: { value: null }, uPrevD: { value: null }, uPrevVP: { value: new T.Matrix4() }, uPrevV: { value: new T.Matrix4() }, uPrevOn: { value: 0 },
-  uHgt: { value: null }, uGrd: { value: null }, uWind: { value: new T.Vector2(0.9, 0.42) }, uCam: { value: new T.Vector3() }, uShOn: { value: 1 }, uVm: { value: 0 }, uVmM: { value: new T.Matrix4() }, uVmT: { value: null },
+  uHgt: { value: null }, uGrd: { value: null }, uWind: { value: new T.Vector2(0.9, 0.42) }, uCam: { value: new T.Vector3() }, uShOn: { value: 1 }, uVm: { value: 0 }, uVmM: { value: new T.Matrix4() }, uVmT: { value: null }, uYd: { value: Array.from({ length: 7 }, () => new T.Vector4(0, 0, 1, 1)) },
 };
 export const Q = { ssr: true, taps: 10 };
 export const COMMON = /* glsl */`

@@ -126,7 +126,7 @@ def cedar(b, r, sc, k):
     twig((0, 0, 0), (0, 1, 0), sc*.80, 3, .00125);
     if k: [ball(b, (r.uniform(-.26, .26)*sc, r.uniform(.25, .8)*sc, .02), .0030, lin('#7f97b8')*r.uniform(.8, 1.1), 0, 1, n=8, m=6) for _ in range(26)]
 def hydrangea(b, r, sc):
-    c = lambda r: pick(r, '#648540', '#587a36', '#6f8f48', '#5d7c3a'); P, ds = path((0, 0, 0), (0, 1, 0), sc*.66, r, 6, .05); stem(b, P, .0045, .0035, lin('#8a8a4c'))
+    c = lambda r: pick(r, '#5f7346', '#54693c', '#69794c', '#5a6b41'); P, ds = path((0, 0, 0), (0, 1, 0), sc*.66, r, 6, .05); stem(b, P, .0045, .0035, lin('#8a8a4c'))
     for i in range(20): t = .06+.93*i/19; a = i*1.571 + (i//2)*.55 + r.normal(0, .2); p = at(P, min(t, .999)); o = np.array([math.cos(a), .55, math.sin(a)*.9]); leaf(b, p, o, norm(np.array([-o[0]*.25, .45, 1.])), .140*r.uniform(.8, 1.1)*(1.12-.35*t), .088*(1.12-.35*t), ova, c(r), r, fold=.16, droop=.75, teeth=.022, rug=.008, nv=16, nu=4, vein=1.25)
 def bloom(b, r, sc):
     """a mophead from above: a dome of four-petalled florets"""

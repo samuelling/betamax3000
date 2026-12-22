@@ -65,7 +65,7 @@ if __name__=='__main__':
         q=cv2.resize(np.dstack([np.zeros_like(o[...,0]),o[...,2],o[...,0]]),(size[0]//2,size[1]//2),interpolation=cv2.INTER_AREA); cv2.imwrite(OUT+f'tr_o_{tag}.jpg',q,J444); res['tr_o_'+tag]=f'tr_o_{tag}.jpg'   # R metal, G ao
     print('orm channel means (BGR)',orm.reshape(-1,3).mean(0))
     skin(np.s_[:,:],(2048,2048),'w')
-    for k in ('at4','pistol','frag','glove','sleeve'):               # painted by tools/forge straight into public/a/t
+    for k in ('at4','pistol','frag','glove','sleeve','shingle','roof','clap','brick','shell'):               # painted by tools/forge straight into public/a/t
         for q in 'bn': assert os.path.exists(OUT+f'{k}_{q}.jpg'), k; res[f'{k}_{q}']=f'{k}_{q}.jpg'
     a=rd(T+'lcac_ao.png'); a=a if a.ndim==2 else a[...,0]; cv2.imwrite(OUT+'lcac_ao.jpg',rs(a,2048),[cv2.IMWRITE_JPEG_QUALITY,80]); res['lcac_ao']='lcac_ao.jpg'
     json.dump(res,open('public/a/textures.json','w')); print(len(res),'textures', round(sum(os.path.getsize(OUT+f) for f in os.listdir(OUT))/1e6,1),'MB')
