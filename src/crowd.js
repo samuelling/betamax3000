@@ -87,7 +87,7 @@ export function draw(bodies, cam, dt) {
   for (const b of bodies) {
     const d = b.d = b.pos.distanceTo(cp); sph.center.set(b.pos.x, b.pos.y + .9, b.pos.z); sph.radius = 1.6; let see = fr.intersectsSphere(sph); if (!see && d < 60) { sph.center.addScaledVector(sun, -4); sph.radius = 6; see = fr.intersectsSphere(sph) } b.vis = see;
     if (!b.doll && b.live !== false && (see || d < 25)) { b.solve(); b.write() } if (!see || b.hide) continue; const l = d < lodD[0] ? 0 : d < lodD[1] ? 1 : d < lodD[2] ? 2 : 3, L = sets[b.team].lod[l]; for (const k in L) { if ((k === 'pack' && !b.pack) || (k === 'nvg' && !b.nvg)) continue; const e = L[k]; e.at.array.set([b.row, b.shade, b.wet, 0], e.n * 4); e.n++ }
-    if (b.gun && d < 170) { const q = d < 14 ? 0 : 1; M.multiplyMatrices(b.hand, GUNX[b.team]); const i = gn[b.team][q]++; for (const m of guns[b.team][q]) m.setMatrixAt(i, M) }
+    if (b.gun && !b.nogun && d < 170) { const q = d < 14 ? 0 : 1; M.multiplyMatrices(b.hand, GUNX[b.team]); const i = gn[b.team][q]++; for (const m of guns[b.team][q]) m.setMatrixAt(i, M) }
   }
   for (const g of loose) { const d = g.p.distanceTo(cp); if (d > 90) continue; const q = d < 10 ? 0 : 1, i = gn[g.team][q]; if (i >= ROWS) continue; gn[g.team][q]++; for (const m of guns[g.team][q]) m.setMatrixAt(i, g.m) }
   for (const S of sets) for (const L of S.lod) for (const k in L) { const e = L[k]; e.g.instanceCount = e.n; e.me.visible = e.n > 0; if (e.n) e.at.needsUpdate = true } for (let t = 0; t < 2; t++) for (let q = 0; q < 2; q++) for (const m of guns[t][q]) { m.count = gn[t][q]; m.visible = m.count > 0; if (m.count) m.instanceMatrix.needsUpdate = true } tex.needsUpdate = true;

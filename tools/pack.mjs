@@ -1,7 +1,7 @@
 // Packs every model the game uses into one compressed bundle, with detail levels, merged by material and split into moving parts.
 // usage: node tools/pack.mjs            -> web/public/a/models.json, web/work/textures.json (list for tools/textures.py)
 import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer'; import fs from 'fs'; import path from 'path';
+import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer'; import fs from 'fs'; import path from 'path'; import { fetchPH } from './ph.mjs';
 await MeshoptEncoder.ready; await MeshoptSimplifier.ready;
 const A = '../godot/assets/', io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 const mul4 = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o };
@@ -87,17 +87,18 @@ function matdef(model, name, gm, size) {
   const em = gm.getEmissiveFactor(); if (em.some(v => v > 0)) def.e = em;
   if (gm.getAlphaMode() === 'MASK') def.a = gm.getAlphaCutoff(); if (gm.getAlphaMode() === 'BLEND') def.t = 1; if (gm.getDoubleSided()) def.d = 1;
   const dump = (t, s) => { const f = `work/tex/${key}_${s}.` + (t.getMimeType().split('/')[1]); fs.mkdirSync('work/tex', { recursive: true }); fs.writeFileSync(f, t.getImage()); return f };
+  if (/^cars:Body/.test(id)) { def.b = key + '_b'; def.n = key + '_n'; const f = dump(b, 'b'), g = dump(o, 'o'); texjobs[def.b] = { kind: 'car', src: f, rm: g, size }; matdefs[id] = def; return id }   // paint masked off so it can be any colour
   if (b) { def.b = key + '_b'; texjobs[def.b] = { kind: 'base', src: dump(b, 'b'), ao: (o || oc) ? dump(oc || o, 'o') : null, size } }
   if (n) { def.n = key + '_n'; texjobs[def.n] = { kind: 'nr', src: dump(n, 'n'), rm: o ? dump(o, 'o') : null, size, rf: def.r }; def.nr = !!o }
   matdefs[id] = def; return id;
 }
 async function model(id, file, o) {
-  let { pieces, mats } = await read(file, o.filter, o.part); if (o.pre) pieces = o.pre(pieces) || pieces;
+  let { pieces, mats } = o.data || await read(file, o.filter, o.part); if (o.pre) pieces = o.pre(pieces) || pieces;
   if (o.M) xform(pieces, typeof o.M === 'function' ? o.M(bounds(pieces), pieces) : o.M); if (o.split) pieces = splitComp(pieces, o.split); if (o.post) o.post(pieces);
   const bb = bounds(pieces), parts = {}, tot = pieces.reduce((s, p) => s + p.I.length / 3, 0), g = new Map();
   for (const p of pieces) { const k = p.part + '|' + p.mat; let l = g.get(k); if (!l) g.set(k, l = []); l.push(p) }
   const out = [];
-  for (const [k, l] of g) { const [part, mat] = k.split('|'), m = merge(l), f = m.I.length / 3 / tot; out.push({ part, mat: matdef(id, mat, mats.get(mat), o.tex || 512), lods: encode(m, o.lods.map(t => Math.max(t * f, 8)), o.err) }) }
+  for (const [k, l] of g) { const [part, mat] = k.split('|'), m = merge(l), f = m.I.length / 3 / tot; out.push({ part, mat: matdef(o.as || id, mat, mats.get(mat), o.tex || 512), lods: encode(m, o.lods.map(t => Math.max(t * f, 8)), o.err) }) }
   const pp = {}; for (const p of new Set(pieces.map(p => p.part))) { const b = bounds(pieces.filter(q => q.part === p)); pp[p] = [...b.a, ...b.b].map(v => +v.toFixed(4)) }
   models[id] = { bb: [...bb.a, ...bb.b].map(v => +v.toFixed(4)), parts: pp, prims: out, lods: o.lods.length }; console.log(id, 'tris', Math.round(tot), '->', o.lods.map((_, i) => out.reduce((s, p) => s + p.lods[i].i / 3, 0)).join('/'), 'prims', out.length, 'bb', models[id].bb.map(v => v.toFixed(2)).join(' '));
   return { pieces, mats };
@@ -115,6 +116,19 @@ await Mo('lcac', [70000, 14000], { part: n => /Ramp/.test(n) ? 'ramp' : /PropL/.
 const TUR = /0008|0009|0012|0013|0219|0918|0920/;
 await Mo('btr90', [32000, 7000], { tex: 1024, M: fit(7.6, -1), part: n => TUR.test(n) ? 'turret' : 'main', split: (b, p) => p.part === 'main' && b.b[1] < 1.35 && b.s[1] < 1.35 && Math.abs(b.c[0]) > .85 && b.s[2] < 1.4 && b.s[0] < .8 ? 'wheels' : null });
 await Mo('uh60', [34000, 7000], { tex: 1024, M: b => fit(19.7, 1)(b), split: b => b.s[0] > 5 && b.s[1] < 1.2 && b.a[1] > 3 ? 'rotor' : null });
+// the house and the lot, fetched from Poly Haven the first time
+const mid = b => T(-b.c[0], -b.a[1], -b.c[2]), H = async (id, lods, o = {}) => { await fetchPH(id); await model(id, `../../web/work/ph/${id}.glb`, { lods, tex: 512, ...o }) };
+for (const [id, l, o] of [['Sofa_01', [4100, 900]], ['ArmChair_01', [4200, 900]], ['Rockingchair_01', [4200, 900]], ['painted_wooden_sofa', [4000, 800]], ['television_02', [2310, 500]], ['painted_wooden_cabinet', [2227, 500]], ['painted_wooden_cabinet_02', [966, 300]], ['wooden_bookshelf_worn', [2600, 500]], ['book_encyclopedia_set_01', [1500, 260]], ['hanging_picture_frame_02', [700, 120], { filter: n => !/glass/.test(n) }], ['hanging_picture_frame_03', [1100, 160], { filter: n => !/glass/.test(n) }], ['fancy_picture_frame_01', [700, 120]], ['ornate_mirror_01', [1500, 240]], ['bronze_whale_statue', [2400, 400]], ['mantel_clock_01', [1700, 260], { filter: n => !/glass/.test(n) }], ['vintage_oil_lamp', [2200, 300], { filter: n => !/glass|flame/.test(n) }], ['round_wooden_table_01', [2600, 500]], ['painted_wooden_chair_02', [1246, 360]], ['electric_stove', [3600, 600]], ['vintage_microwave', [2000, 300]], ['brass_pot_01', [1400, 240]], ['jug_01', [1600, 260]], ['vintage_day_bed', [2715, 600]], ['painted_wooden_nightstand', [470, 180]], ['vintage_wooden_drawer_01', [2600, 500]], ['vintage_suitcase', [2400, 400], { filter: n => !/_02_/.test(n), M: mid }], ['side_table_01', [900, 200]], ['CoffeeTable_01', [3400, 600]], ['potted_plant_04', [3200, 500]], ['throw_pillows_01', [2200, 400]], ['wooden_stool_01', [2200, 400]], ['rubber_duck_toy', [1400, 240]],
+['propane_tank', [2400, 400]], ['metal_trash_can', [3000, 500], { filter: n => !/rust/.test(n), M: mid }], ['trashbag', [2200, 400]], ['plastic_monobloc_chair_01', [2400, 400]], ['standing_chalkboard_01', [1400, 260]], ['exterior_aircon_unit', [2600, 400], { filter: n => !/rusted/.test(n), M: mid }], ['life_jacket', [2200, 400]], ['CashRegister_01', [2600, 400]], ['garden_hose_wall_mounted_01', [2600, 400]], ['covered_car', [5200, 1200], { tex: 1024 }], ['utility_box_02', [2200, 400]], ['cardboard_box_01', [1600, 260]]]) await H(id, l, o);
+// ordinary cars, parked in a ring in their file, noses inward: straighten each one and give it its own four wheels
+{
+  const all = await read('models/cars.glb'), wheels = all.pieces.filter(p => /Wheel/.test(p.name.split('/').slice(0, 2).join('/')));
+  for (const [id, nm] of Object.entries({ compact: 'Compact Body', coupe: 'Coupe Body', hatch: 'Hatchback Body', van: 'minivan body', jeep: 'Offroad Body', truck: 'Pickup Body', sedan: 'Sedan Body', suv: 'SUV Body', wagon: 'Wagon Body' })) {
+    const body = all.pieces.filter(p => p.name.split('/').includes(nm)), pts = body.flatMap(p => { const o = []; for (const i of p.I) o.push([p.P[i * 3], p.P[i * 3 + 2]]); return o }); let best = [1e9]; for (let d = 0; d < 180; d += .5) { const a = d * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of pts) { const u = x * c + z * s, v = -x * s + z * c; if (u < x0) x0 = u; if (u > x1) x1 = u; if (v < z0) z0 = v; if (v > z1) z1 = v } const A = (x1 - x0) * (z1 - z0); if (A < best[0] - 1e-6 && z1 - z0 > x1 - x0) best = [A, a, (x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2] }
+    let [, a, u, v, hx, hz] = best; const c = Math.cos(a), s = Math.sin(a), wx = u * c - v * s, wz = u * s + v * c, fx = s, fz = -c, flip = fx * -wx + fz * -wz < 0 ? Math.PI : 0, mine = wheels.filter(p => { const b = bounds([p]).c, dx = b[0] - wx, dz = b[2] - wz; return Math.abs(dx * c + dz * s) < hx + .1 && Math.abs(-dx * s + dz * c) < hz }); const cp = p => ({ ...p, P: p.P.slice(), N: p.N.slice(), part: /^Glass/.test(p.mat) ? 'glass' : 'main' }), ps = [...body, ...mine].map(cp), y0 = bounds(ps).a[1]; xform(ps, mul4(RY(flip + a), T(-wx, -y0, -wz))); console.log(id, 'wheels', new Set(mine.map(p => p.name)).size, 'yaw', (a * 57.3).toFixed(1));
+    await model('car_' + id, '', { data: { pieces: ps, mats: all.mats }, as: 'cars', lods: [7000, 1800, 420], tex: 1024, err: .03 });
+  }
+}
 // guns: muzzle -Z, up +Y, centred, metres
 const gunM = len => (b) => mul4(mul4(RY(Math.PI / 2), S(len / Math.max(...b.s))), T(-b.c[0], -b.c[1], -b.c[2]));
 const spearF = n => !/suppressor|empty|\/277_0|Object_[456]\/277_0/i.test(n), spearP = n => /mag 30rnd/i.test(n) ? 'mag' : /bolt carrier/i.test(n) ? 'bolt' : /charging/i.test(n) ? 'charge' : /trigga/i.test(n) ? 'trig' : /mode&safe/i.test(n) ? 'sel' : /mag release/i.test(n) ? 'magrel' : /bolt release/i.test(n) ? 'boltrel' : /shutter/i.test(n) ? 'dust' : 'main', FG = '../../web/forge/';
@@ -123,7 +137,7 @@ const magfix = ps => { const mg = ps.filter(p => /vhs2 30rnd mag/i.test(p.name))
 const bullF = n => !/empty/i.test(n), loose = p => /55645_3|5\.56x45/i.test(p.name);
 await Mo('bullpup_w', [6500, 1300], { src: 'bullpup', filter: bullF, M: gunM(.76), post: ps => { for (let i = ps.length - 1; i >= 0; i--) if (loose(ps[i])) ps.splice(i, 1); magfix(ps) }, err: .2 });
 // made in tools/forge: launcher, sidearm, grenade, and the player's gloved hands and sleeves
-const node = n => n.split('/')[0]; await model('at4', FG + 'at4.glb', { lods: [18500, 3200, 600], part: node, err: .02 }); await model('pistol', FG + 'pistol.glb', { lods: [8400], part: node }); await model('frag', FG + 'frag.glb', { lods: [4200, 500], part: node });
+const node = n => n.split('/')[0]; await model('at4', FG + 'at4.glb', { lods: [18500, 3200, 600], part: node, err: .02 }); await model('pistol', FG + 'pistol.glb', { lods: [8400], part: node }); await model('frag', FG + 'frag.glb', { lods: [4200, 500], part: node }); await model('fifty', FG + 'fifty.glb', { lods: [18200, 4200, 900], part: node, err: .02 }); await model('clacker', FG + 'clacker.glb', { lods: [1800], part: node }); await model('quad', FG + 'quad.glb', { lods: [4400, 900], part: node, err: .03 });
 await model('hands', FG + 'hands.glb', { lods: [31000], part: node, err: .01 });
 // soldiers
 const { doc } = await read('models/trooper_cape.glb');

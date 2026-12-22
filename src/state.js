@@ -1,3 +1,3 @@
 // The few things every module needs to reach.
-export const S = { cam: null, clock: 0, player: null, men: null, battle: null, hud: null, set: { sens: 1, ads: .7, fov: 92, vol: .85, invert: false, marks: true, q: 2, vcr: false, auto: true }, bot: false, god: false };
+export const S = { cam: null, clock: 0, player: null, men: null, battle: null, hud: null, set: { sens: 1, ads: .7, fov: 92, vol: .85, invert: false, marks: true, q: 2, vcr: false, auto: true, diff: 1 }, bot: false, god: false };
 export const CAPE = 0, TEXAS = 1;
