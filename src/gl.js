@@ -83,8 +83,8 @@ const RT = (w, h, o = {}) => new T.WebGLRenderTarget(Math.max(1, w | 0), Math.ma
 
 export class Pipeline {
   constructor(canvas, opt) {
-    const r = this.r = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: /lo\b/.test(location.search) }); r.autoClear = false; r.toneMapping = T.NoToneMapping; r.outputColorSpace = T.LinearSRGBColorSpace; r.info.autoReset = false; r.shadowMap.enabled = false;
-    this.gl = r.getContext(); this.gl.getExtension('EXT_color_buffer_float'); this.gl.getExtension('EXT_color_buffer_half_float'); this.gl.getExtension('OES_texture_float_linear'); this.opt = { samples: 4, scale: 1, vol: true, ao: true, bloom: true, dof: true, shadow: 2048, ...opt };
+    const r = this.r = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: /lo\b|dev/.test(location.search) }); r.autoClear = false; r.toneMapping = T.NoToneMapping; r.outputColorSpace = T.LinearSRGBColorSpace; r.info.autoReset = false; r.shadowMap.enabled = false;
+    this.gl = r.getContext(); this.f32 = !!this.gl.getExtension('EXT_color_buffer_float'); this.gl.getExtension('EXT_color_buffer_half_float'); this.gl.getExtension('OES_texture_float_linear'); this.opt = { samples: 4, scale: 1, vol: true, ao: true, bloom: true, dof: true, shadow: 2048, ...opt };
     this.cams = [0, 1, 2, 3].map(() => { const c = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); c.matrixAutoUpdate = false; return c }); this.frame = 0; this.shadowRT = null; this.w = this.h = 0; this.vmDepth = .06;
     this.scene = new T.Scene(); this.vm = new T.Scene(); this.parts = new T.Scene(); this.fx = { flash: 0, hurt: 0, sat: 1, fade: 0, ads: 0, vcr: 0, blur: 0 }; this.build();
   }
@@ -122,7 +122,7 @@ void main(){ vec2 q=vUv-.5; float r2=dot(q*vec2(asp,1.),q*vec2(asp,1.)); vec3 co
  col=vec3(textureLod(c,vUv+ca,0.).r,textureLod(c,vUv,0.).g,textureLod(c,vUv-ca,0.).b);
  vec3 bl=texture2D(b,vUv).rgb; col=mix(col,bl*.45,.07); 
  // light scattered in the lens when the sun is in view
- if(sunv>.01){ vec2 e=(vUv-sun)*vec2(asp,1.); float l=length(e); col+=vec3(1.,.62,.32)*sunv*(.10/(1.+l*l*38.)+.045*exp(-abs(e.y)*90.)*exp(-abs(e.x)*3.2)); vec2 g=(.5-sun)*1.0; for(int i=1;i<5;i++){ vec2 h=(vUv-(.5+g*(float(i)*.42-.35)))*vec2(asp,1.); float s=.02+.022*float(i); col+=vec3(.9,.55+.1*float(i),.4)*sunv*.010*smoothstep(s,s*.80,length(h)); } }
+ if(sunv>.01){ vec2 e=(vUv-sun)*vec2(asp,1.); float l=length(e); col+=vec3(1.,.62,.32)*sunv*(.10/(1.+l*l*38.)+.045*exp(-abs(e.y)*90.)*exp(-abs(e.x)*3.2)); }
  col*=exp_; col=aces(col*1.0); float L=dot(col,vec3(.2126,.7152,.0722)); 
  col=mix(col,col*vec3(.90,1.0,1.10),(1.-smoothstep(0.,.42,L))*.55); col=mix(col,col*vec3(1.06,1.0,.92),smoothstep(.35,.95,L)*.55); L=dot(col,vec3(.2126,.7152,.0722)); col=mix(vec3(L),col,1.10*sat); col=mix(col,col*col*(3.-2.*col),.30);
  col*=1.-r2*.42; col=mix(col,vec3(L*.75,L*.06,L*.04),hurt*smoothstep(.06,.62,r2)*.85);
@@ -138,7 +138,7 @@ void main(){ vec3 c; if(vcr<.5) c=fxaa(vUv); else { vec2 u=vUv; float ln=floor(u
   resize(cw, ch, dpr) {
     const W = Math.round(cw * dpr), H = Math.round(ch * dpr), k = this.opt.scale, w = Math.max(64, Math.round(W * k)), h = Math.max(64, Math.round(H * k)); if (this.W === W && this.H === H && this.w === w && this.h === h) return; this.W = W; this.H = H; this.w = w; this.h = h; this.r.setPixelRatio(1); this.r.setSize(W, H, false);
     for (const x of [this.main, this.half, this.aoA, this.aoB, this.volA, this.volB, this.part, this.compRT, this.ldr, ...(this.mips || []), ...(this.ups || [])]) if (x) { if (x.depthTexture) x.depthTexture.dispose(); x.dispose() }
-    const hw = w >> 1, hh = h >> 1, F = { type: T.FloatType, format: T.RedFormat, minFilter: T.NearestFilter, magFilter: T.NearestFilter }, R8 = { type: T.UnsignedByteType, format: T.RedFormat };
+    const hw = w >> 1, hh = h >> 1, F = { type: this.f32 ? T.FloatType : T.HalfFloatType, format: T.RedFormat, minFilter: T.NearestFilter, magFilter: T.NearestFilter }, R8 = { type: T.UnsignedByteType, format: T.RedFormat };
     const dt = new T.DepthTexture(w, h, T.UnsignedIntType); this.main = RT(w, h, { samples: this.opt.samples, depthBuffer: true, depthTexture: dt }); this.half = RT(hw, hh, F); this.aoA = RT(hw, hh, R8); this.aoB = RT(hw, hh, R8); this.volA = RT(hw, hh); this.volB = RT(hw, hh); this.part = RT(hw, hh); this.compRT = RT(w, h); this.ldr = RT(w, h, { type: T.UnsignedByteType });
     this.mips = []; this.ups = []; let a = hw, b = hh; for (let i = 0; i < 6; i++) { this.mips.push(RT(a, b)); a = Math.max(1, a >> 1); b = Math.max(1, b >> 1) } this.prevD = RT(hw, hh, F); this.prevC = RT(hw, hh, { generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }); this.have = false;
   }
@@ -153,10 +153,10 @@ void main(){ vec3 c; if(vcr<.5) c=fxaa(vUv); else { vec2 u=vUv; float ln=floor(u
       const o = this.cams[i]; o.left = -rad; o.right = rad; o.top = rad; o.bottom = -rad; o.near = 0; o.far = back + rad + front; o.updateProjectionMatrix(); const P = new T.Vector3().addScaledVector(rt, x).addScaledVector(u2, y).addScaledVector(L, z + rad + back); o.matrixWorld.makeBasis(rt, u2, L).setPosition(P); o.matrixWorldInverse.copy(o.matrixWorld).invert(); o.matrixWorldAutoUpdate = false;
       G.uCsm.value[i].makeScale(.5, .5, .5).setPosition(.5, .5, .5).multiply(o.projectionMatrix).multiply(o.matrixWorldInverse); G.uCsmTex.value.setComponent(i, tx); doIt.push(i);
     }
-    if (!this.shScene) { this.shScene = new T.Scene(); this.shScene.matrixWorldAutoUpdate = false } const list = casters.filter(m => { for (let q = m; q; q = q.parent) if (!q.visible) return false; return true }), save = list.map(m => m.material); list.forEach(m => { m.material = m.userData.depthMat || m.material.userData.depth });
+    if (!this.shScene) { this.shScene = new T.Scene(); this.shScene.matrixWorldAutoUpdate = false } const list = casters.filter(m => { if (m.userData.sh !== undefined) return m.userData.sh; for (let q = m; q; q = q.parent) if (!q.visible) return false; return true }), vis = list.map(m => m.visible), save = list.map(m => m.material); list.forEach(m => { m.material = m.userData.depthMat || m.material.userData.depth; m.visible = true });
     r.setRenderTarget(this.shadowRT); r.state.buffers.depth.setMask(true);
     for (const i of doIt) { const vx = (i & 1) * S, vy = (i >> 1) * S; this.shadowRT.viewport.set(vx, vy, S, S); this.shadowRT.scissor.set(vx, vy, S, S); this.shadowRT.scissorTest = true; r.setRenderTarget(this.shadowRT); r.clear(false, true, false); this.shScene.children = list.filter(m => m.userData.cascade >= i); r.render(this.shScene, this.cams[i]) }
-    list.forEach((m, i) => { m.material = save[i] }); this.shScene.children = [];
+    list.forEach((m, i) => { m.material = save[i]; m.visible = vis[i] }); this.shScene.children = [];
   }
   render(cam, vmCam, time) {
     const { r, m, w, h } = this, nf = [cam.near, cam.far], tan = Math.tan(cam.fov * Math.PI / 360), pr = [tan * cam.aspect, tan, 0, 0], hw = this.half.width, hh = this.half.height; r.info.reset(); G.uRes.value.set(w, h); G.uCam.value.copy(cam.position); cam.updateMatrixWorld(); this.scene.updateMatrixWorld(); this.vm.updateMatrixWorld();
