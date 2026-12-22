@@ -1,2 +1,2 @@
-// Bundles sounds/*.mp3 into one file: node tools/sounds.mjs
-import fs from 'fs'; const o = {}; for (const f of fs.readdirSync('sounds').sort()) o[f.replace('.mp3', '')] = fs.readFileSync('sounds/' + f).toString('base64'); fs.writeFileSync('public/a/sounds.json', JSON.stringify(o)); console.log(Object.keys(o).length, 'sounds', (fs.statSync('public/a/sounds.json').size / 1e6).toFixed(1), 'MB');
+// Bundles sounds/*.mp3 into two files, the music apart because it can arrive late: node tools/sounds.mjs
+import fs from 'fs'; for (const [out, want] of [['sounds', f => !f.startsWith('mu_')], ['music', f => f.startsWith('mu_')]]) { const o = {}; for (const f of fs.readdirSync('sounds').sort()) if (want(f)) o[f.replace('.mp3', '')] = fs.readFileSync('sounds/' + f).toString('base64'); fs.writeFileSync(`public/a/${out}.json`, JSON.stringify(o)); console.log(Object.keys(o).length, out, (fs.statSync(`public/a/${out}.json`).size / 1e6).toFixed(1), 'MB') }

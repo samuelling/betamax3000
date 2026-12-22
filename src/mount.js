@@ -17,7 +17,7 @@ export class Mount {
   free() { if (this.man) { const m = this.man; m.mnt = null; m.b.nogun = false; this.man = null; m.home.copy(m.pos) } }
   /** one round. Returns false when there is nothing to fire */
   shot(from, d, by, how, dmg = 200, vdmg = 8) {
-    const wall = ray(from, d, 1100), wt = wall ? hit.t : 1100, wn = hit.n.clone(), ws = hit.surf, wr = hit.ref; let best = wt, man = null, hs = false; for (const s of M.teams[TEXAS]) { const r = S.player.test(from, d, s, best, .10); if (r) { best = r[0]; man = s; hs = r[1] } } const dr = S.battle.drones?.test(from, d, best), end = from.clone().addScaledVector(d, dr ? dr.t : best);
+    const wall = ray(from, d, 1100), wt = wall ? hit.t : 1100, wn = hit.n.clone(), ws = hit.surf, wr = hit.ref; let best = wt, man = null, hs = false; for (const s of M.teams[TEXAS]) { const r = S.player.test(from, d, s, best, by === S.player ? .17 : .10); if (r) { best = r[0]; man = s; hs = r[1] } } const dr = S.battle.drones?.test(from, d, best), end = from.clone().addScaledVector(d, dr ? dr.t : best);
     if (dr) { dr.o.damage(99, by, how); return end } if (man) { man.shove = 5; man.damage(dmg, from, by === S.player ? mine(how) : by, false); FX.impact(end, d.clone().negate(), 'flesh'); FX.impact(end.clone().addScaledVector(d, .6), V(0, 1, 0), 'sand'); if (by === S.player) { S.battle.stats.hits++; if (man.alive) S.hud.marker(false) } } else if (wall) { if (wr?.damage) { wr.damage(vdmg, from, by === S.player ? mine(how) : by); if (by === S.player) S.hud.marker(false) } FX.impact(end, wn, ws); if (ws === 'sand') FX.puff('dirt', end.x, end.y - .05, end.z, { life: .8, size: [2.0, 2.4], col: [.45, .37, .27], alpha: .9, anchor: 0, f0: 7, f1: 55 }) } return end;
   }
   tick(dt) {
