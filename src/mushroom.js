@@ -1,0 +1,24 @@
+// The cloud over Boston. A ring of smoke that rolls as it climbs, the stem it drags up after it, and the skirt of dust along the ground: three hundred soft
+// spheres whose places depend on nothing but how long ago it was. Run the tape back and it rolls inward, comes down, and is a light, and then is not.
+import * as T from 'three'; import { G, mk } from './gl.js'; import { rng, TAU, clamp } from './util.js';
+export class Mushroom {
+  /** at: where on the ground, s: how much of the real thing's size */
+  constructor(scene, at, s = 1) {
+    const r = rng(1945), L = []; const add = (k, n, f) => { for (let i = 0; i < n; i++) L.push([k, ...f(i / n, i)]) };
+    add(0, 170, () => [r() * TAU, r() * TAU, Math.sqrt(r()), r()]); add(1, 64, u => [r() * TAU, u, r(), r()]); add(2, 70, () => [r() * TAU, r(), r(), r()]); add(3, 26, () => [r() * TAU, r() * TAU, r() * .5, r()]);
+    const dx = q => q[0] === 1 ? Math.cos(q[1]) * .12 : Math.cos(q[1]) * (q[0] === 2 ? 1.2 : 1); L.sort((a, b) => dx(b) - dx(a)); const g = new T.InstancedBufferGeometry(), F = (a, n) => new T.Float32BufferAttribute(a, n); g.setAttribute('position', F([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setAttribute('normal', F([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], 3)); g.setAttribute('uv', F([0, 0, 1, 0, 1, 1, 0, 1], 2)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('aA', new T.InstancedBufferAttribute(new Float32Array(L.flatMap(q => q.slice(0, 4))), 4)); g.setAttribute('aB', new T.InstancedBufferAttribute(new Float32Array(L.map(q => q[4])), 1)); g.instanceCount = L.length;
+    this.u = { cO: { value: new T.Vector4(...at, s) }, cT: { value: 0 }, cL: { value: new T.Vector3(-.86, .34, .38).normalize() }, cC: { value: new T.Vector3(5, 3.4, 2) }, cF: { value: .3 } };
+    const m = mk({ shadow: false, dry: 1, side: T.DoubleSide, blend: T.NormalBlending, depthWrite: false, uniforms: this.u, vpars: 'attribute vec4 aA; attribute float aB; uniform vec4 cO; uniform float cT; varying vec4 vC; varying vec3 vD; varying vec2 vQ;', world: `
+ float a=max(cT,0.), s=cO.w, k=aA.x, up=1.-exp(-a/58.), gr=1.-exp(-a/76.), H=(230.+1720.*up)*s, R=(130.+760.*gr)*s, r=R*(.46-.06*gr), roll=5.6*(1.-exp(-a/46.))+a*.012; vec3 c; float q, hot=0., den=1.;
+ if(k<.5||k>2.5){ float ph=aA.z+roll, rr=r*(.55+.45*aA.w); c=vec3(cos(aA.y)*(R*.80+cos(ph)*rr*1.25),H+sin(ph)*rr*.86,sin(aA.y)*(R*.80+cos(ph)*rr*1.25)); q=r*(.62+.30*aB); hot=clamp(1.-aA.w*.4,0.,1.)*(k>2.5?1.6:1.); if(k>2.5){ c.xz*=.45; c.y=H+r*.30*sin(ph); q=r*.95; } }
+ else if(k<1.5){ float h=fract(aA.z+roll*.12), w=(.15+.20*pow(1.-h,3.)+.10*pow(h,4.))*R; c=vec3(cos(aA.y+h*3.+a*.006)*w*.62,h*(H-r*.4),sin(aA.y+h*3.+a*.006)*w*.62); q=w*(.95+.45*aB); hot=.5*h; den=smoothstep(3.,16.,a); }
+ else { float e=(1.-exp(-a/40.)); c=vec3(cos(aA.y),0.,sin(aA.y))*(300.+2100.*e)*(.55+.45*aA.z)*s; q=(120.+150.*aB)*s*(.7+.8*e); c.y=q*.35; den=smoothstep(1.,9.,a)*(1.-.45*e); }
+ vec3 o=cO.xyz+c, F_=normalize(o-uCam), X=normalize(cross(F_,vec3(0.,1.,0.))), Y=cross(X,F_); float rt=aB*6.28+a*(aB-.5)*.03; vec2 e2=mat2(cos(rt),-sin(rt),sin(rt),cos(rt))*p.xy; vQ=p.xy; w=vec4(o+(X*e2.x+Y*e2.y)*q*1.35,1.); wn=-F_; vC=vec4(aB,hot,den,clamp(c.y/(H+r),0.,1.)); vD=vec3(rt,k,q/s);`,
+      fpars: 'uniform float cT,cF; uniform vec3 cL,cC; varying vec4 vC; varying vec3 vD; varying vec2 vQ;', raw: `void main(){ float l=length(vQ); if(l>1.) discard; vec3 q=vec3(vQ*2.1,vC.x*37.+cT*.010); float n=n3(q*1.3)*.5+n3(q*2.9+4.)*.3+n3(q*6.3+9.)*.2; float a=smoothstep(1.,.52,l+(.52-n)*.95)*vC.z; if(a<.01) discard; float n2=n3(q*1.3+vec3(.35,0.,0.))*.5+n3(q*2.9+vec3(4.35,4.,4.))*.3, n4=n3(q*1.3+vec3(0.,.35,0.))*.5+n3(q*2.9+vec3(4.,4.35,4.))*.3, nb=n-n3(q*6.3+9.)*.2; vec2 b=vQ-vec2(n2-nb,n4-nb)*3.4; vec3 N2=normalize(vec3(b,sqrt(max(.06,1.-min(.94,dot(b,b))))));
+ float cr=cos(vD.x),sr=sin(vD.x); N2.xy=mat2(cr,-sr,sr,cr)*N2.xy; vec3 F_=normalize(-vN), X=normalize(cross(F_,vec3(0.,1.,0.))), Y=cross(X,F_); vec3 N=normalize(X*N2.x+Y*N2.y-F_*N2.z); float d=dot(N,cL), li=clamp(d*.62+.38,0.,1.); li*=li; float under=mix(1.,smoothstep(.35,.98,vC.w)*.75+.25,vD.y<.5?1.:.6); vec3 alb=vD.y>1.5&&vD.y<2.5?vec3(.34,.27,.20):mix(vec3(.40,.34,.29),vec3(.56,.52,.48),vC.w); vec3 c=alb*(cC*li*under+irr(N)*uSkyK*.42)/PI*(.62+.6*n);
+ float T_=vC.y*(exp(-cT/5.)*15.+exp(-cT/24.)*1.25+exp(-cT/95.)*.14), crack=smoothstep(.62,.36,n+.22*l); c+=mix(vec3(7.,1.5,.22),vec3(9.,6.,3.2),clamp(T_*.12,0.,1.))*T_*(.18+1.5*crack)*.55; vec3 fd=normalize(vW-uCam); c=mix(c,fogCol(fd)*uSkyK*1.1,cF*(1.-.35*vC.w)); gl_FragColor=vec4(c,a); }` });
+    this.m = new T.Mesh(g, m); this.m.frustumCulled = false; this.m.renderOrder = 6; scene.add(this.m); this.m.visible = false;
+  }
+  /** a: seconds since. l, c: where its light comes from and what colour, f: how much air is in front of it */
+  at(a, l, c, f) { this.m.visible = a > .05; this.u.cT.value = a; if (l) this.u.cL.value.set(...l).normalize(); if (c) this.u.cC.value.set(...c); if (f !== undefined) this.u.cF.value = f }
+}

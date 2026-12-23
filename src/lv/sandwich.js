@@ -9,7 +9,7 @@ const base = (x, z) => 4.4 + na(x * .006, z * .006) * 1.5 + sstep(50, 112, z) * 
 export const TT = { crash: 12.2, wallA: 40, barn: 63, steeple: 86, store: 116, wallB: 131, box: 158, out: 262 };
 const churchAt = [-42, -33];
 /** the meeting house: a long clapboard nave with its gable to the road, a square tower riding the front of the roof */
-function church(K, D) {
+export function church(K, D) {
   const w = 21, d = 12.4, H = 6.4; K.at(0, .55, 0, PI / 2, () => { const tall = (x, y = 1.0) => win(x, y, 1.15, 3.7, { lights: [4, 5], shut: BLACK }); body(K, { w, d, H, p: 37, side: 'clap', right: [{ t: 'door', x: d / 2, y: 0, w: 1.5, h: 2.5, c: [.055, .062, .065], ped: 1 }, win(d / 2 - 4.0, 1.0, 1.05, 3.4, { lights: [3, 5], shut: BLACK }), win(d / 2 + 4.0, 1.0, 1.05, 3.4, { lights: [3, 5], shut: BLACK }), win(d / 2, 4.3, 1.1, 1.5, { lights: [3, 3] })], left: [tall(d / 2 - 3.2), tall(d / 2 + 3.2)], front: rowOf(w, [-8, -4, 0, 4, 8], 1.0, 1.15, 3.7, { lights: [4, 5], shut: BLACK }), back: rowOf(w, [-8, -4, 0, 4, 8], 1.0, 1.15, 3.7, { lights: [4, 5], shut: BLACK }) }) });
   // corner pilasters, a deep cornice, granite steps
   for (const s of [-1, 1]) { K.box('paint', s * (d / 2 - .1), 3.7, -10.56, .62, 6.3, .12); K.box('paint', s * (d / 2 - .1), 7.0, -10.60, .78, .36, .22) } K.tint([.24, .24, .235], () => { for (let i = 0; i < 3; i++) K.box('stone', 0, .42 - i * .18, -11.4 - i * .45, 4.6 + i * .7, .18, 1.6, { lie: 1 }) });
@@ -18,7 +18,7 @@ function church(K, D) {
   D.solid.push([0, 3.6, 0, d / 2, 3.6, w / 2], [0, 8.4, 0, 3.2, 1.6, w / 2 - .5], [0, 10, -8, 2.3, 4.3, 2.3], [0, .3, -11.6, 2.6, .28, 1.1]);
 }
 /** belfry, lantern, spire and vane, all above the ledge (y = 0 is the ledge) */
-function steeple(K) {
+export function steeple(K) {
   const q = 1.75; for (const [x, z, yaw] of [[-q, q, 0], [q, -q, PI], [q, q, PI / 2], [-q, -q, -PI / 2]]) K.at(x, 0, z, yaw, () => { K.poly('clap', rect(0, 0, q * 2, 3.7), [rect(q - .75, .9, 1.5, 2.1)], 0, x, 0); K.tint([.10, .11, .105], () => { K.box('paint', q, 1.95, -.22, 1.5, 2.1, .03); for (let i = 0; i < (K.lo ? 4 : 11); i++) K.box('paint', q, .98 + i * (K.lo ? .52 : .19), -.09, 1.5, .03, .17, { r: [.55, 0, 0] }) }); for (const e of [q - .82, q + .82]) K.box('paint', e, 1.95, .02, .14, 2.3, .07); K.box('paint', q, 3.08, .03, 1.9, .16, .10); for (const e of [.09, q * 2 - .09]) K.box('paint', e, 1.85, .03, .22, 3.7, .06) });
   K.box('paint', 0, 3.75, 0, q * 2 + .6, .20, q * 2 + .6); K.box('paint', 0, 3.92, 0, q * 2 + .2, .16, q * 2 + .2); for (const a of [-1, 1]) for (const b of [-1, 1]) { K.lathe('paint', a * 1.6, 4.0, b * 1.6, [[0, .13], [.5, .10], [.55, .15], [.62, .15], [1.0, .02]], 8) }
   K.tint([.55, .56, .54], () => K.lathe('paint', 0, 4.0, 0, [[0, 1.12], [.12, 1.12], [.12, .98], [2.7, .98]], 8)); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; K.lathe('paint', Math.cos(a) * 1.16, 4.1, Math.sin(a) * 1.16, [[0, .10], [.08, .08], [2.4, .065], [2.45, .10], [2.52, .10]], K.lo ? 5 : 8) } K.lathe('paint', 0, 6.6, 0, [[0, 1.42], [.10, 1.46], [.18, 1.42], [.24, 1.15]], 16);
