@@ -83,6 +83,7 @@ export default {
   gates: () => Object.fromEntries(Object.entries(HT).filter(([, b]) => b?.gate).map(([k, b]) => [k, b.gate])),
   menu(t, cam) { const x = 34 + Math.sin(t * .05) * 3, z = 9 + Math.sin(t * .037) * .8; cam.position.set(x, height(x, z) + 2.0, z); cam.rotation.set(.055 + Math.sin(t * .11) * .006, 1.18 + Math.sin(t * .07) * .04, 0); cam.fov = 50 },
   zone(x, y, z) { const H = W.house; if (H && Math.abs(x - H.o.x) < 8 && Math.abs(z - H.o.z) < 7) return 'THE NICKERSON HOUSE'; if (z < -86) return 'THE MEADOW'; if (z < -51 && x < -20) return 'THE BURYING GROUND'; if (Math.abs(z - rz(x)) < 8) return 'ROUTE 6A'; if (z < 0) return x < -22 ? 'THE MEETING HOUSE' : x < 24 ? 'THE GREEN' : x < 66 ? 'THE STORE' : 'THE SALTBOX'; if (z > 80 && Math.hypot(x - CRASH[0], z - CRASH[1]) < 18) return 'THE WRECK'; if (z > 60) return 'THE PINES'; return x > 50 ? 'THE BARN' : 'THE YARDS' },
+  out: m => m.craft === 0 ? ['THE WRECK', 'Climb in'] : null, more: t => t > 90 ? 'The steeple is still lying in the road.' : 'The helicopter that began it is still in the trees.',
   first(rw) { return firstIn(rw, 12, -100, 30, 34, 4) }
 };
 /** leaves under the maples: the ground pattern again, now that the trees are known */

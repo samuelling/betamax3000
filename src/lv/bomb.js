@@ -85,6 +85,7 @@ export default {
   keep: t => t < 62,
   menu(t, cam) { this.at(214 + Math.sin(t * .05) * 3, 0, null); const x = -38 + Math.sin(t * .05) * 2.5, z = -4.4 + Math.sin(t * .037) * .6; cam.position.set(x, height(x, z) + 1.9, z); cam.rotation.set(.10 + Math.sin(t * .11) * .006, -PI / 2 + .02 + Math.sin(t * .07) * .04, 0); cam.fov = 56 },
   zone(x, y, z) { const H = W.house; if (H && Math.abs(x - H.o.x) < 8 && Math.abs(z - H.o.z) < 7) return 'THE BLUE HOUSE'; if (z < -87) return 'THE HAYFIELD'; if (z < -54 && x > -26 && x < 16) return 'THE TOWN HALL'; if (Math.abs(z - bz(x)) < 9) return x < -56 ? 'THE FILLING STATION' : 'MAIN STREET'; if (z < 0) return x < -44 ? 'THE WEST SIDE' : x < 29 ? 'THE COMMON' : x < 62 ? 'THE MEETING HOUSE' : 'THE EAST SIDE'; return z > 46 ? 'THE WOODS' : x < 28 ? 'BEHIND THE SHOPS' : 'THE YARDS' },
+  out: (m, rw, clip) => clip === 'bench' ? ['YOUR BENCH', 'Sit down'] : null, more: t => t > TT.wave ? 'The wave has not come back yet.' : 'It is still a quiet afternoon, back there.',
   first(rw) { return firstIn(rw, 0, -100, 26, 34, 4) }
 };
 function repat() { const p = G.uPat.value.image.data; for (let j = 0; j < TR.NZ; j++) for (let i = 0; i < TR.NX; i++) { const x = TR.X0 + i * TR.ST, z = TR.Z0 + j * TR.ST; if (Math.abs(x) > 125 || z < -90 || z > 50) continue; const m = HT.lf(x, z); if (m > 0) { const k = (j * TR.NX + i) * 4 + 2; p[k] = Math.max(p[k], m * 235) } } G.uPat.value.needsUpdate = true }

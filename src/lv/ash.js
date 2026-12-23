@@ -108,6 +108,7 @@ export default {
   pass: m => m.team === 1 && m.rode && m.th > 40 && m.th < 74 ? ['ASLEEP.', 'went back to bed'] : null,
   menu(t, cam) { this.at(230 + Math.sin(t * .05) * 8, 0, null); const x = 28.5 + Math.sin(t * .05) * .6, z = -7 + Math.sin(t * .04) * .5; cam.position.set(x, height(x, z) + 1.6, z); cam.rotation.set(.025 + Math.sin(t * .11) * .006, -1.9 + Math.sin(t * .06) * .05, 0); cam.fov = 58 },
   zone(x, y, z) { if (Math.hypot(x - CA[0], z - CA[1]) < 23) return 'THE LOWER CAMP'; if (Math.hypot(x - CB[0], z - CB[1]) < 24) return 'THE UPPER CAMP'; if (Math.hypot(x - LOT[0], z - LOT[1]) < 24) return 'THE LOT'; const s = shore(x) - z; if (s < 27) return beachK(x) > .3 ? 'THE BEACH' : 'THE SHORE'; if (z < -50) return 'THE TOP WOODS'; return x < -10 ? 'THE HEMLOCKS' : 'THE PINES' },
-  first(rw) { return firstIn(rw, 40, 30, 26, 32, 3) }
+  mark: 'light', out: (m, rw, clip) => clip === 'lie' ? ['YOUR BEDROLL', 'Go back to sleep'] : clip === 'paddle' ? ['THE CANOES', 'Climb in'] : clip === 'sit' ? ['THE TRUCK', 'Climb in'] : m.t0 < 1 ? ['YOUR POST', 'Stand down'] : null, more: t => t > TT.alarm + 2 ? 'They have not all gone back to bed.' : 'Nobody is awake, back there.',
+  first(rw) { return firstIn(rw, 40, 30, 26, 32, 3, null, S.as ?? null) }
 };
 let NM = null; function netMat() { return NM ||= mk({ side: T.DoubleSide, vpars: 'varying vec3 vO;', vmod: 'vO=p;', fpars: 'varying vec3 vO;', alpha: '.5+(n3(vO*vec3(3.2,3.2,3.2))*.6+n3(vO*7.3)*.4-.44)*3.', surf: 's.alb=mix(vec3(.060,.075,.036),vec3(.13,.11,.06),n3(vO*1.7)); s.rough=1.; s.trans=.5;' }) }

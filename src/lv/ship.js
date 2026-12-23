@@ -88,7 +88,8 @@ export default {
   },
   menu(t, cam) { this.at(3 + t % 13.5, 0, null); cam.position.set(-6 + Math.sin(t * .05) * 1.5, FD + 2.1, 47 + Math.sin(t * .031) * 2); cam.rotation.set(.10 + Math.sin(t * .4) * .012, -.36 + Math.sin(t * .07) * .05, Math.sin(t * .5) * .02); cam.fov = 58 },
   zone(x, y, z) { if (y > FD - 1.5) return x > 9.4 && z > -22 && z < 16 ? 'THE ISLAND' : z < -34 ? 'THE BOW' : z < 18 ? 'THE FLIGHT DECK' : 'THE FANTAIL'; if (z < 17) return z < -30 ? 'THE FORWARD HANGAR' : 'THE HANGAR'; return y < 4.5 ? 'THE WELL DECK' : 'THE GALLERY' },
-  first(rw) { return firstIn(rw, 0, -46, 14, 36, 3, p => p.y > FD - .5 && !boxes.some(b => !b.dead && b.y > FD + .3 && Math.hypot(b.x - p.x, b.z - p.z) < Math.hypot(b.hx, b.hz) + .8 && b.hx * b.hz < 60)) }
+  mark: 'light', out: (m, rw, clip) => m.rode && !m.team ? ['THE ROPE', 'Go up'] : clip === 'sit' ? ['YOUR SQUAD', 'Sit back down'] : m.t0 < 1 ? ['YOUR POST', 'Stand down'] : null, more: t => t > 240 ? 'One helicopter is still in the sea.' : t > 95 ? 'The hangar is still full of water.' : 'It has not been hit yet, back there.',
+  first(rw) { return firstIn(rw, 0, -46, 14, 36, 3, p => p.y > FD - .5 && !boxes.some(b => !b.dead && b.y > FD + .3 && Math.hypot(b.x - p.x, b.z - p.z) < Math.min(b.hx, b.hz) + .5 && b.hx * b.hz < 60), 1) }
 };
 const FLARES = [[197, 30, -46, -92], [224, 31, 34, -96], [252, 44, -30, -30]], KEY = V(Math.sin(rad(78)) * Math.cos(rad(38)), Math.sin(rad(38)), -Math.cos(rad(78)) * Math.cos(rad(38))), FP = V(), FD_ = V(), MID = V(0, FD, -46); const Q1 = new T.Quaternion(), Q2 = new T.Quaternion(), OUT = new T.Quaternion(), XA = V(1, 0, 0), ZA = V(0, 0, 1);
 /** who comes down ropes, when, and at which end of her: S the fantail, B the bow */

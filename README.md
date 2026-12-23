@@ -4,12 +4,14 @@ A first-person shooter that runs backwards. Seven tapes, one war between Cape Co
 
 **Play it: https://linglab.org/betamax3000/** (a computer with a proper graphics chip is best; the first load is about 70 MB)
 
-It is on tape, and the tape runs backwards. The fallen get up, the rounds go home, the craters close. You do not: you move forward while everything else rewinds. Kill anyone and you become them. When the body you are in gets back to where it came from, that is a life seen home.
+It is on tape, and the tape runs backwards. The fallen get up, the rounds go home, the craters close. You do not: you move forward while everything else rewinds. Kill anyone and you become them.
+
+**Where to go.** Everyone leaves the way they came in. Follow the yellow marker: it is the next place you stood on your way there, and in its ring nothing on the tape can hit you. At the end of it is the green EXIT sign, a boat, a helicopter, a rope or a bedroll, depending on whose body you are in. The tape hurries when you are ahead of it, and at the exit it stops and waits. There you go home, or let it run on with somebody else.
 
 ## The tapes
 Each battle was fought once by soldiers with nobody at the controls, and recorded. What you play is the recording, run in reverse, and each tape does something that only works that way round.
 
-1. **Mayflower Beach.** Stay near the ghost of where you were, look where your rounds landed to catch them back into the magazine, and change sides by killing.
+1. **Mayflower Beach.** Texas came by sea and Cape Cod by air, and that is how each of them gets out. Look where your rounds landed to catch them back into the magazine, and change sides by killing.
 2. **East Sandwich.** Breaches in the old houses heal as the tape passes the blast that made them: go through before they close. The steeple goes back up. You leave in a helicopter that is un-crashing.
 3. **The Night Before.** An assault ship that has gone down by the stern comes level again while you fight up and down inside her. The sea runs back out through the hole.
 4. **The Bomb.** Ashland, after. The wave comes back through town putting the houses together as it goes, the cloud folds up, there is a flash, and it is an ordinary afternoon.

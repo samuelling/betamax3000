@@ -110,6 +110,7 @@ export default {
   leave() { ex.prop?.stop(); ex.prop = null; ex.told = 0; ex.in = -1; ex.mine = null },
   menu(t, cam) { this.at(24 + (t * .55) % 14, 0, null); cam.position.set(-22 + Math.sin(t * .05) * 1.4, GY + 2.0, 43 + Math.sin(t * .04) * .8); cam.rotation.set(.30 + Math.sin(t * .11) * .01, -.86 + Math.sin(t * .06) * .05, 0); cam.fov = 62 },
   zone(x, y, z) { if (y > GY + 30) return 'THE ROOF'; if (z > 14) return x < -70 ? 'THE BUS LOT' : z > 41 ? 'THE SERVICE ROAD' : 'THE RAIL YARD'; if (x < -68 && z > -36 && z < -10) return 'PIER 19'; if (z < -34.5) return x > 36 ? 'THE EAST QUAY' : 'THE QUAY'; if (x > 44) return 'THE ELEVATOR'; if (x < -66) return 'THE BUS LOT'; return 'THE STACKS' },
+  mark: 'light', out: (m, rw, clip) => m.rode && !m.team ? ['THE SKY', 'Go up'] : clip === 'sit' ? ['YOUR SQUAD', 'Sit back down'] : m.t0 < 1 ? ['YOUR POST', 'Stand down'] : null, more: t => t > TT.tower ? 'The tower is still down.' : t > TT.elev ? 'The elevator is still lying across the quay.' : 'The aeroplanes are still up there.',
   first(rw) { return firstIn(rw, 0, -46, 34, 30, 3, p => p.y < GY + 1.5) }
 };
 /** the sky over the port: three guns' shells on their way up, where they burst, the smoke they leave, and a burning engine. All of it a function of the time */
