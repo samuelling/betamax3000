@@ -74,7 +74,7 @@ Run them from the top folder. Everything the game loads is already in `public/`.
 - `forge/` things made from scratch in code (Blender as a Python module, `pip install bpy`): `at4.py`, `pistol.py` (sidearm and grenade), `fifty.py` (mounted gun, attack drone, detonator), `hands.py` (glove; sleeve by cloth simulation), `grip.py` (bends the hand round the real weapon surface; `gripview.py` to look), `plants.py`, `siding.py`. Their models are in `forge/`, their textures go to `public/a/t/`
 - `tape.mjs` fights a battle a few times over with nobody watching and keeps the best recording: `node build.mjs --dev && node tools/tape.mjs ash 1 2 3 4`
 - `sky.py` turns a sky photograph into what the game reads, `tex.py` the same for ground and walls
-- `voices.py` and `voices2.py` speak the newer lines, `foley.py` and `synth2.py` make the newer effects, `score.py` writes and plays the two music cues, `sounds.mjs` bundles `sounds/`
+- `voices.py` and `voices2.py` speak the newer lines, `foley.py` and `synth2.py` make the newer effects, `score.py` writes and plays the forward battle's two music cues and the tune at the end, `score2.py` the same tune for each tape, `sounds.mjs` bundles `sounds/`
 
 Checks, after `npm i --no-save playwright` and `node build.mjs --dev`: `flow.mjs` clicks through menu, play and pause (`touch` for a phone); `shot.mjs` takes stills or runs a script in the page; `war.js` is a whole battle hands-off; `play.js` is a stand-in player of middling skill, for balance:
 
@@ -100,6 +100,6 @@ Checks, after `npm i --no-save playwright` and `node build.mjs --dev`: `flow.mjs
 
 **Soldiers and hands:** MakeHuman base mesh, body shapes and joint weights (CC0, makehumancommunity.org). The uniform, equipment, textures and rig were made for this game.
 
-**Voices:** ElevenLabs for the first lines, Kokoro (Apache-2.0, run offline) for the later ones. **Sound effects:** ElevenLabs for the first set; the later ones are those recordings cut and layered, plus synthesis (`tools/synth2.py`). **Music:** written and synthesized in `tools/score.py`.
+**Voices:** ElevenLabs for the first lines, Kokoro (Apache-2.0, run offline) for the later ones. **Sound effects:** ElevenLabs for the first set; the later ones are those recordings cut and layered, plus synthesis (`tools/synth2.py`). **Music:** written and synthesized in `tools/score.py` and `tools/score2.py`.
 
 Everything else (launcher, sidearm, grenade, mounted gun, drones, landing craft, plants, houses and rooms, effects, code) was made for this game.
