@@ -55,6 +55,41 @@ def chute(): t = T(1.5); x = bp(noise(t), 300, 2600) * np.interp(t, [0, .1, .32,
 save('chute', chute(), chute())
 def click(): t = T(.5); return bp(noise(t), 2000, 7000) * np.exp(-t * 160) + .6 * bp(noise(t), 1200, 4200) * np.exp(-np.maximum(t - .11, 0) * 120) * (t > .11) + .3 * np.sin(2 * np.pi * 2300 * t) * np.exp(-t * 60)
 save('arm_click', click(), g=.7)
-def owl(): t = T(3.0); x = np.zeros_like(t); 
 def nuke(d=16): t = T(d); return np.tanh(lp(noise(t), 70, 3) * 12 * np.interp(t, [0, .1, 1.5, 6, d], [0, 1, .8, .5, 0]) + lp(noise(t), 300) * 2.2 * np.interp(t, [0, .05, .8, 5, d], [0, 1, .5, .2, 0]))
 save('nuke', nuke(), nuke())
+# ---- the state park, and home
+def over(x, d=1.7, wet=.5, f=2600):                                          # the same sound come back off the far shore
+    n = int(d * SR); ir = lp(rng.standard_normal(n), f) * np.exp(-np.arange(n) / SR * 3.4 / d * 1.6); ir[:int(.04 * SR)] *= .2; ir /= np.sqrt((ir ** 2).sum()); y = np.convolve(x, ir) if len(x) < 4000 else np.fft.irfft(np.fft.rfft(x, len(x) + n) * np.fft.rfft(ir, len(x) + n)); o = np.zeros(len(x) + n); o[:len(x)] = x; o[:len(y)] += y[:len(o)] * wet; e = int(.42 * SR); o[e:e + len(x)] += lp(x, 1700)[:len(o) - e] * .16; return o
+def tone(f, a, h=(1, .22, .06)): p = 2 * np.pi * np.cumsum(f) / SR; return sum(k * np.sin(p * (i + 1)) for i, k in enumerate(h)) * a
+def loon():
+    t = T(5.2); k = lambda x, y: np.interp(t, x, y)
+    f = k([0, .12, .62, .74, 1.75, 1.95, 2.25], [640, 712, 730, 1080, 1120, 905, 860]); a = k([0, .10, .55, .68, .8, 1.7, 2.3, 2.5], [0, .5, .55, .35, 1, .9, .35, 0]); w = tone(f * (1 + .004 * np.sin(t * 34)), a)
+    u = t - 3.0; g = 1120 + 190 * np.sin(2 * np.pi * 7.4 * u); b = np.interp(u, [0, .06, .9, 1.15], [0, .55, .5, 0]) * (u > 0); w += tone(g, b * (.75 + .25 * np.sin(2 * np.pi * 7.4 * u)))
+    return over(w, 2.2, .55)
+save('loon', loon(), loon(), .7)
+def chickadee(): t = T(1.25); f = np.interp(t, [0, .36, .44, .9, 1.25], [4080, 4000, 3520, 3470, 3460]); a = np.interp(t, [0, .03, .30, .38, .44, .47, .62, .66, .70, .98, 1.06], [0, 1, .85, 0, 0, .9, .8, .25, .85, .7, 0]); return over(tone(f, a, (1, .04)), .7, .22, 6000)
+save('chickadee', chickadee(), g=.5)
+def crows(d=6.0):
+    n = int(d * SR); o = np.zeros(n + 9 * SR)
+    for i in range(46):
+        l = rng.uniform(.20, .36); m = int(l * SR); t = np.arange(m) / SR; f0 = rng.uniform(430, 640); f = f0 * np.interp(t / l, [0, .2, 1], [.86, 1.06, .8]); p = 2 * np.pi * np.cumsum(f) / SR; x = sum(np.sin(p * k + k) / k ** .45 for k in range(1, 9)); x = np.tanh(x * 1.6 + rng.standard_normal(m) * .8); x = bp(x, 700, 3400) * np.interp(t / l, [0, .08, .7, 1], [0, 1, .8, 0]) * rng.uniform(.12, .6); g = rng.gamma(2.0, .8); at = int(g * SR); o[at:at + m] += x * (g < d - .5)
+    for i in range(70):
+        m = int(.07 * SR); t = np.arange(m) / SR; g = rng.gamma(1.6, .55); at = int(min(g, d) * SR); o[at:at + m] += (g < d - .5) * bp(rng.standard_normal(m), 180, 1500) * np.sin(np.pi * t / t[-1]) ** 2 * rng.uniform(.3, 1.3)
+    o = o[:n + SR]; return over(o * np.interp(np.arange(len(o)) / SR, [0, .05, d - 1.4, d + 1], [0, 1, .5, 0]), 1.1, .3)
+save('crows', crows(), crows(), .8)
+def crackle(d=7):
+    n = int(d * SR); o = lp(rng.standard_normal(n), 210, 2) * .55 * (1 + .5 * lp(rng.standard_normal(n), 2.5) * 40)
+    for i in range(120): m = int(rng.uniform(.002, .02) * SR); at = int(rng.uniform(0, d - .05) * SR); o[at:at + m] += bp(rng.standard_normal(m + 60), 900, 7000)[60:] * np.exp(-np.arange(m) / m * 4) * rng.gamma(1.1, .8)
+    return loop(o)
+save('fire_loop', crackle(), crackle(), .6)
+def ring():
+    t = T(3.4); o = np.zeros_like(t)
+    for i in range(46):
+        at = i / 23.0; u = t - at; f = (1318, 1567)[i & 1]; o += np.where(u > 0, sum(k * np.sin(2 * np.pi * f * r * np.maximum(u, 0) + r) * np.exp(-np.maximum(u, 0) * dk) for r, k, dk in ((1, 1, 5), (2.41, .5, 9), (3.9, .35, 14), (5.3, .2, 22))), 0) * .4
+    return over(bp(o, 500, 9000), .5, .25, 5000)
+save('phone_ring', ring(), g=.7)
+def tock(): t = T(1.0); u = np.maximum(t - .5, 0); return (bp(noise(t), 1500, 5200) * np.exp(-t * 190) + .75 * bp(noise(t), 1100, 4000) * np.exp(-u * 190) * (t > .5)) * 1.6 + .12 * np.sin(2 * np.pi * 610 * t) * np.exp(-t * 60)
+save('clock_loop', tock(), g=.35)
+def pickup(): t = T(.5); return bp(noise(t), 500, 4200) * np.exp(-t * 70) + .7 * bp(noise(t), 300, 2400) * np.exp(-np.maximum(t - .16, 0) * 60) * (t > .16)
+save('phone_up', pickup(), g=.6)
+

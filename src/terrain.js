@@ -104,7 +104,7 @@ vec4 lay(vec2 u,float l){ return texture(gA,vec3(u,l)); }` + (inland ? 'uniform 
  nx*=.95; vec3 tn=normalize(vec3(nx.x,1.,-nx.y)); vec2 ff=foot; s.n=normalize(vec3(gn.x+tn.x*gn.y,gn.y,gn.z+tn.z*gn.y)); s.alb=al; s.rough=clamp(ro,.045,1.); s.ao=mix(1.,ao,.75)*(1.-gr*.35); s.spec=mix(.28,.5,w); s.wet=smoothstep(.62,.25,s.rough)*w; 
  // grains catching the low sun
  if(dist<9.&&w<.6){ vec2 g=floor(uv*420.); float h=hash12(g); if(h>.994) s.alb+=.5*(1.-dist/9.)*step(.6,fract(h*913.+dot(normalize(cameraPosition-vW),vec3(37.,51.,29.)))); }`
-    }); const me = new T.Mesh(l ? g2 : g, m); me.frustumCulled = false; me.userData.lv = lv.value; me.matrixAutoUpdate = false; scene.add(me); cast(me, l < 2 ? 3 : 3); grp.push(me);
+    }); const me = new T.Mesh(l ? g2 : g, m); me.frustumCulled = false; me.userData.lv = lv.value; me.matrixAutoUpdate = false; scene.add(me); cast(me); me.userData.from = l < 2 ? 0 : l < 3 ? 1 : l < 5 ? 2 : 3; grp.push(me);
   }
   return cam => { for (const me of grp) { const v = me.userData.lv, s = v.x * 2; v.y = Math.round(cam.x / s) * s; v.z = Math.round(cam.z / s) * s } };
 }
