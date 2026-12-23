@@ -1,5 +1,5 @@
-"""The game's two tape cues, written and played here: a pulse for the house, a lift for the ride. Additive saws, a moving filter, gated drums, chorus, and a
-worn transport. Both loop exactly: everything wraps round the end. usage: python3 tools/score.py   -> sounds/mu_stand.mp3, mu_ride.mp3, reward.mp3"""
+"""The game's three tape cues, written and played here: a pulse for the house, a lift for the ride, and an evening for the end. Additive saws, a moving filter, gated drums, chorus, and a
+worn transport. All loop exactly: everything wraps round the end. usage: python3 tools/score.py   -> sounds/mu_stand.mp3, mu_ride.mp3, mu_home.mp3, reward.mp3"""
 import subprocess, numpy as np
 SR = 44100; rs = np.random.default_rng(1984); K = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
 def hz(n): p = K[n[0]]+(1 if '#' in n else -1 if 'b' in n else 0); return 440*2**((p+12*(int(n[-1])+1)-69)/12)
@@ -104,4 +104,18 @@ def reward():
         m = n-int(at*SR); t = np.arange(m)/SR
         for d, p in ((-.004, 0), (.004, 1)): b[p, int(at*SR):] += saw(hz(nn)*(1+d), m, 900+4200*np.exp(-t/.09), 1.3)*env(m, .003, .16, .22, .13, .22)*g
     x = b+verb(b, .5, 5000)*.35; x = wob(x, (.0009, .0001), (1, 8)); x *= np.clip((n-np.arange(n))/SR/.15, 0, 1); out('reward', np.tanh(x*.9), 0)
-if __name__ == '__main__': reward(); stand(); ride()
+def ep(f, n, v=1.):                                                       # an electric piano, a little out of true
+    t = np.arange(n)/SR; m = np.sin(2*np.pi*f*1.0015*t)*(.95*v*np.exp(-t/.55)+.12); x = np.sin(2*np.pi*f*t+m)*np.exp(-t/(2.6 if f < 300 else 1.7))+.10*v*np.sin(2*np.pi*f*13.97*t)*np.exp(-t/.045)+.16*np.sin(2*np.pi*f*2.003*t)*np.exp(-t/.7); return x*np.clip(t/.004, 0, 1)*np.clip((n/SR-t)/.25, 0, 1)
+def home():                                                               # for the evening nobody answers: slow, major, one borrowed chord near the end
+    st = 10336; L = Loop(st, 16); ch = [('D2', 'F#3 A3 C#4 E4'), ('D2', 'A3 C#4 E4 F#4'), ('B1', 'F#3 A3 D4 E4'), ('B1', 'A3 D4 F#4 A4'), ('G1', 'D3 B3 D4 F#4'), ('G1', 'B3 D4 F#4 A4'), ('A1', 'E3 G3 B3 D4'), ('A1', 'G3 A3 D4 E4'), ('F#1', 'E3 A3 C#4 E4'), ('B1', 'D3 A3 C#4 F#4'), ('E2', 'G3 B3 D4 F#4'), ('A1', 'G3 B3 D4 E4'), ('G1', 'D3 B3 D4 F#4'), ('G1', 'D3 Bb3 D4 E4'), ('D2', 'A3 D4 E4 F#4'), ('A1', 'G3 A3 D4 E4')]
+    pat = [(0, 0), (3, 1), (6, 2), (8, 3), (11, 2), (14, 1)]
+    for b, (r, c) in enumerate(ch):
+        c = c.split(); n = int(18*st); t = np.arange(n)/SR; f = hz(r); L.put('bass', b*16*st, (np.sin(2*np.pi*f*t)+.35*np.sin(4*np.pi*f*t)*np.exp(-t/.8)+.12*np.sin(6*np.pi*f*t)*np.exp(-t/.4))*env(n, .02, 1.6, .45, .35, 14.5*st/SR), .42)
+        for i, nn in enumerate(c):
+            for dt in (-.004, .0035): L.put('pad', b*16*st, saw(hz(nn)*(1+dt), n, 380+260*np.sin(np.pi*np.clip(t/(16*st/SR), 0, 1))**2, .7, 3200)*env(n, 1.3, 9, 1, .7, 15.4*st/SR), .055, (-.75, .75, -.4, .4)[i])
+        for k, (s, j) in enumerate(pat): L.put('keys', (b*16+s)*st+rs.integers(-420, 420), ep(hz(c[j]), int(2.8*SR), rs.uniform(.55, .85)*(1 if k == 0 else .8)), .145*(1 if k == 0 else .74), (-.35, -.1, .15, .4)[j])
+    mel = '0 0 A4 0 6 C#5 0 10 D5 1 0 F#5 1 8 E5 2 4 D5 2 10 C#5 3 0 D5 3 8 A4 4 0 B4 4 6 D5 4 10 E5 5 0 F#5 5 8 A5 6 0 G5 6 8 F#5 7 0 E5 8 4 C#5 8 10 E5 9 0 F#5 9 8 D5 10 0 G5 10 6 F#5 10 10 D5 11 0 E5 12 0 D5 12 6 B4 12 10 D5 13 0 Bb4 13 8 D5 14 0 A4 14 8 F#4'.split()
+    for k in range(0, len(mel), 3): b, s, nn = int(mel[k]), int(mel[k+1]), mel[k+2]; L.put('tune', (b*16+s)*st+rs.integers(-300, 500), ep(hz(nn), int(3.4*SR), rs.uniform(.75, 1.)), .20, .08)
+    tune = L.bus('tune'); dl = np.roll(tune, 6*st, 1)[::-1]*.30+np.roll(tune, 12*st, 1)*.14; keys = L.bus('keys'); trem = 1+.10*np.sin(2*np.pi*round(4.6*L.n/SR)*np.arange(L.n)/L.n)*np.array([[1], [-1]]); pad = chorus(L.bus('pad'), L.n); dry = (keys+tune)*trem+dl; wet = verb(pad*.5+dry*.8, 3.0, 3600)
+    x = L.bus('bass')*.85+pad+dry+wet*.62; x = filt(x, 48, None, 1); x = wob(x, (.0011, .0006), (round(.31*L.n/SR), round(.83*L.n/SR))); x = x/np.abs(x).max()*1.05; out('mu_home', tape(x, L.n, .0022))
+if __name__ == '__main__': reward(); stand(); ride(); home()
