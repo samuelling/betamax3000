@@ -29,6 +29,8 @@ It grew out of an earlier game, Betamax.
     npm run build
     npm start          # then open http://localhost:8080
 
+In the address, `?tape=ship` (or `sandwich`, `bomb`, `port`, `ash`, `home`) opens a tape, `?quiet` plays without sound, and `?dev` loads the test build: nothing moves until it is told to, and the hooks are on `window.D`.
+
 Needs Node 20 or newer. `dist/` is the whole game and can be put on any static web server. Every push to `main` builds it and puts it on linglab.org (`.github/workflows/site.yml`).
 
 | | |
@@ -58,6 +60,7 @@ If you fall you carry on as the nearest of your side. The menu can start at any 
 
 ## Source (`src/`)
 - `gl.js` lighting shared by every surface (four-layer sun shadows, sky light, traced room light, baked reflections, screen reflections on wet ground) and the image pipeline (occlusion, light shafts, half-resolution smoke, glow, film grade, VCR picture)
+- `quick.js` draws whatever has not changed since the last frame with a handful of calls instead of going through three.js again (about three times less work for the processor), and works out matrices only for what has moved. While loading, everything there is gets drawn once as a dot, so no program is built in the middle of a fight
 - `terrain.js` ground that tessellates around the camera and is dug by craters; sea; sky. `world.js` props, collisions, dune grass, yards. `lot.js` the parking lot: cars that take damage, burn and set each other off
 - `plants.js` shrubs, cedars and pines grown from modelled sprays, with light passing through the leaves; `impostor.js` turns far trees into pictures of themselves. `houses.js` the Cape Cod houses, built board by board; `inside.js` the rooms of the one you can enter
 - `crowd.js` soldiers: motion-capture blending, ragdolls, one draw per detail level. `men.js` soldier AI, indoors and out. `battle.js` the nine phases. `vehicles.js`, `ride.js` the helicopter, `drones.js` theirs

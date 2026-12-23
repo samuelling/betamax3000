@@ -15,6 +15,7 @@ let stamp = 0; const UMW = T.Object3D.prototype.updateMatrixWorld, UM = T.Object
 export class Quick {
   constructor(r, G) {
     Object.assign(this, { r, G, gl: r.getContext(), on: true, want: false, slot: 0, ep: 1, tex: null, act: [], hid: [], mats: new WeakMap(), bufs: new WeakMap(), seen: new WeakSet(), F: new T.Frustum(), cam: null, n: 0 }); const rb = r.renderBufferDirect;
+    this.gen = 0; r.domElement.addEventListener('webglcontextrestored', () => { this.gen++; this.mats = new WeakMap(); this.bufs = new WeakMap(); this.tex = null; this.spy = false });
     r.renderBufferDirect = (c, s, g, m, o, gr) => { rb.call(r, c, s, g, m, o, gr); if (this.want && gr === null) this.learn(o, g, m) };
   }
   /** three.js has just drawn this: remember how */
@@ -25,11 +26,11 @@ export class Quick {
     if (!b || b.p !== p || b.v !== m.version) { const G = this.G, u = m.uniforms, a = U.seq.filter(q => u[q.id]), ty = q => SAMP.has(q.type); b = k[v] = { m, p, v: m.version, cw: v > 1, sh: a.filter(q => !ty(q) && G[q.id] === u[q.id]), own: a.filter(q => ty(q) || G[q.id] !== u[q.id]), over: a.some(q => !ty(q) && G[q.id] && G[q.id] !== u[q.id]), smp: a.some(ty), M: M.modelMatrix, P: M.projectionMatrix, V: M.viewMatrix, C: M.cameraPosition, O: M.isOrthographic, it: [], n: 0, ep: 0 } }
     if (!this.seen.has(g)) { this.seen.add(g); g.addEventListener('dispose', () => { g.gone = (g.gone || 0) + 1 }) }
     const gl = this.gl, pa = p.getAttributes(), im = o.isInstancedMesh ? o.instanceMatrix : null, at = [], A = g.index?.array; for (const n in pa) { const l = pa[n].location; if (l < 0) continue; let a = g.attributes[n] || (n === 'instanceMatrix' ? im : n === 'instanceColor' ? o.instanceColor : null); if (!a) continue; if (a.isInterleavedBufferAttribute) a = a.data; let e = this.bufs.get(a); const b = gl.getVertexAttrib(l, gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING); if (!e || e.b !== b) this.bufs.set(a, e = { a, b, v: a.version, n: a.array.byteLength }); if (!at.includes(e)) at.push(e) }
-    o[this.slot ? '_q1' : '_q0'] = { o, b, g, at, im, x: g.index, xv: g.index ? g.index.version : 0, d: g.gone || 0, vao: gl.getParameter(gl.VERTEX_ARRAY_BINDING), ty: A ? A.BYTES_PER_ELEMENT === 4 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT : 0, sz: A ? A.BYTES_PER_ELEMENT : 0, c: 0 };
+    o[this.slot ? '_q1' : '_q0'] = { gen: this.gen, o, b, g, at, im, x: g.index, xv: g.index ? g.index.version : 0, d: g.gone || 0, vao: gl.getParameter(gl.VERTEX_ARRAY_BINDING), ty: A ? A.BYTES_PER_ELEMENT === 4 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT : 0, sz: A ? A.BYTES_PER_ELEMENT : 0, c: 0 };
   }
   /** what is known about drawing this, if it is still true */
 known(o, m, slot) {
-    const q = slot ? o._q1 : o._q0; if (!q) return null; const b = q.b, g = q.g, A = q.at; if (b.m !== m || b.v !== m.version || o.geometry !== g || g.index !== q.x || (q.x && q.x.version !== q.xv) || (g.gone || 0) !== q.d || (q.im && o.instanceMatrix !== q.im) || (b.smp && !this.tex)) return null;
+    const q = slot ? o._q1 : o._q0; if (!q) return null; const b = q.b, g = q.g, A = q.at; if (q.gen !== this.gen || b.m !== m || b.v !== m.version || o.geometry !== g || g.index !== q.x || (q.x && q.x.version !== q.xv) || (g.gone || 0) !== q.d || (q.im && o.instanceMatrix !== q.im) || (b.smp && !this.tex)) return null;
     for (let i = 0; i < A.length; i++) { const e = A[i], a = e.a; if (a.version === e.v) continue; const r = a.array, gl = this.gl, R = a.updateRanges; if (r.byteLength !== e.n) return null; gl.bindBuffer(gl.ARRAY_BUFFER, e.b); if (R && R.length) { for (const u of R) gl.bufferSubData(gl.ARRAY_BUFFER, u.start * r.BYTES_PER_ELEMENT, r, u.start, u.count); a.clearUpdateRanges() } else gl.bufferSubData(gl.ARRAY_BUFFER, 0, r); e.v = a.version } return q }
   begin(cam) { this.cam = cam; this.ep++; this.act.length = 0; this.F.setFromProjectionMatrix(PV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)) }
   add(q, count = -1) { const o = q.o; if (o.frustumCulled && !this.F.intersectsObject(o)) return; const b = q.b; if (b.ep !== this.ep) { b.ep = this.ep; b.n = 0; this.act.push(b) } q.c = count; b.it[b.n++] = q }
