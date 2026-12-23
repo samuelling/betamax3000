@@ -2,11 +2,11 @@
 
 What every hold in the game is modelled on. The photographs were looked at, not copied: none of them is in the game.
 
-**A hold is judged from the player's eye.** The clamp looked right from the side and wrong in the game: from behind the rifle the hand pointed straight away from the eye (17 degrees off the line of sight), so the forearm hid it, the forearm was twisted by 91 degrees, and what showed was a palm and a thumb in the air. What to look for: fingers well off the line of sight, forearm, wrist and hand in one line with little twist, and the back of the hand in view.
+**A hold is judged from the player's eye**, not from the side. Two were tried on the rifle and dropped: the clamp (thumb over the top rail) pointed the hand straight away from the eye, so the forearm hid it; a fist on a short front grip squeezed four fingers round a thin post and looked strained. What to look for: fingers well off the line of sight, bent evenly and lying side by side, wrist bent about 30 degrees at most, the gun down in the hand with no daylight at the crook of the thumb.
 
 | Weapon | What the photographs and manuals show | In the game |
 |---|---|---|
-| **M7 rifle, in your hands** | Many shooters hang a short vertical grip under the handguard. Seen from the shooter's own eyes, forearm, wrist and hand make one line from the lower left; the back of the hand shows, never the palm; the thumb lies forward along the near side and the fingertips come round the far side. [1] The firing hand is high, palm behind the grip, wrist low; the trigger finger lies straight along the receiver until it is time to shoot. [2] | `m7_fore` on the front grip of `src/foregrip.js`; `m7_safe`, `m7_trig`, `m7_pull` |
+| **M7 rifle, in your hands** | Held firmly from below with the whole left hand, on the bare handguard: it lies across the palm and down in the crook of the thumb, four fingers side by side go up the far side, the thumb lies forward along the near side, the forearm comes up from the lower left. [1] The firing hand is high, palm behind the grip, wrist low; the trigger finger lies straight along the receiver until it is time to shoot. [2] | `m7_fore`, `m7_safe`, `m7_trig`, `m7_pull` |
 | **M7 rifle, the Cape Cod soldiers'** | The support hand clamps the *bare* handguard near its front end: palm on the near lower side, thumb over the top rail, fingertips up the far lower edge. [2] [3] | `spear_aim` in `fist.json` |
 | **VHS-2 bullpup** (the Texans') | The support hand lies under the front of the bare handguard, fingers up the far side, thumb on the near side, elbow down. [4] | `bull_aim`, `bull_car` in `fist.json` |
 | **Carrying a rifle** across the chest or at a run | From below, square across the handguard, wrist straight. | `*_car` in `fist.json`; `src/grasp.js` goes from one to the other by where the rifle is against his shoulder |
@@ -15,7 +15,7 @@ What every hold in the game is modelled on. The photographs were looked at, not 
 | **Hand grenade** | Thrown left-handed here, so: grenade *upside down*, safety lever under the thumb between its first and second joints, fingers round behind, ring away from the palm. [7] | `f_hold` |
 | **M2 .50** | A hand on each spade grip, fingers round the outside, both thumbs on the butterfly trigger. | `m_hold`, `m_press`, `clasp()` in `src/grasp.js` |
 
-1. Photographs taken by shooters over their own rifles, holographic sight and left hand in view.
+1. Photographs taken by shooters over their own rifles, and first-person views in current military games.
 2. U.S. Army photo by Capt. Andrew Lightsey IV, 101st Airborne Division, October 2024 (public domain): <https://commons.wikimedia.org/wiki/File:XM7_rifle.jpg>
 3. The same grip from the shooter's side: <https://www.luckygunner.com/lounge/how-to-hold-an-ar15-foregrip/>, <https://blog.primaryarms.com/guide/what-is-the-c-clamp-grip-on-an-ar15/>
 4. Photographs of soldiers firing the VHS-2, in magazine reviews of the rifle.

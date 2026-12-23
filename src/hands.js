@@ -46,7 +46,7 @@ function fingers(a) {
 const WR = [-20 * D, 34 * D, -52 * D, 46 * D], soft = (x, lo, hi) => x > 0 ? hi * Math.tanh(x / hi) : lo * Math.tanh(x / lo);
 export class Arm {
   constructor(root, side) {
-    this.side = side; this.B = Array.from({ length: N }, () => new T.Matrix4()); this.g = new T.Group(); this.g.scale.x = side; root.add(this.g); this.h = new Hold(); this.elbow = V(.30, -.42, .05); this.sh = V(.20, -.24, .16); this.twist = 0; this.seed = side * 7.3; this.tight = 0;
+    this.side = side; this.B = Array.from({ length: N }, () => new T.Matrix4()); this.g = new T.Group(); this.g.scale.x = side; root.add(this.g); this.h = new Hold(); this.elbow = V(.30, -.42, .05); this.sh = V(.20, -.24, .16); this.twist = 0; this.mid = side < 0 ? 1.3 : 0; this.seed = side * 7.3; this.tight = 0;
     for (const p of prims('hands', 0)) { const m = new T.Mesh(p.geo, handMat(p.part, this.B)); m.frustumCulled = false; this.g.add(m) }
   }
   /** Bend everything to the pose in this.h; t drives the small movements of living fingers. */
@@ -55,7 +55,7 @@ export class Arm {
     fingers(b); Hm.compose(p, q, ONE); B[HD].copy(Hm); for (let i = 4; i < N; i++) B[i].multiplyMatrices(Hm, Lm.compose(ta[i], qa[i], ONE));
     // forearm: from the wrist toward an elbow that hangs in one place, but only as far as a wrist bends: back, forth, to the little finger, hardly to the thumb
     const e = v2.copy(this.elbow).sub(p).normalize().applyQuaternion(r1.copy(q).invert()), th = Math.acos(clamp(e.z, -1, 1)), l = Math.hypot(e.x, e.y) || 1, sd = soft(th * e.x / l, WR[0], WR[1]), bk = soft(th * e.y / l, WR[2], WR[3]), o = Math.hypot(sd, bk), k = o > 1e-5 ? Math.sin(o) / o : 1; e.set(sd * k, bk * k, Math.cos(o)).applyQuaternion(q); this.bend = o / D; E.copy(p).addScaledVector(e, L2); a1.copy(e).negate(); u1.copy(E).sub(this.sh).normalize(); h1.crossVectors(u1, a1); if (h1.lengthSq() < 1e-4) h1.set(1, 0, 0).addScaledVector(a1, -a1.x); h1.normalize();
-    basis(a1, h1, qF).multiply(Bf); basis(u1, h1, qU).multiply(Bu); r1.copy(qF).invert().multiply(q); let w = 2 * Math.atan2(r1.x * a0.x + r1.y * a0.y + r1.z * a0.z, r1.w); while (w > Math.PI) w -= 2 * Math.PI; while (w < -Math.PI) w += 2 * Math.PI; if (Math.abs(w - this.twist) > 4) w += w < this.twist ? 2 * Math.PI : -2 * Math.PI; this.twist = Math.abs(w) > 4 ? 0 : w;
-    qT.copy(qF).multiply(r2.setFromAxisAngle(a0, w * .62)); const put = (i, q_, j, at) => B[i].compose(v1.copy(j).applyQuaternion(q_).negate().add(at), q_, ONE); put(0, qU, J[FA], E); put(FA, qF, J[FA], E); v2.copy(J[TW]).sub(J[FA]).applyQuaternion(qF).add(E); put(TW, qT, J[TW], v2);
+    basis(a1, h1, qF).multiply(Bf); basis(u1, h1, qU).multiply(Bu); r1.copy(qF).invert().multiply(q); let w = 2 * Math.atan2(r1.x * a0.x + r1.y * a0.y + r1.z * a0.z, r1.w) - this.mid; while (w > Math.PI) w -= 2 * Math.PI; while (w < -Math.PI) w += 2 * Math.PI; if (Math.abs(w - this.twist) > 4) w += w < this.twist ? 2 * Math.PI : -2 * Math.PI; this.twist = Math.abs(w) > 4 ? 0 : w;
+    { const k = .75 * Math.tanh(w / .75), all = this.mid + w - k; qF.multiply(r2.setFromAxisAngle(a0, all)); qU.multiply(r2.setFromAxisAngle(u0, all)); w = k } qT.copy(qF).multiply(r2.setFromAxisAngle(a0, w * .62)); /* cloth turns with the hand: past about 40 degrees the whole sleeve goes round, it never wrings itself thin */ const put = (i, q_, j, at) => B[i].compose(v1.copy(j).applyQuaternion(q_).negate().add(at), q_, ONE); put(0, qU, J[FA], E); put(FA, qF, J[FA], E); v2.copy(J[TW]).sub(J[FA]).applyQuaternion(qF).add(E); put(TW, qT, J[TW], v2);
   }
 }
