@@ -2,10 +2,10 @@
 import * as T from 'three'; import { S, TEXAS } from './state.js'; import { cast } from './gl.js'; import { A, pbr } from './assets.js'; import { boxGeo, W } from './world.js'; import { height } from './terrain.js'; import * as FX from './fx.js'; import * as M from './men.js'; import { playD } from './audio.js'; import { mine } from './score.js'; import { R, clamp } from './util.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z); export const RAD = 10.5;
 export class Charges {
-  constructor(scene) {
+  constructor(scene, wired = true) {
     this.scene = scene; this.list = []; this.t = 0; this.sel = null; const ol = pbr({ c: [.16, .165, .095], r: .8, sandy: .8 }), wd = pbr({ c: [.36, .28, .19], r: .8 }), rd = pbr({ c: [.55, .07, .03], r: .7, side: T.DoubleSide }), bx = (x, y, z, a, b, c, r = 0, t = 0) => ({ m: new T.Matrix4().compose(V(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(t, r, 0)), V(1, 1, 1)), s: [a, b, c] });
     const g1 = boxGeo([bx(-.13, .05, 0, .11, .075, .16, .1), bx(.13, .04, .03, .11, .075, .16, -.2), bx(0, .15, .01, .11, .055, .15, .3)]), g2 = boxGeo([bx(.42, .40, .1, .014, .46, .014, .3, .06)]), g3 = boxGeo([bx(.55, .74, .1, .13, .075, .003, .1), bx(0, .155, .01, .114, .058, .02, .3)]);
-    for (const [x, z] of [[-128, -34], [-60, -40], [-4, -30], [33, -52], [82, -38], [142, -32]]) { const y = height(x, z), o = new T.Group(); for (const [g, m] of [[g1, ol], [g2, wd], [g3, rd]]) { const k = new T.Mesh(g, m); o.add(k); cast(k, 1) } o.position.set(x, y, z); o.rotation.y = R() * 6; scene.add(o); this.list.push({ p: V(x, y, z), o, live: true, n: 0 }) }
+    for (const [x, z] of !wired ? [] : [[-128, -34], [-60, -40], [-4, -30], [33, -52], [82, -38], [142, -32]]) { const y = height(x, z), o = new T.Group(); for (const [g, m] of [[g1, ol], [g2, wd], [g3, rd]]) { const k = new T.Mesh(g, m); o.add(k); cast(k, 1) } o.position.set(x, y, z); o.rotation.y = R() * 6; scene.add(o); this.list.push({ p: V(x, y, z), o, live: true, n: 0 }) }
   }
   left() { return this.list.filter(c => c.live).length }
   tick(dt) { this.t -= dt; if (this.t > 0) return; this.t = .15; for (const c of this.list) { if (!c.live) continue; c.n = 0; for (const s of M.teams[TEXAS]) if (Math.hypot(s.pos.x - c.p.x, s.pos.z - c.p.z) < RAD * .82) c.n++; for (const v of W.dyn) if (v.alive && v.team === TEXAS && Math.hypot(v.pos.x - c.p.x, v.pos.z - c.p.z) < RAD) c.n += 3 } this.pick() }
