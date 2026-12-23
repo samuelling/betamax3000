@@ -31,7 +31,7 @@ class TMan {
 
 export class Rewind {
   constructor(level, tape) {
-    S.rw = this; const D = tape.D; Object.assign(this, { L: level, M: tape, D, T: tape.T, tau: tape.T, v: 0, want: 0, ease: 7, real: 0, st: 'idle', t: 0, live: [], tumble: [], me: null, trk: 80, slow: .5, slowOn: false, fast: false, auto: 1, lastMiss: -9, shotT: -9, nextWake: 0, lives: [], home: [], warn: [], cue: null, taught: {}, says: tape.says || [], stats: { takes: 0, caught: 0, bursts: 0, rounds: 0, clean: 0, segs: 0, deaths: 0, trk: 0, trkN: 0 }, judged: new Set(), done: new Set(), res: new Map(), T0: level.t0 ?? 0 });
+    S.rw = this; if (W.nav) { W.nav.comps(); W.nav.lazy = true } const D = tape.D; Object.assign(this, { L: level, M: tape, D, T: tape.T, tau: tape.T, v: 0, want: 0, ease: 7, real: 0, st: 'idle', t: 0, live: [], tumble: [], me: null, trk: 80, slow: .5, slowOn: false, fast: false, auto: 1, lastMiss: -9, shotT: -9, nextWake: 0, lives: [], home: [], warn: [], cue: null, taught: {}, says: tape.says || [], stats: { takes: 0, caught: 0, bursts: 0, rounds: 0, clean: 0, segs: 0, deaths: 0, trk: 0, trkN: 0 }, judged: new Set(), done: new Set(), res: new Map(), T0: level.t0 ?? 0 });
     { const now = C.clips(), was = tape.clips || now, m = was.map(n => Math.max(0, now.indexOf(n))); if (m.some((v, i) => v !== i)) for (const k of ['m.c', 'm.pc']) { const l = D[k]; for (let i = 0; i < l.length; i++) l[i] = m[l[i]] } }
     this.K = { c: D['m.c'], ct: D['m.ct'], pc: D['m.pc'], pt: D['m.pt'], w: D['m.w'] }; this.Q = []; for (let j = 3; j < 47; j++) this.Q.push(D['d.' + j]);
     this.men = tape.men.map((_, i) => new TMan(this, i)); (tape.dolls || []).forEach(([m, t0, at, n], k) => { this.men[m].doll = { t0, at, n, loc: Float32Array.from(D['d.loc'].subarray(k * 96, k * 96 + 96), v => v / 127) } }); this.rifles = (tape.guns || []).map(([id, team, t0, at, n]) => ({ id, team, t0, at, n, p: V(), m: new T.Matrix4(), rest: false })); this.veh = new Array((tape.veh || []).length).fill(null); this.things = new Array((tape.obj || []).length).fill(null); this.gl = [];
@@ -55,7 +55,7 @@ export class Rewind {
   }
   world(dt) {
     const t = this.tau, D = this.D; SH.at(t); this.L.at?.(t, dt * -this.v, this); this.gnd?.at(t); if (this.hev.length) LOT.tape(this.hev, t); if (W.house && D['doors.0']) { const a = D['doors.0'], n = a.length, j = clamp(lower(a, t), 0, n - 1), i = Math.max(0, j - 1), f = j > i ? clamp((t - a[i]) / (a[j] - a[i] || 1), 0, 1) : 0, o = []; for (let k = 0; k < W.house.doors.length; k++) { const c = D['doors.' + (k + 1)]; o.push(c ? lerp(c[i], c[j], f) / 100 : 0) } W.house.pose(o) } W.house?.tv?.(dt);
-    this.craft(dt); this.flying(); this.crowd(dt); this.lying(); this.TL.at(t, -this.v, dt);
+    W.nav?.work(); this.craft(dt); this.flying(); this.crowd(dt); this.lying(); this.TL.at(t, -this.v, dt);
   }
   craft(dt) {
     const t = this.tau, D = this.D, N = this.M.vehN; (this.M.veh || []).forEach(([k, team, die, down, t0, at, n], i) => {

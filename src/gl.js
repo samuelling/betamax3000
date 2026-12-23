@@ -1,6 +1,6 @@
 // Shared lighting: every surface in the game goes through mk(), which gives it the sun with cascaded shadows, sky light, blurred sky
 // reflections, the moving point lights, and (where asked) reflections of what was on screen a frame ago.
-import * as T from 'three'; import { Quick } from './quick.js';
+import * as T from 'three'; import { Quick, settle } from './quick.js';
 export const G = {                                                   // uniforms shared by every material
   uTime: { value: 0 }, uSunDir: { value: new T.Vector3() }, uSunCol: { value: new T.Color(7.4, 5.0, 2.9) }, uSkyK: { value: 0.60 },
   uCsm: { value: [0, 1, 2, 3].map(() => new T.Matrix4()) }, uCsmFar: { value: new T.Vector4(9, 30, 95, 330) }, uCsmTex: { value: new T.Vector4(1, 1, 1, 1) }, uShadow: { value: null },
@@ -244,7 +244,7 @@ void main(){ vec3 c; vec2 U=vUv; float ds=0.; if(tear>.004){ float L=floor(U.y*2
     const list = []; this.vm.traverseVisible(m => { if (m.isMesh && m.material.userData.depth) list.push(m) }); const q = this.quick, slow = []; r.setRenderTarget(this.vmRT); r.state.buffers.depth.setMask(true); r.clear(false, true, false); q.begin(o); for (const m of list) { const k = q.on && q.known(m, m.material.userData.depth, 1); k ? q.add(k) : slow.push(m) } q.draw(); this.slowly(slow, o, -1);
   }
   render(cam, vmCam, time) {
-    const { r, m, w, h } = this, nf = [cam.near, cam.far], tan = Math.tan(cam.fov * Math.PI / 360), pr = [tan * cam.aspect, tan, 0, 0], hw = this.half.width, hh = this.half.height; r.info.reset(); G.uRes.value.set(w, h); G.uCam.value.copy(cam.position); cam.updateMatrixWorld(); this.scene.updateMatrixWorld(); this.vm.updateMatrixWorld();
+    const { r, m, w, h } = this, nf = [cam.near, cam.far], tan = Math.tan(cam.fov * Math.PI / 360), pr = [tan * cam.aspect, tan, 0, 0], hw = this.half.width, hh = this.half.height; r.info.reset(); G.uRes.value.set(w, h); G.uCam.value.copy(cam.position); cam.updateMatrixWorld(); settle(this.scene); settle(this.vm);
     this.scene.matrixWorldAutoUpdate = this.vm.matrixWorldAutoUpdate = false; if (this.noShadow !== true) { this.shadows(cam); if (this.vm.visible && vmCam && this.vmRT) this.vmShadow(cam) }
     G.uPrevC.value = this.prevC.texture; G.uPrevD.value = this.prevD.texture; G.uPrevOn.value = this.have && Q.ssr ? 1 : 0;
     r.setRenderTarget(this.main); r.state.buffers.depth.setMask(true); r.setClearColor(0, 1); r.clear(true, true, false); this.quick.render(this.scene, cam);

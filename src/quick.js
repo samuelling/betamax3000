@@ -1,13 +1,19 @@
 // Drawing without the paperwork. three.js looks up and checks everything about a thing every time it draws it, about nine microseconds a time on a fast Mac, and there
 // are fifteen hundred draws in a frame. Nearly all of them are exactly as they were a frame ago. So three.js draws each thing once, and from then on its vertex array,
-// its program and its settings are known here and it goes straight to the driver. Whatever has changed shape goes back to three.js for a frame. Every value is still set
+// its program and its settings are known here and it goes straight to the driver. Numbers that have changed are sent straight to their buffers; whatever has changed shape goes back to three.js for a frame. Every value is still set
 // through three's own setters and state, so the two can take turns without confusing each other.
 import * as T from 'three';
 const SAMP = new Set([0x8b5e, 0x8b5f, 0x8b60, 0x8b62, 0x8dc1, 0x8dc4, 0x8dc5, 0x8dca, 0x8dcb, 0x8dcc, 0x8dcf, 0x8dd2, 0x8dd3, 0x8dd4, 0x8dd7]), P0 = new T.Vector3(), PV = new T.Matrix4(), NOP = T.Object3D.prototype.onBeforeRender;
-const vers = a => { let n = 0; for (let i = 0; i < a.length; i++) n += a[i].version; return n };
+/** three's updateMatrixWorld works out every matrix in the world again each frame. This one only does what has moved, and whatever hangs from it. */
+let stamp = 0; const UMW = T.Object3D.prototype.updateMatrixWorld, UM = T.Object3D.prototype.updateMatrix; T.Object3D.prototype.updateMatrix = function () { UM.call(this); this._s = true }; export function settle(o, pv = 0) {
+  if (o.updateMatrixWorld !== UMW) { o.updateMatrixWorld(true); o._wv = ++stamp } else {
+    let ch = o.matrixWorldNeedsUpdate || o._s === true; if (o.matrixAutoUpdate) { const p = o.position, q = o.quaternion, s = o.scale, k = o._k ||= new Float64Array(10).fill(NaN); if (k[0] !== p.x || k[1] !== p.y || k[2] !== p.z || k[3] !== q._x || k[4] !== q._y || k[5] !== q._z || k[6] !== q._w || k[7] !== s.x || k[8] !== s.y || k[9] !== s.z) { k[0] = p.x; k[1] = p.y; k[2] = p.z; k[3] = q._x; k[4] = q._y; k[5] = q._z; k[6] = q._w; k[7] = s.x; k[8] = s.y; k[9] = s.z; o.updateMatrix(); ch = true } }
+    if (ch || o._pv !== pv) { if (o.matrixWorldAutoUpdate) o.parent ? o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix) : o.matrixWorld.copy(o.matrix); o.matrixWorldNeedsUpdate = false; o._pv = pv; o._wv = ++stamp } if (ch) o._s = false;
+  } const C = o.children, v = o._wv; for (let i = 0; i < C.length; i++) settle(C[i], v);
+}
 export class Quick {
   constructor(r, G) {
-    Object.assign(this, { r, G, gl: r.getContext(), on: true, want: false, slot: 0, ep: 1, tex: null, act: [], hid: [], mats: new WeakMap(), seen: new WeakSet(), F: new T.Frustum(), cam: null, n: 0 }); const rb = r.renderBufferDirect;
+    Object.assign(this, { r, G, gl: r.getContext(), on: true, want: false, slot: 0, ep: 1, tex: null, act: [], hid: [], mats: new WeakMap(), bufs: new WeakMap(), seen: new WeakSet(), F: new T.Frustum(), cam: null, n: 0 }); const rb = r.renderBufferDirect;
     r.renderBufferDirect = (c, s, g, m, o, gr) => { rb.call(r, c, s, g, m, o, gr); if (this.want && gr === null) this.learn(o, g, m) };
   }
   /** three.js has just drawn this: remember how */
@@ -17,11 +23,13 @@ export class Quick {
     let k = this.mats.get(m); if (!k) this.mats.set(m, k = []); const v = (o.isInstancedMesh ? 1 : 0) + (o.matrixWorld.determinant() < 0 ? 2 : 0); let b = k[v];
     if (!b || b.p !== p || b.v !== m.version) { const G = this.G, u = m.uniforms, a = U.seq.filter(q => u[q.id]), ty = q => SAMP.has(q.type); b = k[v] = { m, p, v: m.version, cw: v > 1, sh: a.filter(q => !ty(q) && G[q.id] === u[q.id]), own: a.filter(q => ty(q) || G[q.id] !== u[q.id]), over: a.some(q => !ty(q) && G[q.id] && G[q.id] !== u[q.id]), smp: a.some(ty), M: M.modelMatrix, P: M.projectionMatrix, V: M.viewMatrix, C: M.cameraPosition, O: M.isOrthographic, it: [], n: 0, ep: 0 } }
     if (!this.seen.has(g)) { this.seen.add(g); g.addEventListener('dispose', () => { g.gone = (g.gone || 0) + 1 }) }
-    const at = Object.values(g.attributes).map(a => a.isInterleavedBufferAttribute ? a.data : a), im = o.isInstancedMesh ? o.instanceMatrix : null; if (g.index) at.push(g.index); if (im) at.push(im); if (o.instanceColor) at.push(o.instanceColor); const A = g.index?.array, gl = this.gl;
-    o[this.slot ? '_q1' : '_q0'] = { o, b, g, at, im, x: g.index, d: g.gone || 0, v: vers(at), vao: gl.getParameter(gl.VERTEX_ARRAY_BINDING), ty: A ? A.BYTES_PER_ELEMENT === 4 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT : 0, sz: A ? A.BYTES_PER_ELEMENT : 0, c: 0 };
+    const gl = this.gl, pa = p.getAttributes(), im = o.isInstancedMesh ? o.instanceMatrix : null, at = [], A = g.index?.array; for (const n in pa) { const l = pa[n].location; if (l < 0) continue; let a = g.attributes[n] || (n === 'instanceMatrix' ? im : n === 'instanceColor' ? o.instanceColor : null); if (!a) continue; if (a.isInterleavedBufferAttribute) a = a.data; let e = this.bufs.get(a); const b = gl.getVertexAttrib(l, gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING); if (!e || e.b !== b) this.bufs.set(a, e = { a, b, v: a.version, n: a.array.byteLength }); if (!at.includes(e)) at.push(e) }
+    o[this.slot ? '_q1' : '_q0'] = { o, b, g, at, im, x: g.index, xv: g.index ? g.index.version : 0, d: g.gone || 0, vao: gl.getParameter(gl.VERTEX_ARRAY_BINDING), ty: A ? A.BYTES_PER_ELEMENT === 4 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT : 0, sz: A ? A.BYTES_PER_ELEMENT : 0, c: 0 };
   }
   /** what is known about drawing this, if it is still true */
-  known(o, m, slot) { const q = slot ? o._q1 : o._q0; if (!q) return null; const b = q.b, g = q.g; return b.m === m && b.v === m.version && o.geometry === g && g.index === q.x && (g.gone || 0) === q.d && (!q.im || o.instanceMatrix === q.im) && vers(q.at) === q.v && (this.tex || !b.smp) ? q : null }
+known(o, m, slot) {
+    const q = slot ? o._q1 : o._q0; if (!q) return null; const b = q.b, g = q.g, A = q.at; if (b.m !== m || b.v !== m.version || o.geometry !== g || g.index !== q.x || (q.x && q.x.version !== q.xv) || (g.gone || 0) !== q.d || (q.im && o.instanceMatrix !== q.im) || (b.smp && !this.tex)) return null;
+    for (let i = 0; i < A.length; i++) { const e = A[i], a = e.a; if (a.version === e.v) continue; const r = a.array, gl = this.gl, R = a.updateRanges; if (r.byteLength !== e.n) return null; gl.bindBuffer(gl.ARRAY_BUFFER, e.b); if (R && R.length) { for (const u of R) gl.bufferSubData(gl.ARRAY_BUFFER, u.start * r.BYTES_PER_ELEMENT, r, u.start, u.count); a.clearUpdateRanges() } else gl.bufferSubData(gl.ARRAY_BUFFER, 0, r); e.v = a.version } return q }
   begin(cam) { this.cam = cam; this.ep++; this.act.length = 0; this.F.setFromProjectionMatrix(PV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)) }
   add(q, count = -1) { const o = q.o; if (o.frustumCulled && !this.F.intersectsObject(o)) return; const b = q.b; if (b.ep !== this.ep) { b.ep = this.ep; b.n = 0; this.act.push(b) } q.c = count; b.it[b.n++] = q }
   draw() {
