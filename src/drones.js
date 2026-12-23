@@ -6,7 +6,7 @@ class Drone {
   where(o) { const t = this.tgt; if (t && (t.alive || t.isPlayer)) return t.chest(o); return o.set(S.player.pos.x, S.player.pos.y + 1, S.player.pos.z) }
   tick(dt) {
     this.t += dt; const p = this.p; if (this.st === 'fall') { this.v.y -= 9.8 * dt; p.addScaledVector(this.v, dt); this.g.rotation.x += dt * 14; this.g.rotation.z += dt * 9; if (R() < dt * 30) FX.trail(p); const y = height(p.x, p.z); if (p.y < y + .1) { FX.explosion(V(p.x, y, p.z), .42); playD('explosion_small', p, 2, R.r(1.1, 1.3), 500, 34); this.gone() } this.g.position.copy(p); return }
-    if (!this.tgt?.alive) this.tgt = R() < .5 ? S.player : R.pick(M.teams[CAPE]) || S.player; this.where(a); const nb = V(Math.sin(this.t * 1.7 + this.ph) * 1.3, Math.sin(this.t * 2.3 + this.ph) * .8, Math.cos(this.t * 1.3 + this.ph) * 1.2);
+    if (!this.tgt?.alive) this.tgt = R() < .5 && S.player.alive ? S.player : R.pick(M.teams[CAPE]) || S.player; this.where(a); const nb = V(Math.sin(this.t * 1.7 + this.ph) * 1.3, Math.sin(this.t * 2.3 + this.ph) * .8, Math.cos(this.t * 1.3 + this.ph) * 1.2);
     if (this.st === 'in') { b.copy(a).add(this.off).add(nb).sub(p); const d = b.length(); this.v.lerp(b.multiplyScalar(Math.min(26, d * 1.4) / (d || 1)), clamp(dt * 1.8, 0, 1)); if (d < 7) { this.h -= dt; if (this.h <= 0) { this.st = 'dive'; this.dv.copy(a).sub(p).normalize(); this.sp = 7; play3('whine', p, 6, 1.35, 260, 14) } } }
     else { b.copy(a).sub(p); const d = b.length(); b.divideScalar(d || 1); this.sp = Math.min(30, this.sp + dt * 17); if (d > 5) this.dv.lerp(b, clamp(dt * 2.1, 0, 1)).normalize(); this.v.copy(this.dv).multiplyScalar(this.sp); if (d < 1.3) { this.boom(); return } }
     const l = this.v.length() * dt, vd = b.copy(this.v).normalize(); if (this.st === 'dive' && ray(p, vd, l + .2)) { p.addScaledVector(vd, hit.t); this.boom(); return } p.addScaledVector(this.v, dt); const fl = height(p.x, p.z) + 1.2; if (this.st === 'in' && p.y < fl) p.y = fl; this.loop.at(p, this.st === 'dive' ? 1.1 + this.sp / 45 : .92 + Math.sin(this.t * 5) * .03, dt);
@@ -15,13 +15,13 @@ class Drone {
   }
   damage(n, by, how) { if (this.st === 'fall') return; this.hp -= n; if (this.hp <= 0) { if (by === S.player) { SCO.add(75, 'Drone down'); SCO.earn(.5); S.hud.marker(true) } this.down() } else if (by === S.player) S.hud.marker(false) }
   down() { this.st = 'fall'; this.loop.stop(); play3('drone_break', this.p, 4, R.r(.95, 1.1), 300, 22); FX.puff('spark', this.p.x, this.p.y, this.p.z, { life: .08, size: [1, 1.4], col: [0, 0, 0], heat: 2, f0: 17, f1: null }); for (let i = 0; i < 9; i++) FX.beam(this.p.x, this.p.y, this.p.z, 0, 0, 0, .008, [9, 5, 1.6], 1, R.r(.2, .5), { sk: 1, x: this.p.x, y: this.p.y, z: this.p.z, vx: R.r(-6, 6), vy: R.r(-2, 7), vz: R.r(-6, 6) }) }
-  boom() { const p = this.p.clone(); FX.explosion(p, .72, p.y > height(p.x, p.z) + .8 ? { nodig: true } : {}); playD('explosion_small', p, 6, R.r(1, 1.15), 700, 40); M.blast(p, 4.6, 88, null); this.gone() }
+  boom() { const p = this.p.clone(); FX.explosion(p, .72, p.y > height(p.x, p.z) + .8 ? { nodig: true } : {}); playD('explosion_small', p, 6, R.r(1, 1.15), 700, 40); M.blast(p, 4.6, 88, BY); this.gone() }
   gone() { this.dead = true; this.loop.stop(); this.sc.remove(this.g); this.g.traverse(o => { if (o.isMesh) uncast(o) }) }
 }
-let DISC = null, DM = null;
+let DISC = null, DM = null; const BY = { how: 'drone' };
 export class Flock {
   constructor(scene) { this.sc = scene; this.l = [] }
-  send(n, x = S.player.pos.x) { S.battle.after(5.5, () => { const m = M.nearest(CAPE, S.player.pos); if (m && this.l.length) shout(CAPE, 'drones_overhead', m.pos, 1, 40, true) }); for (let i = 0; i < n; i++) { const z = Math.min(S.player.pos.z - 160, -170); this.l.push(new Drone(this.sc, V(x + R.r(-70, 70), R.r(26, 40), z + R.r(-30, 20)), i % 2 && M.teams[CAPE].length ? R.pick(M.teams[CAPE]) : S.player, i * 1.1)) } }
+  send(n, x = S.player.pos.x) { S.battle.after(5.5, () => { const m = M.nearest(CAPE, S.player.pos); if (m && this.l.length) shout(CAPE, 'drones_overhead', m.pos, 1, 40, true) }); for (let i = 0; i < n; i++) { const z = Math.min(S.player.pos.z - 160, -170); this.l.push(new Drone(this.sc, V(x + R.r(-70, 70), R.r(26, 40), z + R.r(-30, 20)), (i % 2 || !S.player.alive) && M.teams[CAPE].length ? R.pick(M.teams[CAPE]) : S.player, i * 1.1)) } }
   tick(dt) { for (let i = this.l.length - 1; i >= 0; i--) { const d = this.l[i]; d.tick(dt); if (d.dead) this.l.splice(i, 1) } }
   test(o, d, max) { let r = null, m = max; for (const q of this.l) { if (q.st === 'fall') continue; const x = q.p.x - o.x, y = q.p.y - o.y, z = q.p.z - o.z, t = x * d.x + y * d.y + z * d.z; if (t < 0 || t > m) continue; const e = Math.hypot(o.x + d.x * t - q.p.x, o.y + d.y * t - q.p.y, o.z + d.z * t - q.p.z); if (e < .34 + t * .0045) { m = t; r = { o: q, t } } } return r }
 }

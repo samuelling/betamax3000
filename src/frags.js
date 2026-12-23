@@ -1,6 +1,6 @@
 // Hand grenades, theirs and yours. They bounce and roll, your picture shows where one has come to rest, and there is usually time to send it back.
 import * as T from 'three'; import { S, CAPE, TEXAS } from './state.js'; import { prims } from './assets.js'; import * as FX from './fx.js'; import * as M from './men.js'; import { height } from './terrain.js'; import { W, floorAt, pushOut, ray, hit } from './world.js'; import { OPEN, FL } from './inside.js'; import { play3, playD } from './audio.js'; import { shout } from './talk.js'; import { R, clamp } from './util.js';
-const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z); export const list = []; let wait = 16, tries = 0;
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z); export const list = []; let wait = 16, tries = 0; const FRG = { how: 'frag' };
 /** p, q: as it leaves the hand. v: how fast. t: what is left of the fuse. by: whose, when it is yours */
 export function add(p, q, v, t, by = null) { const m = new T.Group(); for (const k of prims('frag', 1)) if (k.part === 'main') m.add(new T.Mesh(k.geo, k.mat)); m.position.copy(p); if (q) m.quaternion.copy(q); S.scene.add(m); const g = { m, p: m.position, v, t, by, w: V(R.r(8, 13), R.r(-3, 3), R.r(-3, 3)), n: 0 }; list.push(g); return g }
 export function take(g) { S.scene.remove(g.m); const i = list.indexOf(g); if (i >= 0) list.splice(i, 1) }
@@ -14,7 +14,7 @@ export function tick(dt) {
     const l = Math.min(1, g.v.length() / 9); g.m.rotateX(g.w.x * l * dt); g.m.rotateZ(g.w.z * l * dt); if (g.t <= 0) { const q = p.clone(); take(g); burst(q, g.by) } }
   theirs(dt)
 }
-export function burst(q, by) { FX.explosion(q, .85); playD('explosion_small', q, 6, R.r(.95, 1.1), 700, 40); M.blast(q, by ? 7.5 : 6.4, by ? 150 : 105, by); for (const v of W.dyn.slice()) if (v.alive && v.pos.distanceTo(q) < 5) v.damage(40, q, by); W.jolt?.(q, 5, 60, by) }
+export function burst(q, by) { FX.explosion(q, .85); playD('explosion_small', q, 6, R.r(.95, 1.1), 700, 40); M.blast(q, by ? 7.5 : 6.4, by ? 150 : 105, by || FRG); for (const v of W.dyn.slice()) if (v.alive && v.pos.distanceTo(q) < 5) v.damage(40, q, by); W.jolt?.(q, 5, 60, by) }
 /** it lands among ours: somebody sees it, and they get small */
 function land(g) { if (g.by) return; let n = null, m = 14; for (const s of M.teams[CAPE]) { const d = s.pos.distanceTo(g.p); if (d < 5) { s.crouch = true; s.duck = S.clock + 2.4 } if (d < m) { m = d; n = s } } const pd = S.player.pos.distanceTo(g.p); if (n && pd < 16) shout(CAPE, 'grenade_get_down', n.pos, 1, 40, true) }
 /** a throw from a to b that clears what stands between, or null */

@@ -1,8 +1,10 @@
 export const clamp = (x, a, b) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t, sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) };
 export const move = (a, b, d) => a < b ? Math.min(b, a + d) : Math.max(b, a - d), TAU = Math.PI * 2, rad = d => d * Math.PI / 180;
 export const angd = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d }, lerpA = (a, b, t) => a + angd(a, b) * t;
-export function rng(seed) { let s = seed >>> 0; const f = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }; f.r = (a, b) => a + (b - a) * f(); f.i = (a, b) => a + Math.floor(f() * (b - a + 1)); f.pick = a => a[Math.floor(f() * a.length)]; return f }
+export function rng(seed) { let s = seed >>> 0; const f = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }; f.seed = v => { const o = s; s = v >>> 0; return o }; f.r = (a, b) => a + (b - a) * f(); f.i = (a, b) => a + Math.floor(f() * (b - a + 1)); f.pick = a => a[Math.floor(f() * a.length)]; return f }
 export const R = rng((typeof location !== 'undefined' && /seed=(\d+)/.exec(location.search)?.[1]) || Date.now());
+/** a number from two whole numbers, always the same one */
+export const hash = (a, b = 0) => { let h = Math.imul(a ^ 0x9E3779B9, 0x85EBCA6B) ^ Math.imul(b + 0x7F4A7C15 | 0, 0xC2B2AE35); h ^= h >>> 15; h = Math.imul(h, 0x2545F491); return (h ^ h >>> 13) >>> 0 };
 export const gauss = () => Math.sqrt(-2 * Math.log(R() + 1e-9)) * Math.cos(TAU * R());
 export function noise2(seed) {                                          // smooth gradient noise, about -1..1
   const r = rng(seed), P = new Uint8Array(512), gx = new Float32Array(256), gy = new Float32Array(256); for (let i = 0; i < 256; i++) { P[i] = i; const a = r() * TAU; gx[i] = Math.cos(a); gy[i] = Math.sin(a) } for (let i = 255; i > 0; i--) { const j = r.i(0, i), t = P[i]; P[i] = P[j]; P[j] = t } for (let i = 0; i < 256; i++) P[i + 256] = P[i];
