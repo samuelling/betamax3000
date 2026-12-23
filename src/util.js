@@ -10,3 +10,5 @@ export function noise2(seed) {                                          // smoot
   return (x, y, o = 1) => { let s = 0, a = 1, w = 0; for (let i = 0; i < o; i++) { s += one(x, y) * a; w += a; a *= .5; x = x * 2 + 17.3; y = y * 2 - 9.1 } return s / w };
 }
 export function cell2(seed) { return (x, y) => { const X = Math.floor(x), Y = Math.floor(y); let m = 9; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const h = Math.imul((X + i) * 374761393 + (Y + j) * 668265263 + seed * 97 | 0, 1274126177), h2 = Math.imul(h ^ h >>> 13, 1103515245), a = ((h ^ h >>> 16) >>> 0) / 4294967296, b = ((h2 ^ h2 >>> 16) >>> 0) / 4294967296, dx = X + i + a - x, dy = Y + j + b - y; m = Math.min(m, dx * dx + dy * dy) } return Math.sqrt(m) } }
+// a tag on every file's address, so a page that has just been updated never mixes old files with new (set by build.mjs --site)
+export const V = typeof __V__ === 'string' ? __V__ : '';

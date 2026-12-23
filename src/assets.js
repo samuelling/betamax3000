@@ -1,8 +1,8 @@
 // Loads the packed models, textures and sky, and turns material definitions into materials.
-import * as T from 'three'; import { MeshoptDecoder } from 'meshoptimizer'; import { G, mk } from './gl.js';
+import * as T from 'three'; import { MeshoptDecoder } from 'meshoptimizer'; import { G, mk } from './gl.js'; import { V } from './util.js';
 export const A = { tex: {}, models: {}, mats: {}, rig: null, sky: null, small: false }; let onP = () => { };
 const BASE = 'a/'; let done = 0, total = 0;
-async function get(url, kind) { const r = await fetch(BASE + url); if (!r.ok) throw new Error(url + ' ' + r.status); return kind === 'json' ? r.json() : r.blob() }
+async function get(url, kind) { const r = await fetch(BASE + url + V); if (!r.ok) throw new Error(url + ' ' + r.status); return kind === 'json' ? r.json() : r.blob() }
 let small_ = null; const MIME = { jpg: 'image/jpeg', webp: 'image/webp', png: 'image/png' };
 export async function bitmap(url, max) { const s = (await small_)[url], b = s ? new Blob([Uint8Array.from(atob(s), c => c.charCodeAt(0))], { type: MIME[url.split('.').pop()] }) : await get('t/' + url), o = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }; let im = await createImageBitmap(b, o); if (max && Math.max(im.width, im.height) > max) { const k = max / Math.max(im.width, im.height), q = await createImageBitmap(im, { ...o, resizeWidth: Math.round(im.width * k), resizeHeight: Math.round(im.height * k), resizeQuality: 'medium' }); im.close(); im = q } done++; onP(done / total); return im }
 export function texOf(im, srgb, o = {}) { const t = new T.Texture(im); t.flipY = false; t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.anisotropy = 8; t.generateMipmaps = true; t.premultiplyAlpha = false; Object.assign(t, o); t.needsUpdate = true; return t }

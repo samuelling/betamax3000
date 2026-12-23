@@ -2,15 +2,17 @@
 
 A first-person battle on Mayflower Beach, Dennis, Cape Cod, at low tide and first light. It runs in the browser (three.js, WebGL 2) with its own renderer. Hold the dune crest, then the parking lot, then the white house, until the helicopters come.
 
-This is the forward-play game that grew out of `samuelling/betamax` (branch `web-beach`), with its history. The rewind from the original is not in it yet.
+**Play it: https://linglab.org/betamax3000/** (a computer with a proper graphics chip is best; the first load is about 70 MB)
 
-## Play it
+It grew out of an earlier game, Betamax, whose battle ran in rewind. That part is not in this one yet.
+
+## Run it yourself
 
     npm install
     npm run build
     npm start          # then open http://localhost:8080
 
-Needs Node 20 or newer. `dist/` is the whole game and can be put on any static web server.
+Needs Node 20 or newer. `dist/` is the whole game and can be put on any static web server. Every push to `main` builds it and puts it on linglab.org (`.github/workflows/site.yml`).
 
 | | |
 |---|---|
