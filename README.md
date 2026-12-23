@@ -1,10 +1,25 @@
 # BetaMax3000
 
-A first-person battle on Mayflower Beach, Dennis, Cape Cod, at low tide and first light. It runs in the browser (three.js, WebGL 2) with its own renderer. Hold the dune crest, then the parking lot, then the white house, until the helicopters come.
+A first-person shooter that runs backwards. Seven tapes, one war between Cape Cod and Texas, in the browser (three.js, WebGL 2, its own renderer).
 
 **Play it: https://linglab.org/betamax3000/** (a computer with a proper graphics chip is best; the first load is about 70 MB)
 
-It grew out of an earlier game, Betamax, whose battle ran in rewind. That part is not in this one yet.
+It is on tape, and the tape runs backwards. The fallen get up, the rounds go home, the craters close. You do not: you move forward while everything else rewinds. Kill anyone and you become them. When the body you are in gets back to where it came from, that is a life seen home.
+
+## The tapes
+Each battle was fought once by soldiers with nobody at the controls, and recorded. What you play is the recording, run in reverse, and each tape does something that only works that way round.
+
+1. **Mayflower Beach.** Stay near the ghost of where you were, look where your rounds landed to catch them back into the magazine, and change sides by killing.
+2. **East Sandwich.** Breaches in the old houses heal as the tape passes the blast that made them: go through before they close. The steeple goes back up. You leave in a helicopter that is un-crashing.
+3. **The Night Before.** An assault ship that has gone down by the stern comes level again while you fight up and down inside her. The sea runs back out through the hole.
+4. **The Bomb.** Ashland, after. The wave comes back through town putting the houses together as it goes, the cloud folds up, there is a flash, and it is an ordinary afternoon.
+5. **The Port.** Galveston, at night. Fallen towers stand up with you on the rubble. Then you go home as a paratrooper does: up, through the flak, to the door of the plane.
+6. **Ashland State Park.** Every mine that has gone off arms itself again, so the only safe ground is where somebody already walked. The sun goes down in the east, it gets quieter and quieter, and everybody you were fighting goes back to bed.
+7. **Home.** The only one that runs forwards. No gun. The photographs in the house remember what is coming. The phone rings, and you do not have to answer it.
+
+The first tape can also be **played forward**, as the original battle: hold the crest, then the lot, then the house, until the helicopters come.
+
+It grew out of an earlier game, Betamax.
 
 ## Run it yourself
 
@@ -24,11 +39,12 @@ Needs Node 20 or newer. `dist/` is the whole game and can be put on any static w
 | Man a gun, take, restock, throw a grenade back | E |
 | Beach charge you are looking at | X |
 | Call-ins you have earned: mortars, drone, gunship | 4, 5, 6 |
+| On a tape: slow it down, run it at double speed | X, T |
 | Pause, settings | Esc or P |
 
 Gamepads work, and phones get touch controls.
 
-## The battle
+## The forward battle
 1. **The crest.** Man the fifty, blow the beach charges, hold the line.
 2. **The west cut.** Smoke, attack drones, a gunship.
 3. **Armor on the boardwalk.** Take an AT4.
@@ -43,6 +59,8 @@ If you fall you carry on as the nearest of your side. The menu can start at any 
 - `terrain.js` ground that tessellates around the camera and is dug by craters; sea; sky. `world.js` props, collisions, dune grass, yards. `lot.js` the parking lot: cars that take damage, burn and set each other off
 - `plants.js` shrubs, cedars and pines grown from modelled sprays, with light passing through the leaves; `impostor.js` turns far trees into pictures of themselves. `houses.js` the Cape Cod houses, built board by board; `inside.js` the rooms of the one you can enter
 - `crowd.js` soldiers: motion-capture blending, ragdolls, one draw per detail level. `men.js` soldier AI, indoors and out. `battle.js` the nine phases. `vehicles.js`, `ride.js` the helicopter, `drones.js` theirs
+- `rec.js` records a battle; `tape.js` packs and reads it; `rewind.js` plays it backwards round a player who goes forwards: bodies, ghosts, rounds to catch, tracking, homecomings. `fxtape.js` smoke and fire as a function of tape time, `shatter.js` buildings that fall down and so can stand up again, `osd.js` the tape display, `lives.js` who everybody was
+- `levels.js` the list of tapes. `lv/` one file a place (ground, light, buildings, what moves by itself), with `kit.js` and `portkit.js` for building; `tapes/` one file a battle (who comes from where, when), with `stage.js` for directing. `nav.js` finds the soldiers a way round walls and up stairs, `lamps.js` many small lights, `weather.js` rain and leaves
 - `mount.js` the mounted fifties, `charges.js`, `frags.js` grenades, `callins.js`, `score.js`
 - `fx.js` baked fluid effects, tracers, debris. `player.js` movement and shooting. `hands.js` the arm rig (solved grips, elbows, finger motion). `view.js` weapon parts, reloads, throws, swaps. `input.js` mouse, keyboard, gamepad, touch. `hud.js`, `audio.js`, `talk.js` what the soldiers shout
 
@@ -52,7 +70,9 @@ Run them from the top folder. Everything the game loads is already in `public/`.
 - `pack.mjs` packs the models in `assets/`, `forge/` and Poly Haven (fetched on demand) into `public/a/models.json`; `textures.py` does the textures after it
 - `envbake.c` sky reflections; `fx/sim.c` and `fx/pack.py` the smoke, fire and dirt simulations; `gi.mjs` and `gi.c` trace how light gets into the house and bounces round it
 - `forge/` things made from scratch in code (Blender as a Python module, `pip install bpy`): `at4.py`, `pistol.py` (sidearm and grenade), `fifty.py` (mounted gun, attack drone, detonator), `hands.py` (glove; sleeve by cloth simulation), `grip.py` (bends the hand round the real weapon surface; `gripview.py` to look), `plants.py`, `siding.py`. Their models are in `forge/`, their textures go to `public/a/t/`
-- `voices.py` speaks the newer lines, `foley.py` makes the newer effects, `score.py` writes and plays the two music cues, `sounds.mjs` bundles `sounds/`
+- `tape.mjs` fights a battle a few times over with nobody watching and keeps the best recording: `node build.mjs --dev && node tools/tape.mjs ash 1 2 3 4`
+- `sky.py` turns a sky photograph into what the game reads, `tex.py` the same for ground and walls
+- `voices.py` and `voices2.py` speak the newer lines, `foley.py` and `synth2.py` make the newer effects, `score.py` writes and plays the two music cues, `sounds.mjs` bundles `sounds/`
 
 Checks, after `npm i --no-save playwright` and `node build.mjs --dev`: `flow.mjs` clicks through menu, play and pause (`touch` for a phone); `shot.mjs` takes stills or runs a script in the page; `war.js` is a whole battle hands-off; `play.js` is a stand-in player of middling skill, for balance:
 
@@ -60,7 +80,7 @@ Checks, after `npm i --no-save playwright` and `node build.mjs --dev`: `flow.mjs
 
 ## Credits
 
-**Public domain (CC0), [Poly Haven](https://polyhaven.com):** sky "Kloppenheim 06"; the ground and material scans in `assets/tex`; the scanned models in `assets/ph` (listed in `assets/polyhaven_credits.json`) and those `tools/pack.mjs` fetches: furniture, clocks, lamps, pictures, the covered car, propane tank, trash can and others.
+**Public domain (CC0), [Poly Haven](https://polyhaven.com):** skies "Kloppenheim 06", "Kloppenheim 02", "Kloofendal 28d Misty", "Overcast Soil", "Qwantani Moonrise", "Qwantani Sunset", "Table Mountain 2" and "Wasteland Clouds"; the ground and material scans in `assets/tex` and `public/a/x`; the scanned models in `assets/ph` (listed in `assets/polyhaven_credits.json`) and those `tools/pack.mjs` fetches: furniture, clocks, lamps, pictures, the covered car, propane tank, trash can and others.
 
 **Creative Commons Attribution (CC BY 4.0), from Sketchfab.** Resized and recompressed; the two rifles are repainted per side:
 - "low-poly SIG MCX Spear" by D_U: https://sketchfab.com/3d-models/low-poly-sig-mcx-spear-36ac159795ae465e8a4d44068bbaf434
@@ -78,6 +98,6 @@ Checks, after `npm i --no-save playwright` and `node build.mjs --dev`: `flow.mjs
 
 **Soldiers and hands:** MakeHuman base mesh, body shapes and joint weights (CC0, makehumancommunity.org). The uniform, equipment, textures and rig were made for this game.
 
-**Voices:** ElevenLabs for the first lines, Kokoro (Apache-2.0, run offline) for the later ones. **Sound effects:** ElevenLabs for the first set; the later ones are those recordings cut and layered, plus synthesis. **Music:** written and synthesized in `tools/score.py`.
+**Voices:** ElevenLabs for the first lines, Kokoro (Apache-2.0, run offline) for the later ones. **Sound effects:** ElevenLabs for the first set; the later ones are those recordings cut and layered, plus synthesis (`tools/synth2.py`). **Music:** written and synthesized in `tools/score.py`.
 
 Everything else (launcher, sidearm, grenade, mounted gun, drones, landing craft, plants, houses and rooms, effects, code) was made for this game.
