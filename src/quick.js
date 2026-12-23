@@ -9,7 +9,8 @@ let stamp = 0; const UMW = T.Object3D.prototype.updateMatrixWorld, UM = T.Object
   if (o.updateMatrixWorld !== UMW) { o.updateMatrixWorld(true); o._wv = ++stamp } else {
     let ch = o.matrixWorldNeedsUpdate || o._s === true; if (o.matrixAutoUpdate) { const p = o.position, q = o.quaternion, s = o.scale, k = o._k ||= new Float64Array(10).fill(NaN); if (k[0] !== p.x || k[1] !== p.y || k[2] !== p.z || k[3] !== q._x || k[4] !== q._y || k[5] !== q._z || k[6] !== q._w || k[7] !== s.x || k[8] !== s.y || k[9] !== s.z) { k[0] = p.x; k[1] = p.y; k[2] = p.z; k[3] = q._x; k[4] = q._y; k[5] = q._z; k[6] = q._w; k[7] = s.x; k[8] = s.y; k[9] = s.z; o.updateMatrix(); ch = true } }
     if (ch || o._pv !== pv) { if (o.matrixWorldAutoUpdate) o.parent ? o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix) : o.matrixWorld.copy(o.matrix); o.matrixWorldNeedsUpdate = false; o._pv = pv; o._wv = ++stamp } if (ch) o._s = false;
-  } const C = o.children, v = o._wv; for (let i = 0; i < C.length; i++) settle(C[i], v);
+  } const C = o.children, v = o._wv, n = C.length; if (!n) return;
+  if (n < 24) { for (let i = 0; i < n; i++) settle(C[i], v); return } if (o._mn !== n || o._mt < stamp - 4e4 || o._mv !== v) { o._mn = n; o._mt = stamp; if (o._mv !== v) { o._mv = v; for (let i = 0; i < n; i++) settle(C[i], v) } o._ml = C.filter(c => c.matrixAutoUpdate || c.userData.moves || c.children.length || c.updateMatrixWorld !== UMW) } const L = o._ml; for (let i = 0; i < L.length; i++) settle(L[i], v);   // of a big family, only those who can move
 }
 export class Quick {
   constructor(r, G) {
