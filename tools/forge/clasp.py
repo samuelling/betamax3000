@@ -3,7 +3,7 @@ in the shoulder (the M7's bare handguard clamped, thumb over the top; the bullpu
 across). The finger bends and the four places are solved together: skin on the metal, not in it, fingertips up the far side, as photographed.
 usage: clasp.py <work dir with rig.json, glove.npz> <geometry dir from dump.mjs> tools/forge/fist.json [tries]        then fist.py, then pack.mjs"""
 import sys, os, json
-DIR, GEO, OUT = sys.argv[1:4]; TRIES = int(sys.argv[4]) if len(sys.argv) > 4 else 8; sys.argv = ['hold', DIR, GEO, os.devnull, 'none']; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+DIR, GEO, OUT = sys.argv[1:4]; TRIES = int(sys.argv[4]) if len(sys.argv) > 4 else 16; sys.argv = ['hold', DIR, GEO, OUT+'.none', 'none']; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hold import *
 rg = np.random.default_rng(12); sub = np.sort(rg.choice(len(HP), 2600, replace=False)); SK, SKW = HP[sub], HW[sub]
 M7, VHS = distance(['men_spear'], (-.14, -.16, -.42), (.17, .17, -.02), mirror=True), distance(['men_bull'], (-.14, -.16, -.36), (.17, .17, .02), mirror=True)
