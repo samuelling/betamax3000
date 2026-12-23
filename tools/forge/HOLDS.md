@@ -2,22 +2,26 @@
 
 What every hold in the game is modelled on. The photographs were looked at, not copied: none of them is in the game.
 
+**A hold is judged from the player's eye.** The clamp looked right from the side and wrong in the game: from behind the rifle the hand pointed straight away from the eye (17 degrees off the line of sight), so the forearm hid it, the forearm was twisted by 91 degrees, and what showed was a palm and a thumb in the air. What to look for: fingers well off the line of sight, forearm, wrist and hand in one line with little twist, and the back of the hand in view.
+
 | Weapon | What the photographs and manuals show | In the game |
 |---|---|---|
-| **M7 rifle** (yours; the Cape Cod side's) | The support hand clamps the *bare* handguard near its front end: palm on the near lower side, thumb over the top rail, three fingertips up the far lower edge, forefinger pointing forward along it. The firing hand is high, palm behind the grip, wrist low; the trigger finger lies straight along the receiver until it is time to shoot. [1] [2] | `m7_fore`, `m7_safe`, `m7_trig`, `m7_pull`. No front grip. |
-| **VHS-2 bullpup** (the Texans') | The support hand lies under the front of the bare handguard, fingers up the far side, thumb on the near side, elbow down. [3] | `bull_aim`, `bull_car` in `fist.json` |
+| **M7 rifle, in your hands** | Many shooters hang a short vertical grip under the handguard. Seen from the shooter's own eyes, forearm, wrist and hand make one line from the lower left; the back of the hand shows, never the palm; the thumb lies forward along the near side and the fingertips come round the far side. [1] The firing hand is high, palm behind the grip, wrist low; the trigger finger lies straight along the receiver until it is time to shoot. [2] | `m7_fore` on the front grip of `src/foregrip.js`; `m7_safe`, `m7_trig`, `m7_pull` |
+| **M7 rifle, the Cape Cod soldiers'** | The support hand clamps the *bare* handguard near its front end: palm on the near lower side, thumb over the top rail, fingertips up the far lower edge. [2] [3] | `spear_aim` in `fist.json` |
+| **VHS-2 bullpup** (the Texans') | The support hand lies under the front of the bare handguard, fingers up the far side, thumb on the near side, elbow down. [4] | `bull_aim`, `bull_car` in `fist.json` |
 | **Carrying a rifle** across the chest or at a run | From below, square across the handguard, wrist straight. | `*_car` in `fist.json`; `src/grasp.js` goes from one to the other by where the rifle is against his shoulder |
-| **Pistol** | The backstrap is covered by the hand, web as high as it goes. The support hand's fingers close over the firing hand's; both thumbs point forward, the firing hand's resting on the other. [4] | `p_*`, `p_sup` |
-| **M136E1 / AT4** | The current model has a folding grip near the muzzle: the left fist is on it. The right hand lies flat on the side of the tube, fingers over the top in front of the firing mechanism, thumb behind them on the red button, forearm coming up from below. (The older M136 had no front grip; the left hand held the sling at the muzzle.) [5] | `a_fore`, `a_hold`, `a_press` |
-| **Hand grenade** | Thrown left-handed here, so: grenade *upside down*, safety lever under the thumb between its first and second joints, fingers round behind, ring away from the palm. [6] | `f_hold` |
+| **Pistol** | The backstrap is covered by the hand, web as high as it goes. The support hand's fingers close over the firing hand's; both thumbs point forward, the firing hand's resting on the other. [5] | `p_*`, `p_sup` |
+| **M136E1 / AT4** | The current model has a folding grip near the muzzle: the left fist is on it. The right hand lies flat on the side of the tube, fingers over the top in front of the firing mechanism, thumb behind them on the red button, forearm coming up from below. (The older M136 had no front grip; the left hand held the sling at the muzzle.) [6] | `a_fore`, `a_hold`, `a_press` |
+| **Hand grenade** | Thrown left-handed here, so: grenade *upside down*, safety lever under the thumb between its first and second joints, fingers round behind, ring away from the palm. [7] | `f_hold` |
 | **M2 .50** | A hand on each spade grip, fingers round the outside, both thumbs on the butterfly trigger. | `m_hold`, `m_press`, `clasp()` in `src/grasp.js` |
 
-1. U.S. Army photo by Capt. Andrew Lightsey IV, 101st Airborne Division, October 2024 (public domain): <https://commons.wikimedia.org/wiki/File:XM7_rifle.jpg>
-2. The same grip from the shooter's side: <https://www.luckygunner.com/lounge/how-to-hold-an-ar15-foregrip/>, <https://blog.primaryarms.com/guide/what-is-the-c-clamp-grip-on-an-ar15/>
-3. Photographs of soldiers firing the VHS-2, in magazine reviews of the rifle.
-4. The two-handed grip as shooting schools and holster makers photograph it, from the side and from behind the sights.
-5. U.S. Army photo by Paolo Bovo, 173rd Airborne Brigade, December 2022 (public domain): <https://www.dvidshub.net/image/7544053/m136e1-at4-cs-confined-space-light-anti-armor-weapon-training>
-6. FM 3-23.30, *Grenades and Pyrotechnic Signals*, chapter 3: <https://www.globalsecurity.org/military/library/policy/army/fm/3-23-30/ch3.htm>
+1. Photographs taken by shooters over their own rifles, holographic sight and left hand in view.
+2. U.S. Army photo by Capt. Andrew Lightsey IV, 101st Airborne Division, October 2024 (public domain): <https://commons.wikimedia.org/wiki/File:XM7_rifle.jpg>
+3. The same grip from the shooter's side: <https://www.luckygunner.com/lounge/how-to-hold-an-ar15-foregrip/>, <https://blog.primaryarms.com/guide/what-is-the-c-clamp-grip-on-an-ar15/>
+4. Photographs of soldiers firing the VHS-2, in magazine reviews of the rifle.
+5. The two-handed grip as shooting schools and holster makers photograph it, from the side and from behind the sights.
+6. U.S. Army photo by Paolo Bovo, 173rd Airborne Brigade, December 2022 (public domain): <https://www.dvidshub.net/image/7544053/m136e1-at4-cs-confined-space-light-anti-armor-weapon-training>
+7. FM 3-23.30, *Grenades and Pyrotechnic Signals*, chapter 3: <https://www.globalsecurity.org/military/library/policy/army/fm/3-23-30/ch3.htm>
 
 ## Making them again
 
