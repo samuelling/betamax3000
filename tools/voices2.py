@@ -6,6 +6,9 @@ LINES = {
  'sandwich': [(R, 'Sandwich, this is Osprey Six, two minutes out.'), (R, "Six is hit. We're going in. We're going in."), (R, 'Two more birds inbound to the meadow. Hold on, Sandwich.'), (R, 'Osprey Two and Three, one minute. Pop smoke.'), (R, 'Three is up. Two is up. God help the rest.'),
   (B, 'Bird down in the pines! Everybody south of the road, now!'), (B, 'Back over the road! Get behind the north wall!'), (B, "They're shooting at the steeple. There's nobody up there!"), (B, 'Off the porch! Get off the porch!'), (B, 'Fall back! Church yard and the green! Move, move!'), (B, 'To the meadow! Birds are coming back for us!'),
   (A, 'Wall is blown! Go through the gap, go!'), (A, 'There goes the barn. Keep moving!'), (A, 'Armor on 6A, coming from the east!', 'Armor on six A, coming from the east!'), (A, 'Making a hole in the churchyard wall! Fire in the hole!'), (A, 'Go, go! Get on! Do not stop shooting!')],
+ 'ship': [(R, 'Deck watch, bridge. Anything out there?'), (R, 'Rain, sir. And more rain.'), (R, 'Two is hit! Two is going in!'), (R, 'The Bowie is hit! She is burning end to end!'), (R, 'Raider, this is Osprey. One minute. Put a light on the bow.'),
+  (A, 'Ropes! Ropes on the fantail! Sound the alarm!'), (A, 'Up, up! Off the boat! This is not a drill!'), (A, 'Fuel on the deck! Stay off the port side!'), (A, 'The gate is gone! She is flooding! Get up top!'), (D, 'She will not come back up. Push them off my bow.'), (D, 'Anybody who can hear me. Forward. Come forward.'),
+  (B, 'On the deck! Move off the ropes!'), (B, 'Take yours below. The gate is all the way aft.'), (B, 'Island door! Inside, go!'), (B, 'Down the ladder. Hangar deck.'), (B, 'Charges on the gate. Cover them.'), (B, 'Lit! Get off this deck, get forward!'), (B, 'Up the ramp! Flight deck, forward end!'), (B, 'Everybody back to the bow. Hang on to something.'), (B, 'First seven, go! The rest of you, keep shooting!')],
 }
 want = sys.argv[2:] or list(LINES)
 for k in want:

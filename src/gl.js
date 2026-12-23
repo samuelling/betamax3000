@@ -10,7 +10,7 @@ export const G = {                                                   // uniforms
   uHgt: { value: null }, uGrd: { value: null }, uPat: { value: null }, uWind: { value: new T.Vector2(0.9, 0.42) }, uCam: { value: new T.Vector3() }, uShOn: { value: 1 }, uVm: { value: 0 }, uVmM: { value: new T.Matrix4() }, uVmT: { value: null }, uYd: { value: Array.from({ length: 7 }, () => new T.Vector4(0, 0, 1, 1)) },
   uGI: { value: null }, uGIo: { value: new T.Vector4(0, 0, 0, 0) }, uGIl: { value: new T.Vector3() }, uGIs: { value: new T.Vector3(1, 1, 1) }, uGIn: { value: new T.Vector3(1, 1, 1) }, uGIr: { value: 1 },
   uFogP: { value: new T.Vector4(.0008, .018, .0008, 260) }, uFogC: { value: new T.Vector4(0, 0, 0, 0) }, uFogB: { value: 0 }, uVolP: { value: new T.Vector4(.0029, .10, 2.2, 0) },   // haze: density, how fast it thins with height, extra far away, from where; a colour of its own; its floor; shafts of light
-  uWet: { value: 0 }, uRoof: { value: null }, uRoofP: { value: new T.Vector4(0, 0, 1, 0) }, uLampD: { value: null }, uLampG: { value: null }, uLampP: { value: new T.Vector4(0, 0, 0, 0) }, uGlow: { value: Array.from({ length: 24 }, () => new T.Vector4()) },
+  uTilt: { value: new T.Vector4(0, 0, 0, 0) }, uHull: { value: new T.Vector4(0, 0, 0, 0) }, uWet: { value: 0 }, uRoof: { value: null }, uRoofP: { value: new T.Vector4(0, 0, 1, 0) }, uFootY: { value: new T.Vector2(-1e4, -1e4) }, uLampD: { value: null }, uLampG: { value: null }, uLampP: { value: new T.Vector4(0, 0, 0, 0) }, uGlow: { value: Array.from({ length: 24 }, () => new T.Vector4()) },
 };
 /** what this tape's world needs from every surface: lamps (fixed lights on a grid), wet (rain on whatever has no roof) */
 export const Q = { ssr: true, taps: 10, lamps: false, wet: false };
@@ -18,7 +18,7 @@ export const COMMON = /* glsl */`
 #define PI 3.14159265
 uniform float uTime, uSkyK, uEnvR, uPrevOn, uShOn, uVm; uniform vec3 uSunDir, uSunCol, uSH[9], uCam; uniform mat4 uCsm[4], uPrevVP, uPrevV, uVmM; uniform vec4 uCsmFar, uCsmTex, uSkyP, uPL[16]; uniform vec2 uRes, uWind;
 uniform sampler2DShadow uShadow, uVmT; uniform sampler2D uEnv, uSky, uPrevC, uPrevD; uniform highp sampler3D uGI; uniform vec4 uGIo; uniform vec3 uGIl, uGIs, uGIn; uniform float uGIr;
-uniform vec4 uFogP, uFogC, uVolP, uRoofP, uLampP, uGlow[24]; uniform float uFogB, uWet; uniform sampler2D uRoof, uLampD, uLampG;
+uniform vec4 uFogP, uFogC, uVolP, uRoofP, uLampP, uGlow[24]; uniform vec4 uTilt, uHull; uniform float uFogB, uWet; uniform vec2 uFootY; uniform sampler2D uRoof, uLampD, uLampG;
 /* how far inside the house a point is (0 outdoors, 1 in a room) */
 float gin(vec3 e){ float d=min(5.72-abs(e.x),4.24-abs(e.z)), rf=2.62+(4.3-abs(e.z))*.9325, dm=min(abs(e.x),min(abs(e.x-3.6),abs(e.x+3.6))); if(dm<.80&&e.z<0.&&e.z>-3.34) rf=max(rf,4.82); return smoothstep(0.,.06,d)*smoothstep(-.03,.08,rf-e.y)*smoothstep(-.35,-.15,e.y); }
 vec4 giE(vec3 P,vec3 n){ if(uGIo.w<=0.) return vec4(0.); vec3 q=P-uGIo.xyz, a=abs(q); if(a.x>6.||a.z>4.6||q.y<-.5||q.y>6.4) return vec4(0.); float w=gin(q+n*.10); if(w<=0.) return vec4(0.); vec3 g=clamp((q+n*.20-uGIl)/uGIs,vec3(0.),uGIn-1.)+.5, m=n*n; float K=uGIn.z*6.; vec2 u=g.xy/uGIn.xy; vec3 x=texture(uGI,vec3(u,(g.z+(n.x>0.?0.:uGIn.z))/K)).rgb, y=texture(uGI,vec3(u,(g.z+(n.y>0.?2.:3.)*uGIn.z)/K)).rgb, z=texture(uGI,vec3(u,(g.z+(n.z>0.?4.:5.)*uGIn.z)/K)).rgb; return vec4((x*x*m.x+y*y*m.y+z*z*m.z)*uGIr*2.7,w); }
@@ -46,8 +46,11 @@ float csm(vec3 p,vec3 n){ if(uShOn<.5) return 1.; if(uVm>1.5){ float v=vmSh(p,n)
 struct Surf{ vec3 alb,n,em; float rough,metal,ao,spec,trans,wet; };
 #ifdef LAMPS
 /* fixed lights: which eight matter here is looked up on a grid. Each has a reach, a cone if it wants one, and a floor and ceiling it cannot shine through */
-vec3 lamps(Surf s,vec3 P,vec3 V,vec3 dif,vec3 f0,float a,float nv,float wr){ vec3 c=vec3(0.); vec2 g=(P.xz-uLampP.xy)*uLampP.z; if(g.x<0.||g.y<0.||g.x>=64.||g.y>=64.) return c; ivec2 i=ivec2(g);
- for(int k=0;k<2;k++){ vec4 q=texelFetch(uLampG,ivec2(i.x+k*64,i.y),0)*255.; for(int j=0;j<4;j++){ int id=int(q[j]+.5); if(id==0) return c; vec4 p=texelFetch(uLampD,ivec2(0,id),0), h=texelFetch(uLampD,ivec2(1,id),0), u=texelFetch(uLampD,ivec2(2,id),0), b=texelFetch(uLampD,ivec2(3,id),0); vec3 L=p.xyz-P; float d2=dot(L,L), w=d2/(p.w*p.w); if(w>=1.||P.y<b.x||P.y>b.y) continue; L/=sqrt(d2+1e-4); w=1.-w*w; w*=w/(d2+.5); if(h.w>-1.5) w*=smoothstep(h.w,mix(h.w,1.,.45),-dot(L,u.xyz)); float l=(dot(s.n,L)+wr)/(1.+wr); if(l<=0.) continue; c+=h.rgb*w*l*(dif+brdf(f0,max(a,.05),s.n,V,L,l,nv)*(wr>0.?.3:1.)); } } return c; }
+vec3 brdf(vec3 f0,float a,vec3 n,vec3 v,vec3 l,float nl,float nv);
+vec3 lamps(Surf s,vec3 P,vec3 V,vec3 dif,vec3 f0,float a,float nv,float wr){ vec3 c=vec3(0.); vec2 g=(P.xz-uLampP.xy)*uLampP.z; if(g.x<0.||g.y<0.||g.x>=64.||g.y>=64.) return c; ivec2 i=ivec2(g); if(P.y>uLampP.w) i.y+=64;
+ for(int k=0;k<2;k++){ vec4 q=texelFetch(uLampG,ivec2(i.x+k*64,i.y),0)*255.; for(int j=0;j<4;j++){ int id=int(q[j]+.5); if(id==0) return c; vec4 p=texelFetch(uLampD,ivec2(0,id),0), h=texelFetch(uLampD,ivec2(1,id),0), u=texelFetch(uLampD,ivec2(2,id),0), b=texelFetch(uLampD,ivec2(3,id),0); vec3 L=p.xyz-P; float d2=dot(L,L), w=d2/(p.w*p.w); if(w>=1.||P.y<b.x||P.y>b.y) continue; L/=sqrt(d2+1e-4); w=1.-w*w; w*=w/(d2+.5); if(h.w>-1.5) w*=smoothstep(h.w,mix(h.w,1.,.45),-dot(L,u.xyz)); float l=(dot(s.n,L)+wr)/(1.+wr); c+=h.rgb*w*.09*dif*s.ao; if(l<=0.) continue; c+=h.rgb*w*l*(dif+brdf(f0,max(a,.05),s.n,V,L,l,nv)*(wr>0.?.3:1.)); } } return c; }
+/* the dark that gathers under a thing standing on a floor: 0 clear, 1 right beneath it */
+float foot(vec3 P){ vec2 k=abs(P.y-uFootY); if(min(k.x,k.y)>.35) return 0.; vec4 f=textureLod(uRoof,(P.xz-uRoofP.xy)*uRoofP.z,0.); return k.x<k.y?f.g:f.b; }
 #endif
 #ifdef SSR
 vec4 ssr(vec3 P,vec3 R,float rough){ if(uPrevOn<.5||R.y<-.1) return vec4(0.); float t=.35+.5*ign()*.35, pt=0.; vec4 res=vec4(0.);
@@ -76,12 +79,15 @@ vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nl=
 #else
 vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nv=clamp(dot(s.n,V),.03,1.), a=max(s.rough*s.rough,.003); vec3 f0=mix(vec3(.08*s.spec),s.alb,s.metal), dif=s.alb*(1.-s.metal)/PI;
   float nl=dot(s.n,uSunDir), sh=1.; vec3 c=s.em;
+#ifdef LAMPS
+  float ft=gn.y>.7?foot(P):0.; s.ao*=1.-.8*ft;
+#endif
   if(nl>0.||s.trans>0.) sh=csm(P,gn);
   if(nl>0.) c+=uSunCol*sh*nl*(dif+brdf(f0,a,s.n,V,uSunDir,nl,nv));
   if(s.trans>0.) c+=uSunCol*sh*dif*s.trans*(.35*max(0.,.5-nl*.5)+1.7*pow(max(dot(-V,uSunDir),0.),5.));
   for(int i=0;i<8;i++){ vec4 p=uPL[i*2]; if(p.w<=0.) continue; vec3 L=p.xyz-P; float d2=dot(L,L), w=d2/(p.w*p.w); if(w>=1.) continue; w=1.-w*w; float l=dot(s.n,L)/sqrt(d2+1e-4); if(l>0.){ L/=sqrt(d2+1e-4); c+=uPL[i*2+1].rgb*(w*w/(d2+.35))*l*(dif+brdf(f0,max(a,.05),s.n,V,L,l,nv)); } }
 #ifdef LAMPS
-  c+=lamps(s,P,V,dif,f0,a,nv,0.);
+  c+=lamps(s,P,V,dif,f0,a,nv,.06)*(1.-.86*ft);
 #endif
   vec3 R=reflect(-V,s.n); R.y=mix(R.y,abs(R.y),step(.5,s.wet)); float so=clamp(pow(nv+s.ao,exp2(-12.*a-1.))-1.+s.ao,0.,1.); vec3 er=envAt(normalize(R),s.rough);
 #ifdef SSR
