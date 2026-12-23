@@ -1,9 +1,9 @@
-"""Closes the soldiers' left hand. They were made with an open one, to lie under a handguard; here every finger is unbent and bent again
-into the fist the player's own left hand makes on a front grip (src/grips.json). Run once, on the soldier with the open hand.
-usage: fist.py <makehuman data dir> <body.npz from trooper_body.py> <in.glb> <out.glb>        prints the wrist's place for src/grasp.js"""
+"""Closes the soldiers' left hand. They were made with an open one; here every finger is unbent and bent again until it goes round a bare
+handguard (tools/forge/fist.json, from clasp.py). Run once, on the soldier with the open hand (assets/models/trooper_cape.glb of commit 4125a3c).
+usage: fist.py <makehuman data dir> <body.npz from trooper_body.py> <in.glb> <out.glb> [fist.json]        prints the wrist's places for src/grasp.js"""
 import sys, os, json, struct, math, numpy as np
 from scipy.spatial import cKDTree
-MH, BODY, IN, OUT = sys.argv[1:5]; ROOT = os.path.dirname(os.path.abspath(__file__))+'/../../'; rig = json.load(open(ROOT+'forge/rig.json')); hold = json.load(open(ROOT+'src/grips.json'))['m7_fore']; LIFT = .0240
+MH, BODY, IN, OUT = sys.argv[1:5]; ROOT = os.path.dirname(os.path.abspath(__file__))+'/../../'; rig = json.load(open(ROOT+'forge/rig.json')); hold = json.load(open(sys.argv[5] if len(sys.argv) > 5 else ROOT+'tools/forge/fist.json')); LIFT = .0240
 OPEN = {1: (6, 16, 18), 2: (48, 46, 26), 3: (54, 50, 28), 4: (56, 52, 28), 5: (56, 54, 28)}      # how far trooper_body.py had bent each finger of that hand
 B = rig['bones']; IX = {b: i for i, b in enumerate(B)}; J = {k: np.array(v) for k, v in rig['rest'].items()}; FX = {k: np.array(v) for k, v in rig['flex'].items()}; SP = {k: np.array(v) for k, v in rig['spread'].items()}
 def rod(a, t): t = np.radians(t); k = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]]); return np.eye(3)+math.sin(t)*k+(1-math.cos(t))*k@k
@@ -49,5 +49,6 @@ R, T = bones(np.array(hold['q'])); f0 = to_fp(p0); g0 = vec_fp(n0); bi = [4+i fo
 k = np.clip((hw[sel]-.02)/.5, 0, 1)[:, None]; Pn = P.copy(); Nn = N.copy(); Pn[sel] = P[sel]*(1-k)+p1*k; Nn[sel] = N[sel]*(1-k)+n1*k; print('moved mm', np.percentile(np.linalg.norm(Pn[sel]-P[sel], axis=1)*1000, [5, 50, 95, 100]).round(1))
 raw[oP:oP+Pn.nbytes] = Pn.astype('<f4').tobytes(); raw[oN:oN+Nn.nbytes] = Nn.astype('<f4').tobytes(); ac = j['accessors'][at['POSITION']]; ac['min'] = Pn.min(0).tolist(); ac['max'] = Pn.max(0).tolist()
 s = json.dumps(j, separators=(',', ':')).encode(); s += b' '*(-len(s) % 4); body = bytes(raw[20+jl:]); o = struct.pack('<III', 0x46546C67, 2, 20+len(s)+len(body))+struct.pack('<II', len(s), 0x4E4F534A)+s+body; open(OUT, 'wb').write(o)
-# where that hand goes on the rifle: wrist and turn of the bone, in the gun's own axes
-C = np.diag([-1., 1, -1])@np.diag(M_)@X.T; Rm = np.diag(M_)@np.array(hold['R'])@C.T; wr = (from_fp(np.zeros((1, 3)))+[0, LIFT, 0])*[-1, 1, -1]; print('det', np.linalg.det(Rm).round(4), 'wrist joint', wr.round(5)); print('hold', json.dumps(dict(R=Rm.round(5).tolist(), t=(np.array(hold['t'])*M_).round(5).tolist())))
+# where that hand goes on each rifle, in the shoulder and carried: wrist and turn of the bone, in the gun's own axes
+C = np.diag([-1., 1, -1])@np.diag(M_)@X.T; num = lambda v: ('%.5f' % v).rstrip('0').rstrip('.').replace('0.', '.', 1) if abs(v) < 1 else '%g' % round(v, 5); out = lambda h: '{ R: ['+', '.join('['+', '.join(num(v) for v in r)+']' for r in np.diag(M_)@np.array(h['R'])@C.T)+'], t: ['+', '.join(num(v) for v in np.array(h['t'])*M_)+'] }'
+print('const FORE = [['+'], ['.join(', '.join(out(hold[g+'_'+k]) for k in ('aim', 'car')) for g in ('spear', 'bull'))+']];')

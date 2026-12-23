@@ -2,7 +2,7 @@
 // usage: node tools/pack.mjs            -> public/a/models.json, work/textures.json (list for tools/textures.py)
 //        node tools/pack.mjs trooper spear_w     only these are made again (and the clips); everything else is taken from the bundle that is there
 import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer'; import fs from 'fs'; import path from 'path'; import { fetchPH } from './ph.mjs'; import { foregrip } from '../src/foregrip.js'; import { FORE } from '../src/grasp.js';
+import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer'; import fs from 'fs'; import path from 'path'; import { fetchPH } from './ph.mjs'; 
 const only = process.argv.slice(2), old = only.length ? JSON.parse(fs.readFileSync('public/a/models.json')) : null, oldBin = old && Buffer.from(old.bin, 'base64');
 await MeshoptEncoder.ready; await MeshoptSimplifier.ready;
 fs.mkdirSync('work', { recursive: true }); const A = 'assets/', io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
@@ -137,12 +137,10 @@ for (const [id, l, o] of [['Sofa_01', [4100, 900]], ['ArmChair_01', [4200, 900]]
 // guns: muzzle -Z, up +Y, centred, metres
 const gunM = len => (b) => mul4(mul4(RY(Math.PI / 2), S(len / Math.max(...b.s))), T(-b.c[0], -b.c[1], -b.c[2]));
 const spearF = n => !/suppressor|empty|\/277_0|Object_[456]\/277_0/i.test(n), spearP = n => /mag 30rnd/i.test(n) ? 'mag' : /bolt carrier/i.test(n) ? 'bolt' : /charging/i.test(n) ? 'charge' : /trigga/i.test(n) ? 'trig' : /mode&safe/i.test(n) ? 'sel' : /mag release/i.test(n) ? 'magrel' : /bolt release/i.test(n) ? 'boltrel' : /shutter/i.test(n) ? 'dust' : 'main', FG = '../forge/';
-/** the front grip on the soldiers' rifles, where their left hand is (src/grasp.js) */
-const grip = (mat, d) => ps => { const g = foregrip(26, 20), P = g.attributes.position.array.slice(); for (let i = 0; i < P.length; i++) P[i] += d[i % 3]; ps.push({ part: 'main', mat, name: 'grip', P, N: g.attributes.normal.array, U: g.attributes.uv.array, U2: null, J: null, W: null, I: new Uint32Array(g.index.array) }) };
-await Mo('spear', [25548], { filter: spearF, part: spearP, M: gunM(.87) }); await Mo('spear_w', [12000, 1300], { src: 'spear', filter: spearF, M: gunM(.87), post: grip('nylon', FORE[0]), err: .05 });
+await Mo('spear', [25548], { filter: spearF, part: spearP, M: gunM(.87) }); await Mo('spear_w', [12000, 1300], { src: 'spear', filter: spearF, M: gunM(.87), err: .05 });
 const magfix = ps => { const mg = ps.filter(p => /vhs2 30rnd mag/i.test(p.name)), c = bounds(mg).c; xform(mg, mul4(mul4(T(0, -.062, .152), RX(-72 * Math.PI / 180)), T(...c.map(v => -v)))) };
 const bullF = n => !/empty/i.test(n), loose = p => /55645_3|5\.56x45/i.test(p.name);
-await Mo('bullpup_w', [9000, 1500], { src: 'bullpup', filter: bullF, M: gunM(.76), post: ps => { for (let i = ps.length - 1; i >= 0; i--) if (loose(ps[i])) ps.splice(i, 1); magfix(ps); grip('polymer', FORE[1])(ps) }, err: .1 });
+await Mo('bullpup_w', [9000, 1500], { src: 'bullpup', filter: bullF, M: gunM(.76), post: ps => { for (let i = ps.length - 1; i >= 0; i--) if (loose(ps[i])) ps.splice(i, 1); magfix(ps) }, err: .1 });
 // made in tools/forge: launcher, sidearm, grenade, and the player's gloved hands and sleeves
 const node = n => n.split('/')[0]; await model('at4', FG + 'at4.glb', { lods: [18500, 3200, 600], part: node, err: .02 }); await model('pistol', FG + 'pistol.glb', { lods: [8400], part: node }); await model('frag', FG + 'frag.glb', { lods: [4200, 500], part: node }); await model('fifty', FG + 'fifty.glb', { lods: [18200, 4200, 900], part: node, err: .02 }); await model('clacker', FG + 'clacker.glb', { lods: [1800], part: node }); await model('quad', FG + 'quad.glb', { lods: [4400, 900], part: node, err: .03 });
 await model('hands', FG + 'hands.glb', { lods: [31000], part: node, err: .01 });

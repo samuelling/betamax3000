@@ -1,8 +1,8 @@
-// A short grip under the rifle's handguard, for the left hand: a clamp plate, a post that leans a little forward, ribs, a flared foot.
+// The launcher's front grip, for the left hand: a clamp plate, a post that leans a little forward, ribs, a flared foot.
 // Weapon space: metres, muzzle -Z, up +Y. tools/forge/dump.mjs reads the same shape for the grip solver.
 import * as T from 'three';
 export const FG = { x: -.0038, top: .0122, z: -.196, len: .080, lean: 11 };          // where it hangs, how long, how far its foot leans to the front (degrees)
-/** n rings up the post, N corners round it; the soldiers' rifles carry a plainer one */
+/** n rings up the post, N corners round it */
 export function foregrip(n = 64, N = 40) {
   const P = [], I = [], sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x) }, k = FG.lean * Math.PI / 180, dn = [0, -Math.cos(k), -Math.sin(k)], fw = [0, Math.sin(k), -Math.cos(k)];
   /** stack rings (each a function of the angle, giving x and forward offset) into a closed skin */

@@ -2,7 +2,8 @@
 The palm settles on the surface, and every finger curls, base first, until each of its three bones rests on something; thousands of
 small shifts of the hand are tried and the best kept (compiled: pip install numba). Left hands are solved as right hands in a mirror.
 usage: hold.py <work dir with rig.json, glove.npz> <geometry dir from dump.mjs> src/grips.json [name ...]
-names: m7 (safe, trig, pull) m7_fore m7_mag m7_bolt  p (safe, trig, pull) p_sup p_mag p_push  a_fore"""
+names: m7 (safe, trig, pull) m7_fore m7_mag m7_bolt  p (safe, trig, pull) p_sup p_mag p_push  a_fore
+what they are modelled on: photographs and manuals, listed in tools/forge/HOLDS.md"""
 import sys, os, json, math, numpy as np
 from collections import Counter
 from scipy.ndimage import binary_dilation, binary_fill_holes, distance_transform_edt, gaussian_filter, label
@@ -209,30 +210,43 @@ def cast(h, name):
         for a, b in ((0, 1), (1, 2), (2, 0)): u, v = tuple(K[i, a]), tuple(K[i, b]); k = (u, v) if u < v else (v, u); c[k] += 1; e[k] = (T[i, a], T[i, b])
     rim = [e[k] for k, n in c.items() if n == 1]; m = np.array(rim).reshape(-1, 3).mean(0); np.concatenate([X]+[np.array([a, b, m]) for a, b in rim]).astype(np.float32).tofile(f'{GD}/{name}.f32')
 WEB = np.array([-.045, -.036, -.070])                                       # the skin between thumb and forefinger, that goes high on a pistol grip
-def firing(k, parts, box, al, at, aims, wants, th, tip, at2, safe, prs, trig, back, prt):
-    """the trigger hand: web high on the grip, three fingers round it, thumb along the side; the forefinger straight, on the trigger, and pulling"""
-    s = distance(parts, *box); R = facing((-math.sin(al)*.97, th[5], -math.cos(al)*.97), (math.cos(al), 0, -math.sin(al))); t = np.array(at)-R@WEB
-    R, t, q = settle(s, R, t, want=wants, use='mrp', name=k+' right', turn=(2.4, 3), shift=(.8, 6), n=2000, starts=6, aims=[(WEB, *aims)], palm=(1., .70, 1.6), thumb0=th[:5], soft=6.); q = thumb(s, R, t, q, tip, at2=at2, prior=(*th[:3], 22, 12) if k == 'm7' else th[:5], kp=.05)
-    a = finger(s, R, t, q, 'i', safe, prior=prs[0], name='safe', lo=prs[1], hi=prs[2]); keep(k+'_safe', R, t, a); a = finger(s, R, t, q, 'i', trig, w=1.6, prior=prt, name='trig', skin=.0004, lo=(-4, -8, 0, 0)); keep(k+'_trig', R, t, a); a = finger(s, R, t, a, 'i', np.array(trig)+back, w=1.8, prior=a[5:9]+np.array([0, 2, 8, 5]), name='pull', skin=.0004, lo=(-4, -8, 0, 0)); keep(k+'_pull', R, t, a)
+MCP = J['i1']
+al_ = np.nonzero(hw[:, IX['i1']:IX['i3']+1].sum(1) > .35)[0]; FI, FIW, PADI = hp[al_], hw[al_], np.isin(al_, reg['i3'])      # all the skin of the forefinger, and its pad
+def point(s, R, t, q, goal, rng, wn=1., name=''):
+    """the forefinger with its pad at goal, found by trying every bend, then ever smaller steps round the best (a search downhill gets stuck on the trigger guard)"""
+    def cost(v): a = q.copy(); a[5:9] = v; X = pose(a, FI, FIW)@R.T+t; d = s(X)*1000; return float((np.minimum(d+.9, 0)**2).sum())*.05+np.linalg.norm((X[PADI].mean(0)-goal)*1000)*wn+.03*abs(v[3]-.6*v[2]), d.min()
+    G = [np.linspace(a, b, n) for a, b, n in rng]
+    for _ in range(5): L = [(cost((a, b, c, d))[0], (a, b, c, d)) for a in G[0] for b in G[1] for c in G[2] for d in G[3]]; v = min(L, key=lambda x: x[0])[1]; G = [np.clip(np.linspace(x-(g[1]-g[0])*.6, x+(g[1]-g[0])*.6, 5), r[0], r[1]) for x, g, r in zip(v, G, rng)]
+    c, d = cost(v); print('  ', name, np.round(v, 1), 'cost', round(c, 1), 'deepest %.1f mm' % d, flush=True); a = q.copy(); a[5:9] = v; return a
+def firing(k, parts, box, al, fy, mcp, web, wants, th, tip, at2, safe, trig, back, soft=4.):
+    """the trigger hand: its back behind the grip, web high, first knuckle where the photographs have it, three fingers round the grip, thumb along the side; the forefinger straight along the frame, on the trigger, and pulling"""
+    s = distance(parts, *box); f = np.array((-math.sin(al), fy, -math.cos(al))); R = facing(f/np.linalg.norm(f), (math.cos(al), 0, -math.sin(al))); t = np.array(mcp)-R@MCP
+    R, t, q = settle(s, R, t, want=wants, use='mrp', name=k+' right', turn=(5., 2), shift=(1.2, 4), n=2200, starts=6, aims=[(WEB, np.array(web), 6.), (MCP, np.array(mcp), 6.)], palm=(1.2, .60, 1.6), thumb0=th, soft=soft); q = thumb(s, R, t, q, tip, at2=at2, prior=(*th[:3], 22, 12) if k == 'm7' else th, kp=.09)
+    keep(k+'_safe', R, t, point(s, R, t, q, np.array(safe), [(-5, 32, 6), (-20, 20, 7), (0, 16, 3), (0, 10, 2)], name='straight')); a = point(s, R, t, q, np.array(trig), [(-8, 28, 6), (-16, 60, 8), (0, 90, 7), (0, 60, 5)], 1.4, 'on the trigger'); keep(k+'_trig', R, t, a)
+    v = a[5:9]; keep(k+'_pull', R, t, point(s, R, t, q, np.array(trig)+back, [(max(v[0]-6, -8), min(v[0]+6, 30), 3), (v[1]-4, v[1]+14, 5), (v[2]-4, v[2]+20, 6), (v[3]-4, v[3]+16, 5)], 1.4, 'pulling'))
 G7 = ['spear_main', 'spear_mag', 'spear_sel', 'spear_boltrel', 'spear_magrel']; P5 = ['pistol_main', 'pistol_slide', 'pistol_catch', 'pistol_safety', 'pistol_mag']; WELL = ['spear_main', 'spear_mag', 'spear_boltrel', 'spear_magrel', 'spear_side', 'spear_trig']
-if go('m7'): firing('m7', G7, ((-.10, -.20, -.01), (.12, .08, .26)), rad(-6), (-.004, -.026, .139), ((-.0045, -.0200, .1330), 3.5), [(20, 20, 10), (44, 84, 46), (46, 86, 46), (48, 84, 44)], (46, -34, 16, 20, 10, -.20), (-.0275, -.036, .094), (-.031, -.034, .114), (.0150, -.006, .045), ((10, 4, 14, 10), (-4, -8, 0, 0), (22, 20, 40, 25)), (-.0034, -.0295, .0626), (0, .0006, .0062), (14, 16, 18, 10))
-if go('m7_fore'):                                                          # a fist on the front grip, the forearm coming from below and behind
-    s = distance(['spear_main', 'spear_side', 'spear_fg'], (-.14, -.16, -.40), (.17, .16, -.02), mirror=True); al = rad(-15); R, t = left((math.sin(al)*.97, .20, -math.cos(al)*.97), (-math.cos(al), 0, -math.sin(al)), (-.017, -.029, -.184), s); d = np.array((-.25, -.55, .80)); d /= np.linalg.norm(d)
-    R, t, q = settle(s, R, t, want=[(60, 86, 46), (64, 88, 46), (64, 86, 46), (62, 80, 44)], name='m7_fore', turn=(2.2, 3), shift=(.8, 10), n=1700, starts=5, palm=(1., .45, 1.5), fore=[*(d*MXV), .8], thumb0=(42, -22, 12, 20, 20), soft=3.5); keep('m7_fore', R, t, thumb(s, R, t, q, np.array((.0215, -.016, -.206))*MXV, prior=(40, -22, 14, 32, 34), kp=.06), True)
+if go('m7'): firing('m7', G7, ((-.10, -.20, -.01), (.12, .08, .26)), rad(-14), .02, (.034, -.031, .110), (-.001, -.022, .152), [(20, 20, 10), (50, 80, 46), (52, 82, 46), (52, 80, 44)], (46, -34, 16, 20, 10), (-.0155, -.018, .082), (-.022, -.020, .106), (.0100, -.0085, .0490), (-.0020, -.0285, .0672), (0, .0006, .0062))
+if go('m7_fore'):                                                          # the bare handguard clamped near its front end: thumb over the top, forefinger along the far lower edge
+    s = distance(['spear_main', 'spear_side'], (-.14, -.16, -.44), (.17, .17, -.02), mirror=True); f = np.array((.46, -.24, -.85)); f /= np.linalg.norm(f); b = np.array((-.76, -.62, -.10)); b -= f*b.dot(f); at = lambda *v: np.array((v[0], v[1], v[2]-.235))*MXV
+    R, t = left(f, b/np.linalg.norm(b), (-.024, .018, -.235), s); d = np.array((-.38, -.42, .82)); d /= np.linalg.norm(d)
+    R, t, q = settle(s, R, t, want=[(30, 30, 18), (52, 52, 32), (56, 54, 32), (58, 52, 30)], name='m7_fore', turn=(4., 3), shift=(1., 8), n=1700, starts=5, palm=(1.8, .45, 2.2), fore=[*(d*MXV), .8], aims=[(WEB, at(-.0265, .055, .010), 2.5)], thumb0=(12, -30, 14, 12, 8), soft=1.6)
+    q = finger(s, R, t, q, 'i', at(.0190, .022, -.072), prior=(2, 28, 26, 16), w=1.2, name='index', lo=(-10, 0, 0, 0), hi=(14, 70, 70, 50)); keep('m7_fore', R, t, thumb(s, R, t, q, at(.003, .0790, -.048), at2=at(-.014, .078, -.022), prior=(0, -20, 8, 10, 10), kp=.02), True)
 if go('m7_mag'):
     s = distance(WELL, (-.12, -.24, -.14), (.14, .10, .20), mirror=True); R, t = left((.06, .26, -.96), (-1, -.10, 0), (-.0177, -.090, .006), s)
     R, t, q = settle(s, R, t, want=[(44, 62, 38), (46, 64, 38), (46, 64, 38), (46, 60, 36)], name='m7_mag', turn=(2.4, 3), shift=(1., 8), n=1700, starts=5, palm=(1., .40, 1.4), thumb0=(30, -15, 10, 16, 12)); keep('m7_mag', R, t, thumb(s, R, t, q, np.array((-.024, -.078, .040))*MXV, prior=(30, -15, 14, 20, 14), kp=.05), True)
 if go('m7_bolt'):                                                          # still round the magazine, the thumb up on the bolt release
     s = distance(WELL, (-.12, -.24, -.14), (.14, .10, .20), mirror=True); R, t = left((.05, .40, -.92), (-1, -.05, 0), (-.0215, -.050, .012), s)
     R, t, q = settle(s, R, t, want=[(34, 46, 28), (38, 50, 30), (40, 52, 32), (42, 52, 32)], name='m7_bolt', turn=(2.0, 4), shift=(1., 10), n=1700, starts=5, palm=(1., .35, 1.1), thumb0=(10, -10, -4, 10, 8)); keep('m7_bolt', R, t, thumb(s, R, t, q, np.array((-.0240, .0125, .045))*MXV, w=1.4, prior=(8, -10, -2, 12, 10), kp=.03), True)
-if go('p'): firing('p', P5, ((-.10, -.21, -.11), (.13, .06, .17)), rad(-6), (0, -.034, .086), ((0, -.030, .080), 2.5), [(20, 20, 10), (46, 80, 44), (48, 82, 44), (50, 80, 42)], (46, -36, 16, 20, 10, -.24), (-.0215, -.024, .028), (-.0250, -.030, .052), (.0170, -.0215, -.016), ((12, 4, 12, 8), (-2, -8, 0, 0), (24, 16, 36, 22)), (0, -.0380, -.0010), (0, .0004, .0060), (14, 14, 18, 10))
-if go('p_sup'):                                                            # the support hand closes over the firing hand, thumbs forward
-    cast(out['p_trig'], 'rh_pistol'); s = distance(P5+['rh_pistol'], (-.12, -.24, -.14), (.17, .06, .31), h=.0015, mirror=True); d = np.array((-.35, -.45, .82)); d /= np.linalg.norm(d); R, t = left((.10, -.10, -.98), (-.99, .03, -.10), (-.050, -.080, .026), s)
-    R, t, q = settle(s, R, t, want=[(52, 74, 40), (54, 76, 42), (54, 74, 42), (54, 70, 40)], name='p_sup', turn=(2.8, 3), shift=(.8, 16), n=1700, starts=5, palm=(1., .25, 1.3), fore=[*(d*MXV), .6], aims=[(J['i1']*.5+J['m1']*.5+np.array([0, -.004, 0]), np.array((-.038, -.068, -.008))*MXV, 3.0)], thumb0=(10, -30, 20, 4, 2), soft=3.); keep('p_sup', R, t, thumb(s, R, t, q, np.array((-.0225, -.028, -.012))*MXV, prior=(10, -34, 26, 6, 6), kp=.05), True)
+if go('p'): firing('p', P5, ((-.10, -.21, -.11), (.13, .06, .17)), rad(-25), .06, (.032, -.036, .050), (.002, -.028, .098), [(20, 20, 10), (50, 78, 44), (52, 80, 44), (52, 78, 42)], (46, -36, 16, 20, 10), (-.0215, -.024, .028), (-.0250, -.030, .052), (.0190, -.0185, -.016), (.0005, -.0385, -.0035), (0, .0004, .0060))
+if go('p_sup'):                                                            # the support hand closes over the firing hand's fingers, its thumb forward along the frame and the other one resting on it
+    cast(out['p_trig'], 'rh_pistol'); s = distance(P5+['rh_pistol'], (-.12, -.24, -.14), (.17, .06, .31), h=.0015, mirror=True); d = np.array((-.38, -.45, .81)); d /= np.linalg.norm(d); f = np.array((.12, -.24, -.92)); R, t = left(f/np.linalg.norm(f), (-.98, .05, -.12), (-.050, -.094, .034), s)
+    R, t, q = settle(s, R, t, want=[(56, 74, 40), (58, 76, 42), (58, 74, 42), (56, 70, 40)], name='p_sup', turn=(3.2, 4), shift=(.8, 14), n=1700, starts=5, palm=(2.6, .30, 1.5), fore=[*(d*MXV), .7], aims=[(MCP, np.array((-.036, -.070, .008))*MXV, 3.0)], thumb0=(10, -30, 20, 4, 2), soft=1.2); keep('p_sup', R, t, thumb(s, R, t, q, np.array((-.0215, -.0225, -.016))*MXV, at2=np.array((-.026, -.030, .012))*MXV, prior=(10, -34, 26, 6, 6), kp=.05), True)
 if go('p_mag'):
     s = distance(['pistol_mag'], (-.14, -.26, -.14), (.15, .05, .24), mirror=True); R, t = left((.10, .34, -.94), (-1, -.10, 0), (-.0160, -.118, .078), s)
     R, t, q = settle(s, R, t, want=[(48, 66, 40), (52, 72, 42), (54, 74, 42), (54, 72, 40)], name='p_mag', turn=(2.4, 3), shift=(1.2, 6), n=1700, starts=5, palm=(1., .25, 1.2), thumb0=(34, -15, 10, 16, 12)); keep('p_mag', R, t, thumb(s, R, t, q, np.array((-.014, -.085, .100))*MXV, prior=(34, -15, 14, 20, 14), kp=.05), True)
 if go('p_push'):                                                           # the heel of the hand sends the magazine home
     cast(out['p_safe'], 'rh_pistol'); s = distance(P5+['rh_pistol'], (-.15, -.27, -.14), (.17, .06, .31), h=.0015, mirror=True); R, t = left((.30, .22, -.93), (-.30, -.95, -.12), (-.004, -.142, .074), s)
     R, t, q = settle(s, R, t, want=[(44, 46, 28), (46, 50, 30), (46, 50, 30), (44, 48, 28)], name='p_push', turn=(2.6, 3), shift=(1.5, 8), n=1500, starts=4, palm=(1., .20, 1.2), thumb0=(20, -15, 4, 8, 8)); q[:5] = [14, -14, 8, 10, 10]; keep('p_push', R, t, q, True)
-if go('a_fore'): h = out['m7_fore']; keep('a_fore', np.array(h['R']), np.array(h['t'])+np.array([-.0038, -.0461-.0122, -.215+.196]), np.array(h['q']), True)      # the launcher has the same front grip under its tube
+if go('a_fore'):                                                          # a fist on the launcher's front grip, the forearm coming from below and behind
+    s = distance(['at4_main', 'at4_fg'], (-.14, -.18, -.40), (.17, .12, -.18), mirror=True); al = rad(-15); R, t = left((math.sin(al)*.97, .20, -math.cos(al)*.97), (-math.cos(al), 0, -math.sin(al)), (-.013, -.087, -.288), s); d = np.array((-.25, -.55, .80)); d /= np.linalg.norm(d)
+    R, t, q = settle(s, R, t, want=[(60, 86, 46), (64, 88, 46), (64, 86, 46), (62, 80, 44)], name='a_fore', turn=(2.2, 3), shift=(.8, 10), n=1700, starts=5, palm=(1., .45, 1.5), fore=[*(d*MXV), .8], thumb0=(42, -22, 12, 20, 20), soft=3.5); keep('a_fore', R, t, thumb(s, R, t, q, np.array((.0177, -.074, -.310))*MXV, prior=(40, -22, 14, 32, 34), kp=.06), True)
