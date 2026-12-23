@@ -91,7 +91,7 @@ export function trooper(b, n, o, x = {}) {
 const SKIN = { vpars: 'attribute vec4 aJ,aW; uniform mat4 uB[19];', vmod: 'mat4 K=uB[int(aJ.x)]*aW.x+uB[int(aJ.y)]*aW.y+uB[int(aJ.z)]*aW.z+uB[int(aJ.w)]*aW.w; p=(K*vec4(p,1.)).xyz; n=normalize(mat3(K)*n);' };
 export const SIDE = { value: 0 };
 export function handMat(kind, bones) {
-  const t = A.tex, sl = kind === 'sleeve', m = pbr({ b: t[kind + '_b'], n: t[kind + '_n'], still: 1, fpars: 'uniform float side;', c: sl ? [1.0, .94, .84] : [.96, .88, .78], nk: sl ? 1.15 : 1.1, spec: .35, ...SKIN, surf: sl
+  const t = A.tex, sl = kind === 'sleeve', m = pbr({ b: t[kind + '_b'], n: t[kind + '_n'], still: 1, fpars: 'uniform float side;', c: sl ? [1.0, .94, .84] : [1.80, 1.62, 1.40], nk: sl ? 1.15 : 1.1, spec: .35, ...SKIN, surf: sl
     ? 'vec2 w=vUv*vec2(700.,980.); float fd=clamp(1.-length(fwidth(w))*1.6,0.,1.); vec2 e=vec2(sin(w.x*6.2832)*.6+sin((w.x+w.y)*3.1416)*.4,sin(w.y*6.2832))*.05*fd; s.alb*=1.+(e.x+e.y)*1.4; s.n=nrmap(nr.rg+e*.5,N,vW,uv,nk); float fz=pow(1.-clamp(dot(s.n,normalize(cameraPosition-vW)),0.,1.),3.); s.alb*=1.+fz*.55; { float lu=dot(s.alb,vec3(.3,.59,.11)); vec3 tn=mix(vec3(.085,.060,.036),vec3(.50,.385,.245),smoothstep(.015,.24,lu)); s.alb=mix(s.alb,tn*(.80+.4*n3(vO*60.)),side); }'
     : 'float fz=pow(1.-clamp(dot(s.n,normalize(cameraPosition-vW)),0.,1.),3.)*smoothstep(.62,.85,s.rough); s.alb*=1.+fz*.5; { float lu=dot(s.alb,vec3(.3,.59,.11)); s.alb=mix(s.alb,vec3(.40,.30,.19)*(.25+lu*2.6),side*.85); }' }); m.uniforms.side = SIDE; m.uniforms.uB = { value: bones }; m.userData.depth.uniforms.uB = m.uniforms.uB; return m;
 }

@@ -1,13 +1,22 @@
 // Your arms. One gloved hand and sleeve per side, bent joint by joint. The grips were solved against the real weapon surfaces
 // (tools/forge/grip.py); here they are placed on whatever is moving, blended, and given elbows. The left arm is the right one in a mirror.
-import * as T from 'three'; import { A, prims, handMat } from './assets.js'; import { clamp, lerp } from './util.js';
+import * as T from 'three'; import { A, prims, handMat } from './assets.js'; import GRIPS from './grips.json'; import { clamp, lerp } from './util.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Qn = () => new T.Quaternion(), N = 19, FA = 1, TW = 2, HD = 3, D = Math.PI / 180, fromR = R => Qn().setFromRotationMatrix(new T.Matrix4().set(...R[0], 0, ...R[1], 0, ...R[2], 0, 0, 0, 0, 1));
 let J, PAR, FX, SP, dT, L2, a0, u0, h0, Bf, Bu; const G = {};
 const _m = new T.Matrix4(), _z = V(), basis = (x, h, o) => o.setFromRotationMatrix(_m.makeBasis(x, h, _z.crossVectors(x, h)));
 export class Hold { constructor() { this.p = V(); this.q = Qn(); this.a = new Float32Array(21) } copy(h) { this.p.copy(h.p); this.q.copy(h.q); this.a.set(h.a); return this } }
 export function initHands() {
+  web(prims('hands', 0).find(p => p.part === 'glove').geo);
   const r = A.hand.rig, v = o => r.bones.map(b => o[b] ? V(...o[b]) : null); J = v(r.rest); PAR = r.parent; FX = v(r.flex); SP = v(r.spread); dT = J[5].clone().sub(J[4]).normalize(); L2 = J[FA].length(); a0 = J[FA].clone().negate().normalize(); u0 = J[FA].clone().sub(J[0]).normalize(); h0 = V().crossVectors(u0, a0).normalize(); Bf = basis(a0, h0, Qn()).invert(); Bu = basis(u0, h0, Qn()).invert();
-  for (const [k, g] of Object.entries(A.hand.grips)) { const h = G[k] = new Hold(); h.p.set(...g.t); h.q.copy(fromR(g.R)); h.a.set(g.q); h.left = g.left }
+  for (const [k, g] of Object.entries(GRIPS)) { const h = G[k] = new Hold(); h.p.set(...g.t); h.q.copy(fromR(g.R)); h.a.set(g.q); h.left = g.left }
+}
+/** The skin between thumb and forefinger changed over from one bone to the other within a few millimetres, and stood up in a spike when the thumb lay forward. Spread the change over the whole web. */
+function web(g) {
+  const P = g.attributes.position, ja = g.attributes.aJ, wa = g.attributes.aW, ix = g.index, at = new Map(), id = new Int32Array(P.count).fill(-1), r = [], W = [], nb = []; if (g.userData.web) return; g.userData.web = 1;
+  for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), d = Math.hypot(x + .049, y + .025, z + .074); if (d > .036) continue; const k = `${Math.round(x * 2e4)},${Math.round(y * 2e4)},${Math.round(z * 2e4)}`; let j = at.get(k); if (j === undefined) { at.set(k, j = r.length); const u = clamp((.036 - d) / .020, 0, 1); r.push(u * u * (3 - 2 * u)); const w = new Float32Array(N); for (let c = 0; c < 4; c++) w[ja.getComponent(i, c)] += wa.getComponent(i, c); W.push(w); nb.push(new Set()) } id[i] = j }
+  for (let i = 0; i < ix.count; i += 3) { const t = [id[ix.getX(i)], id[ix.getX(i + 1)], id[ix.getX(i + 2)]]; for (const a of t) for (const b of t) if (a >= 0 && b >= 0 && a !== b) nb[a].add(b) }
+  for (let it = 0; it < 60; it++) for (let i = 0; i < W.length; i++) { const n = nb[i].size; if (!n || !r[i]) continue; for (let c = 3; c < N; c++) { let s = 0; for (const b of nb[i]) s += W[b][c]; W[i][c] += (s / n - W[i][c]) * r[i] * .8 } }
+  for (let i = 0; i < P.count; i++) { if (id[i] < 0 || !r[id[i]]) continue; const w = W[id[i]], o = [...w.keys()].sort((a, b) => w[b] - w[a]).slice(0, 4), s = o.reduce((a, b) => a + w[b], 0); o.forEach((b, c) => { ja.setComponent(i, c, b); wa.setComponent(i, c, w[b] / s) }) } ja.needsUpdate = wa.needsUpdate = true;
 }
 export const grip = k => G[k];
 /** Hand pose facing a way: where the fingers point and where the back of the hand looks (in the arm's own mirrored space). */
@@ -34,6 +43,7 @@ function fingers(a) {
   bone(4, r1.setFromAxisAngle(SP[4], a[0] * D).multiply(r2.setFromAxisAngle(dT, a[1] * D)).multiply(r2.setFromAxisAngle(FX[4], a[2] * D))); bone(5, r1.setFromAxisAngle(FX[5], a[3] * D)); bone(6, r1.setFromAxisAngle(FX[6], a[4] * D));
   for (let f = 0; f < 4; f++) { const b = 7 + f * 3, k = 5 + f * 4; bone(b, r1.setFromAxisAngle(SP[b], a[k] * D).multiply(r2.setFromAxisAngle(FX[b], a[k + 1] * D))); bone(b + 1, r1.setFromAxisAngle(FX[b + 1], a[k + 2] * D)); bone(b + 2, r1.setFromAxisAngle(FX[b + 2], a[k + 3] * D)) }
 }
+const WR = [-20 * D, 34 * D, -52 * D, 46 * D], soft = (x, lo, hi) => x > 0 ? hi * Math.tanh(x / hi) : lo * Math.tanh(x / lo);
 export class Arm {
   constructor(root, side) {
     this.side = side; this.B = Array.from({ length: N }, () => new T.Matrix4()); this.g = new T.Group(); this.g.scale.x = side; root.add(this.g); this.h = new Hold(); this.elbow = V(.30, -.42, .05); this.sh = V(.20, -.24, .16); this.twist = 0; this.seed = side * 7.3; this.tight = 0;
@@ -43,9 +53,9 @@ export class Arm {
   solve(t = 0) {
     const { p, q, a } = this.h, B = this.B, s = this.seed, b = this.w ||= new Float32Array(21); for (let i = 0; i < 21; i++) b[i] = a[i]; for (let f = 0; f < 5; f++) { const k = f ? 1 + f * 4 : 2, n = Math.sin(t * (.71 + f * .13) + s + f * 1.9) * .7 + Math.sin(t * (1.63 + f * .21) + s * 2 + f) * .4; b[k + (f ? 1 : 0)] += n + this.tight; b[k + (f ? 2 : 1)] += n * .8 + this.tight }
     fingers(b); Hm.compose(p, q, ONE); B[HD].copy(Hm); for (let i = 4; i < N; i++) B[i].multiplyMatrices(Hm, Lm.compose(ta[i], qa[i], ONE));
-    // forearm: from the wrist toward an elbow that hangs in one place, but never folding the wrist further than a wrist goes
-    const z = v1.set(0, 0, 1).applyQuaternion(q), e = v2.copy(this.elbow).sub(p).normalize().addScaledVector(z, .30).normalize(), c = e.dot(z), lim = .5; if (c < lim) { e.addScaledVector(z, -c).normalize().multiplyScalar(Math.sqrt(1 - lim * lim)).addScaledVector(z, lim) } E.copy(p).addScaledVector(e, L2); a1.copy(e).negate(); u1.copy(E).sub(this.sh).normalize(); h1.crossVectors(u1, a1); if (h1.lengthSq() < 1e-4) h1.set(1, 0, 0).addScaledVector(a1, -a1.x); h1.normalize();
-    basis(a1, h1, qF).multiply(Bf); basis(u1, h1, qU).multiply(Bu); r1.copy(qF).invert().multiply(q); let w = 2 * Math.atan2(r1.x * a0.x + r1.y * a0.y + r1.z * a0.z, r1.w); while (w > Math.PI) w -= 2 * Math.PI; while (w < -Math.PI) w += 2 * Math.PI; if (Math.abs(w - this.twist) > 4) w += w < this.twist ? 2 * Math.PI : -2 * Math.PI; this.twist = Math.abs(w) > 4 ? 0 : w; this.bend = Math.acos(clamp(e.dot(z), -1, 1)) / D;
+    // forearm: from the wrist toward an elbow that hangs in one place, but only as far as a wrist bends: back, forth, to the little finger, hardly to the thumb
+    const e = v2.copy(this.elbow).sub(p).normalize().applyQuaternion(r1.copy(q).invert()), th = Math.acos(clamp(e.z, -1, 1)), l = Math.hypot(e.x, e.y) || 1, sd = soft(th * e.x / l, WR[0], WR[1]), bk = soft(th * e.y / l, WR[2], WR[3]), o = Math.hypot(sd, bk), k = o > 1e-5 ? Math.sin(o) / o : 1; e.set(sd * k, bk * k, Math.cos(o)).applyQuaternion(q); this.bend = o / D; E.copy(p).addScaledVector(e, L2); a1.copy(e).negate(); u1.copy(E).sub(this.sh).normalize(); h1.crossVectors(u1, a1); if (h1.lengthSq() < 1e-4) h1.set(1, 0, 0).addScaledVector(a1, -a1.x); h1.normalize();
+    basis(a1, h1, qF).multiply(Bf); basis(u1, h1, qU).multiply(Bu); r1.copy(qF).invert().multiply(q); let w = 2 * Math.atan2(r1.x * a0.x + r1.y * a0.y + r1.z * a0.z, r1.w); while (w > Math.PI) w -= 2 * Math.PI; while (w < -Math.PI) w += 2 * Math.PI; if (Math.abs(w - this.twist) > 4) w += w < this.twist ? 2 * Math.PI : -2 * Math.PI; this.twist = Math.abs(w) > 4 ? 0 : w;
     qT.copy(qF).multiply(r2.setFromAxisAngle(a0, w * .62)); const put = (i, q_, j, at) => B[i].compose(v1.copy(j).applyQuaternion(q_).negate().add(at), q_, ONE); put(0, qU, J[FA], E); put(FA, qF, J[FA], E); v2.copy(J[TW]).sub(J[FA]).applyQuaternion(qF).add(E); put(TW, qT, J[TW], v2);
   }
 }
