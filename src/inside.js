@@ -94,6 +94,8 @@ export class House {
       const k = d.to ? 26 : 34; d.v += ((d.to - d.a) * k - d.v * 5.2) * dt; d.a += d.v * dt; if (d.a > 1.92) { d.a = 1.92; d.v *= -.35 } if (d.a < 0) { d.a = 0; d.v *= -.2 } d.g.rotation.y = d.base + d.dir * d.a; d.box.dead = d.a > .3;
     } if (this.tv) this.tv(dt);
   }
+  /** doors as the tape has them: how far open each one is */
+  pose(a) { this.doors.forEach((d, i) => { d.a = a[i] ?? 0; d.v = 0; d.to = d.a > .25 ? 1.45 : 0; d.g.rotation.y = d.base + d.dir * d.a; d.box.dead = d.a > .3 }) }
   open(d, hard) { d.to = hard ? 1.75 : 1.45; d.v = hard ? 15 : 4.5 } shut() { for (const d of this.doors) d.to = 0 }
 }
 /** a set nobody turned off: snow, and the machine under it running backwards */
