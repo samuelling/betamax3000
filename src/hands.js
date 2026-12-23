@@ -1,5 +1,5 @@
-// Your arms. One gloved hand and sleeve per side, bent joint by joint. The grips were solved against the real weapon surfaces
-// (tools/forge/grip.py); here they are placed on whatever is moving, blended, and given elbows. The left arm is the right one in a mirror.
+// Your arms. One gloved hand and sleeve per side, bent joint by joint. The holds were solved against the real weapon surfaces
+// (tools/forge/hold.py and grip.py); here they are placed on whatever is moving, blended, and given elbows. The left arm is the right one in a mirror.
 import * as T from 'three'; import { A, prims, handMat } from './assets.js'; import GRIPS from './grips.json'; import { clamp, lerp } from './util.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Qn = () => new T.Quaternion(), N = 19, FA = 1, TW = 2, HD = 3, D = Math.PI / 180, fromR = R => Qn().setFromRotationMatrix(new T.Matrix4().set(...R[0], 0, ...R[1], 0, ...R[2], 0, 0, 0, 0, 1));
 let J, PAR, FX, SP, dT, L2, a0, u0, h0, Bf, Bu; const G = {};

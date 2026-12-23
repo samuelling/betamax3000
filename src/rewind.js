@@ -77,7 +77,7 @@ export class Rewind {
     const t = this.tau, L = M.list, K = M.corpses, A = M.teams; L.length = K.length = A[0].length = A[1].length = 0; for (const q of MT.mounts) q.tm = null;
     for (const m of this.men) {
       if (m.live) { L.push(m.live); A[m.team].push(m.live); m.path(t, m.rec); continue } if (m.held) { K.push(m); continue } if (!m.at(t, dt)) { if (m.b) m.free(); continue } if (m === this.me) { m.b.hide = true; m.alive = false; K.push(m); continue }
-      if (m.alive) { m.b.fx = 0; L.push(m); A[m.team].push(m); if (m.f & GUN) for (const q of MT.mounts) if (Math.hypot(q.pivot.x - m.pos.x, q.pivot.z - m.pos.z) < 1.7) { q.tm = m; q.yaw = clamp(angd(q.base, m.yaw), -q.lim, q.lim); q.pitch = m.b.p / .7; break } } else K.push(m) }
+      if (m.alive) { m.b.fx = 0; L.push(m); A[m.team].push(m); m.b.mount = null; if (m.f & GUN) for (const q of MT.mounts) if (Math.hypot(q.pivot.x - m.pos.x, q.pivot.z - m.pos.z) < 1.7) { q.tm = m; m.b.mount = q; q.yaw = clamp(angd(q.base, m.yaw), -q.lim, q.lim); q.pitch = m.b.p / .7; break } } else K.push(m) }
     if (this.ghostOn) K.push({ b: this.ghost });
   }
   // ------------------------------------------------------------------ whose body it is
