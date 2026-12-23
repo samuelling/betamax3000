@@ -5,6 +5,7 @@ export function rng(seed) { let s = seed >>> 0; const f = () => { s = s + 0x6D2B
 export const R = rng((typeof location !== 'undefined' && /seed=(\d+)/.exec(location.search)?.[1]) || Date.now());
 /** a number from two whole numbers, always the same one */
 export const hash = (a, b = 0) => { let h = Math.imul(a ^ 0x9E3779B9, 0x85EBCA6B) ^ Math.imul(b + 0x7F4A7C15 | 0, 0xC2B2AE35); h ^= h >>> 15; h = Math.imul(h, 0x2545F491); return (h ^ h >>> 13) >>> 0 };
+/** the same, from 0 up to 1 */ export const h01 = (a, b = 0) => hash(a, b) / 4294967296;
 export const gauss = () => Math.sqrt(-2 * Math.log(R() + 1e-9)) * Math.cos(TAU * R());
 export function noise2(seed) {                                          // smooth gradient noise, about -1..1
   const r = rng(seed), P = new Uint8Array(512), gx = new Float32Array(256), gy = new Float32Array(256); for (let i = 0; i < 256; i++) { P[i] = i; const a = r() * TAU; gx[i] = Math.cos(a); gy[i] = Math.sin(a) } for (let i = 255; i > 0; i--) { const j = r.i(0, i), t = P[i]; P[i] = P[j]; P[j] = t } for (let i = 0; i < 256; i++) P[i + 256] = P[i];

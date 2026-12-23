@@ -92,4 +92,5 @@ def tock(): t = T(1.0); u = np.maximum(t - .5, 0); return (bp(noise(t), 1500, 52
 save('clock_loop', tock(), g=.35)
 def pickup(): t = T(.5); return bp(noise(t), 500, 4200) * np.exp(-t * 70) + .7 * bp(noise(t), 300, 2400) * np.exp(-np.maximum(t - .16, 0) * 60) * (t > .16)
 save('phone_up', pickup(), g=.6)
-
+def door(): t = T(1.5); f = 210 + 90 * np.sin(t * 5.1) + 40 * lp(noise(t), 9) * 14; p = np.cumsum(f) / SR; x = bp((p % 1 < .06) * 1.0 + .05 * noise(t), 500, 3200) * np.interp(t, [0, .10, .16, .5, .95, 1.1], [0, 0, .32, .20, .10, 0]); x += bp(noise(t), 900, 4500) * np.exp(-t * 85) * .8 + bp(noise(t), 1600, 5200) * np.exp(-np.maximum(t - .07, 0) * 110) * (t > .07) * .6; x += lp(noise(t), 240, 2) * np.exp(-np.maximum(t - .98, 0) * 20) * (t > .98) * 1.6; return x
+save('door_open', door(), g=.55)
