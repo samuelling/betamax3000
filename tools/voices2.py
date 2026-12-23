@@ -12,6 +12,9 @@ LINES = {
  'bomb': [(R, 'Four nineteen. Fifty-one degrees in Kenmore Square.'), (R, 'Osprey flight, to anybody in Ashland. Two birds, the north field.'), (R, 'One minute. We are not landing twice.'), (R, 'That is everybody.'),
   (B, "Don't look at it! Get down!"), (B, "Brick! Get behind brick! It's still coming!"), (B, "Who's up? Who's still up?"), (B, 'Back across the common! Church and town hall!'), (B, "Clock's coming down! Move, move!"), (B, 'Behind the town hall! Go! Go!'), (B, 'The field! Everybody to the field!'), (B, 'Is that everybody? Is that everybody?'),
   (A, 'Nobody left to stop us. Straight through, all the way!'), (A, 'Bring up the heavy gun. Put it on that clock.'), (A, 'Off the pumps! Get away from the pumps!')],
+ 'port': [(R, 'Harbour to all wharves. Loading at forty percent.'), (R, 'Harbour. I have engines, low, from the west.'), (R, 'Three is hit. Three is on fire. Three is still in the turn.'), (R, 'Harbour is off the air.'),
+  (B, 'On me! Get out of that silk and get on me!'), (B, 'North! Through the boxcars, into the stacks!'), (B, 'Get the charges on that elevator! Legs first!'), (B, 'It is lit! Back! It comes down across the road!'), (B, 'Over the rubble! The quay, the quay!'), (B, 'Leave the crane. Burn through the landside legs and leave it.'), (B, 'She is going! Get off the east quay!'), (B, 'Tower is wired! Clear the tracks!'), (B, 'The ship! Everything we have left goes on that ship!'), (B, 'Get back from her! Get back, get back!'),
+  (A, 'They are in the rail yard! Off the wharf, into the rail yard!'), (A, 'That is aviation spirit! Get away from the tank car!'), (A, 'Every man at the gate, with me! Push them into the water!')],
 }
 want = sys.argv[2:] or list(LINES)
 for k in want:
