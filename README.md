@@ -19,6 +19,8 @@ Each battle was fought once by soldiers with nobody at the controls, and recorde
 
 The first tape can also be **played forward**, as the original battle: hold the crest, then the lot, then the house, until the helicopters come.
 
+The score is one tune. Each battle has it in its own key and speed, and plays it backwards at the speed of the tape. You hear it the right way round once, at home.
+
 It grew out of an earlier game, Betamax.
 
 ## Run it yourself
