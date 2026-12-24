@@ -60,7 +60,7 @@ def done(x, peak=-.4, fade=.02, hp=30):
 def save(name, x, ch=2, br='192k'):
     if OUT: os.makedirs(OUT, exist_ok=True); sf.write(f'{OUT}/{name}.wav', x if ch == 2 else x.mean(1), SR, subtype='PCM_16')
     if OUT and not os.environ.get('MP3'): return
-    y = x if ch == 2 else x.mean(1, keepdims=True); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', str(ch), '-i', '-', '-c:a', 'libmp3lame', '-b:a', br, f'{HERE}/sounds/{name}.mp3'], input=y.astype(np.float32).tobytes(), check=True)
+    y = x if ch == 2 else x.mean(1, keepdims=True); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', str(ch), '-i', '-', '-c:a', 'libmp3lame', *(['-q:a', br[1:]] if br[0] == 'v' else ['-b:a', br]), f'{HERE}/sounds/{name}.mp3'], input=y.astype(np.float32).tobytes(), check=True)
 R = np.random.RandomState
 pickup = lambda l, i: l[i % len(l)]
 
@@ -173,6 +173,21 @@ def blast(i, big):
     x = sat(slap * 1.35 + body * 1.1, 3.2) * .85 + low * 1.15 + push * 1.1; x = voice(sat(x, 1.8), lift([-3, 0, 0, -1, -2, -3, -4, -5, -6, -7, -7, -8, -8, -9, -11, -13, -16, -21, -28], -1.1, 1.8) if not big else lift([0, 1, 0, -1, -2, -3, -4, -5, -6, -7, -8, -9, -10, -11, -13, -16, -19, -24, -31], -1.1, 1.6), b=(.45, .7)[big])
     x = sat(x / np.abs(x).max(), 2.7) + air(rl, [(0, 7000), (300, 3200), (1200, 1000), (4600, 380)]) * (.9, 1.5)[big] + grit * (.09, .12)[big]; return done(mono_low(x, 120), fade=.5, hp=22)
 
+def battle():
+    """the war further off, going on without you: twenty-four seconds of it, and the end runs into the beginning"""
+    L = 24.; n = int(L * SR); y = np.zeros((n, 2)); r = R(77); A = [other(i, 0, 2) for i in range(6)]; B = [other(i, 1, 2) for i in range(6)]; M = [cut(mg(i), 'lowpass', 1500) * .8 + .5 * np.pad(other(i, 0, 2), ((0, 0), (0, 0)))[:len(mg(i))] for i in range(3)]; X = [cut(blast(i, 1), 'lowpass', 700) for i in range(4)]
+    def add(x, t, g, pan, hz):
+        x = cut(x, 'lowpass', hz); m = x.mean(1, keepdims=True); z = (m * np.array([np.cos(pan * np.pi / 2), np.sin(pan * np.pi / 2)]) * 1.3 + x * .35) * undb(g); k = (int(t * SR) + np.arange(len(z))) % n; np.add.at(y, k, z)
+    t = 0.
+    while t < L:
+        u = r.uniform(); pan = r.uniform(.05, .95); g = r.uniform(-21, -7); hz = float(np.clip(3400 * undb(g + 7) * r.uniform(.8, 1.4), 520, 4200)); s = A if r.uniform() < .5 else B
+        if u < .50: k = r.randint(2, 6); d = r.uniform(.095, .112); [add(s[r.randint(6)], t + i * d + r.uniform(0, .006), g, pan, hz) for i in range(k)]
+        elif u < .74: k = r.randint(6, 14); d = r.uniform(.078, .092); [add(M[r.randint(3)], t + i * d, g - 1, pan, hz) for i in range(k)]
+        else: k = r.randint(1, 4); [add(s[r.randint(6)], t + i * r.uniform(.3, .7), g + 1, pan, hz) for i in range(k)]
+        t += r.exponential(1.15) + .08
+    for t in np.arange(1.6, L, 4.8) + r.uniform(-1.3, 1.3, 5): add(X[r.randint(4)], t, r.uniform(-11, -4), r.uniform(.15, .85), r.uniform(300, 700))
+    p = int(.06 * SR); y = cut(np.concatenate([y[-SR:], y, y[:SR]]), 'highpass', 34)[SR - p:SR + n + p]; return np.tanh(y / np.abs(y).max() * 1.5) / np.tanh(1.5) * undb(-6)
+
 # ------------------------------------------------------------------ rounds going past your head
 def snap(i):
     """faster than sound: the air closing behind it. Some of them are followed by the sound of the bullet itself"""
@@ -216,10 +231,16 @@ HANDS = {
     'bolt_up': lambda: hand([('tikka', 6, 4.335, .12, 0, 0, .95)], .15, low=.12), 'bolt_back': lambda: hand([('tikka', 9, .315, .21, 0, 0, 1.)], .24, low=.18), 'bolt_fwd': lambda: hand([('tikka', 12, 2.455, .15, 0, 0, 1.)], .18, low=.15), 'bolt_dn': lambda: hand([('tikka', 16, 1.165, .12, 0, 0, .95)], .15, low=.25),
     'bolt_back_h': lambda: hand([('sks', 3, .50, .15, 0, 0, .72)], .24, low=.35), 'bolt_fwd_h': lambda: hand([('sks', 4, 1.735, .15, 0, 0, .70)], .24, low=.6), 'gun_rack': lambda: hand([('sks', 5, 1.09, .13, 0, -3, .62), ('sks', 5, 1.29, .15, .27, 0, .62)], .54, low=.0), 'mag_in_h': lambda: hand([('ar', 4, 1.262, .17, 0, 0, .74), ('ar', 4, .952, .10, .004, -9, .7)], .26, low=.6), 'mag_out_h': lambda: hand([('ar', 3, 1.452, .10, 0, 0, .76), ('ar', 3, 1.600, .14, .12, -2, .76)], .33, low=.2)}
 
-MAKE = {'shot_player': (m7, 6, 2), 'shot_pistol': (m18, 5, 2), 'shot_338': (m338, 3, 2), 'shot_107': (m107, 3, 2), 'shot_50p': (fifty, 6, 2), 'shot_50': (fiftyfar, 4, 1), 'shot_40': (m32, 3, 2), 'rocket': (at4, 2, 2), 'shot_mg': (mg, 4, 1), 'autocannon': (cannon, 3, 2), 'shot_far_338': (m338far, 0, 1), 'rpg': (rpg, 2, 1), 'flak': (flak, 3, 1), 'mortar': (mortar, 0, 1), 'explosion_small': (lambda i: blast(i, 0), 4, 2), 'explosion_big': (lambda i: blast(i, 1), 4, 2), 'whiz': (snap, 8, 1),
+MAKE = {'shot_player': (m7, 6, 2), 'shot_pistol': (m18, 5, 2), 'shot_338': (m338, 3, 2), 'shot_107': (m107, 3, 2), 'shot_50p': (fifty, 6, 2), 'shot_50': (fiftyfar, 4, 1), 'shot_40': (m32, 3, 2), 'rocket': (at4, 2, 2), 'shot_mg': (mg, 4, 1), 'autocannon': (cannon, 3, 2), 'shot_far_338': (m338far, 0, 1), 'rpg': (rpg, 2, 1), 'flak': (flak, 3, 1), 'mortar': (mortar, 0, 1), 'explosion_small': (lambda i: blast(i, 0), 4, 2), 'explosion_big': (lambda i: blast(i, 1), 4, 2), 'whiz': (snap, 8, 1), 'battle_loop': (battle, 0, 2),
     **{f'shot_{d}{s}': ((lambda k, j: lambda i: other(i, k, j))(k, j), 5, 1) for j, d in enumerate(('near', 'mid', 'far')) for k, s in enumerate(('', 'x'))}, **{f'tail_{k}': ((lambda k: lambda i: place(k, i))(k), 3 if k in ('field', 'town') else 2, 2) for k in ('field', 'town', 'room', 'steel', 'lake')}, **{k: (f, 0, 1) for k, f in HANDS.items()}}
+def caught():
+    """a round comes home: the shot runs backwards into the muzzle, and the bolt shuts on it"""
+    g = m7(1); k = int(.030 * SR); n = int(.30 * SR); x = np.zeros((n, 2)); rise = cut(g[72:72 + k], 'highpass', 240)[::-1]; x[:k] = rise / np.abs(rise).max() * (np.linspace(0, 1, k) ** 1.6)[:, None] * .8
+    b = hand([('ar', 13, 1.195, .17, 0, 0, .95), ('ar', 4, 1.262, .10, .012, -7, 1.12)], .24, low=.5); x[k:k + len(b)] += b[:n - k]; body = cut(cut(g[72:72 + int(.10 * SR)], 'lowpass', 420), 'highpass', 70); x[k:k + len(body)] += body / np.abs(body).max() * .55 * np.exp(-np.arange(len(body)) / SR / .022)[:, None]
+    return done(sat(x / np.abs(x).max(), 1.5), -1, .04, 60)
+MAKE['catch'] = (caught, 0, 1)
 if __name__ == '__main__':
     for k in sys.argv[2:] or MAKE:
         f, c, ch = MAKE[k]
-        for i in range(max(1, c)): x = f(i) if c or f.__code__.co_argcount else f(); save(f'{k}_{i}' if c else k, x, ch, '224k' if c and ch == 2 and len(x) < SR * 1.3 else '160k' if ch == 2 else '96k')
+        for i in range(max(1, c)): x = f(i) if c or f.__code__.co_argcount else f(); save(f'{k}_{i}' if c else k, x, ch, 'v5' if k == 'battle_loop' else '224k' if c and ch == 2 and len(x) < SR * 1.3 else '160k' if ch == 2 else '96k')
         print(f'{k:18s}{max(1, c)} x {len(x) / SR:.2f} s', flush=True)

@@ -52,6 +52,7 @@ export function flush() {                                                 // pus
 /** front and back lawns of the houses on the shore road: centre and half size */
 export const YARDS = [[-262, 151], [-175, 150], [-88, 152], [-4, 151], [87, 151], [166, 151], [251, 150]].map(([x, z]) => [x, z, 15.5, 13.5]); YARDS.forEach((y, i) => G.uYd.value[i].set(...y));
 export const patAt = (x, z, k) => { const i = Math.round((x - X0) / ST), j = Math.round((z - Z0) / ST); return i < 0 || j < 0 || i >= NX || j >= NZ ? 0 : pat[(j * NX + i) * 4 + k] / 255 };
+/** what lies on the ground away from the beach: 1 something paved, 2 gravel, 3 earth, grass and leaves; 0 on the beach */ export const kind = (x, z) => !LAND || LAND.surf === 'beach' ? 0 : patAt(x, z, 0) > .5 ? 1 : patAt(x, z, 1) > .5 ? 2 : 3;
 export const lawnAt = (x, z) => { if (LAND) return patAt(x, z, 3); let m = 0; if (z > 134 && z < 168) for (const y of YARDS) m = Math.max(m, 1 - sstep(.84, 1, Math.max(Math.abs(x - y[0]) / y[2], Math.abs(z - y[1]) / y[3]))); return m };
 export let HG = ''; const glsl = L => /* glsl */`uniform highp sampler2D uHgt; uniform sampler2D uGrd, uPat; uniform vec4 uYd[7];
 ${L ? '' : 'float lawn(vec2 p){ if(p.y<133.||p.y>169.) return 0.; float m=0., n=(vnoise(p*.55)-.5)*.34+(vnoise(p*2.1)-.5)*.10; for(int i=0;i<7;i++){ vec2 d=abs(p-uYd[i].xy)/uYd[i].zw; m=max(m,1.-smoothstep(.80,1.02,max(d.x,d.y)+n)); } return m; }'}

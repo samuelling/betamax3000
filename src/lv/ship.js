@@ -30,7 +30,7 @@ export default {
   id: 'ship', no: '3', title: 'The Night Before', where: 'Twelve hours out, in a storm', tape: 'a/ship.tape', clock: 1 * 3600 + 12 * 60, date: 'OCT 31 2026', build1: 'flooding the well deck', next: { 0: 'bomb', 1: 'port' },
   blurb: 'The assault ship, the night before the beach. They came down ropes in the rain and blew the stern gate. Backwards, the water drains out of the hangar, the deck comes level, a helicopter climbs back up out of the sea, and the rain goes up.',
   stack: 'g2', sky: 'storm', sun: { el: 38, az: 78, col: SUN }, skyK: .85, split: 13.46, foot: [HD, FD], tex: ['metal_plate_02'], lamps: true, wet: 1, rain: 1, rainC: [.75, .85, 1.05], expo: 2.5, haze: { p: [.0045, .010, .0010, 160], v: [.0016, .03, .6, .0035], c: [.020, .027, .038, .72] }, wind: [1.7, .7],
-  bounds: [-15.2, 15.2, -77, 73], area: [-80, 80, -84, 78], amb: [['rain_loop', -15], ['wind_loop', -17], ['battle_loop', -25]], calm: 13, last: 44, late: 60, gap: 40, ride: 25, look: [0, 1], kin: m => m.rode && m.th < 44,
+  bounds: [-15.2, 15.2, -77, 73], area: [-80, 80, -84, 78], amb: [['rain_loop', -15], ['bow_loop', -15], ['wind_loop', -19], ['battle_loop', -25]], calm: 13, last: 44, late: 60, gap: 40, ride: 25, look: [0, 1], kin: m => m.rode && m.th < 44,
   land: { none: true, h: () => -30, veg: () => 0, sea: [1.2, 1, 0, 2.6], seaC: [.010, .020, .026] },
   build(scene, q) {
     const r = rng(1973), M = ex.M = mats(), B = new Works(scene); W.floors = true; W.hard = true; W.dustC = [.30, .31, .32]; W.sea = (x, z) => now.L + now.x * x + now.z * z;

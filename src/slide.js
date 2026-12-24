@@ -13,7 +13,7 @@ export function duck(p) {
 /** down onto one hip, with a push; v: at least this fast. Sliding again at once gives less of a push */
 export function slip(p, v = 0) {
   const h = Math.hypot(p.vel.x, p.vel.z), t = S.clock, rest = clamp((t - p.slE) / 1.1, 0, 1); if (h < 1) return; p.slide = 1e-3; p.slT = t; p.flat = p.lie = false; p.slS = clamp(Math.max(v, h * lerp(1.02, 1.24, rest)), 5.5, 9.2); p.slD = Math.atan2(-p.vel.x, -p.vel.z); p.crouch = true; p.dip.v -= 1.2; p.kr.v += .8; p.slW = -9; p.slN++; S.set.slid = (S.set.slid || 0) + 1;
-  const s = soft(p); play('slide_in', -5, R.r(.95, 1.06)); play(s, -4, .8); hush(p); p.scr = loop2(s === 'step_sand' ? 'scrape_sand' : 'scrape_hard', -9); p.scrS = s; burst(p, 1);
+  const s = soft(p); play('slide_in', -4, R.r(.95, 1.06)); play(p.foot(), -5, .85); play('gear', -4); hush(p); p.scr = loop2(s === 'step_sand' ? 'scrape_sand' : 'scrape_hard', -5); p.scrS = s; burst(p, 1);
 }
 /** the second tap: flat on your back, feet first */
 function back(p) { p.flat = true; p.slS = Math.min(10, p.slS + 1.2); p.dip.v -= 1.3; p.kr.v += 1; play('slide_in', -4, R.r(.80, .86)); burst(p, 1.3) }
@@ -26,7 +26,7 @@ export function lying(p, go, dt) { p.lieT = go && !p.aim && !p.trg ? p.lieT + dt
 export function go(p, dt, I, wade) {
   const a = p.slD, fx = -Math.sin(a), fz = -Math.cos(a), q = p.pos; p.slide += dt; if (p.gnd) {
     const s = soft(p), g = clamp(floorAt(q.x + fx * .7, q.z + fz * .7, q.y + .45) - floorAt(q.x - fx * .3, q.z - fz * .3, q.y + .45), -.8, .5), mu = wade > .05 ? MU.step_water : MU[s] || 5.5; p.slS = Math.min(p.slS - (mu * (p.flat ? .72 : 1) + 8.6 * g) * dt, 11.5);
-    const d = angd(a, p.yaw); if (Math.abs(d) < 1.2) p.slD += clamp(d, -.6, .6) * dt * 1.3; p.slD -= I.mx * dt * .85; if (s !== p.scrS && p.scr) { hush(p); p.scr = loop2(s === 'step_sand' ? 'scrape_sand' : 'scrape_hard', -12); p.scrS = s } p.scr?.vol(-7 - 20 * (1 - clamp(p.slS / 8, 0, 1))); p.scr?.rate(.72 + .05 * p.slS); spray(p, dt, wade)
+    const d = angd(a, p.yaw); if (Math.abs(d) < 1.2) p.slD += clamp(d, -.6, .6) * dt * 1.3; p.slD -= I.mx * dt * .85; if (s !== p.scrS && p.scr) { hush(p); p.scr = loop2(s === 'step_sand' ? 'scrape_sand' : 'scrape_hard', -12); p.scrS = s } p.scr?.vol(-3 - 20 * (1 - clamp(p.slS / 8, 0, 1))); p.scr?.rate(.72 + .05 * p.slS); spray(p, dt, wade)
   } else p.scr?.vol(-50); return [fx * p.slS, fz * p.slS]
 }
 /** after the step: did something stop it, is it over, and a slide asked for in the air begins on landing */

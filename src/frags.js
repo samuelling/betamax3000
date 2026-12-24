@@ -9,7 +9,7 @@ export function near(p) { let b = null, m = 2.3; for (const g of list) { if (g.b
 export function tick(dt) {
   for (let i = list.length - 1; i >= 0; i--) {
     const g = list[i], p = g.p; g.t -= dt; const st = Math.max(1, Math.ceil(dt / .006)), h = dt / st; for (let k = 0; k < st; k++) {
-      g.v.y -= 9.8 * h; p.addScaledVector(g.v, h); const f = floorAt(p.x, p.z, p.y - .28) + .04; if (p.y < f) { p.y = f; if (g.v.y < -1.2) { const sf = floorAt.surf === 'sand'; play3(sf ? 'step_sand' : 'pin', p, -3, sf ? 1.3 : .62, 45, 4); if (!g.n) land(g) } g.n++; g.v.y *= -.3; g.v.x *= .72; g.v.z *= .72 }
+      g.v.y -= 9.8 * h; p.addScaledVector(g.v, h); const f = floorAt(p.x, p.z, p.y - .28) + .04; if (p.y < f) { p.y = f; if (g.v.y < -1.2) { const sf = floorAt.surf === 'sand'; play3(sf ? 'step_sand' : 'bounce', p, sf ? -3 : -1, sf ? 1.3 : R.r(.92, 1.1), 45, 4); if (!g.n) land(g) } g.n++; g.v.y *= -.3; g.v.x *= .72; g.v.z *= .72 }
       const b = V(p.x, p.y - .44, p.z), x0 = b.x, z0 = b.z; pushOut(b, .05, .50); if (b.x !== x0 || b.z !== z0) { p.x = b.x; p.z = b.z; const nx = b.x - x0, nz = b.z - z0, l = Math.hypot(nx, nz) || 1, vn = (g.v.x * nx + g.v.z * nz) / l; if (vn < 0) { if (vn < -2) play3('impact_wood', p, -10, 1.4, 40, 4); g.v.x -= 1.4 * vn * nx / l; g.v.z -= 1.4 * vn * nz / l } } }
     const l = Math.min(1, g.v.length() / 9); g.m.rotateX(g.w.x * l * dt); g.m.rotateZ(g.w.z * l * dt); if (g.t <= 0) { const q = p.clone(); take(g); burst(q, g.by) } }
   theirs(dt)
