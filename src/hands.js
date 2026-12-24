@@ -49,6 +49,11 @@ export class Arm {
     this.side = side; this.B = Array.from({ length: N }, () => new T.Matrix4()); this.g = new T.Group(); this.g.scale.x = side; root.add(this.g); this.h = new Hold(); this.elbow = V(.30, -.42, .05); this.sh = V(.20, -.24, .16); this.twist = 0; this.mid = side < 0 ? 1.3 : 0; this.seed = side * 7.3; this.tight = 0;
     for (const p of prims('hands', 0)) { const m = new T.Mesh(p.geo, handMat(p.part, this.B)); m.frustumCulled = false; this.g.add(m) }
   }
+  /** Where the elbow of a real arm hangs, into o: shoulder, wrist and bone lengths fix it but for a swing about the line between them; it hangs down, swung out by sw degrees. A wrist beyond reach takes the shoulder along. */
+  hang(o, sh, sw) {
+    const U = .31, u = u1.copy(this.h.p).sub(sh), l0 = u.length(), l = clamp(l0, .08, (U + L2) * .985), c = clamp((U * U + l * l - L2 * L2) / (2 * U * l), -1, 1), r = U * Math.sqrt(1 - c * c); u.divideScalar(l0 || 1); this.sh.copy(this.h.p).addScaledVector(u, -l);
+    const dn = a1.set(0, -1, 0).addScaledVector(u, u.y).normalize(), ot = h1.set(1, 0, 0).addScaledVector(u, -u.x).addScaledVector(dn, -dn.x).normalize(); return o.copy(this.sh).addScaledVector(u, U * c).addScaledVector(dn, r * Math.cos(sw * D)).addScaledVector(ot, r * Math.sin(sw * D));
+  }
   /** Bend everything to the pose in this.h; t drives the small movements of living fingers. */
   solve(t = 0) {
     const { p, q, a } = this.h, B = this.B, s = this.seed, b = this.w ||= new Float32Array(21); for (let i = 0; i < 21; i++) b[i] = a[i]; for (let f = 0; f < 5; f++) { const k = f ? 1 + f * 4 : 2, n = Math.sin(t * (.71 + f * .13) + s + f * 1.9) * .7 + Math.sin(t * (1.63 + f * .21) + s * 2 + f) * .4; b[k + (f ? 1 : 0)] += n + this.tight; b[k + (f ? 2 : 1)] += n * .8 + this.tight }
