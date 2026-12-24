@@ -49,7 +49,7 @@ const c3 = (...a) => ({ value: new T.Vector3(...a) });
 export const BUMP = 'vec3 bump(vec3 n,float h){ vec3 dx=dFdx(vW),dy=dFdy(vW),r1=cross(dy,n),r2=cross(n,dx); float d=dot(dx,r1); return normalize(abs(d)*n-sign(d)*(dFdx(h)*r1+dFdy(h)*r2)); }\n';
 /* textured surface: base colour, normal.xy + roughness, plus broken-up tone and, for things that sit outdoors, sand blown onto upward faces */
 export function pbr(o = {}) {
-  const u = { cT: c3(...(o.c || [1, 1, 1])), uvs: { value: o.uvs || 1 }, rk: { value: o.r ?? 1 }, mk_: { value: o.m ?? 0 }, nk: { value: o.nk ?? 1 }, sandy: { value: o.sandy ?? 0 }, spc: { value: o.spec ?? .5 }, em: c3(...(o.e || [0, 0, 0])), burn: o.burn || { value: 0 } }; if (o.b) u.tB = { value: o.b }; if (o.n) u.tN = { value: o.n };
+  const u = { cT: c3(...(o.c || [1, 1, 1])), uvs: { value: o.uvs || 1 }, rk: { value: o.r ?? 1 }, mk_: { value: o.m ?? 0 }, nk: { value: o.nk ?? 1 }, sandy: { value: o.sandy ?? 0 }, spc: { value: o.spec ?? .5 }, em: c3(...(o.e || [0, 0, 0])), burn: o.burn || { value: 0 }, ...(o.u || {}) }; if (o.b) u.tB = { value: o.b }; if (o.n) u.tN = { value: o.n };
   return mk({
     uniforms: u, side: o.side, vpars: 'varying vec3 vO;' + (o.vpars || ''), vmod: 'vO=p;' + (o.vmod || ''), alpha: o.alpha ? 'texture2D(tB,vUv*uvs).a+' + (.5 - o.alpha).toFixed(3) : null, defines: { ...(o.b ? { HB: 1 } : {}), ...(o.n ? { HN: 1 } : {}) },
     fpars: 'varying vec3 vO; uniform vec3 cT,em; uniform float uvs,rk,mk_,nk,sandy,spc,burn;\n#ifdef HB\nuniform sampler2D tB;\n#endif\n#ifdef HN\nuniform sampler2D tN;\n#endif\n' + (o.fpars || ''),

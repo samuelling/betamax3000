@@ -4,6 +4,10 @@ import * as T from 'three'; import { S, CAPE, TEXAS } from '../state.js'; import
 export const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), $ = q => document.querySelector(q), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const NOBODY = { men: [], start() { }, stop() { }, frame() { }, shot() { }, mark() { } }, HZ = 15, KEEP = 8, a1 = V(), BC = '"Barlow Condensed",sans-serif';
 const due = (l, t) => { for (let i = 0; i < l.length;) { if (t >= l[i][0]) { const f = l[i][1]; l.splice(i, 1); f() } else i++ } };
+/** the last page. o: where, title, line, grade, rows. tries: how often it had to be wound back */
+export function card(o, tries, done) {
+  const row = (a, c) => `<dt>${esc(a)}</dt><dd>${esc(c)}</dd>`, st = S.battle.stats, L = o.long ?? (SCO.SC.long | 0); $('#endcard').innerHTML = `<p>${esc(o.where)}</p><h2>${esc(o.title)}</h2>${o.line ? `<p>${esc(o.line)}</p>` : ''}<div class="big">${esc(o.grade)}</div><dl>${(o.rows || []).map(r => row(...r)).join('')}${row('Rounds', `${st.hits} of ${st.shots} on target`)}${st.hs ? row('Headshots', st.hs) : ''}${L > 20 ? row('Longest shot', L + ' m') : ''}${tries ? row(o.back || 'Tape wound back', tries + (tries > 1 ? ' times' : ' time')) : ''}</dl>`; done?.(o); S.hud.onEnd?.()
+}
 export const live = Base => class extends Base {
   constructor(def) { super(NOBODY); S.ms = this; Object.assign(this, { def, sq: [], marks: [], mem: [], mt_: 0, rate: 1, real: 0, back: 0, over: false, cine: null, cp: 0, tries: 0, crew: [], sus: 0, seenT: -9, ns: 0, ease: [1.5, 1.12, .86][S.set.diff ?? 1], h0: 0 }); this.fires = FX.keep(); this.ru0 = RU.D.t; TR.keep(); S.ts = 1; SHT.H.fired = r => this.fired?.(r); document.getElementById('ui').classList.add('ms') }
   /** the story runs on a clock of its own, so that it can wait for you; everything else (after) goes by the wall */
@@ -56,6 +60,6 @@ export const live = Base => class extends Base {
   }
   // ---------------------------------------------------------------- how it ended
   end(o) {
-    if (this.over) return; this.over = true; for (const n in this.aa || {}) this.air(n, null); AU.music(null, 0, 4); const row = (a, c) => `<dt>${esc(a)}</dt><dd>${esc(c)}</dd>`, st = this.b.stats, L = SCO.SC.long | 0; $('#endcard').innerHTML = `<p>${esc(o.where)}</p><h2>${esc(o.title)}</h2>${o.line ? `<p>${esc(o.line)}</p>` : ''}<div class="big">${esc(o.grade)}</div><dl>${(o.rows || []).map(r => row(...r)).join('')}${row('Rounds', `${st.hits} of ${st.shots} on target`)}${st.hs ? row('Headshots', st.hs) : ''}${L > 20 ? row('Longest shot', L + ' m') : ''}${this.tries ? row('Tape wound back', this.tries + (this.tries > 1 ? ' times' : ' time')) : ''}</dl>`; this.done?.(o); S.hud.onEnd?.()
+    if (this.over) return; this.over = true; for (const n in this.aa || {}) this.air(n, null); AU.music(null, 0, 4); card(o, this.tries, this.done)
   }
 };
