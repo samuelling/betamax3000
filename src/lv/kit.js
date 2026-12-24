@@ -7,7 +7,7 @@ export function house(id, x, z, yd, D, o = {}) { const y = o.y ?? height(x, z), 
 /** a tower with a fall of its own on the tape, on top of a building (up, z: where on it): as long as it stands, what brings down the one brings down the other */
 export function crown(h, sh, id, f, g, up, z) { register(id, (K, D) => { f(K, D); K.at(0, up, z, 0, () => g(K, D)) }); const s = h.site, o = s.o, hide = o.hide, own = s.id; s.o = { ...o, ids: [id], as: () => sh.isW === false ? own : id, hide: on => { hide(on); if (s.id === id) sh.lend(on) } }; sh.site = s; return sh }
 /** the Cape that can be walked into. It can be holed all over, but it never comes down */
-export function cape(scene, x, z) { const y = height(x, z), M = mat4(x, y, z, 0), D = houses().cape, bx = []; put('house_cape', M); for (const [a, b, c, hx, hy, hz, sf] of D.solid) bx.push(addBox(x + a, y + c, z + b, hx, hy, hz, 0, sf || 'wood')); furnish(scene, D, x, y, z); RU.add('house_cape', M, { boxes: bx, hide: vanish('house_cape', M), stay: true, hard: 1.7 }) }
+export function cape(scene, x, z) { const y = height(x, z), M = mat4(x, y, z, 0), D = houses().cape, bx = []; put('house_cape', M); for (const [a, b, c, hx, hy, hz, sf] of D.solid) bx.push(addBox(x + a, y + b, z + c, hx, hy, hz, 0, sf || 'wood')); furnish(scene, D, x, y, z); RU.add('house_cape', M, { boxes: bx, hide: vanish('house_cape', M), stay: true, hard: 1.7 }) }
 export function brittle(id, h, sh, o = {}) { const s = RU.add(id, h.Q, { boxes: h.bx, hide: on => sh.lend(on), dead: () => !sh.isW, ...o }); sh.site = s; return sh }
 /** the parts of a model, where it stands, for Shatter */
 export const parts = (id, m) => A.models[id].prims.map(p => ({ geo: p.lods[0], geo1: p.lods[1], mat: A.mats[p.mat], m }));

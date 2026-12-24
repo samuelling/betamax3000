@@ -96,8 +96,8 @@ export class House {
       const k = d.to ? 26 : 34; d.v += ((d.to - d.a) * k - d.v * 5.2) * dt; d.a += d.v * dt; if (d.a > 1.92) { d.a = 1.92; d.v *= -.35 } if (d.a < 0) { d.a = 0; d.v *= -.2 } d.g.rotation.y = d.base + d.dir * d.a; d.box.dead = d.a > .3;
     } if (this.tv) this.tv(dt);
   }
-  /** doors as the tape has them: how far open each one is */
-  pose(a) { this.doors.forEach((d, i) => { d.a = a[i] ?? 0; d.v = 0; d.to = d.a > .25 ? 1.45 : 0; d.g.rotation.y = d.base + d.dir * d.a; d.box.dead = d.a > .3 }) }
+  /** doors as the tape has them: how far open each one is. p: you can push one that is shut on the tape, and it swings back behind you */
+  pose(a, dt = 0, p = null, snd) { this.doors.forEach((d, i) => { const t = a[i] ?? 0; if (p) { const dx = p.pos.x - d.x, dz = p.pos.z - d.z; if (Math.abs(dx) < d.w / 2 + .25 && Math.abs(dz) < 1.05 && Math.abs(p.pos.y - this.o.y - FL) < .9 && (d.mt > 0 || (t < .3 && p.vel.z * dz < -.4))) { if (!(d.mt > 0) && !(d.mk > .3)) snd?.(d, Math.abs(p.vel.z) > 5); d.mt = 3 } } d.mt = Math.max(0, (d.mt || 0) - dt); d.mk = move(d.mk || 0, d.mt > 0 ? 1 : 0, dt * (d.mt > 0 ? 4 : 1.1)); d.a = Math.max(t, d.mk * d.mk * (3 - 2 * d.mk) * 1.45); d.v = 0; d.to = d.a > .25 ? 1.45 : 0; d.g.rotation.y = d.base + d.dir * d.a; d.box.dead = d.a > .3 }) }
   open(d, hard) { d.to = hard ? 1.75 : 1.45; d.v = hard ? 15 : 4.5 } shut() { for (const d of this.doors) d.to = 0 }
 }
 /** a set nobody turned off: snow, and the machine under it running backwards */

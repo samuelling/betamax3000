@@ -57,6 +57,7 @@ Needs Node 20 or newer. `dist/` is the whole game and can be put on any static w
 |---|---|
 | Move, look | WASD, mouse |
 | Sprint, crouch, jump or vault | Shift, C, Space |
+| Doorsteps, porches, kerbs, low walls | just walk (up to 76 cm) |
 | Slide, aiming and firing all the way | C while sprinting (twice quickly: on your back) |
 | Fire, sights, reload | left mouse, right mouse, R |
 | Rifle, sidearm, whatever you picked up last | 1, 2, 3 (Q or the wheel changes) |

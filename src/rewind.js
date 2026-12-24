@@ -59,7 +59,7 @@ export class Rewind {
     this.stir = lerp(this.stir || 0, clamp(h, 0, 1), 1 - Math.exp(-dt * (h > (this.stir || 0) ? 1.6 : .28))); if ((this.tuN = (this.tuN || 0) + 1) % 6) return; const v = Math.abs(this.v), k = this.stir, far = v > 1.3 ? -5 : 0; AU.scoreAt(v, (this.st === 'home' ? -8 : -13 + 3 * k) + far, (k < .16 ? -60 : lerp(-26, -8, clamp((k - .16) / .6, 0, 1))) + far);
   }
   world(dt) {
-    const t = this.tau, D = this.D; SH.at(t); this.L.at?.(t, dt * -this.v, this); this.gnd?.at(t); if (this.hev.length) LOT.tape(this.hev, t); if (W.house && D['doors.0']) { const a = D['doors.0'], n = a.length, j = clamp(lower(a, t), 0, n - 1), i = Math.max(0, j - 1), f = j > i ? clamp((t - a[i]) / (a[j] - a[i] || 1), 0, 1) : 0, o = []; for (let k = 0; k < W.house.doors.length; k++) { const c = D['doors.' + (k + 1)]; o.push(c ? lerp(c[i], c[j], f) / 100 : 0) } W.house.pose(o) } W.house?.tv?.(dt);
+    const t = this.tau, D = this.D; SH.at(t); this.L.at?.(t, dt * -this.v, this); this.gnd?.at(t); if (this.hev.length) LOT.tape(this.hev, t); if (W.house && D['doors.0']) { const a = D['doors.0'], n = a.length, j = clamp(lower(a, t), 0, n - 1), i = Math.max(0, j - 1), f = j > i ? clamp((t - a[i]) / (a[j] - a[i] || 1), 0, 1) : 0, o = []; for (let k = 0; k < W.house.doors.length; k++) { const c = D['doors.' + (k + 1)]; o.push(c ? lerp(c[i], c[j], f) / 100 : 0) } W.house.pose(o, dt, this.st === 'run' && S.player.alive ? S.player : null, (d, hard) => AU.play3(hard ? 'door_kick' : 'door_open', V(d.x, W.house.o.y + 1.6, d.z), hard ? 3 : 0, R.r(.94, 1.06), 60, 6)) } W.house?.tv?.(dt);
     W.nav?.work(); this.craft(dt); this.flying(); this.crowd(dt); this.lying(); this.TL.at(t, -this.v, dt);
   }
   craft(dt) {
