@@ -16,6 +16,8 @@ It is on tape, and the tape runs backwards. The fallen get up, the rounds go hom
 
 **Six rounds in a drum.** A revolving 40 mm grenade launcher. The rounds leave slowly enough to watch, so the sight has marks for how high to hold at 50, 100, 150 and 200 metres. One of them opens a wall. Each goes back into the drum by hand.
 
+**C4.** There is a crate of it on every level, six bricks to a man. Throw one with G and it stays where it lands: on a wall, on a car, on the ground in a doorway. X sets off all of them. Two or three along the right wall bring a house down.
+
 **Vehicles come apart.** Bullets star the glass, let the air out of the tyres and dent the doors. A blast takes off whatever is nearest to it: the hood, a door, a wheel. Burn a car and it goes up, a second or two after you notice, and what is left is a black shell on its rims with the engine showing. The gun carriers throw their turrets. On the tapes the turret flies back, lands on its ring, and the thing drives off.
 
 ## The tapes
@@ -32,7 +34,8 @@ Each battle was fought once by soldiers with nobody at the controls, and recorde
 ### Side B
 Every tape has another side: one place, one job, played live and forwards while the tape's own battle goes on around you. When it goes wrong the tape winds back a few seconds and you have it again.
 
-- **The Steeple** (East Sandwich, sniper). A helicopter goes down behind the village and ten men have to walk out of the woods. You are the only one who can see all of them, from the belfry. Take the scouts while the bell strikes and nobody hears you. Then drop whoever lines up on the crew, stay below the sill when they start looking, and find the one who is looking for you. It ends the way the tape says it ends.
+- **The Range** (Mayflower Beach). June, before anyone came. Every weapon laid out on a deck in the dunes with rounds that never run out, steel that swings and rings from 25 to 600 metres, cars on the sand and a street of empty houses behind you. Twelve plates against the clock if you want something to beat. T winds the tape back and puts every house, car and window together again.
+- **The Steeple** (East Sandwich, sniper). A helicopter goes down behind the village and ten men have to walk out of the woods. You are the only one who can see all of them, from the belfry. Take the scouts while the bell strikes and nobody hears you. Then drop whoever lines up on the crew, stay below the sill when they start looking, and find the one who is looking for you: that shot you follow all the way there. It ends the way the tape says it ends.
 
 The first tape can also be **played forward**, as the original battle: hold the crest, then the lot, then the house, until the helicopters come.
 
@@ -46,7 +49,7 @@ It grew out of an earlier game, Betamax.
     npm run build
     npm start          # then open http://localhost:8080
 
-In the address, `?tape=ship` (or `sandwich`, `bomb`, `port`, `ash`, `home`) opens a tape, `?tape=sandwich&side=steeple` a mission, `?quiet` plays without sound, and `?dev` loads the test build: nothing moves until it is told to, and the hooks are on `window.D`.
+In the address, `?tape=ship` (or `sandwich`, `bomb`, `port`, `ash`, `home`) opens a tape, `?side=range` the range, `?tape=sandwich&side=steeple` the mission in the steeple, `?quiet` plays without sound, and `?dev` loads the test build: nothing moves until it is told to, and the hooks are on `window.D`.
 
 Needs Node 20 or newer. `dist/` is the whole game and can be put on any static web server. Every push to `main` builds it and puts it on linglab.org (`.github/workflows/site.yml`).
 
@@ -59,10 +62,12 @@ Needs Node 20 or newer. `dist/` is the whole game and can be put on any static w
 | Rifle, sidearm, whatever you picked up last | 1, 2, 3 (Q or the wheel changes) |
 | Through a scope: hold your breath, magnification | Shift, mouse wheel |
 | Grenade, rifle butt | G, V |
+| With C4: throw a charge, set them all off | G, X |
 | Man a gun, take, restock, throw a grenade back | E |
 | Beach charge you are looking at | X |
 | Call-ins you have earned: mortars, drone, gunship | 4, 5, 6 |
 | On a tape: slow it down, run it at double speed | X, T |
+| On the range: put everything back | T |
 | Pause, settings | Esc or P |
 
 Gamepads work, and phones get touch controls.
@@ -87,9 +92,9 @@ If you fall you carry on as the nearest of your side. The menu can start at any 
 - `crowd.js` soldiers: motion-capture blending, ragdolls, one draw per detail level. `grasp.js` puts their hands on what they hold: the left clamping the handguard in the shoulder and under it when they carry the rifle, both on a mounted gun. `men.js` soldier AI, indoors and out. `battle.js` the nine phases. `vehicles.js`, `ride.js` the helicopter, `drones.js` theirs
 - `rec.js` records a battle; `tape.js` packs and reads it; `rewind.js` plays it backwards round a player who goes forwards: bodies, ghosts, rounds to catch, tracking, homecomings. `fxtape.js` smoke and fire as a function of tape time, `shatter.js` buildings that fall down and so can stand up again, `osd.js` the tape display, `lives.js` who everybody was
 - `levels.js` the list of tapes. `lv/` one file a place (ground, light, buildings, what moves by itself), with `kit.js` and `portkit.js` for building; `tapes/` one file a battle (who comes from where, when), with `stage.js` for directing. `nav.js` finds the soldiers a way round walls and up stairs, `lamps.js` many small lights, `weather.js` rain and leaves
-- `ms/` the missions on side B: `index.js` lists them, `live.js` runs a tape's own battle script live around you (marks over whoever has to be stopped, the wind-back when it goes wrong, the end card), one file a mission
+- `ms/` the missions on side B: `index.js` lists them, `live.js` runs a tape's own battle script live around you (marks over whoever has to be stopped, the wind-back when it goes wrong, the end card), `chase.js` the camera that flies with a bullet, one file a mission; a mission can bring its own place (`lv/range.js`)
 - `arms.js` what each weapon you can carry does and how it kicks; `shots.js` rounds with a flight time, drop and a wake; `scope.js` the glass: sway, breath, the reticle in mils, and shadows and detail that follow what you look at instead of where you stand; `racks.js` the weapons lying about (a bundle of their own, `arms.json`, fetched while the menu is up: `tools/forge/sniper.py`, `node tools/pack.mjs arms`)
-- `mount.js` the mounted fifties, `charges.js`, `frags.js` grenades, `callins.js`, `score.js`
+- `mount.js` the mounted fifties, `charges.js` the ones buried in the beach, `c4.js` the ones you stick to things, `frags.js` grenades, `callins.js`, `score.js`
 - `fx.js` baked fluid effects, tracers, debris. `player.js` movement and shooting. `slide.js` the slide: momentum against the ground and the slope. `self.js` your own shadow, and your legs when a slide brings them into view. `hands.js` the arm rig (the solved holds in `grips.json`, elbows that hang where a real arm's would between shoulder and wrist, wrists that bend no further than wrists do, finger motion). `foregrip.js` the launcher's front grip. `view.js` weapon parts, reloads, throws, swaps. `input.js` mouse, keyboard, gamepad, touch. `hud.js`, `audio.js`, `talk.js` what the soldiers shout
 
 ## Asset tools (`tools/`), only needed to change assets
@@ -100,7 +105,7 @@ Run them from the top folder. Everything the game loads is already in `public/`.
 - `forge/` things made from scratch in code (Blender as a Python module, `pip install bpy`): `at4.py`, `pistol.py` (sidearm and grenade), `fifty.py` (mounted gun, attack drone, detonator), `hands.py` (glove; sleeve by cloth simulation), `hold.py` and `grip.py` (bend the hand round the real weapon surface, for the rifle and the pistol, and for everything else; `dump.mjs` writes the surfaces out, `gripview.py` shows the result), `clasp.py` and `fist.py` (find one bent left hand that fits both soldiers' rifles, and put it into their mesh); what every hold is modelled on, photographs and manuals, is in [`HOLDS.md`](tools/forge/HOLDS.md), `plants.py`, `siding.py`. Their models are in `forge/`, their textures go to `public/a/t/`
 - `tape.mjs` fights a battle a few times over with nobody watching and keeps the best recording: `node build.mjs --dev && node tools/tape.mjs ash 1 2 3 4`
 - `sky.py` turns a sky photograph into what the game reads, `tex.py` the same for ground and walls
-- `voices.py` and `voices2.py` speak the newer lines, `foley.py` and `synth2.py` make the newer effects, `score.py` writes and plays the forward battle's two music cues and the tune at the end, `score2.py` the same tune for each tape, `sounds.mjs` bundles `sounds/`
+- `voices.py` and `voices2.py` speak the newer lines, `foley.py` and `synth2.py` make the newer effects, `steel.py` rings the plates, `score.py` writes and plays the forward battle's two music cues and the tune at the end, `score2.py` the same tune for each tape, `sounds.mjs` bundles `sounds/`
 
 Checks, after `npm i --no-save playwright` and `node build.mjs --dev`: `flow.mjs` clicks through menu, play and pause (`touch` for a phone); `shot.mjs` takes stills or runs a script in the page; `war.js` is a whole battle hands-off; `play.js` is a stand-in player of middling skill, for balance, and `playrw.js` the same for a tape; `monkey.js` has no sense at all and uses everything on everything, in odd places, to find what breaks:
 
