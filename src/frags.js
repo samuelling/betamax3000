@@ -14,7 +14,7 @@ export function tick(dt) {
     const l = Math.min(1, g.v.length() / 9); g.m.rotateX(g.w.x * l * dt); g.m.rotateZ(g.w.z * l * dt); if (g.t <= 0) { const q = p.clone(); take(g); burst(q, g.by) } }
   theirs(dt)
 }
-export function burst(q, by) { FX.explosion(q, .85, { k: .66, by }); playD('explosion_small', q, 6, R.r(.95, 1.1), 700, 40); M.blast(q, by ? 7.5 : 6.4, by ? 150 : 105, by || FRG); for (const v of W.dyn.slice()) if (v.alive && v.pos.distanceTo(q) < 5) v.damage(40, q, by); W.jolt?.(q, 5, 60, by) }
+export function burst(q, by) { FX.explosion(q, .85, { k: .66, by }); playD('explosion_small', q, 6, R.r(.95, 1.1), 700, 40); M.blast(q, by ? 7.5 : 6.4, by ? 150 : 105, by || FRG); for (const v of W.dyn.slice()) if (v.alive && v.pos.distanceTo(q) < 5) v.damage(40, q, by, 'frag'); W.jolt?.(q, 5, by ? 98 : 60, by) }
 /** it lands among ours: somebody sees it, and they get small */
 function land(g) { if (g.by) return; let n = null, m = 14; for (const s of M.teams[CAPE]) { const d = s.pos.distanceTo(g.p); if (d < 5) { s.crouch = true; s.duck = S.clock + 2.4 } if (d < m) { m = d; n = s } } const pd = S.player.pos.distanceTo(g.p); if (n && pd < 16) shout(CAPE, 'grenade_get_down', n.pos, 1, 40, true) }
 /** a throw from a to b that clears what stands between, or null */

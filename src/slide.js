@@ -1,6 +1,6 @@
 // The slide. At a run, crouch once: down on one hip, sights up and firing the whole way if you like. Twice quickly: all the way down on your back, further and lower.
 // Momentum against the ground: downhill it carries on, uphill it dies. Jump or crouch gets you up again with the speed you have left; keep running and you come out of it running.
-import { S } from './state.js'; import { W, floorAt } from './world.js'; import * as FX from './fx.js'; import { play, loop2 } from './audio.js'; import { clamp, lerp, move, angd, R, sstep, TAU } from './util.js'; import { height } from './terrain.js';
+import { S } from './state.js'; import { W, floorAt } from './world.js'; import * as FX from './fx.js'; import { play, loop2 } from './audio.js'; import { PAD, cap } from './pad.js'; import { clamp, lerp, move, angd, R, sstep, TAU } from './util.js'; import { height } from './terrain.js';
 const TWICE = .30, RAN = .38, MU = { step_sand: 6.1, step_hard: 5.2, step_wood: 4.5, step_water: 13 };
 export const init = p => { Object.assign(p, { slide: 0, slT: -9, slE: -9, slS: 0, slD: 0, slW: -9, slK: 0, flat: false, lie: false, lieT: 0, lieK: 0, ranT: -9, slN: 0 }) };
 export function reset(p) { hush(p); p.slide = 0; p.flat = p.lie = false; p.slK = p.lieK = 0; p.slW = p.ranT = -9 }
@@ -36,7 +36,7 @@ export function after(p, real, was, I) {
 }
 /** what to say about it, and when: once you have run a bit and never slid, and once more about the second tap */
 export function lesson(p, dt) {
-  if (S.set.slid >= 9 || p.tch > 1) return; if (p.spr > .9) p.ranS = (p.ranS || 0) + dt; const key = S.touch ? 'the crouch button' : 'C', aim = S.touch ? 'Tap sights' : 'Hold the right mouse button', say = t => S.rw ? S.rw.osd.teach(t, 7) : S.hud.feed(t.replace(/<[^>]+>/g, ''));
+  if (S.set.slid >= 9 || p.tch > 1) return; if (p.spr > .9) p.ranS = (p.ranS || 0) + dt; const key = S.touch && !PAD.on ? 'the crouch button' : cap('C'), aim = PAD.on ? `Hold ${PAD.xb ? 'LT' : 'L2'}` : S.touch ? 'Tap sights' : 'Hold the right mouse button', say = t => S.rw ? S.rw.osd.teach(t, 7) : S.hud.feed(t.replace(/<[^>]+>/g, ''));
   if (!p.tch && !S.set.slid && p.ranS > 3.5 && !(S.rw && (S.rw.osd.tcT || S.rw.real < 25))) { p.tch = 1; say(`Running? Press ${key} to <em>slide</em>. ${aim} and your sights stay up the whole way.`) }
   else if (S.set.slid >= 2 && p.tch !== 2 && p.slN && !p.slide && S.clock - p.slE > 1.5 && !(S.rw && S.rw.osd.tcT)) { p.tch = 2; if (S.set.slid < 9) say(`Press ${key} twice quickly to slide <em>on your back</em>: lower, and further.`) }
 }

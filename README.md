@@ -18,7 +18,11 @@ It is on tape, and the tape runs backwards. The fallen get up, the rounds go hom
 
 **C4.** There is a crate of it on every level, six bricks to a man. Throw one with G and it stays where it lands: on a wall, on a car, on the ground in a doorway. X sets off all of them. Two or three along the right wall bring a house down.
 
-**Vehicles come apart.** Bullets star the glass, let the air out of the tyres and dent the doors. A blast takes off whatever is nearest to it: the hood, a door, a wheel. Burn a car and it goes up, a second or two after you notice, and what is left is a black shell on its rims with the engine showing. The gun carriers throw their turrets. On the tapes the turret flies back, lands on its ring, and the thing drives off.
+**Vehicles come apart.** Bullets star the glass, let the air out of the tyres and dent the doors. A hand grenade under a car sets it on fire, and a second or two later it goes up: hood in the air, doors off, the engine showing. A rocket leaves nothing you could call a car, only a front, a back, a floor and four wheels rolling away. What stands next to it can go too. The gun carriers are another matter. Rifle rounds and hand grenades bounce off them. It takes a rocket, C4, or a lot of fifty, and then the turret goes thirty feet up and the ammunition burns off through the hole. Helicopters break when they hit the ground, and the landing craft go up in four or five goes. On the tapes all of it flies back together and drives off.
+
+**The guns are recordings of guns.** Every shot is built from real ones, taken with several microphones round each rifle: the crack, the bang, the punch of it in the chest, the gas and the bolt, each held up for as long as it is felt. What rolls away afterwards is where you are standing: open ground, a street, a kitchen, a steel hold, a lake. Walls near you throw the shot back. When you fire, the rest of the war steps back; other people's rifles sound different close by, across the street and over the field, and Texas's are a little sharper than the Cape's.
+
+**In the hands.** A controller works everywhere, menus included. A DualSense rumbles differently for every gun, blast, reload and landing. In Chrome or Edge on a computer it can also be spoken to directly (Settings, *Let the triggers push back*): slack and a click for the pistol, a hammering for the rifle, a long heavy wall for the big ones, nothing at all when the magazine is empty. Its lights show whose side you are on and how much is left in the magazine.
 
 ## The tapes
 Each battle was fought once by soldiers with nobody at the controls, and recorded. What you play is the recording, run in reverse, and each tape does something that only works that way round.
@@ -71,7 +75,7 @@ Needs Node 20 or newer. `dist/` is the whole game and can be put on any static w
 | On the range: put everything back | T |
 | Pause, settings | Esc or P |
 
-Gamepads work, and phones get touch controls.
+Controllers work (cable or Bluetooth), and phones get touch controls.
 
 ## The forward battle
 1. **The crest.** Man the fifty, blow the beach charges, hold the line.
@@ -94,6 +98,7 @@ If you fall you carry on as the nearest of your side. The menu can start at any 
 - `rec.js` records a battle; `tape.js` packs and reads it; `rewind.js` plays it backwards round a player who goes forwards: bodies, ghosts, rounds to catch, tracking, homecomings. `fxtape.js` smoke and fire as a function of tape time, `shatter.js` buildings that fall down and so can stand up again, `osd.js` the tape display, `lives.js` who everybody was
 - `levels.js` the list of tapes. `lv/` one file a place (ground, light, buildings, what moves by itself), with `kit.js` and `portkit.js` for building; `tapes/` one file a battle (who comes from where, when), with `stage.js` for directing. `nav.js` finds the soldiers a way round walls and up stairs, `lamps.js` many small lights, `weather.js` rain and leaves
 - `ms/` the missions on side B: `index.js` lists them, `live.js` runs a tape's own battle script live around you (marks over whoever has to be stopped, the wind-back when it goes wrong, the end card), `chase.js` the camera that flies with a bullet, one file a mission; a mission can bring its own place (`lv/range.js`)
+- `audio.js` the mixer: your own guns go past the compressor everything else goes through, and push the rest down while they last; `space.js` feels out the walls and the roof round you with rays, so that a shot answers from the right place. `pad.js` the controller: sticks and buttons, one list of what every sound feels like, and the DualSense's triggers and lights over WebHID
 - `arms.js` what each weapon you can carry does and how it kicks; `shots.js` rounds with a flight time, drop and a wake; `scope.js` the glass: sway, breath, the reticle in mils, and shadows and detail that follow what you look at instead of where you stand; `racks.js` the weapons lying about (a bundle of their own, `arms.json`, fetched while the menu is up: `tools/forge/sniper.py`, `node tools/pack.mjs arms`)
 - `mount.js` the mounted fifties, `charges.js` the ones buried in the beach, `c4.js` the ones you stick to things, `frags.js` grenades, `callins.js`, `score.js`
 - `fx.js` baked fluid effects, tracers, debris. `player.js` movement and shooting. `slide.js` the slide: momentum against the ground and the slope. `self.js` your own shadow, and your legs when a slide brings them into view. `hands.js` the arm rig (the solved holds in `grips.json`, elbows that hang where a real arm's would between shoulder and wrist, wrists that bend no further than wrists do, finger motion). `foregrip.js` the launcher's front grip. `view.js` weapon parts, reloads, throws, swaps. `input.js` mouse, keyboard, gamepad, touch. `hud.js`, `audio.js`, `talk.js` what the soldiers shout
@@ -106,6 +111,7 @@ Run them from the top folder. Everything the game loads is already in `public/`.
 - `forge/` things made from scratch in code (Blender as a Python module, `pip install bpy`): `at4.py`, `pistol.py` (sidearm and grenade), `fifty.py` (mounted gun, attack drone, detonator), `hands.py` (glove; sleeve by cloth simulation), `hold.py` and `grip.py` (bend the hand round the real weapon surface, for the rifle and the pistol, and for everything else; `dump.mjs` writes the surfaces out, `gripview.py` shows the result), `clasp.py` and `fist.py` (find one bent left hand that fits both soldiers' rifles, and put it into their mesh); what every hold is modelled on, photographs and manuals, is in [`HOLDS.md`](tools/forge/HOLDS.md), `plants.py`, `siding.py`. Their models are in `forge/`, their textures go to `public/a/t/`
 - `tape.mjs` fights a battle a few times over with nobody watching and keeps the best recording: `node build.mjs --dev && node tools/tape.mjs ash 1 2 3 4`
 - `sky.py` turns a sky photograph into what the game reads, `tex.py` the same for ground and walls
+- `guns.py` builds every gunshot, blast, near miss and echo, and the handling of magazines and bolts, from the Free Firearm Sound Library
 - `voices.py` and `voices2.py` speak the newer lines, `foley.py` and `synth2.py` make the newer effects, `steel.py` rings the plates, `score.py` writes and plays the forward battle's two music cues and the tune at the end, `score2.py` the same tune for each tape, `sounds.mjs` bundles `sounds/`
 
 Checks, after `npm i --no-save playwright` and `node build.mjs --dev`: `flow.mjs` clicks through menu, play and pause (`touch` for a phone); `shot.mjs` takes stills or runs a script in the page; `war.js` is a whole battle hands-off; `play.js` is a stand-in player of middling skill, for balance, and `playrw.js` the same for a tape; `monkey.js` has no sense at all and uses everything on everything, in odd places, to find what breaks:
@@ -133,6 +139,6 @@ Checks, after `npm i --no-save playwright` and `node build.mjs --dev`: `flow.mjs
 
 **Soldiers and hands:** MakeHuman base mesh, body shapes and joint weights (CC0, makehumancommunity.org). The uniform, equipment, textures and rig were made for this game.
 
-**Voices:** ElevenLabs for the first lines, Kokoro (Apache-2.0, run offline) for the later ones. **Sound effects:** ElevenLabs for the first set; the later ones are those recordings cut and layered, plus synthesis (`tools/synth2.py`). **Music:** written and synthesized in `tools/score.py` and `tools/score2.py`.
+**Voices:** ElevenLabs for the first lines, Kokoro (Apache-2.0, run offline) for the later ones. **Guns, blasts and handling:** built from [The Free Firearm Sound Library](https://github.com/buddingmonkey/FreeFirearmsSFXLibrary) (CC0) by `tools/guns.py`. **Other sound effects:** ElevenLabs for the first set; the later ones are those recordings cut and layered, plus synthesis (`tools/synth2.py`). **Music:** written and synthesized in `tools/score.py` and `tools/score2.py`.
 
 Everything else (launcher, sidearm, grenade, mounted gun, drones, landing craft, plants, houses and rooms, effects, code) was made for this game.

@@ -53,7 +53,7 @@ export default class Range extends live(Stage) {
     const P = this.lit = DOZEN[z.i] === 'run' ? this.rn : this.P[DOZEN[z.i]], pos = { get x() { return P.p.x }, get y() { return P.p.y - 1.95 + .1 }, get z() { return P.p.z } }; this.marks.push({ m: { pos, crouch: false, alive: true }, kind: `${P.run !== undefined ? 'Runner, ' : ''}${P.d} m`, T: 1e9, t: 0, f() { }, n: 0, on: true, up: 0 }); S.hud.goal(`The dozen: ${z.i + 1} of 12`)
   }
   // ---------------------------------------------------------------- and all of it back again
-  get broken() { return RU.awake.length > 0 || CARS.hulls.some(h => h.dead || h.hp < (h.car ? 110 : 3)) || CARS.list.length > 0 }
+  get broken() { return RU.awake.length > 0 || CARS.hulls.some(h => h.dead || h.hp < h.hp0) || CARS.list.length > 0 }
   back_() {
     if (this.wound > 0) return; const T_ = clamp(3 + (RU.D.t - this.ru0) / 9, 3.4, 8); this.wound = this.wT = T_; this.wd = RU.D.t - this.ru0; RU.D.hold = false; C4.clear(); S.player.trg = false; AU.play('tape_stop', -4); this.lp2 = AU.loop2('rush_loop', -10); S.slow?.(0); this.word('rew', 'I never get tired of that.', 3); for (const P of this.P) for (const s of P.sp) this.sm.setMatrixAt(s.i, Z0); this.sm.instanceMatrix.needsUpdate = true; for (const P of this.P) P.sp.length = 0; this.reset(this.P.filter(P => P.k === 2)); this.houses = new Set()
   }

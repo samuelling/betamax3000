@@ -1,6 +1,6 @@
 // The range at Mayflower Beach, that June: a deck on the dune with a view both ways. Everything there is to shoot with lies on the tables, steel hangs out on the flats as far as
 // six hundred metres, and behind you are a full parking lot and a street of empty houses.
-import * as T from 'three'; import { cast } from '../gl.js'; import { A, pbr, BUMP } from '../assets.js'; import { height, PADS } from '../terrain.js'; import { addBox, put, mat4, boxGeo, flag, cover } from '../world.js'; import { park } from '../cars.js'; import { V, Works, sign, worn, house } from './kit.js'; import { houses, OLD } from '../houses.js'; import { S } from '../state.js'; import { rng, rad, lerp, TAU } from '../util.js';
+import * as T from 'three'; import { cast } from '../gl.js'; import { A, pbr, BUMP } from '../assets.js'; import { height, PADS } from '../terrain.js'; import { addBox, put, mat4, boxGeo, flag, cover } from '../world.js'; import { park, stand } from '../cars.js'; import { V, Works, sign, worn, house } from './kit.js'; import { houses, OLD } from '../houses.js'; import { S } from '../state.js'; import { rng, rad, lerp, TAU } from '../util.js';
 export const DK = { x0: 7.6, x1: 28, z0: 32.9, z1: 38.7, y: 0 }, LINE = 33, TB = [11.6, 15, 18.4, 21.8, 25.1], TZ = 36.05, TH = .90;
 /** where the steel hangs: metres, x, shape (0 a gong, 1 a man's outline, 2 a small plate that falls), size */
 export const STEEL = [[25, 9.4, 2, .16], [25, 10.4, 2, .16], [25, 11.4, 2, .16], [25, 12.4, 2, .16], [25, 13.4, 2, .16], [50, 16, 1, 1], [50, 18, 0, .20], [50, 20, 1, 1], [100, 6, 0, .24], [100, 9, 1, 1], [100, 12, 0, .24], [150, 19, 1, 1], [150, 22, 0, .28], [150, 25, 1, 1], [200, 2, 0, .32], [200, 5.4, 1, 1.1], [200, 8.8, 0, .32], [300, 15, 1, 1.2], [300, 19, 0, .40], [400, 27, 0, .48], [400, 31.4, 1, 1.35], [600, 9, 0, .75]];
@@ -35,6 +35,8 @@ export function build(scene) {
   B.done(2);
   // and some cars nobody will miss
   park(scene, [['sedan', 33.5, 4, 40, 1, 0, .5, -.04], ['van', 39, -9, 292, 9, 0, .6, -.04], ['wagon', -11, 6, 115, 7, 0, .5, -.04], ['truck', 44, 9, 170, 11, 0, .7, -.04], ['compact', 28.5, -21, 75, 2, 0, .4, -.04]]);
+  // two that take more than a hand grenade
+  stand(scene, 'btr90', -7, -33, 118, { name: 'Gun carrier' }); stand(scene, 'uh60', 38, -47, 216, { hp: 260, name: 'Helicopter' });
 }
 /** what is written on the board. best: seconds, or nothing yet */
 export function write(best, now) {
