@@ -1,9 +1,10 @@
 // Packs every model the game uses into one compressed bundle, with detail levels, merged by material and split into moving parts.
 // usage: node tools/pack.mjs            -> public/a/models.json, work/textures.json (list for tools/textures.py)
 //        node tools/pack.mjs trooper spear_w     only these are made again (and the clips); everything else is taken from the bundle that is there
+//        node tools/pack.mjs arms                -> public/a/arms.json, the weapons you find lying about: fetched while the menu is up
 import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer'; import fs from 'fs'; import path from 'path'; import { fetchPH } from './ph.mjs'; 
-const only = process.argv.slice(2), old = only.length ? JSON.parse(fs.readFileSync('public/a/models.json')) : null, oldBin = old && Buffer.from(old.bin, 'base64');
+const ARMS = process.argv[2] === 'arms', only = process.argv.slice(2), old = only.length && !ARMS ? JSON.parse(fs.readFileSync('public/a/models.json')) : null, oldBin = old && Buffer.from(old.bin, 'base64');
 await MeshoptEncoder.ready; await MeshoptSimplifier.ready;
 fs.mkdirSync('work', { recursive: true }); const A = 'assets/', io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 const mul4 = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o };
@@ -107,6 +108,10 @@ async function model(id, file, o) {
   const pp = {}; for (const p of new Set(pieces.map(p => p.part))) { const b = bounds(pieces.filter(q => q.part === p)); pp[p] = [...b.a, ...b.b].map(v => +v.toFixed(4)) }
   models[id] = { bb: [...bb.a, ...bb.b].map(v => +v.toFixed(4)), parts: pp, prims: out, lods: o.lods.length }; console.log(id, 'tris', Math.round(tot), '->', o.lods.map((_, i) => out.reduce((s, p) => s + p.lods[i].i / 3, 0)).join('/'), 'prims', out.length, 'bb', models[id].bb.map(v => v.toFixed(2)).join(' '));
   return { pieces, mats };
+}
+if (ARMS) {
+  for (const [id, lods] of [['mk22', [34000, 3600, 700]], ['m107', [34000, 3600, 700]], ['m32', [26000, 3000, 600]], ['round40', [900]]]) if (fs.existsSync(`forge/${id}.glb`)) await model(id, `../forge/${id}.glb`, { lods, part: n => n.split('/')[0], err: .02 });
+  const bin = Buffer.concat(chunks.map(c => Buffer.from(c.buffer, c.byteOffset, c.byteLength))); fs.writeFileSync('public/a/arms.json', JSON.stringify({ models, bin: bin.toString('base64') })); console.log('arms.json', fs.statSync('public/a/arms.json').size); process.exit()
 }
 // a model of any scale -> `length` metres long, nose toward -Z, centred, standing on y=0
 const fit = (length, front) => b => { const lx = b.s[0] > b.s[2], s = length / Math.max(b.s[0], b.s[2]), yaw = lx ? (front > 0 ? Math.PI / 2 : -Math.PI / 2) : (front > 0 ? Math.PI : 0); return mul4(mul4(RY(yaw), S(s)), T(-b.c[0], -b.a[1], -b.c[2])) };

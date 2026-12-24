@@ -2,7 +2,7 @@
 The palm settles on the surface, and every finger curls, base first, until each of its three bones rests on something; thousands of
 small shifts of the hand are tried and the best kept (compiled: pip install numba). Left hands are solved as right hands in a mirror.
 usage: hold.py <work dir with rig.json, glove.npz> <geometry dir from dump.mjs> src/grips.json [name ...]
-names: m7 (safe, trig, pull) m7_fore m7_mag m7_bolt  p (safe, trig, pull) p_sup p_mag p_push  a_fore
+names: m7 (safe, trig, pull) m7_fore m7_mag m7_bolt  p (safe, trig, pull) p_sup p_mag p_push  a_fore  s_bolt
 what they are modelled on: photographs and manuals, listed in tools/forge/HOLDS.md"""
 import sys, os, json, math, numpy as np
 from collections import Counter
@@ -250,3 +250,6 @@ if go('p_push'):                                                           # the
 if go('a_fore'):                                                          # a fist on the launcher's front grip, the forearm coming from below and behind
     s = distance(['at4_main', 'at4_fg'], (-.14, -.18, -.40), (.17, .12, -.18), mirror=True); al = rad(-15); R, t = left((math.sin(al)*.97, .20, -math.cos(al)*.97), (-math.cos(al), 0, -math.sin(al)), (-.013, -.087, -.288), s); d = np.array((-.25, -.55, .80)); d /= np.linalg.norm(d)
     R, t, q = settle(s, R, t, want=[(60, 86, 46), (64, 88, 46), (64, 86, 46), (62, 80, 44)], name='a_fore', turn=(2.2, 3), shift=(.8, 10), n=1700, starts=5, palm=(1., .45, 1.5), fore=[*(d*MXV), .8], thumb0=(42, -22, 12, 20, 20), soft=3.5); keep('a_fore', R, t, thumb(s, R, t, q, np.array((.0177, -.074, -.310))*MXV, prior=(40, -22, 14, 32, 34), kp=.06), True)
+if go('s_bolt'):                                                          # the knob of a bolt handle in the hollow of the right hand: two fingers hooked round its front to pull it back, the thumb behind it to send it home
+    s = distance(['mk22_bolt'], (-.06, -.16, -.03), (.24, .16, .32)); f = np.array((-.34, .30, -.89)); R = facing(f/np.linalg.norm(f), (.80, .52, -.10)); t = lay(s, R, seat(R, 'pads', np.array((.080, .004, .128)))); d = np.array((.30, -.62, .72)); d /= np.linalg.norm(d)
+    R, t, q = settle(s, R, t, want=[(46, 62, 36), (48, 64, 38), (50, 64, 38), (50, 60, 36)], name='s_bolt', turn=(3.4, 5), shift=(1.4, 9), n=1900, starts=5, palm=(.8, .25, 1.0), fore=[*d, .7], thumb0=(26, -18, 8, 18, 14), soft=1.6); keep('s_bolt', R, t, thumb(s, R, t, q, np.array((.066, .010, .146)), prior=(26, -18, 12, 22, 18), kp=.05))

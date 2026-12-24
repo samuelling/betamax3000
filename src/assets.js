@@ -27,6 +27,12 @@ export async function load(progress, small, lv = {}) {
   let n = 0; for (const [id, m] of Object.entries(pack.models)) { const cache = new Map(); m.prims.forEach(p => { p.lods = p.lods.map(l => { const k = l.v[0]; let g = cache.get(k); if (!g) cache.set(k, g = decode(bin, l)); return g }) }); A.models[id] = m; if (++n % 12 === 0) await tick() }
   const rg = pack.rig; for (const c of Object.values(rg.clips)) { c.q = new Int16Array(bin.buffer.slice(c.q[0], c.q[0] + c.q[1])); c.r = new Float32Array(bin.buffer.slice(c.r[0], c.r[0] + c.r[1])) } A.rig = rg; A.hand = pack.hand; materials(); onP(1);
 }
+/** the weapons that lie about: a second bundle, fetched while the menu is up. Their pictures go to the graphics card one at a time */
+let more_ = null; export const more = r => more_ ||= (async () => {
+  const pack = await get('arms.json', 'json'), bin = Uint8Array.from(atob(pack.bin), c => c.charCodeAt(0)); for (const [id, m] of Object.entries(pack.models)) {
+    const [b, n] = await Promise.all(['b', 'n'].map(async s => { const t = texOf(await bitmap(`x/w_${id}_${s}.jpg`, A.small ? 1024 : 0), s === 'b'); t.name = id; return t })), cache = new Map(); m.prims.forEach(p => { p.mat = id + ':' + id; p.lods = p.lods.map(l => { const k = l.v[0]; let g = cache.get(k); if (!g) cache.set(k, g = decode(bin, l)); return g }) }); const q = { b, n, spec: .5 }; A.mats[id + ':' + id] = pbr(q); A.mats[id + ':hand'] = pbr({ ...q, still: 1 }); for (const t of [b, n]) { r?.initTexture(t); await tick() } A.models[id] = m
+  } return true
+})().catch(e => { more_ = null; throw e });
 function decode(bin, l) {
   const V = new Uint8Array(l.n * l.st), I = new Uint32Array(l.i); MeshoptDecoder.decodeVertexBuffer(V, l.n, l.st, bin.subarray(l.v[0], l.v[0] + l.v[1])); MeshoptDecoder.decodeIndexBuffer(new Uint8Array(I.buffer), l.i, 4, bin.subarray(l.x[0], l.x[0] + l.x[1]));
   const dv = new DataView(V.buffer), P = new Float32Array(l.n * 3), N = new Float32Array(l.n * 3), U = new Float32Array(l.n * 2), g = new T.BufferGeometry(), two = l.f & 1, sk = l.f & 2, U2 = two ? new Float32Array(l.n * 2) : null, J = sk ? new Uint8Array(l.n * 4) : null, W = sk ? new Uint8Array(l.n * 4) : null;

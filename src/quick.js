@@ -5,7 +5,8 @@
 import * as T from 'three';
 const SAMP = new Set([0x8b5e, 0x8b5f, 0x8b60, 0x8b62, 0x8dc1, 0x8dc4, 0x8dc5, 0x8dca, 0x8dcb, 0x8dcc, 0x8dcf, 0x8dd2, 0x8dd3, 0x8dd4, 0x8dd7]), P0 = new T.Vector3(), PV = new T.Matrix4(), NOP = T.Object3D.prototype.onBeforeRender;
 /** three's updateMatrixWorld works out every matrix in the world again each frame. This one only does what has moved, and whatever hangs from it. */
-let stamp = 0; const UMW = T.Object3D.prototype.updateMatrixWorld, UM = T.Object3D.prototype.updateMatrix; T.Object3D.prototype.updateMatrix = function () { UM.call(this); this._s = true }; export function settle(o, pv = 0) {
+let stamp = 0; const UMW = T.Object3D.prototype.updateMatrixWorld, UM = T.Object3D.prototype.updateMatrix; T.Object3D.prototype.updateMatrix = function () { UM.call(this); this._s = true }; for (const k of ['add', 'remove']) { const f = T.Object3D.prototype[k]; T.Object3D.prototype[k] = function (...a) { this._mn = -1; return f.apply(this, a) } }   /* one gone and one come in the same moment is a new family too */
+ export function settle(o, pv = 0) {
   if (o.updateMatrixWorld !== UMW) { o.updateMatrixWorld(true); o._wv = ++stamp } else {
     let ch = o.matrixWorldNeedsUpdate || o._s === true; if (o.matrixAutoUpdate) { const p = o.position, q = o.quaternion, s = o.scale, k = o._k ||= new Float64Array(10).fill(NaN); if (k[0] !== p.x || k[1] !== p.y || k[2] !== p.z || k[3] !== q._x || k[4] !== q._y || k[5] !== q._z || k[6] !== q._w || k[7] !== s.x || k[8] !== s.y || k[9] !== s.z) { k[0] = p.x; k[1] = p.y; k[2] = p.z; k[3] = q._x; k[4] = q._y; k[5] = q._z; k[6] = q._w; k[7] = s.x; k[8] = s.y; k[9] = s.z; o.updateMatrix(); ch = true } }
     if (ch || o._pv !== pv) { if (o.matrixWorldAutoUpdate) o.parent ? o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix) : o.matrixWorld.copy(o.matrix); o.matrixWorldNeedsUpdate = false; o._pv = pv; o._wv = ++stamp } if (ch) o._s = false;

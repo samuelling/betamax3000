@@ -24,7 +24,7 @@ def lathe(prof, seg=48, axis='z', mid=1, part='main', at=(0, 0, 0), arc=(0, 360)
         for t, r in prof:
             c, s = r*math.cos(a), r*math.sin(a); p = (c, s, t) if axis == 'z' else (t, c, s) if axis == 'x' else (s, t, c); V.append(np.add(p, at))
     for i in range(seg if full else seg):
-        for k in range(m-1): a, b = i*m+k, ((i+1) % n)*m+k; F.append((a, b, b+1, a+1) if prof[k][1] > 1e-7 and prof[k+1][1] > 1e-7 else (a, b, b+1) if prof[k+1][1] > 1e-7 else (a, b, a+1))
+        for k in range(m-1): a, b = i*m+k, ((i+1) % n)*m+k; F.append((a, b, b+1, a+1) if prof[k][1] > 1e-7 and prof[k+1][1] > 1e-7 else (a, b+1, a+1) if prof[k+1][1] > 1e-7 else (a, b, a+1))
     o = obj(V, F, mid, part)
     if min(q[1] for q in prof) > 1e-7:                                  # a wall: unrolled into one straight strip, seam at the start angle
         T = np.r_[0, np.cumsum([math.hypot(prof[k+1][0]-prof[k][0], prof[k+1][1]-prof[k][1]) for k in range(m-1)])]; w = math.radians(abs(arc[1]-arc[0]))/seg*np.mean([q[1] for q in prof]); uv = []

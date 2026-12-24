@@ -65,7 +65,7 @@ export class Rewind {
   craft(dt) {
     const t = this.tau, D = this.D, N = this.M.vehN; (this.M.veh || []).forEach(([k, team, die, down, t0, at, n], i) => {
       const t1 = t0 + (n - 1) / 10; let v = this.veh[i]; if (t < t0 - .8 || t > t1 + .8) { if (v) { v.gone(); this.veh[i] = null } return } if (!v) { const x = D['veh.0'][at], z = D['veh.2'][at]; v = this.veh[i] = k === 'lcac' ? new VH.Lcac(x, V(x, 0, z + 1), [], z) : k === 'apc' ? new VH.Apc(x, V(x, 0, z + 1), V(), 0, z) : new VH.Heli(team, [V(x, 50, z), V(x, 50, z + 1)], false); v.damage = () => { }; v.wk = null; v.team = team; v.tq = [t0, t1] }
-      const u = clamp((t - t0) * 10, 0, n - 1.001), a = at + (u | 0), f = u % 1, c = []; for (let j = 0; j < N; j++) { const q = D['veh.' + j]; c.push(j === 3 ? lerpA(q[a], q[a + 1], f) : lerp(q[a], q[a + 1], f)) } v.put(c, dt * -this.v); const r = k === 'heli' ? down >= 0 && t >= down : die >= 0 && t >= die; if (r !== v.wk) { v.wk = r; v.ruin ? v.ruin(r) : v.char(r) } v.alive = !r; v.loop?.at(r ? FAR : v.pos, clamp(Math.abs(this.v), .2, 1.6), dt); v.id = i });
+      const u = clamp((t - t0) * 10, 0, n - 1.001), a = at + (u | 0), f = u % 1, c = []; for (let j = 0; j < N; j++) { const q = D['veh.' + j]; c.push(j === 3 ? lerpA(q[a], q[a + 1], f) : lerp(q[a], q[a + 1], f)) } v.put(c, dt * -this.v); const r = k === 'heli' ? down >= 0 && t >= down : die >= 0 && t >= die; if (r !== v.wk) { v.wk = r; v.ruin ? v.ruin(r) : v.char(r) } v.wreckAt?.(r ? t - die : -1, i); v.alive = !r; v.loop?.at(r ? FAR : v.pos, clamp(Math.abs(this.v), .2, 1.6), dt); v.id = i });
   }
   /** grenades in the air and drones */
   flying() {

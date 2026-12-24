@@ -10,6 +10,10 @@ It is on tape, and the tape runs backwards. The fallen get up, the rounds go hom
 
 **What stands can fall.** Every house, barn, church and shop can be shot open. Rockets, grenades and shells punch real holes, and behind the clapboards are studs, plaster, floors and somebody's kitchen. A wall that is cracked can be shot through. Whatever loses its support drops, and a building that has lost too much of its walls comes down, on anyone inside. You can climb through the holes and fight from the rubble. Fences, tables, sandbags, stone walls and hedges go too, and trees fall away from the blast. If you die on a tape, all of it puts itself back together.
 
+**The long rifle.** There is a case lying open near the start of every battle, with a .338 bolt gun in it, painted by hand through a fistful of beach grass. The rounds leave at 905 metres a second, slow down, and fall. You see the wake each one leaves. Hold your breath and an amber mark shows where the next one will land at that distance; let it out and the cross starts to swim. Lean on something. Lead anyone who runs. Then work the bolt.
+
+**Vehicles come apart.** Bullets star the glass, let the air out of the tyres and dent the doors. A blast takes off whatever is nearest to it: the hood, a door, a wheel. Burn a car and it goes up, a second or two after you notice, and what is left is a black shell on its rims with the engine showing. The gun carriers throw their turrets. On the tapes the turret flies back, lands on its ring, and the thing drives off.
+
 ## The tapes
 Each battle was fought once by soldiers with nobody at the controls, and recorded. What you play is the recording, run in reverse, and each tape does something that only works that way round.
 
@@ -43,7 +47,8 @@ Needs Node 20 or newer. `dist/` is the whole game and can be put on any static w
 | Sprint, crouch, jump or vault | Shift, C, Space |
 | Slide, aiming and firing all the way | C while sprinting (twice quickly: on your back) |
 | Fire, sights, reload | left mouse, right mouse, R |
-| Rifle, sidearm, AT4 | 1, 2, 3 (Q swaps) |
+| Rifle, sidearm, whatever you picked up last | 1, 2, 3 (Q or the wheel changes) |
+| Through a scope: hold your breath, magnification | Shift, mouse wheel |
 | Grenade, rifle butt | G, V |
 | Man a gun, take, restock, throw a grenade back | E |
 | Beach charge you are looking at | X |
@@ -66,12 +71,14 @@ If you fall you carry on as the nearest of your side. The menu can start at any 
 ## Source (`src/`)
 - `gl.js` lighting shared by every surface (four-layer sun shadows, sky light, traced room light, baked reflections, screen reflections on wet ground) and the image pipeline (occlusion, light shafts, half-resolution smoke, glow, film grade, VCR picture)
 - `quick.js` draws whatever has not changed since the last frame with a handful of calls instead of going through three.js again (about three times less work for the processor), and works out matrices only for what has moved. While loading, everything there is gets drawn once as a dot, so no program is built in the middle of a fight
-- `terrain.js` ground that tessellates around the camera and is dug by craters; sea; sky. `world.js` props, collisions, dune grass, yards. `lot.js` the parking lot: cars that take damage, burn and set each other off
+- `terrain.js` ground that tessellates around the camera and is dug by craters; sea; sky. `world.js` props, collisions, dune grass, yards. `lot.js` the parking lot
 - `plants.js` shrubs, cedars and maples grown from modelled sprays, with light passing through the leaves; `pines.js` the pines, every twig where a scanned tree had it (Poly Haven, CC0; `tools/forge/pines.py`); `impostor.js` turns far trees into pictures of themselves. `houses.js` the Cape Cod houses, built board by board; `inside.js` the rooms of the one you can enter
 - `ruin.js` buildings that can be shot to pieces: each design is cut into wall-sized pieces and half-metre cells, a blast eats cells away, what has no way down to the ground any more falls, and a storey that has lost too much of its walls folds up under what is above it. Everything is written down as it happens, so it can run backwards. `guts.js` is what is behind the clapboards (studs, plaster, joists, rooms and furniture), `rubble.js` the boards, bricks, shingles and glass that fly off, `frail.js` fences, tables, sandbags and trees. Shader side: the `RUIN` blocks in `gl.js`
+- `cars.js` the same for cars, trucks and gun carriers: every model is cut into its real parts (doors, hood, trunk, bumpers, wheels, each pane of glass) with an engine and an inside built for it, sheet metal that crumples, and wrecks worked out beforehand for the tapes, so that every part knows its way home
 - `crowd.js` soldiers: motion-capture blending, ragdolls, one draw per detail level. `grasp.js` puts their hands on what they hold: the left clamping the handguard in the shoulder and under it when they carry the rifle, both on a mounted gun. `men.js` soldier AI, indoors and out. `battle.js` the nine phases. `vehicles.js`, `ride.js` the helicopter, `drones.js` theirs
 - `rec.js` records a battle; `tape.js` packs and reads it; `rewind.js` plays it backwards round a player who goes forwards: bodies, ghosts, rounds to catch, tracking, homecomings. `fxtape.js` smoke and fire as a function of tape time, `shatter.js` buildings that fall down and so can stand up again, `osd.js` the tape display, `lives.js` who everybody was
 - `levels.js` the list of tapes. `lv/` one file a place (ground, light, buildings, what moves by itself), with `kit.js` and `portkit.js` for building; `tapes/` one file a battle (who comes from where, when), with `stage.js` for directing. `nav.js` finds the soldiers a way round walls and up stairs, `lamps.js` many small lights, `weather.js` rain and leaves
+- `arms.js` what each weapon you can carry does and how it kicks; `shots.js` rounds with a flight time, drop and a wake; `scope.js` the glass: sway, breath, the reticle in mils, and shadows and detail that follow what you look at instead of where you stand; `racks.js` the weapons lying about (a bundle of their own, `arms.json`, fetched while the menu is up: `tools/forge/sniper.py`, `node tools/pack.mjs arms`)
 - `mount.js` the mounted fifties, `charges.js`, `frags.js` grenades, `callins.js`, `score.js`
 - `fx.js` baked fluid effects, tracers, debris. `player.js` movement and shooting. `slide.js` the slide: momentum against the ground and the slope. `self.js` your own shadow, and your legs when a slide brings them into view. `hands.js` the arm rig (the solved holds in `grips.json`, elbows that hang where a real arm's would between shoulder and wrist, wrists that bend no further than wrists do, finger motion). `foregrip.js` the launcher's front grip. `view.js` weapon parts, reloads, throws, swaps. `input.js` mouse, keyboard, gamepad, touch. `hud.js`, `audio.js`, `talk.js` what the soldiers shout
 

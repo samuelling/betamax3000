@@ -1,5 +1,5 @@
 // The hovercraft, the wheeled gun carrier and the helicopters.
-import * as T from 'three'; import { S, CAPE, TEXAS } from './state.js'; import { cast, uncast, mk, dup } from './gl.js'; import { A, prims, pbr } from './assets.js'; import { height, normal, scuff } from './terrain.js'; import { W, ray, hit } from './world.js'; import * as FX from './fx.js'; import * as M from './men.js'; import { play3, playD, loop3 } from './audio.js'; import { clamp, lerp, move, lerpA, angd, R, rad, TAU } from './util.js'; import * as SCO from './score.js';
+import * as T from 'three'; import { S, CAPE, TEXAS } from './state.js'; import { cast, uncast, mk, dup } from './gl.js'; import { A, prims, pbr } from './assets.js'; import { height, normal, scuff } from './terrain.js'; import { W, ray, hit } from './world.js'; import * as FX from './fx.js'; import * as M from './men.js'; import { play3, playD, loop3 } from './audio.js'; import { clamp, lerp, move, lerpA, angd, R, rad, TAU } from './util.js'; import * as SCO from './score.js'; import { hulk, tapeHulk } from './cars.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), UP = V(0, 1, 0); let scene; export const init = s => { scene = s };
 const charM = new Map(); const charred = m => { if (!charM.has(m)) charM.set(m, dup(m, { burn: { value: 1 } })); return charM.get(m) };
 function group(id, pivots = {}) { const g = new T.Group(), parts = {}; for (const p of prims(id, 0)) { let q = parts[p.part]; if (!q) { q = parts[p.part] = new T.Group(); const c = pivots[p.part]; if (c) q.position.set(...c); g.add(q) } const m = new T.Mesh(p.geo, p.mat); const c = pivots[p.part]; if (c) m.position.set(-c[0], -c[1], -c[2]); q.add(m); cast(m) } g.parts = parts; scene.add(g); return g }
@@ -36,13 +36,15 @@ export class Apc extends Vehicle {
   }
   chan() { const q = this.g.quaternion; return [this.pos.x, this.pos.y, this.pos.z, this.yaw, q.x, q.y, q.z, q.w, this.tyaw] }
   put(c) { this.pos.set(c[0], c[1], c[2]); this.yaw = c[3]; this.g.quaternion.set(c[4], c[5], c[6], c[7]).normalize(); this.g.parts.turret.rotation.y = this.tyaw = c[8]; this.sync() }
+  /** on a tape: u seconds after it was killed, or -1 */
+  wreckAt(u, i) { tapeHulk(this, u, TZ, i * 31 + 7) } gone() { tapeHulk(this, -1, TZ); super.gone() }
   ruin(on) { this.char(on); const t = this.g.parts.turret; t.position.y = on ? .35 : 0; t.rotation.z = on ? .22 : 0; t.rotation.x = on ? -.1 : 0 }
   gun(dt) {
     const now = S.clock, p = this.pos; if (this.aim.lengthSq() > 0) { const w = Math.atan2(p.x - this.aim.x, p.z - this.aim.z) - this.yaw, a = angd(this.tyaw, w); this.tyaw += clamp(a, -dt * 1.1, dt * 1.1); this.on = Math.abs(a) < .06 } if (now < this.gunT || p.z < -330) return;
     if (this.burst <= 0) { const en = M.enemies(this.team); if (!en.length) { this.gunT = now + 3; return } const H = W.house, inn = this.road && H ? en.filter(e => H.inside(e.pos, .3)) : [], t = inn.length ? R.pick(inn) : R.pick(en), q = inn.length ? .5 : 1; this.hy = inn.length ? t.pos.y + 1.2 : null; this.aim.set(t.pos.x + R.r(-7, 7) * q, 0, t.pos.z + R.r(-5, 5) * q); this.burst = R.i(4, 7); this.gunT = now + .3; this.on = false; return } if (!this.on) return;
     const ya = this.yaw + this.tyaw, f = V(-Math.sin(ya), 0, -Math.cos(ya)), m = V(p.x, p.y + 2.5, p.z).addScaledVector(f, 3.4), h = V(this.aim.x + R.r(-2.5, 2.5), 0, this.aim.z + R.r(-2.5, 2.5)); h.y = this.hy == null ? height(h.x, h.z) : this.hy + R.r(-1, 1); { const d = h.clone().sub(m), L = d.length(); d.divideScalar(L); if (ray(m, d, L + 4, false)) { const n = hit.t; h.copy(m).addScaledVector(d, n - .05) } } const air = h.y > height(h.x, h.z) + .8; FX.tracer(m, h, this.team, 560, 2.4); FX.muzzle(m, f, true); FX.puff('puff', m.x + f.x, m.y, m.z + f.z, { life: 1.1, size: [.6, 2.6], col: [.55, .53, .5], alpha: .35, vel: [f.x * 5, .5, f.z * 5], drag: 4, wind: 1, rot: R() * TAU }); this.rock -= .012; playD('autocannon', m, 4, R.r(.95, 1.05), 900, 50); S.battle.after(m.distanceTo(h) / 560, () => { FX.explosion(h, .42, air ? { nodig: true } : {}); if (air) FX.debris(h); playD('explosion_small', h, 0, R.r(.9, 1.15), 500, 30); M.blast(h, 2.6, 30, this); W.jolt?.(h, 2.5, 25, null) }); this.burst--; this.gunT = now + (this.burst > 0 ? .22 : R.r(3.5, 7));
   }
-  destroy(by) { super.destroy(by); this.g.parts.turret.position.y += .35; this.g.parts.turret.rotation.z = .22; this.g.parts.turret.rotation.x = -.1 }
+  destroy(by) { super.destroy(by); if (hulk(this, TZ)) return; this.g.parts.turret.position.y += .35; this.g.parts.turret.rotation.z = .22; this.g.parts.turret.rotation.x = -.1 }
 }
 export let TZ = 0; export const setTZ = v => { TZ = v };
 export class Heli extends Vehicle {
