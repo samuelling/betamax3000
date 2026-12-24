@@ -1,13 +1,20 @@
 // Rounds that take their time: they leave at nine hundred metres a second, slow down, and fall. What they meet, they meet when they get there.
 import * as T from 'three'; import { S } from './state.js'; import * as FX from './fx.js'; import * as M from './men.js'; import { W, ray, hit, inBox } from './world.js'; import { wake } from './ruin.js'; import { play3, playD } from './audio.js'; import { R, TAU, clamp } from './util.js'; import { mine } from './score.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), G_ = 9.81, a = V(), b = V(), d = V(), SOFT = /wood|plaster|cloth|glass/;
-export const live = []; export const H = { hit: null, done: null };         // for a mission: who was hit, where a round ended
+export const live = []; export const H = { hit: null, done: null, fired: null };         // for a mission: who was hit, where a round ended, that one has left
 /** how far below the line of sight a round is after s metres, and when it gets there: zeroed at z metres */
 export function fall(w, s, z = 100) { const f = x => { let v = w.v, t = 0, q = 0, y = 0, vy = 0; const h = 2; while (q < x) { const l = Math.min(h, x - q), k = l / v; vy += G_ * k; y += vy * k; t += k; q += l; v -= w.drag * v * l } return [y, t] }, a0 = f(z)[0] / z, r = f(s); return { drop: r[0] - a0 * s, t: r[1], up: a0 } }
 const ups = {}; /** the angle a sight is set up by, so that at a hundred metres it is true */ export const zero = w => ups[w.id] ||= fall(w, 100).up;
 /** let one go. o: from the eye. m: the muzzle. d_: where it points */
 export function shoot(w, o, m, d_, who, how) {
-  const up = zero(w), r = { w, p: o.clone(), v: d_.clone().multiplyScalar(w.v), t: 0, who, by: mine(how), how, dm: w.dmg, pen: w.pen, m: m.clone(), o: o.clone(), far: 0, seen: new Set(), men: 0, tr: 0 }; r.v.y += up * w.v; r.mk = m.clone().sub(o); live.push(r); go(r, .0045); return r
+  const up = zero(w), r = { w, p: o.clone(), v: d_.clone().multiplyScalar(w.v), t: 0, who, by: mine(how), how, dm: w.dmg, pen: w.pen, m: m.clone(), o: o.clone(), d0: d_.clone(), far: 0, seen: new Set(), men: 0, tr: 0 }; r.v.y += up * w.v; r.mk = m.clone().sub(o); live.push(r); H.fired?.(r); go(r, .0045); return r
+}
+/** where a round leaving now would end if nobody moved: { m: whom it meets, hs, t: after how long, p } or null when it meets a wall first. men: who is to be considered */
+export function foresee(w, o, d_, who, men) {
+  const p = o.clone(), v = d_.clone().multiplyScalar(w.v), u = V(), c = V(), h = .0045, big = w.metal > 20; let pen = w.pen; v.y += zero(w) * w.v; for (let t = 0; t < 2.6; t += h) {
+    const s = v.length(); v.y -= G_ * h; v.multiplyScalar(1 - clamp(w.drag * s * h, 0, .2)); u.copy(v).normalize(); let l = v.length() * h, n = 0;
+    while (l > 1e-3 && n++ < 6) { const wall = ray(p, u, l) ? hit.t : -1, ws = hit.surf, ref = hit.ref; let b = wall < 0 ? l : wall, m = null, hs = false; for (const q of men) { const x = q.alive && who.test(p, u, q, b); if (x) { b = x[0]; m = q; hs = x[1] } } if (m) return { m, hs, t: t + b / v.length(), p: p.addScaledVector(u, b), L: p.distanceTo(o) }; if (wall < 0) { p.addScaledVector(u, l); break } const soft = SOFT.test(ws), thick = soft ? .55 : ws === 'hard' ? (big ? (ref ? 2.4 : .5) : .12) : big ? .42 : 0; let q = null; if (pen-- > 0 && thick && !(ref && !big)) for (let e = b + .05; e < b + thick; e += .05) { c.copy(p).addScaledVector(u, e); if (!inBox(c)) { q = e; break } } if (q === null) return { m: null, ref, t: t + b / v.length(), p: p.addScaledVector(u, b), L: p.distanceTo(o) }; p.addScaledVector(u, q + .02); l -= q; v.multiplyScalar(soft ? .96 : .74) }
+  } return null
 }
 /** one stretch of its way */
 function go(r, dt) {
@@ -19,7 +26,7 @@ function go(r, dt) {
     if (man) { r.seen.add(man); r.men++; const dm = r.dm * (hs ? r.w.hs : 1); if (dm >= man.hp) man.shove = r.w.metal > 20 ? 6.5 : 3.4; man.damage(dm, r.o, r.by, hs); st.hits++; FX.impact(e, d.clone().negate(), 'flesh'); H.hit?.(man, r, hs, e); if (man.alive) { man.shove = 0; S.hud.marker(false, hs) } r.dm *= .72; l -= best + .3; r.far += .3; o = e.addScaledVector(d, .3); if (r.men > (r.w.metal > 20 ? 5 : 2)) return end(r, e); continue }
     if (!wall) { r.p.copy(e); return true }
     if (wr?.damage) { wr.damage(r.w.metal, r.o, r.by); S.hud.marker(false) } if (ru) ru.shot(e, r.w.wall); FX.impact(e, wn, ws); if (r.w.metal > 20 && !ru) burst(e, wn, ws); play3(ws === 'hard' ? 'impact_metal' : 'impact_rock', e, -4, R.r(.7, .9), 260, 14);
-    const soft = SOFT.test(ws), thick = soft ? .55 : ws === 'hard' ? (r.w.metal > 20 ? .5 : .12) : r.w.metal > 20 ? .42 : 0; if (r.pen-- <= 0 || !thick || (wr && r.w.metal < 20)) return end(r, e); let q = null; for (let t = best + .05; t < best + thick; t += .05) { const c = o.clone().addScaledVector(d, t); if (!inBox(c)) { q = c; l -= t; r.far += t - best; break } } if (!q) return end(r, e);
+    const soft = SOFT.test(ws), thick = soft ? .55 : ws === 'hard' ? (r.w.metal > 20 ? (wr ? 2.4 : .5) : .12) : r.w.metal > 20 ? .42 : 0; if (r.pen-- <= 0 || !thick || (wr && r.w.metal < 20)) return end(r, e); let q = null; for (let t = best + .05; t < best + thick; t += .05) { const c = o.clone().addScaledVector(d, t); if (!inBox(c)) { q = c; l -= t; r.far += t - best; break } } if (!q) return end(r, e);
     FX.impact(q, d, ws); r.dm *= soft ? .86 : .62; r.v.multiplyScalar(soft ? .96 : .74); o = q.addScaledVector(d, .02)
   }
   r.p.copy(o); return true

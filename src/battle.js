@@ -5,7 +5,7 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), at = (x, z) => V(x, h
 class Squad { constructor() { this.m = [] } may() { let n = 0; for (const s of this.m) if (s.moving) n++; return n < Math.max(1, Math.ceil(this.m.length * .55)) } }
 export const CHAPTERS = [[1, 'The crest'], [2, 'The west cut'], [3, 'Armor on the boardwalk'], [4, 'The lot'], [6, 'The white house'], [7, 'The ride out']], LZ = [-24, 127.4];
 export class Battle {
-  constructor(sc) { scene = sc; S.battle = this; this.diff = [.6, 1, 1.45][S.set.diff ?? 1]; this.phase = 0; this.pt = 0; this.t = 0; this.over = false; this.v = []; this.q = []; this.obj = null; this.at4 = []; this.apc = null; this.stats = { kills: 0, hs: 0, bodies: 1, shots: 0, hits: 0 }; this.rf = 0; this.rs = 0; this.sh = 0; this.dr = 30; this.on = false; this.shots = []; const B = !S.lv || S.lv.id === 'beach'; this.charges = new Charges(sc, B); this.drones = new Flock(sc); CI.init(sc); SCO.load(); if (B) { this.guns(); this.defend() } }
+  constructor(sc) { scene = sc; S.battle = this; this.diff = [.6, 1, 1.45][S.set.diff ?? 1]; this.phase = 0; this.pt = 0; this.t = 0; this.over = false; this.v = []; this.q = []; this.obj = null; this.at4 = []; this.apc = null; this.stats = { kills: 0, hs: 0, bodies: 1, shots: 0, hits: 0 }; this.rf = 0; this.rs = 0; this.sh = 0; this.dr = 30; this.on = false; this.shots = []; const B = !S.lv || S.lv.id === 'beach' && !S.lv.range; this.charges = new Charges(sc, B); this.drones = new Flock(sc); CI.init(sc); SCO.load(); if (B) { this.guns(); this.defend() } }
   after(d, f) { this.q.push([this.t + d, f]) }
   start0() { const z = crestZ(12) - 1.55; return at(10.9, z) }
   /** the heavy guns: three nests on the crest, one in the lot, one upstairs */

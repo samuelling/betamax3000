@@ -1,7 +1,7 @@
 // Sound: positioned in stereo, dulled by distance, late by the speed of sound, with a wide outdoor echo on the loud things.
 import { S } from './state.js'; import { R, V, clamp } from './util.js';
 const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer; let ctx, master, dry, verb, duck, raw = {}; const buf = {}; let voices = 0; const db = v => Math.pow(10, v / 20);
-export async function fetchAll(tick, id = 'beach') { await Promise.all(['sounds', 'vo_' + id].map(async f => { try { const o = await (await fetch(`a/${f}.json` + V)).json(); for (const n in o) raw[n] = bytes(o[n]) } catch (e) { console.warn('no sound', e) } })); tick() }
+export async function fetchAll(tick, id = 'beach', side = null) { await Promise.all(['sounds', 'vo_' + id, ...(side ? ['vo_' + side] : [])].map(async f => { try { const o = await (await fetch(`a/${f}.json` + V)).json(); for (const n in o) raw[n] = bytes(o[n]) } catch (e) { console.warn('no sound', e) } })); tick() }
 /** What makes a battle clear and not just loud: what is far falls away quickly (far), and the world steps back a little for your own rifle (gun) and for anybody speaking to you (voice).
  *  What is only on the tape is quieter than what is really there (tape): a shot that sounds the right way round is one that is meant for you. */
 export const MIX = { far: .55, gun: .55, voice: .5, world: .45, tape: .5 }; let own = null, dipT = 0, ridT = 0; function dip(k, hold, back = .16) { if (!dry) return; const t = ctx.currentTime, g = dry.gain; g.cancelScheduledValues(t); g.setTargetAtTime(MIX.world * k, t, .006); g.setTargetAtTime(MIX.world, t + hold, back); dipT = t + hold + back * 3 }

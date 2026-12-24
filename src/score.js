@@ -1,6 +1,6 @@
 // Points, chains of kills, and what they earn you. Everything that can kill for you reports here once, from the man who fell.
 import { S } from './state.js'; import { play } from './audio.js'; import { clamp, R } from './util.js';
-const KEY = 'betamax-best-1', NAME = { fifty: 'Fifty', charge: 'Beach charge', nade: 'Grenade', back: 'Return to sender', melee: 'Rifle butt', rocket: 'AT4', mortar: 'Mortars', drone: 'Drone', gunship: 'Gunship', door: 'Door gun', barrel: 'Fuel drum', car: 'Car fire', forty: '40 mm', fifty2: 'Through and through' }, PTS = { fifty: 60, charge: 100, nade: 120, back: 250, melee: 200, rocket: 120, mortar: 50, drone: 120, gunship: 40, door: 50, barrel: 150, car: 150, forty: 90 };
+const KEY = 'betamax-best-1', NAME = { fifty: 'Fifty', charge: 'Beach charge', nade: 'Grenade', back: 'Return to sender', melee: 'Rifle butt', rocket: 'AT4', mortar: 'Mortars', drone: 'Drone', gunship: 'Gunship', door: 'Door gun', barrel: 'Fuel drum', car: 'Car fire', forty: '40 mm', c4: 'C4', fifty2: 'Through and through' }, PTS = { fifty: 60, charge: 100, nade: 120, back: 250, melee: 200, rocket: 120, mortar: 50, drone: 120, gunship: 40, door: 50, barrel: 150, car: 150, forty: 90, c4: 130 };
 export const EARN = [['mortar', 7, 'Mortars'], ['drone', 15, 'Attack drone'], ['gunship', 27, 'Gunship']], CAP = 2;
 export const SC = { pts: 0, chain: 0, best: 0, t: 0, run: 0, stock: { mortar: 0, drone: 0, gunship: 0 }, pops: [], burst: 0, bt: 0, long: 0, chainBest: 0, by: {} };
 export const mult = () => Math.min(5, 1 + (SC.chain / 4 | 0));
@@ -15,7 +15,7 @@ export function kill(man, how, hs, dist) {
   const st = S.battle.stats, own = PTS[how] === undefined, call = how === 'mortar' || how === 'gunship' || how === 'drone'; st.kills++; if (hs) st.hs++; SC.by[how] = (SC.by[how] || 0) + 1; SC.chain++; SC.t = 5; SC.chainBest = Math.max(SC.chainBest, SC.chain); SC.burst++; SC.bt = .9; let p = own ? 100 : PTS[how], l = own ? '' : NAME[how]; if (hs) { p += 50; l = 'Head' } if (dist > 110 && own) { p += 50; l = l ? l + ', long shot' : 'Long shot'; l += ` ${dist | 0} m` } if (dist > SC.long && own) SC.long = dist; add(p, l, hs || dist > 110);
   if (hs) play('helmet', -5, R.r(.95, 1.08)); S.hud.marker(true, hs); earn(call ? .2 : 1);
 }
-export function earn(n) { const a = SC.run; SC.run += n; for (const [k, at, name] of EARN) if (a < at && SC.run >= at) { if (SC.stock[k] < CAP) { SC.stock[k]++; S.hud.award(k, name) } } const top = EARN[EARN.length - 1][1]; if (SC.run >= top) SC.run -= top }
+export function earn(n) { if (S.ms) return; const a = SC.run; SC.run += n; for (const [k, at, name] of EARN) if (a < at && SC.run >= at) { if (SC.stock[k] < CAP) { SC.stock[k]++; S.hud.award(k, name) } } const top = EARN[EARN.length - 1][1]; if (SC.run >= top) SC.run -= top }
 /** how far to the next call-in, 0..1, and which it is */
 export function next() { let p = 0; for (const [k, at, n] of EARN) { if (SC.run < at) return [k, (SC.run - p) / (at - p), n]; p = at } return ['mortar', 0, ''] }
 let cheer = 0; export function tick(dt) {

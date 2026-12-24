@@ -12,6 +12,10 @@ It is on tape, and the tape runs backwards. The fallen get up, the rounds go hom
 
 **The long rifle.** There is a case lying open near the start of every battle, with a .338 bolt gun in it, painted by hand through a fistful of beach grass. The rounds leave at 905 metres a second, slow down, and fall. You see the wake each one leaves. Hold your breath and an amber mark shows where the next one will land at that distance; let it out and the cross starts to swim. Lean on something. Lead anyone who runs. Then work the bolt.
 
+**The fifty.** A semi-automatic .50 with ten rounds in it. Plaster, boards, car doors and bricks do not stop them: a man behind a wall is a man behind a sheet of paper. It takes pieces out of buildings as well. It also weighs thirteen kilos and swims about like it, so lean it on something.
+
+**Six rounds in a drum.** A revolving 40 mm grenade launcher. The rounds leave slowly enough to watch, so the sight has marks for how high to hold at 50, 100, 150 and 200 metres. One of them opens a wall. Each goes back into the drum by hand.
+
 **Vehicles come apart.** Bullets star the glass, let the air out of the tyres and dent the doors. A blast takes off whatever is nearest to it: the hood, a door, a wheel. Burn a car and it goes up, a second or two after you notice, and what is left is a black shell on its rims with the engine showing. The gun carriers throw their turrets. On the tapes the turret flies back, lands on its ring, and the thing drives off.
 
 ## The tapes
@@ -25,6 +29,11 @@ Each battle was fought once by soldiers with nobody at the controls, and recorde
 6. **Ashland State Park.** Every mine that has gone off arms itself again, so the only safe ground is where somebody already walked. The sun goes down in the east, it gets quieter and quieter, and everybody you were fighting goes back to bed.
 7. **Home.** The only one that runs forwards. No gun. The photographs in the house remember what is coming. The phone rings, and you do not have to answer it.
 
+### Side B
+Every tape has another side: one place, one job, played live and forwards while the tape's own battle goes on around you. When it goes wrong the tape winds back a few seconds and you have it again.
+
+- **The Steeple** (East Sandwich, sniper). A helicopter goes down behind the village and ten men have to walk out of the woods. You are the only one who can see all of them, from the belfry. Take the scouts while the bell strikes and nobody hears you. Then drop whoever lines up on the crew, stay below the sill when they start looking, and find the one who is looking for you. It ends the way the tape says it ends.
+
 The first tape can also be **played forward**, as the original battle: hold the crest, then the lot, then the house, until the helicopters come.
 
 The score is one tune. Each battle has it in its own key and speed, and plays it backwards at the speed of the tape. You hear it the right way round once, at home.
@@ -37,7 +46,7 @@ It grew out of an earlier game, Betamax.
     npm run build
     npm start          # then open http://localhost:8080
 
-In the address, `?tape=ship` (or `sandwich`, `bomb`, `port`, `ash`, `home`) opens a tape, `?quiet` plays without sound, and `?dev` loads the test build: nothing moves until it is told to, and the hooks are on `window.D`.
+In the address, `?tape=ship` (or `sandwich`, `bomb`, `port`, `ash`, `home`) opens a tape, `?tape=sandwich&side=steeple` a mission, `?quiet` plays without sound, and `?dev` loads the test build: nothing moves until it is told to, and the hooks are on `window.D`.
 
 Needs Node 20 or newer. `dist/` is the whole game and can be put on any static web server. Every push to `main` builds it and puts it on linglab.org (`.github/workflows/site.yml`).
 
@@ -78,6 +87,7 @@ If you fall you carry on as the nearest of your side. The menu can start at any 
 - `crowd.js` soldiers: motion-capture blending, ragdolls, one draw per detail level. `grasp.js` puts their hands on what they hold: the left clamping the handguard in the shoulder and under it when they carry the rifle, both on a mounted gun. `men.js` soldier AI, indoors and out. `battle.js` the nine phases. `vehicles.js`, `ride.js` the helicopter, `drones.js` theirs
 - `rec.js` records a battle; `tape.js` packs and reads it; `rewind.js` plays it backwards round a player who goes forwards: bodies, ghosts, rounds to catch, tracking, homecomings. `fxtape.js` smoke and fire as a function of tape time, `shatter.js` buildings that fall down and so can stand up again, `osd.js` the tape display, `lives.js` who everybody was
 - `levels.js` the list of tapes. `lv/` one file a place (ground, light, buildings, what moves by itself), with `kit.js` and `portkit.js` for building; `tapes/` one file a battle (who comes from where, when), with `stage.js` for directing. `nav.js` finds the soldiers a way round walls and up stairs, `lamps.js` many small lights, `weather.js` rain and leaves
+- `ms/` the missions on side B: `index.js` lists them, `live.js` runs a tape's own battle script live around you (marks over whoever has to be stopped, the wind-back when it goes wrong, the end card), one file a mission
 - `arms.js` what each weapon you can carry does and how it kicks; `shots.js` rounds with a flight time, drop and a wake; `scope.js` the glass: sway, breath, the reticle in mils, and shadows and detail that follow what you look at instead of where you stand; `racks.js` the weapons lying about (a bundle of their own, `arms.json`, fetched while the menu is up: `tools/forge/sniper.py`, `node tools/pack.mjs arms`)
 - `mount.js` the mounted fifties, `charges.js`, `frags.js` grenades, `callins.js`, `score.js`
 - `fx.js` baked fluid effects, tracers, debris. `player.js` movement and shooting. `slide.js` the slide: momentum against the ground and the slope. `self.js` your own shadow, and your legs when a slide brings them into view. `hands.js` the arm rig (the solved holds in `grips.json`, elbows that hang where a real arm's would between shoulder and wrist, wrists that bend no further than wrists do, finger motion). `foregrip.js` the launcher's front grip. `view.js` weapon parts, reloads, throws, swaps. `input.js` mouse, keyboard, gamepad, touch. `hud.js`, `audio.js`, `talk.js` what the soldiers shout

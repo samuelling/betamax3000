@@ -1,11 +1,13 @@
 """Lines for the later tapes, spoken the same way as the first (tools/voices.py). usage: voices2.py <dir with the kokoro files> [tape ...] -> sounds/vo_*.mp3"""
 import sys, os
 S = open('tools/voices.py').read(); exec(S[:S.index('\nRADIO =')])
-N, P = 'news', 'phone'; R, A, B = 'radio', ('am_fenrir', 1.16, 1.045), ('am_michael', 1.14, 1.0); C, D = ('am_onyx', 1.12, 1.05), ('am_adam', 1.14, 1.05)
+N, P, Y, NK = 'news', 'phone', 'ryder', 'nickerson'; R, A, B = 'radio', ('am_fenrir', 1.16, 1.045), ('am_michael', 1.14, 1.0); C, D = ('am_onyx', 1.12, 1.05), ('am_adam', 1.14, 1.05)
 LINES = {
  'sandwich': [(R, 'Sandwich, this is Osprey Six, two minutes out.'), (R, "Six is hit. We're going in. We're going in."), (R, 'Two more birds inbound to the meadow. Hold on, Sandwich.'), (R, 'Osprey Two and Three, one minute. Pop smoke.'), (R, 'Three is up. Two is up. God help the rest.'),
   (B, 'Bird down in the pines! Everybody south of the road, now!'), (B, 'Back over the road! Get behind the north wall!'), (B, "They're shooting at the steeple. There's nobody up there!"), (B, 'Off the porch! Get off the porch!'), (B, 'Fall back! Church yard and the green! Move, move!'), (B, 'To the meadow! Birds are coming back for us!'),
   (A, 'Wall is blown! Go through the gap, go!'), (A, 'There goes the barn. Keep moving!'), (A, 'Armor on 6A, coming from the east!', 'Armor on six A, coming from the east!'), (A, 'Making a hole in the churchyard wall! Fire in the hole!'), (A, 'Go, go! Get on! Do not stop shooting!')],
+ 'steeple': [(Y, 'Steeple, this is Ryder. Stay low and stay quiet.', 'Steeple, this is Ryder. Stay low, and stay quiet.', .98), (Y, 'Scouts, five of them, coming out of the pines.', None, 1.02), (Y, "Bell's about to strike. Nobody will hear you over it.", None, 1.0), (Y, "That's all of them. Nobody heard a thing.", None, .98), (Y, 'Machine gun on the crew! Take him out!', None, 1.18), (Y, 'Rocket! He is lining up on them!', "Rocket! He's lining up on them!", 1.18), (Y, "That's their spotter! Drop him before he calls it in!", None, 1.18), (Y, "Sniper! He's looking for you! Watch for the glint!", None, 1.14), (Y, 'Got him. Good shooting.', None, 1.0), (Y, 'They heard that! They are running for the trees!', "They heard that! They're running for the trees!", 1.14), (Y, "They've seen you! Get your head down!", None, 1.18), (Y, 'We lost one! Keep the rest of them alive!', None, 1.12), (Y, 'Get out of there! Take the rope! Go!', None, 1.18), (Y, 'Sir. There was somebody up there.', 'Sir? There was somebody up there.', .92)],
+ 'range': [(NK, 'Range is hot. Take anything you like, it never runs out.', None, 1.0), (NK, 'Steel starts at twenty-five metres. The last one is six hundred.', 'Steel starts at twenty five meters. The last one, is six hundred.', 1.0), (NK, 'Behind you is a street of empty houses. Be my guest.', None, .98), (NK, 'Six hundred metres. I saw it land.', 'Six hundred meters! I saw it land.', 1.0), (NK, 'Well, there goes the neighbourhood.', 'Well. There goes the neighborhood.', .94), (NK, 'Twelve plates. The clock starts with your first round.', None, 1.02), (NK, 'That is the dozen. I will put it on the board.', "That's the dozen. I'll put it on the board.", 1.0), (NK, 'I never get tired of that.', None, .94), (NK, 'Try it from further away.', None, .94)],
  'ship': [(R, 'Deck watch, bridge. Anything out there?'), (R, 'Rain, sir. And more rain.'), (R, 'Two is hit! Two is going in!'), (R, 'The Bowie is hit! She is burning end to end!'), (R, 'Raider, this is Osprey. One minute. Put a light on the bow.'),
   (A, 'Ropes! Ropes on the fantail! Sound the alarm!'), (A, 'Up, up! Off the boat! This is not a drill!'), (A, 'Fuel on the deck! Stay off the port side!'), (A, 'The gate is gone! She is flooding! Get up top!'), (D, 'She will not come back up. Push them off my bow.'), (D, 'Anybody who can hear me. Forward. Come forward.'),
   (B, 'On the deck! Move off the ropes!'), (B, 'Take yours below. The gate is all the way aft.'), (B, 'Island door! Inside, go!'), (B, 'Down the ladder. Hangar deck.'), (B, 'Charges on the gate. Cover them.'), (B, 'Lit! Get off this deck, get forward!'), (B, 'Up the ramp! Flight deck, forward end!'), (B, 'Everybody back to the bow. Hang on to something.'), (B, 'First seven, go! The rest of you, keep shooting!')],
@@ -24,10 +26,12 @@ LINES = {
 want = sys.argv[2:] or list(LINES)
 for k in want:
     for l in LINES[k]:
-        v, text = l[0], l[1]; sp = l[2] if len(l) > 2 else text; n = 'vo_' + key(text)
+        v, text = l[0], l[1]; sp = (l[2] if len(l) > 2 else None) or text; n = 'vo_' + key(text)
         if os.path.exists(f'sounds/{n}.mp3') and '--force' not in sys.argv: continue
         if v == R: save(n, radio(say(sp, 'am_michael', 1.12)), .16)
+        elif v == Y: save(n, radio(say(sp, 'am_fenrir', l[3] if len(l) > 3 else 1.1)), .16)
         elif v == N: x = say(sp, 'am_echo', .98); x = comp(bp(x/np.abs(x).max(), 190, 4600, 2), .14, 4); x = np.tanh(x/np.abs(x).max()*1.7); x = x/np.abs(x).max(); x = x + .012*np.sin(2*np.pi*120*np.arange(len(x))/SR) + bp(rs.normal(0, 1, len(x)), 300, 5000)*.008; save(n, x, .12)
         elif v == P: x = say(sp, 'af_sarah', .96); x = comp(bp(x/np.abs(x).max(), 330, 3300, 4), .12, 5); x = np.tanh(x/np.abs(x).max()*2.0); x = x/np.abs(x).max() + bp(rs.normal(0, 1, len(x)), 400, 3000)*.012; save(n, x, .15)
+        elif v == NK: x = say(sp, 'am_santa', l[3] if len(l) > 3 else 1.0); x = comp(bp(x/np.abs(x).max(), 85, 9500, 1), .16, 3); save(n, x/np.abs(x).max(), .17)
         else: save(n, shout(say(sp, *v)), .19)
         print(n)

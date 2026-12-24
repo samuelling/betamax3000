@@ -4,7 +4,7 @@ import * as T from 'three'; import { Quick, settle } from './quick.js';
 export const G = {                                                   // uniforms shared by every material
   uTime: { value: 0 }, uSunDir: { value: new T.Vector3() }, uSunCol: { value: new T.Color(7.4, 5.0, 2.9) }, uSkyK: { value: 0.60 },
   uCsm: { value: [0, 1, 2, 3].map(() => new T.Matrix4()) }, uCsmFar: { value: new T.Vector4(9, 30, 95, 330) }, uCsmC: { value: [0, 1, 2, 3].map(() => new T.Vector4()) }, uEye: { value: new T.Vector3() }, uCsmTex: { value: new T.Vector4(1, 1, 1, 1) }, uShadow: { value: null },
-  uSH: { value: Array.from({ length: 9 }, () => new T.Vector3()) }, uEnv: { value: null }, uEnvR: { value: 6 }, uSky: { value: null }, uSkyP: { value: new T.Vector4() },
+  uSH: { value: Array.from({ length: 9 }, () => new T.Vector3()) }, uEnv: { value: null }, uEnvR: { value: 6 }, uSky: { value: null }, uSkyP: { value: new T.Vector4() }, uEnvO: { value: 0 }, uPuffK: { value: 1 },
   uPL: { value: Array.from({ length: 16 }, () => new T.Vector4()) }, uRes: { value: new T.Vector2(1, 1) },
   uPrevC: { value: null }, uPrevD: { value: null }, uPrevVP: { value: new T.Matrix4() }, uPrevV: { value: new T.Matrix4() }, uPrevOn: { value: 0 },
   uHgt: { value: null }, uGrd: { value: null }, uPat: { value: null }, uWind: { value: new T.Vector2(0.9, 0.42) }, uCam: { value: new T.Vector3() }, uShOn: { value: 1 }, uVm: { value: 0 }, uVmM: { value: new T.Matrix4() }, uVmT: { value: null }, uYd: { value: Array.from({ length: 7 }, () => new T.Vector4(0, 0, 1, 1)) },
@@ -16,7 +16,7 @@ export const G = {                                                   // uniforms
 export const Q = { ssr: true, taps: 10, lamps: false, wet: false, ash: false };
 export const COMMON = /* glsl */`
 #define PI 3.14159265
-uniform float uTime, uSkyK, uEnvR, uPrevOn, uShOn, uVm; uniform vec3 uSunDir, uSunCol, uSH[9], uCam, uEye; uniform vec4 uCsmC[4]; uniform mat4 uCsm[4], uPrevVP, uPrevV, uVmM; uniform vec4 uCsmFar, uCsmTex, uSkyP, uPL[16]; uniform vec2 uRes, uWind;
+uniform float uTime, uSkyK, uPuffK, uEnvO, uEnvR, uPrevOn, uShOn, uVm; uniform vec3 uSunDir, uSunCol, uSH[9], uCam, uEye; uniform vec4 uCsmC[4]; uniform mat4 uCsm[4], uPrevVP, uPrevV, uVmM; uniform vec4 uCsmFar, uCsmTex, uSkyP, uPL[16]; uniform vec2 uRes, uWind;
 uniform sampler2DShadow uShadow, uVmT; uniform sampler2D uEnv, uSky, uPrevC, uPrevD; uniform highp sampler3D uGI; uniform vec4 uGIo; uniform vec3 uGIl, uGIs, uGIn; uniform float uGIr;
 uniform vec4 uFogP, uFogC, uVolP, uRoofP, uLampP, uGlow[24]; uniform vec4 uTilt, uHull; uniform float uFogB, uWet, uAsh, uBrk; uniform vec3 uSkyT; uniform vec2 uFootY; uniform sampler2D uRoof, uLampD, uLampG;
 /* how far inside the house a point is (0 outdoors, 1 in a room) */
@@ -28,7 +28,7 @@ float vnoise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mi
 float h3(vec3 q){ q=fract(q*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float n3(vec3 q){ vec3 i=floor(q),f=fract(q); f=f*f*(3.-2.*f); return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }
 float fb3(vec3 q){ return n3(q)*.55+n3(q*2.3+7.1)*.29+n3(q*5.1+3.7)*.16; }
-vec3 envLvl(vec2 uv,float l){ vec2 q=vec2(uv.x,(l+clamp(uv.y,.005,.995))/5.); vec3 c=textureLod(uEnv,q,0.).rgb; return pow(c,vec3(2.4))*uEnvR*uSkyT; }
+vec3 envLvl(vec2 uv,float l){ vec2 q=vec2(uv.x+uEnvO,(l+clamp(uv.y,.005,.995))/5.); vec3 c=textureLod(uEnv,q,0.).rgb; return pow(c,vec3(2.4))*uEnvR*uSkyT; }
 vec2 dirUv(vec3 d){ return vec2(atan(d.x,-d.z)/(2.*PI)+.5, acos(clamp(d.y,-1.,1.))/PI); }
 vec3 skyAt(vec3 d,float lod){ vec2 u=dirUv(d); float x=fract(u.x-.5+uSkyP.y-uSkyP.w); vec3 c=textureLod(uSky,vec2(x,min(u.y/uSkyP.z,.999)),lod).rgb; return pow(c,vec3(2.4))*uSkyP.x*uSkyT; }
 vec3 envAt(vec3 d,float r){ vec2 uv=dirUv(d); float l=r<.16?0.:r<.32?(r-.16)/.16:r<.5?1.+(r-.32)/.18:r<.72?2.+(r-.5)/.22:3.+(r-.72)/.28; float f=floor(min(l,3.)); vec3 c=mix(envLvl(uv,f),envLvl(uv,f+1.),clamp(l-f,0.,1.)); if(r<.16&&d.y>0.) c=mix(skyAt(d,r*24.),c,smoothstep(.05,.16,r)); return c; }
