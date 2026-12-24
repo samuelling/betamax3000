@@ -108,30 +108,45 @@ vec3 nrmap(vec2 xy,vec3 N,vec3 P,vec2 uv,float k){ vec3 dp1=dFdx(P),dp2=dFdy(P);
 `;
 /* mk: o = { uniforms, vpars, vmod (edits p, n in object space), world (replaces the object->world step: sets w, wn), fpars, surf (fills Surf s), alpha (expression, cut at .5), side, ssr, defines, blend, raw (fragment main) } */
 export const casters = [], mats = [];
+/* a building that comes apart (ruin.js): which piece of it a corner belongs to moves it, and how much is gone at this spot decides whether it is still there. Boards break off course by course, bricks brick by brick */
+const RUINV = `
+#ifdef RUIN
+attribute vec2 aK; uniform highp sampler2D tK; varying vec3 vR,vRn; varying vec2 vB;
+#endif`, RUINM = `
+#ifdef RUIN
+ { int k_=int(aK.x+.5); vec4 q_=texelFetch(tK,ivec2(0,k_),0), d_=texelFetch(tK,ivec2(1,k_),0), c_=texelFetch(tK,ivec2(2,k_),0); vec3 e_=w.xyz-c_.xyz; w.xyz=c_.xyz+d_.xyz+e_+2.*cross(q_.xyz,cross(q_.xyz,e_)+q_.w*e_); wn=wn+2.*cross(q_.xyz,cross(q_.xyz,wn)+q_.w*wn); if(d_.w<.5) w.xyz=vec3(0.,-9999.,0.); vR=position; vRn=normal; vB=vec2(aK.y,d_.w-1.); }
+#endif`, RUINF = `
+#ifdef RUIN
+uniform highp sampler3D tF; uniform vec3 uF0,uF1,uRaw; uniform vec4 uFt,uFq; varying vec3 vR,vRn; varying vec2 vB; float rE_,rS_,rL_;
+void cut_(){ vec4 f=texture(tF,(vR.xzy-uF0)*uF1); float n=n3(vR*vec3(7.,9.,7.)),m; if(uFq.x>0.){ float r=floor(vR.y/uFq.x),u=(vR.x+vR.z)*uFq.y,z=floor((vR.x-vR.z)*.35); m=uFq.z>.5?h3(vec3(floor(u+.5*mod(r,2.)),r,z)*7.13+3.):n3(vec3(u,r*5.3+1.7,z)); m=m*.8+n*.2; } else { vec3 q=vR*uFq.y*1.7+n*.9; m=h3(floor(q)+11.)*.42+h3(floor(q.zxy*1.9+3.7))*.33+n*.25; }
+ float d=f.r+(m-.5)*uFt.y; if(vB.y>0.) d=max(d,vB.x*(.40+vB.y*.5)+(m-.5)*.55); if(d>uFt.x) discard; rE_=max(smoothstep(uFt.x-.085,uFt.x-.02,d),smoothstep(.10,.34,f.r)*step(.60+.25*(1.-smoothstep(.12,.42,f.r)),n3(vR*vec3(11.,37.,11.)))*uFt.w); rS_=f.b; rL_=uFt.z>.5?texture(tF,((vR+vRn*.32).xzy-uF0)*uF1).g:1.; }
+#endif`, RUINC = '\n#ifdef RUIN\ncut_();\n#endif\n', RUINS = '\n#ifdef RUIN\n s.alb=mix(s.alb,uRaw*(.62+.75*n3(vR*vec3(31.,9.,31.))),rE_*.86); s.alb*=1.-.93*rS_; s.em*=1.-rS_; s.rough=mix(s.rough,.93,max(rE_,rS_)); s.spec*=1.-.6*max(rE_,rS_); s.ao*=.10+.90*rL_; s.em+=s.alb*uSunCol*(.045*rL_*uFt.z);\n#endif\n';
 export function mk(o) {
   const V = `${COMMON}\nvarying vec3 vW, vN; varying vec2 vUv; ${o.vpars || ''}
 #ifdef CHUNK
 attribute float aK; uniform highp sampler2D tK;
-#endif\nvoid main(){ vec3 p=position, n=normal; vUv=uv; vec4 w; vec3 wn;\n${o.vmod || ''}\n${o.world || `mat4 M=modelMatrix;
+#endif${RUINV}\nvoid main(){ vec3 p=position, n=normal; vUv=uv; vec4 w; vec3 wn;\n${o.vmod || ''}\n${o.world || `mat4 M=modelMatrix;
 #ifdef USE_INSTANCING
  M=modelMatrix*instanceMatrix;
 #endif
  w=M*vec4(p,1.); wn=mat3(M)*n;`}
 #ifdef CHUNK
  { int k_=int(aK+.5); vec4 q_=texelFetch(tK,ivec2(0,k_),0), d_=texelFetch(tK,ivec2(1,k_),0), c_=texelFetch(tK,ivec2(2,k_),0); vec3 e_=w.xyz-c_.xyz; w.xyz=c_.xyz+d_.xyz+e_+2.*cross(q_.xyz,cross(q_.xyz,e_)+q_.w*e_); wn=wn+2.*cross(q_.xyz,cross(q_.xyz,wn)+q_.w*wn); if(d_.w<.5) w.xyz=vec3(0.,-9999.,0.); }
-#endif
+#endif${RUINM}
  vW=w.xyz; vN=wn; gl_Position=projectionMatrix*viewMatrix*w; ${o.vend || ''} }`;
   const side = o.side ?? T.FrontSide, uni = { ...G, ...(o.uniforms || {}) }, defs = { TAPS: Q.taps, ...(o.defines || {}) }; if ((o.ssr || (Q.wet && o.puddles)) && Q.ssr) defs.SSR = 1; if (Q.lamps) defs.LAMPS = 1; if (Q.wet) defs.WET = 1; if (Q.ash) defs.ASH = 1;
-  const F = `${COMMON}${LIGHT}\nvarying vec3 vW, vN; varying vec2 vUv; ${o.fpars || ''}\nvoid main(){ ${o.alpha ? (o.a2c ? `float A_=(${o.alpha}); A_=clamp((A_-.5)/clamp(fwidth(A_),.05,.45)+.5,0.,1.); if(A_<.04) discard;` : `if((${o.alpha})<.5) discard;`) : ''} vec3 N=normalize(vN); ${side === T.DoubleSide ? 'if(!gl_FrontFacing) N=-N;' : ''} Surf s; s.alb=vec3(.5); s.n=N; s.em=vec3(0.); s.rough=.8; s.metal=0.; s.ao=1.; s.spec=.5; s.trans=0.; s.wet=0.; ${o.surf || ''}\n${Q.wet && !o.dry ? 'soak(s,vW,N);' : ''}${Q.ash && !o.dry ? 'ashen(s,vW,N);' : ''} s.n=normalize(s.n); gl_FragColor=vec4(shade(s,vW,N),${o.a2c ? 'A_' : '1.'}); ${o.fend || ''} }`;
+  const F = `${COMMON}${LIGHT}\nvarying vec3 vW, vN; varying vec2 vUv; ${o.fpars || ''}${RUINF}\nvoid main(){ ${RUINC}${o.alpha ? (o.a2c ? `float A_=(${o.alpha}); A_=clamp((A_-.5)/clamp(fwidth(A_),.05,.45)+.5,0.,1.); if(A_<.04) discard;` : `if((${o.alpha})<.5) discard;`) : ''} vec3 N=normalize(vN); ${side === T.DoubleSide ? 'if(!gl_FrontFacing) N=-N;' : ''} Surf s; s.alb=vec3(.5); s.n=N; s.em=vec3(0.); s.rough=.8; s.metal=0.; s.ao=1.; s.spec=.5; s.trans=0.; s.wet=0.; ${o.surf || ''}\n${Q.wet && !o.dry ? 'soak(s,vW,N);' : ''}${Q.ash && !o.dry ? 'ashen(s,vW,N);' : ''} ${RUINS} s.n=normalize(s.n); gl_FragColor=vec4(shade(s,vW,N),${o.a2c ? 'A_' : '1.'}); ${o.fend || ''} }`;
   const m = new T.ShaderMaterial({ uniforms: uni, vertexShader: V, fragmentShader: o.raw ? `${COMMON}${LIGHT}\nvarying vec3 vW, vN; varying vec2 vUv; ${o.fpars || ''}\n${o.raw}` : F, side, defines: defs, transparent: !!o.blend, depthWrite: o.depthWrite ?? !o.blend, blending: o.blend || T.NoBlending });
   m.toneMapped = false; if (o.a2c) m.alphaToCoverage = true;
-  if (o.shadow !== false) { m.userData.depth = new T.ShaderMaterial({ uniforms: uni, vertexShader: V, fragmentShader: `${COMMON}\nvarying vec3 vW, vN; varying vec2 vUv; ${o.fpars || ''}\nfloat ign(){return .5;}\nvoid main(){ ${o.alpha ? `if((${o.alpha})<.5) discard;` : ''} gl_FragColor=vec4(1.); }`, side: o.shadowSide ?? side, defines: { ...(o.defines || {}), DEPTH: 1 }, blending: T.NoBlending, colorWrite: false }); }
+  if (o.shadow !== false) { m.userData.depth = new T.ShaderMaterial({ uniforms: uni, vertexShader: V, fragmentShader: `${COMMON}\nvarying vec3 vW, vN; varying vec2 vUv; ${o.fpars || ''}${RUINF}\nfloat ign(){return .5;}\nvoid main(){ ${RUINC}${o.alpha ? `if((${o.alpha})<.5) discard;` : ''} gl_FragColor=vec4(1.); }`, side: o.shadowSide ?? side, defines: { ...(o.defines || {}), DEPTH: 1 }, blending: T.NoBlending, colorWrite: false }); }
   mats.push(m); return m;
 }
 /** The same surface with some of its own settings (a burned hull, say). */
 export function dup(m, uni) { const c = new T.ShaderMaterial({ uniforms: { ...m.uniforms, ...uni }, vertexShader: m.vertexShader, fragmentShader: m.fragmentShader, side: m.side, defines: { ...m.defines }, blending: m.blending, transparent: m.transparent, depthWrite: m.depthWrite }); c.toneMapped = false; c.userData.depth = m.userData.depth; return c }
 /** the same surface on something that comes apart: every piece (attribute aK) is moved by its own rows of the texture tK */
 export function chunked(m, tK) { const f = (a, dep) => { const c = new T.ShaderMaterial({ uniforms: { ...a.uniforms, tK }, vertexShader: a.vertexShader, fragmentShader: dep ? a.fragmentShader : a.fragmentShader.replace('vec3 N=normalize(vN); Surf', 'vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N; Surf').replace('vec3 N=normalize(vN);  Surf', 'vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N; Surf'), side: T.DoubleSide, defines: { ...a.defines, CHUNK: 1 }, blending: a.blending, transparent: a.transparent, depthWrite: a.depthWrite, colorWrite: a.colorWrite }); c.toneMapped = false; return c }; const c = f(m); if (m.userData.depth) c.userData.depth = f(m.userData.depth, 1); return c }
+/** the same surface on a building that can be broken: u holds what is gone and where the pieces are (shared by the whole building), v how this material breaks */
+export function ruined(m, u, v) { const f = (a, dep) => { const c = new T.ShaderMaterial({ uniforms: { ...a.uniforms, ...u, ...v }, vertexShader: a.vertexShader, fragmentShader: dep || a.side === T.DoubleSide ? a.fragmentShader : a.fragmentShader.replace(/vec3 N=normalize\(vN\); +Surf/, 'vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N; Surf'), side: T.DoubleSide, defines: { ...a.defines, RUIN: 1 }, blending: a.blending, transparent: a.transparent, depthWrite: a.depthWrite, colorWrite: a.colorWrite }); c.toneMapped = false; if (a.alphaToCoverage) c.alphaToCoverage = true; return c }; const c = f(m); if (m.userData.depth) c.userData.depth = f(m.userData.depth, 1); return c }
 export function cast(mesh, far = 3) { if (mesh.material.userData.depth) { casters.push(mesh); mesh.userData.cascade = far } return mesh }
 export function uncast(mesh) { const i = casters.indexOf(mesh); if (i >= 0) casters.splice(i, 1) }
 
