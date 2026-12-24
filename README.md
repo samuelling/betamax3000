@@ -4,7 +4,9 @@ A first-person shooter that runs backwards. Seven tapes, one war between Cape Co
 
 **Play it: https://linglab.org/betamax3000/** (a computer with a proper graphics chip is best; the first load is about 70 MB)
 
-It is on tape, and the tape runs backwards. The fallen get up, the rounds go home, the craters close. You do not: you move forward while everything else rewinds. Kill anyone and you become them.
+It is on tape, and the tape runs backwards. The fallen get up, the rounds go home, the craters close. You do not: you move forward while everything else rewinds.
+
+**A body only lasts so long.** Whoever you kill stays down, and the tape goes on without him. When your own body is giving out, the picture says so, and the people you could go to are marked: kill one of them and you move into theirs, whole again, whichever side they are on. The one you leave stands there a moment longer and then falls. If your health is gone altogether there are a few last seconds in which one kill is still enough. Otherwise the tape runs forward to the last safe place. *Settings, Advanced, Restless soul* brings back the older rule: you become everyone you kill, every time.
 
 **Where to go.** Everyone leaves the way they came in. Follow the yellow marker: it is the next place you stood on your way there, and in its ring nothing on the tape can hit you. At the end of it is the green EXIT sign, a boat, a helicopter, a rope or a bedroll, depending on whose body you are in. The tape hurries when you are ahead of it, and at the exit it stops and waits. There you go home, or let it run on with somebody else.
 

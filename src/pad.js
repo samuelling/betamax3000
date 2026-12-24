@@ -87,7 +87,7 @@ export function relabel(root = document) { document.body.classList.toggle('pad',
 // ------------------------------------------------------------------ menus: the stick or the cross walks from one thing to the next
 let cur = null, rep = 0, dir0 = ''; const seen = e => e.offsetParent !== null && !e.disabled && getComputedStyle(e).visibility !== 'hidden';
 export function menu(dt, back) {
-  if (!PAD.on) { if (cur) { cur.classList.remove('pf'); cur = null } return } const box = [...document.querySelectorAll('.scr.on')].pop(); if (!box) return; const l = [...box.querySelectorAll('button,select,input')].filter(seen); if (!l.length) return; if (!cur || !l.includes(cur)) { cur?.classList.remove('pf'); cur = l[0]; cur.classList.add('pf') }
+  if (!PAD.on) { if (cur) { cur.classList.remove('pf'); cur = null } return } const box = [...document.querySelectorAll('.scr.on')].pop(); if (!box) return; const l = [...box.querySelectorAll('button,select,input,summary')].filter(seen); if (!l.length) return; if (!cur || !l.includes(cur)) { cur?.classList.remove('pf'); cur = l[0]; cur.classList.add('pf') }
   const hit = i => now[i] && !was[i], x = Math.abs(L[0]) > .55 ? Math.sign(L[0]) : now[B.rt] - now[B.lt], y = Math.abs(L[1]) > .55 ? Math.sign(L[1]) : now[B.dn] - now[B.up], d = y ? (y > 0 ? 'd' : 'u') : x ? (x > 0 ? 'r' : 'l') : ''; if (d !== dir0) { dir0 = d; rep = 0 } else rep -= dt; if (d && rep <= 0) { rep = rep === 0 ? .34 : .11; step(l, d) }
   if (hit(B.x)) { buzz('hit_tick', 2); if (cur.type !== 'range' && cur.tagName !== 'SELECT') cur.click() } if (hit(B.o) || hit(B.op)) { buzz('hit_tick', 2); back(hit(B.op)) }
 }
