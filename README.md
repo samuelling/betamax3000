@@ -39,6 +39,7 @@ Needs Node 20 or newer. `dist/` is the whole game and can be put on any static w
 |---|---|
 | Move, look | WASD, mouse |
 | Sprint, crouch, jump or vault | Shift, C, Space |
+| Slide, aiming and firing all the way | C while sprinting (twice quickly: on your back) |
 | Fire, sights, reload | left mouse, right mouse, R |
 | Rifle, sidearm, AT4 | 1, 2, 3 (Q swaps) |
 | Grenade, rifle butt | G, V |
@@ -69,7 +70,7 @@ If you fall you carry on as the nearest of your side. The menu can start at any 
 - `rec.js` records a battle; `tape.js` packs and reads it; `rewind.js` plays it backwards round a player who goes forwards: bodies, ghosts, rounds to catch, tracking, homecomings. `fxtape.js` smoke and fire as a function of tape time, `shatter.js` buildings that fall down and so can stand up again, `osd.js` the tape display, `lives.js` who everybody was
 - `levels.js` the list of tapes. `lv/` one file a place (ground, light, buildings, what moves by itself), with `kit.js` and `portkit.js` for building; `tapes/` one file a battle (who comes from where, when), with `stage.js` for directing. `nav.js` finds the soldiers a way round walls and up stairs, `lamps.js` many small lights, `weather.js` rain and leaves
 - `mount.js` the mounted fifties, `charges.js`, `frags.js` grenades, `callins.js`, `score.js`
-- `fx.js` baked fluid effects, tracers, debris. `player.js` movement and shooting. `hands.js` the arm rig (the solved holds in `grips.json`, elbows that hang where a real arm's would between shoulder and wrist, wrists that bend no further than wrists do, finger motion). `foregrip.js` the launcher's front grip. `view.js` weapon parts, reloads, throws, swaps. `input.js` mouse, keyboard, gamepad, touch. `hud.js`, `audio.js`, `talk.js` what the soldiers shout
+- `fx.js` baked fluid effects, tracers, debris. `player.js` movement and shooting. `slide.js` the slide: momentum against the ground and the slope. `self.js` your own shadow, and your legs when a slide brings them into view. `hands.js` the arm rig (the solved holds in `grips.json`, elbows that hang where a real arm's would between shoulder and wrist, wrists that bend no further than wrists do, finger motion). `foregrip.js` the launcher's front grip. `view.js` weapon parts, reloads, throws, swaps. `input.js` mouse, keyboard, gamepad, touch. `hud.js`, `audio.js`, `talk.js` what the soldiers shout
 
 ## Asset tools (`tools/`), only needed to change assets
 Run them from the top folder. Everything the game loads is already in `public/`.

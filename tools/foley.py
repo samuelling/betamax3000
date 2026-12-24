@@ -27,6 +27,19 @@ save('gun_rack', mix(.72, (N(rate(B, .70)), 0, .8), (thump(.2, 170, 80, .03), .0
 t = T(2.3); save('hiss', bp(nz(2.3), 1900, 9000)*(np.exp(-t/.55)*(1-np.exp(-t/.02)))*(1+.25*bp(nz(2.3), 4, 14)*8)+mix(2.3, *[(ring(.05, [(U(2200, 5200), .008, 1)]), U(.1, 1.9), .10) for _ in range(12)]), .6)
 save('clack', mix(.26, (hp(N(rate(rec('mag_in'), 1.42)), 700), 0, .7), (hit(.02, 1500, 7000, .003), 0, .9), (hit(.02, 1100, 5200, .004), .062, .8), (ring(.1, [(2100, .012, .5), (3400, .009, .3)]), .062, .5)), .75)
 SW, SS = rec('switch'), rec('step_sand_0'); save('vault', mix(.62, (lp(N(rate(rec('throw'), .72)), 3800), 0, .55), (N(rate(SS, .8)), .14, .5), (lp(N(SW), 2600), .20, .35), (thump(.25, 120, 60, .05), .33, .75), (N(rate(rec('step_sand_1'), .9)), .33, .6)), .8)
+# ---- the slide: going down on a hip, the ground going by underneath (a loop: it closes on itself), getting up
+def grains(names, d, n, lo, hi, ln):
+    y = np.zeros(int(d*SR)); src = [N(rec(k)) for k in names]
+    for _ in range(int(n*d)): x = rate(src[rs.integers(len(src))], U(lo, hi)); m = int(U(*ln)*SR); i = rs.integers(max(1, len(x)-m)); g = x[i:i+m]; g = g*np.hanning(len(g)); j = (rs.integers(len(y))+np.arange(len(g)))%len(y); np.add.at(y, j, g*U(.4, 1))
+    return N(y)
+def round_(x): m = int(.12*SR); return np.concatenate([x, x[:m]])
+def circ(x, a, b): X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1/SR); return np.fft.irfft(X*(1/(1+(a/np.maximum(f, 1))**4))*(1/(1+(f/b)**4)), len(x))
+def slow(n, a, b, k): w = circ(rs.normal(0, 1, n), a, b); return np.clip(1+k*w/w.std(), .15, 2.4)
+_n = int(1.7*SR); _w = lambda a, b: N(circ(rs.normal(0, 1, _n), a, b))
+save('scrape_sand', round_(grains(['step_sand_0', 'step_sand_1', 'step_sand_2'], 1.7, 95, .62, 1.15, (.05, .13))*.9+_w(650, 4200)*slow(_n, 5, 26, .32)*.42+_w(2600, 9000)*slow(_n, 9, 40, .5)*.12+_w(70, 210)*slow(_n, 3, 12, .35)*.55), .7)
+save('scrape_hard', round_(grains(['step_hard_0', 'step_hard_1', 'step_sand_1'], 1.7, 60, .7, 1.3, (.03, .08))*.35+_w(1300, 5200)*slow(_n, 7, 30, .30)*.62+_w(3000, 9500)*slow(_n, 12, 45, .5)*.20+_w(180, 520)*slow(_n, 5, 20, .3)*.34+_w(70, 190)*.30), .65)
+save('slide_in', mix(.62, (lp(N(rate(rec('throw'), .60)), 3200), 0, .75), (thump(.22, 125, 58, .045), .055, 1.0), (N(rate(rec('step_sand_1'), .72)), .045, .85), (bp(nz(.40), 1800, 7500)*np.exp(-((T(.40)-.09)/.07)**2), 0, .30), *[(ring(.10, [(U(1500, 4200), U(.008, .02), 1)]), U(.05, .30), .10) for _ in range(7)]), .85)
+save('slide_up', mix(.52, (lp(N(rate(rec('throw'), .86)), 3600), 0, .6), (bp(nz(.35), 1600, 7000)*np.exp(-((T(.35)-.10)/.08)**2), 0, .28), (N(rate(rec('step_sand_0'), .92)), .20, .55), *[(ring(.08, [(U(1700, 4600), U(.007, .016), 1)]), U(.04, .30), .09) for _ in range(5)]), .7)
 # ---- feet and surfaces
 for i in range(3):
     s = N(rec(f'step_sand_{i}')); m = ring(.34, [(112, .055, 1), (188, .045, .7), (292, .032, .5), (430, .022, .32), (690, .012, .18)], .10); save(f'step_wood_{i}', room(mix(.42, (m, 0, .8), (hit(.03, 300, 2400, .006), 0, .55), (hp(rate(s, 1.1), 1500), 0, .20), (hit(.05, 700, 3000, .010), U(.09, .13), .13)), .22, .30, 3600), .7)
