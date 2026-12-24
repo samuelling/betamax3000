@@ -142,7 +142,10 @@ for (const [id, l, o] of [['Sofa_01', [4100, 900]], ['ArmChair_01', [4200, 900]]
 // guns: muzzle -Z, up +Y, centred, metres
 const gunM = len => (b) => mul4(mul4(RY(Math.PI / 2), S(len / Math.max(...b.s))), T(-b.c[0], -b.c[1], -b.c[2]));
 const spearF = n => !/suppressor|empty|\/277_0|Object_[456]\/277_0/i.test(n), spearP = n => /mag 30rnd/i.test(n) ? 'mag' : /bolt carrier/i.test(n) ? 'bolt' : /charging/i.test(n) ? 'charge' : /trigga/i.test(n) ? 'trig' : /mode&safe/i.test(n) ? 'sel' : /mag release/i.test(n) ? 'magrel' : /bolt release/i.test(n) ? 'boltrel' : /shutter/i.test(n) ? 'dust' : 'main', FG = '../forge/';
-await Mo('spear', [25548], { filter: spearF, part: spearP, M: gunM(.87) }); await Mo('spear_w', [12000, 1300], { src: 'spear', filter: spearF, M: gunM(.87), err: .05 });
+if (!old || only.includes('spear')) {   // the surface of the rifle, and its sight, come from tools/forge/m7.py; the panes are still the original's
+  const g = await read('models/spear.glb', spearF, spearP), a = await read('../forge/m7.glb', null, n => n.split('/')[0]), h = await read('../forge/holo.glb', null, () => 'main'); xform(g.pieces, gunM(.87)(bounds(g.pieces))); await model('spear', '', { data: { pieces: [...a.pieces, ...h.pieces, ...g.pieces.filter(p => /glass|point_em/.test(p.mat))], mats: g.mats }, lods: [60000] });
+} else keep('spear');
+await Mo('spear_w', [12000, 1300], { src: 'spear', filter: spearF, M: gunM(.87), err: .05 });
 const magfix = ps => { const mg = ps.filter(p => /vhs2 30rnd mag/i.test(p.name)), c = bounds(mg).c; xform(mg, mul4(mul4(T(0, -.062, .152), RX(-72 * Math.PI / 180)), T(...c.map(v => -v)))) };
 const bullF = n => !/empty/i.test(n), loose = p => /55645_3|5\.56x45/i.test(p.name);
 await Mo('bullpup_w', [9000, 1500], { src: 'bullpup', filter: bullF, M: gunM(.76), post: ps => { for (let i = ps.length - 1; i >= 0; i--) if (loose(ps[i])) ps.splice(i, 1); magfix(ps) }, err: .1 });

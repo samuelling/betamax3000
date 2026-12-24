@@ -1,5 +1,5 @@
 // What stands about a port at night: cranes, containers, goods wagons, a ship, school buses, searchlights and guns; and the transports overhead, and what the men under them hang from.
-import * as T from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'; import { G, cast, mk } from '../gl.js'; import { A, pbr } from '../assets.js'; import { boxGeo } from '../world.js'; import { V } from './kit.js'; import { rng, lerp, clamp, TAU, rad, sstep } from '../util.js';
+import * as T from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'; import { G, cast, mk } from '../gl.js'; import { A, pbr, BUMP } from '../assets.js'; import { boxGeo } from '../world.js'; import { V } from './kit.js'; import { rng, lerp, clamp, TAU, rad, sstep } from '../util.js';
 const PI = Math.PI, ZP = V(0, 0, 1), ONE = V(1, 1, 1);
 const norm = g => { const q = g.index ? g.toNonIndexed() : g, o = new T.BufferGeometry(); for (const [k, n] of [['position', 3], ['normal', 3], ['uv', 2]]) o.setAttribute(k, q.attributes[k] || new T.Float32BufferAttribute(new Float32Array(q.attributes.position.count * n), n)); return o };
 export const merge = l => { const g = l.length > 1 ? mergeGeometries(l.map(norm)) : norm(l[0]); g.computeBoundingBox(); g.computeBoundingSphere(); return g };
@@ -19,7 +19,7 @@ export class Kit {
   put(scene, casc = 3) { const g = this.group(casc); for (const m of g.children) m.updateMatrixWorld(); scene.add(g); return g }
 }
 /** a height in metres, from derivatives, as a bend of the surface */
-export const BUMP = 'vec3 bump(vec3 n,float h){ vec3 dx=dFdx(vW),dy=dFdy(vW),r1=cross(dy,n),r2=cross(n,dx); float d=dot(dx,r1); return normalize(abs(d)*n-sign(d)*(dFdx(h)*r1+dFdy(h)*r2)); }\n';
+export { BUMP };
 const em = (c, k) => { const m = pbr({ c: [.3, .3, .3], r: .4, still: 1, e: c.map(v => v * k) }); m.userData.nocast = true; m.k0 = c.map(v => v * k); return m }; export const lit = (m, k) => m.uniforms.em.value.set(m.k0[0] * k, m.k0[1] * k, m.k0[2] * k);
 const BOXC = [[.30, .050, .032], [.035, .12, .23], [.055, .19, .12], [.44, .21, .035], [.36, .37, .37], [.16, .035, .055]];
 export function mats() {
