@@ -137,5 +137,21 @@ if 'bake' in WHAT or 'join' in WHAT:
         for _ in range(24):                                                                                        # colour runs out past the edge, so nothing dark bleeds in when it is made small
             m = al[..., 0] > .02 if _ == 0 else m2; K = np.ones((3, 3), np.float32); wsum = cv2.filter2D(m.astype(np.float32), -1, K); g = lambda v: cv2.filter2D(v*m[..., None], -1, K)/np.maximum(wsum, 1e-3)[..., None]; e = (~m) & (wsum > 0); C[e] = g(C)[e]; nn[e] = g(nn)[e]; m2 = m | e
         C[~m2] = C[m2].mean(0) if m2.any() else 0; green = np.clip((C[..., 1]-C[..., 0]*.82)/np.maximum(C[..., 1], 1e-3)*4, 0, 1)
-        A[y:y+h, x:x+w, :3] = np.clip(C, 0, 1)**(1/2.2); A[y:y+h, x:x+w, 3] = al[..., 0]; B[y:y+h, x:x+w, 0] = nn[..., 0]*.5+.5; B[y:y+h, x:x+w, 1] = .5-nn[..., 1]*.5; B[y:y+h, x:x+w, 2] = green*.62; done.add(name)
+        A[y:y+h, x:x+w, :3] = np.clip(C, 0, 1)**(1/2.2); A[y:y+h, x:x+w, 3] = al[..., 0]; B[y:y+h, x:x+w, 0] = nn[..., 0]*.5+.5; B[y:y+h, x:x+w, 1] = nn[..., 1]*.5+.5; B[y:y+h, x:x+w, 2] = green*.62; done.add(name)
     a8 = (A*255+.5).clip(0, 255).astype(np.uint8); Image.fromarray(a8, 'RGBA').save(WORK+'/pines_b.png'); Image.fromarray((B*255+.5).clip(0, 255).astype(np.uint8)).save(WORK+'/pines_n.png'); print('cells', len(done), 'covered %.1f%%' % ((A[..., 3] > .5).mean()*100))
+    X = ROOT+'/public/a/x'; Image.fromarray(a8, 'RGBA').save(X+'/pines_b.webp', quality=88, method=6, alpha_quality=90); Image.fromarray((B*255+.5).clip(0, 255).astype(np.uint8)).save(X+'/pines_n.jpg', quality=88, subsampling=0)
+    # the trees themselves, in whole centimetres (directions in hundredths): trunk rings, branches, twigs, and for further off whole branches by the picture they look most like
+    trees = pickle.load(open(WORK+'/trees.pkl', 'rb')); CL, _ = pickle.load(open(WORK+'/clusters.pkl', 'rb')); I = lambda v, k=100: [int(round(float(x)*k)) for x in np.ravel(v)]; out = dict(at={k: list(v) for k, v in AT.items() if k in done or k in ('g_s', 'f_s')}, fr={k: list(v) for k, v in FR.items()}, cl=[dict(S=round(c['S'], 3), c=round(c['c'], 3)) for c in CL], trees={})
+    for n, t in trees.items():
+        T = t['trunk'].copy(); z = T[:, 2]; r = T[:, 3:]; k0 = np.argmin(np.abs(z-.65)); base = r[k0].mean()
+        for i in range(k0): lob = np.clip(r[i]/max(r[i].mean(), 1e-3), .72, 1.4); r[i] = base*(1+.95*math.exp(-max(z[i], 0)/.16))*(1+(lob-1)*.8)
+        br = []; cl = []
+        for i, b in enumerate(t['br']):
+            C, R, L = thin(b['C'], b['R'], max(3, min(6, int(round(b['L']/.45))+1))); br.append([int(b['main']), int(R[0]*1000), int(R[-1]*1000), *I(yup(C))])
+            if b['main']:
+                F, o = frame(b); bs, tws = whole(t, i)
+                if len(tws) < 1: continue
+                P = np.array([w[3]+w[2]*w[1]@np.array([x, y, zz]) for w in tws for x, y, zz in ((-.22, .5, 0), (.22, .5, 0), (0, .75, 0))]); q = (P-o)@F; al, wd = np.percentile(q[:, 1], 99), np.percentile(np.abs(q[:, 0]), 98); e = [abs(math.log(max(wd/al, .05)/(c['wide']/c['along'])))+.35*abs(math.log(al/c['along'])) for c in CL]; j = int(np.argmin([x+.05*rng.random() for x in e])); cl.append([j, *I(yup(o)), *I(yup(F[:, 1])), *I(yup(F[:, 2])), int(CL[j]['S']*al/CL[j]['along']*100)])
+        tw = [[TW.index(k), *I(yup(p)), *I(yup(R[:, 1])), *I(yup(R[:, 2])), int(c*100)] for k, R, c, p in t['tw']]
+        out['trees'][n] = dict(H=round(float(max(w[3][2] for w in t['tw']))+.4, 2), trunk=[[*I(yup(a[:3])), *I(a[3:], 1000)] for a in np.c_[T[:, :3], r]], br=br, tw=tw, cl=cl); print(n, 'H', out['trees'][n]['H'], len(tw), 'twigs', len(cl), 'whole branches')
+    json.dump(out, open(X+'/pines.json', 'w'), separators=(',', ':')); print({f: os.path.getsize(f'{X}/{f}')//1024 for f in ('pines_b.webp', 'pines_n.jpg', 'pines.json')}, 'KB')
