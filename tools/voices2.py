@@ -29,6 +29,11 @@ LINES = {
   (B, 'On me! Get out of that silk and get on me!'), (B, 'North! Through the boxcars, into the stacks!'), (B, 'Get the charges on that elevator! Legs first!'), (B, 'It is lit! Back! It comes down across the road!'), (B, 'Over the rubble! The quay, the quay!'), (B, 'Leave the crane. Burn through the landside legs and leave it.'), (B, 'She is going! Get off the east quay!'), (B, 'Tower is wired! Clear the tracks!'), (B, 'The ship! Everything we have left goes on that ship!'), (B, 'Get back from her! Get back, get back!'),
   (A, 'They are in the rail yard! Off the wharf, into the rail yard!'), (A, 'That is aviation spirit! Get away from the tank car!'), (A, 'Every man at the gate, with me! Push them into the water!')],
 }
+# short calls from the ranks (names: sh_, whose side, the first three words)
+SHOUTS = [('t', 'am_onyx', 1.06, 'Grenade! Move!'), ('t', 'am_adam', 1.06, 'Get away from that drum!'), ('t', 'am_onyx', 1.06, "It's gonna blow! Run!"), ('c', 'am_puck', 1.0, 'Get away from that barrel!'), ('c', 'am_eric', 1.05, "Fuel! It's going up! Run!")]
+if 'shouts' in sys.argv:
+    for s, v, up, t in SHOUTS: save(f'sh_{s}_{key(t)}', shout(say(t, v, 1.16, up), .30), .17)
+    sys.exit()
 want = sys.argv[2:] or list(LINES)
 for k in want:
     for l in LINES[k]:

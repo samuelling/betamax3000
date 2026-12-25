@@ -1,6 +1,6 @@
 // Barrels. The red ones are full of fuel: a bullet makes a hole that spits burning fuel, and after a few more, or a few seconds, the whole barrel goes up and takes
 // what stands next to it along. The blue ones are full of water: they spout from every hole until they are empty.
-import * as T from 'three'; import { S } from './state.js'; import { A } from './assets.js'; import * as WD from './world.js'; import { W, hit } from './world.js'; import { crater } from './terrain.js'; import * as FX from './fx.js'; import * as RB from './rubble.js'; import { play3, playD, loop3 } from './audio.js'; import { Hull, wire } from './cars.js'; import { D } from './ruin.js'; import { R, TAU, clamp } from './util.js';
+import * as T from 'three'; import { S } from './state.js'; import { A } from './assets.js'; import * as WD from './world.js'; import { W, hit } from './world.js'; import { crater } from './terrain.js'; import * as FX from './fx.js'; import * as RB from './rubble.js'; import { play3, playD, loop3 } from './audio.js'; import { Hull, wire } from './cars.js'; import { D } from './ruin.js'; import { R, TAU, clamp } from './util.js'; import * as M from './men.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), NIL = V(1e-4, 1e-4, 1e-4), RED = 'Barrel_01', BLUE = 'barrel_03', PAINT = [.42, .028, .020], STEEL = [.10, .16, .24];
 export const drums = [];
 export class Drum extends Hull {
@@ -16,7 +16,8 @@ export class Drum extends Hull {
   hit() {
     const p = hit.p, k = this.holes; if (hit.ref !== this || this.hp <= 0 || k.length > 5 || k.some(o => o.at.distanceToSquared(p) < 1e-6)) return; const n = V(p.x - this.x, 0, p.z - this.z); if (n.lengthSq() < 1e-6) n.set(1, 0, 0); n.normalize();
     k.push({ at: p.clone(), p: V(this.x + n.x * this.r, clamp(p.y, this.y + .06, this.y + this.h - .04), this.z + n.z * this.r), n, t0: D.t, k: 0 }); if (!this.red) return;
-    this.fuse = this.fuse < 0 ? R.r(3.4, 5) : Math.max(.3, this.fuse - 1.3); if (k.length === 1) FX.fire(V(this.x + n.x * 1.05, this.y + .06, this.z + n.z * 1.05), .20, { life: 7, flame: 1, ns: 1 })
+    this.fuse = this.fuse < 0 ? R.r(3.4, 5) : Math.max(.3, this.fuse - 1.3); M.scare(this.p, 7.8, this.fuse, [['get_away_from', 'fuel_its_going'], ['get_away_from', 'its_gonna_blow']]);
+    if (k.length === 1) FX.fire(V(this.x + n.x * 1.05, this.y + .06, this.z + n.z * 1.05), .20, { life: 7, flame: 1, ns: 1 })
   }
   live(dt) {
     const k = this.holes; if (!k.length) { this.quiet(); return } const d = S.cam.position.distanceTo(this.p), full = 1 - clamp(this.run / (this.red ? 60 : 11), 0, 1); this.run += dt * k.length; (this.snd ||= loop3('hiss', this.red ? -7 : -13, 5, 70)).at(this.p); if (this.red && this.fuse >= 0 && this.fuse < .85 && !this.sang) { this.sang = true; play3('whine', this.p, 0, 1.5, 90, 8) } if (d > 140) return;
