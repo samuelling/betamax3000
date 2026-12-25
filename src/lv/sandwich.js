@@ -55,7 +55,7 @@ function barn(K, D) { const w = 13, d = 9.4, H = 4.6; K.tint([.30, .30, .285], (
 
 let HT = {}; const breaks = [];
 export default {
-  id: 'sandwich', no: '2', title: 'East Sandwich', where: 'Route 6A, the evening before', blurb: 'A helicopter went down behind the village and they had to fight their way out. Backwards, the steeple gets up out of the road, the houses put themselves together, and every hole blown in a wall is closing.', tape: 'a/sandwich.tape', clock: 16 * 3600 + 41 * 60, date: 'OCT 30 2026', build1: 'raising the steeple', next: { 0: 'bomb', 1: 'ship' },
+  id: 'sandwich', fuel: [[-15.9,-9.3],[-15.3,-9.3],[31.8,-6.1],[-1.2,19.7],[-0.6,19.7],[9.4,-40.1],[-34.4,7.6],[48,12.7],[48.3,13.3]], no: '2', title: 'East Sandwich', where: 'Route 6A, the evening before', blurb: 'A helicopter went down behind the village and they had to fight their way out. Backwards, the steeple gets up out of the road, the houses put themselves together, and every hole blown in a wall is closing.', tape: 'a/sandwich.tape', clock: 16 * 3600 + 41 * 60, date: 'OCT 30 2026', build1: 'raising the steeple', next: { 0: 'bomb', 1: 'ship' },
   stack: 'g2', sky: 'sandwich', sun: { el: 11, col: [8.6, 5.3, 2.5] }, skyK: .56, tex: ['rock_boulder_dry'], maples: true, turf: { leaves: [[.46, .10, .035], [.52, .27, .05], [.42, .17, .05], [.26, .13, .055], [.55, .36, .08]] }, expo: 1.10, haze: { p: [.0008, .016, .0006, 240], v: [.0030, .085, 2.2, 0] }, leaves: { k: 1, sp: .9 }, bounds: [-112, 112, -128, 116], area: [-128, 128, -136, 120],
   amb: [['battle_loop', -20], ['woods_loop', -21]], calm: 13, last: 26, late: 90, floor: 45, floor2: 28, kin: m => m.craft === 0, ride: 15, look: [0, -1],
   land: { grove: true,

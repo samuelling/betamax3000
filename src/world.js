@@ -42,6 +42,7 @@ export const spots = id => (inst.get(id) || []).map(m => [m.elements[12], m.elem
 const mat4 = (x, y, z, yaw, s = 1, tilt) => { const q = new T.Quaternion().setFromAxisAngle(UP, yaw); if (tilt) q.premultiply(new T.Quaternion().setFromUnitVectors(UP, tilt)); return new T.Matrix4().compose(V(x, y, z), q, V(s, s, s)) };
 let sets = [];
 export function bake(scene) {
+  /* barrels of fuel where men took cover, off every path the tape has them walk (found by going through the whole recording) */ if (!S.side) for (const [x, z] of S.lv?.fuel || []) { const y = height(x, z); put('Barrel_01', mat4(x, y, z, x * 7.3 + z * 3.1)); addBox(x, y + .44, z, .26, .44, .26, 0, 'hard') }
   leaves();
   for (const [id, list] of inst) {
     const far = IMP.has(id), L = [], n = A.models[id].lods; for (let l = 0; l < n; l++) L.push(prims(id, l).map(p => { const im = new T.InstancedMesh(p.geo, p.mat, list.length); im.count = 0; im.frustumCulled = false; scene.add(im); cast(im, /branch|ammo_box|rocks_small/.test(id) || inner.has(id) || far && l < n - 1 ? 1 : 3); im.matrixAutoUpdate = false; if (far && l === n - 1) { im.visible = false; im.userData.sh = true; im.userData.only = 1; im.userData.from = 0 } return im })); const bb = A.models[id].bb, size = Math.hypot(bb[3] - bb[0], bb[4] - bb[1], bb[5] - bb[2]); let card = null; if (far) { const k = IMP.card(id); card = new T.InstancedMesh(k.geometry, k.material, list.length); card.count = 0; card.frustumCulled = false; card.matrixAutoUpdate = false; scene.add(card) }
