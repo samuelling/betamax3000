@@ -29,6 +29,8 @@ export default {
     h(x, z) { if (z < -250) return 1.6 + na(x * .02, z * .02) * 1.2; let h = GY + na(x * .05, z * .05) * .035 + (z > 15 && z < 38.5 && x > -62 ? .10 : 0) + sstep(60, 110, z) * .5; return lerp(-7, h, sstep(QZ + .2, QZ + 1.3, z)) },
     veg(x, z) { return z > 61 && z < 74 && Math.abs(x + 95) > 9 ? .5 * clamp(.6 + na(x * .1, z * .1), 0, 1) : 0 },
     pat(x, z, o) { const rail = z > 15 && z < 38.5 && x > -62 ? 1 : 0; o[0] = rail || z > 61 && z < 74 && Math.abs(x + 95) > 8 ? 0 : 1; o[1] = rail; o[2] = 0; o[3] = z > 61 && z < 74 ? 1 - o[0] : 0 },
+    // under the quay the drawn ground lies deeper: what a shell throws up there must not stick out through the concrete (the hole in the slab is painted, M.apron)
+    ext: 'vec2 o_=max(max(vec2(-318.,-438.)-p,p-vec2(318.,198.)),vec2(0.)); float e_=length(o_); if(e_>0.) h+=smoothstep(0.,140.,e_)*(vnoise(p*.011)*16.+vnoise(p*.004)*22.-3.); vec2 q_=vec2(117.4-abs(p.x),min(p.y+55.2,-36.1-p.y)); h-=1.8*clamp(min(q_.x,q_.y),0.,1.); return h;',
     craters: () => [], sea: [.10, 1, 0, .35], seaC: [.006, .012, .016], tint: [[.62, .60, .56], [.72, .70, .68], [1, 1, 1], [.7, .72, .6], [1, 1, 1], [1, 1, 1], [1, 1, 1]]
   },
   build(scene, q) {
