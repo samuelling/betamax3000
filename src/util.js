@@ -23,4 +23,4 @@ export async function grab(p, f) {
   const r = await fetch(u); if (!r.ok) throw new Error(p + ' ' + r.status); if (c) c.put(u, r.clone()).catch(() => { }); return f(r);
 }
 /** clear out of the store what this version of the game no longer asks for */
-export async function sweep() { try { const c = await shop; if (!c) return; const keep = new Set(Object.entries(MARKS).map(([p, h]) => new URL(`${p}?${h}`, location.href).href)); for (const q of await c.keys()) if (!keep.has(q.url)) await c.delete(q) } catch (e) { } }
+export async function sweep() { try { const c = await shop; if (!c) return; const keep = new Set(Object.entries(MARKS).map(([p, h]) => new URL(`${p}?${h}`, document.baseURI).href)); for (const q of await c.keys()) if (!keep.has(q.url)) await c.delete(q) } catch (e) { } }
