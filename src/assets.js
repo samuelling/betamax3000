@@ -84,7 +84,8 @@ export function pbr(o = {}) {
 #endif
  float md=${o.still ? '.5' : 'fb3(vW*.9)*.7+fb3(vW*4.1)*.3'}; s.alb*=.80+.42*md; ${o.surf || ''}
  if(sandy>0.){ float k=sandy*smoothstep(.42,.95,s.n.y+md*.5-.18)*smoothstep(.40,.58,md*.72+fb3(vW*11.)*.28); s.alb=mix(s.alb,vec3(.37,.305,.225)*(.8+.4*n3(vW*60.)),k); s.rough=mix(s.rough,.95,k); s.metal*=1.-k; }
- if(burn>0.){ float k=burn*smoothstep(-.25,.35,burn*1.1-.6+fb3(vO*1.7)*.9); s.alb=mix(s.alb,vec3(.018,.015,.014)+vec3(.05,.022,.012)*smoothstep(.5,.7,fb3(vO*3.+9.)),k); s.rough=mix(s.rough,.92,k); s.metal*=1.-k; s.spec*=1.-k*.6; }
+ if(burn>0.){ float k=burn*smoothstep(-.25,.35,burn*1.1-.6+fb3(vO*1.7)*.9); /* black where it smoked, rust where the paint burnt off, white ash where it lay */ float b1=fb3(vO*.85+3.), b2=fb3(vO*3.1+9.), b3=n3(vO*19.), b4=n3(vO*71.); vec3 bc=mix(vec3(.016,.0145,.0135)*(.7+.6*b3),mix(vec3(.088,.036,.017),vec3(.215,.100,.046),b3*.7+b4*.3)*(.55+.8*b2),smoothstep(.45,.58,b1*.62+b2*.38)${o.rubber ? '*0.' : ''}); bc=mix(bc,vec3(.27,.26,.245)*(.55+.6*b4),smoothstep(.56,.72,b2*.72+b3*.14+.20*smoothstep(.35,.9,s.n.y))*.72);
+ s.alb=mix(s.alb,bc,k); s.rough=mix(s.rough,.92,k); s.metal*=1.-k; s.spec*=1.-k*.6; }
  s.em+=em;`});
 }
 export function craft(paint, rough, metal, salt, rust, grit) {
