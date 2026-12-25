@@ -1,0 +1,34 @@
+// The last thing the guns do that morning. You are off the roof, they are in the house, and the house is what gets it: one round short, one through the roof,
+// one in at the kitchen. Then the walls let go, and what was the white house is a chimney and a heap.
+import * as T from 'three'; import { S, CAPE, TEXAS } from './state.js'; import { G } from './gl.js'; import * as M from './men.js'; import * as FX from './fx.js'; import * as WD from './world.js'; import { W } from './world.js'; import * as RU from './ruin.js'; import * as SCO from './score.js'; import { height } from './terrain.js'; import { OPEN, FL } from './inside.js'; import { play3, playD } from './audio.js'; import { buzz } from './pad.js'; import { R } from './util.js';
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), N = 'Sgt. Nickerson', NIL = V(1e-4, 1e-4, 1e-4), T3 = 10.7;
+export class Strike {
+  /** b: the battle. ride: the helicopter you have just climbed into */
+  constructor(b, ride) {
+    const H = this.H = W.house, o = this.o = H.o; Object.assign(this, { b, ride, t: 0, q: [], T: 15.6, st: 0 }); this.site = RU.D.on && RU.sites.find(s => s.id === 'house_cape'); if (this.site) this.r = RU.wake(this.site);
+    for (const s of M.teams[CAPE].slice()) { s.mnt?.free(); M.remove(s) } for (const s of M.teams[TEXAS].slice()) if (s.pos.z > 60) M.remove(s);
+    // whoever is left of them comes over the road: some straight in at the front door, some round the side
+    for (const [x, z, n] of [[-5, -20, 'h2'], [-1.5, -22.5, 'l2'], [2, -19, 'd1'], [5.5, -21.5, 'h3'], [9, -25, 'k1'], [-9, -23.5, 'l3'], [.5, -28, 'u1']]) M.spawn(TEXAS, o.x + x, o.z + z).raid(n); for (const [x, z, a, c] of [[13, -9, 8.5, 8], [15.5, -13, 10.5, 4.5], [12.5, -17, 9, 11.5]]) M.spawn(TEXAS, o.x + x, o.z + z).holdAt(o.x + a, o.z + c);
+    const say = (t, w, s, d) => this.at(t, () => b.say(w, s, d)), in_ = (t, p, f) => { this.at(t - 1.55, () => play3('incoming', p.clone().add(V(0, 12, 0)), 5, R.r(.97, 1.03), 500, 50)); this.at(t, () => f(p)) };
+    say(.8, N, "They're in the house! Guns, drop it on the house!", 3.6); say(4.3, 'Radio', 'Mayflower, confirm. On the house?', 3); say(6.9, N, 'On the house.', 2);
+    in_(8.6, V(o.x + 2.6, height(o.x + 2.6, o.z - 8.6), o.z - 8.6), p => this.round(p, 1.45, .30)); in_(9.7, V(o.x + 1.4, o.y + 7.05, o.z + 1.7), p => this.round(p, 1.5, .55)); in_(T3, V(o.x - 3.3, o.y + 1.75, o.z + 2.3), p => this.last(p)); say(T3 + 5.0, 'Cpl. Doane', 'That was a nice house.', 3);
+  }
+  at(t, f) { this.q.push([t, f]) }
+  /** a shell. k: how hard it is felt out there in the door */
+  round(p, s, k) { FX.explosion(p, s, { nodig: p.y > this.o.y + 1 }); playD('explosion_big', p, 8, R.r(.92, 1.06), 1400, 60); M.blast(p, 7.5 * s, 170, null); W.jolt?.(p, 5 * s, 90, null); this.ride.jolt(k); buzz('land', .5 + k) }
+  /** the one that counts: in the kitchen, and out of every window */
+  last(p) {
+    const o = this.o, r = this.r; this.round(p, 2.2, 1); if (r) { this.site.o.hard = .8; r.blast(V(p.x - 1.6, p.y + .4, p.z + 1.4), 1.9, { clean: true }) }
+    for (const [k, ax, s] of [['front', 0, -1], ['back', 0, 1], ['east', 1, 1], ['west', 1, -1]]) for (const w of OPEN[k]) { const y = o.y + FL + w[1] + w[3] * .5, x = ax ? o.x + s * 5.95 : o.x + w[0], z = ax ? o.z + w[0] : o.z + s * 4.45, d = R.r(0, .09), n = V(ax ? s : 0, .1, ax ? 0 : s); FX.puff('fireball', x, y - .5, z, { life: R.r(.35, .6), size: [1.2, 2.6], col: [.10, .085, .07], heat: 1.3, vel: [n.x * 7, .8, n.z * 7], drag: 3, wait: d, alpha: .9, anchor: 0, f0: 3, f1: 44 }); for (let i = 0; i < 2; i++) FX.puff('puff', x, y, z, { life: R.r(2, 4), size: [.8, R.r(3, 5)], col: [.30, .28, .25], alpha: .6, vel: [n.x * R.r(5, 11) + R.r(-1, 1), R.r(0, 1.5), n.z * R.r(5, 11) + R.r(-1, 1)], drag: 2.2, wind: .7, wait: d + .05, rot: R() * 6, f0: 5, fin: .05, fout: .5 }) }
+    if (!r) { this.at(this.t + .1, () => this.burn()); return } this.at(this.t + .30, () => { this.site.o.stay = false; const B = r.s.blocks[0]; if (!r.blk.some(q => q.b === B)) r.fold(B, 0, 0, .62, -.70); /* the chimney goes all the way down to the ground, and it is the only thing that does not need the house */ { const s = r.s, L = []; let ok = true; for (let i = 0; i < s.n; i++) if (Math.abs(s.c[i * 3] - 5.35) < .8 && Math.abs(s.c[i * 3 + 2]) < .85) { L.push(i); if (s.c[i * 3 + 1] < 5 && s.mk[i][4] > s.ar[i] * .4 && (r.st[i] || r.left[i] < s.cn[i] * .6)) ok = false } if (ok) { r.keep = new Set(L); for (const q of r.blk) if (q.b === B) for (const i of L) q.ch.delete(i) } } this.st = 1 });
+  }
+  /** what a house has in it, and who */
+  empty(up) { const o = this.o, H = this.H, y0 = up ? o.y + FL + 2.2 : o.y - 1, in_ = (x, y, z) => Math.abs(x - o.x) < 5.95 && Math.abs(z - o.z) < 4.5 && y > y0 && y < o.y + 8; for (const [id, l] of WD.inst) { if (/^house_/.test(id)) continue; let n = 0; for (const m of l) { const e = m.elements; if (in_(e[12], e[13], e[14]) && Math.abs(e[5]) + Math.abs(e[4]) > .01) { m.scale(NIL); n++ } } if (n) WD.touch(id) } for (const c of H.soft || []) if (c.position.y > y0) c.visible = false; for (const g of this.b.at4.slice()) if (in_(g.position.x, g.position.y, g.position.z)) this.b.take(g); for (let i = -2; i <= 2; i++) for (let k = -2; k <= 2; k++) for (const b of WD.boxesAt(o.x + i * 3, o.z + k * 2.2) || []) if (!b.site && !b.heap && in_(b.x, b.y, b.z)) b.dead = true; for (const s of M.list.slice()) if (in_(s.pos.x, s.pos.y + .2, s.pos.z)) s.damage(999, V(s.pos.x, s.pos.y + 4, s.pos.z), null) }
+  fallen() { const H = this.H, b = this.b; for (const d of H.doors) { d.g.visible = false; d.box.dead = true } H.doors.length = 0; if (H.tvm) H.tvm.visible = false; H.tv = H.hearth = null; if (b.hf) b.hf.life = 0; G.uGIo.value.w = 0; H.near = H.inside = () => false; if (b.gu) { b.gu.free(); b.gu.remove(); b.gu = null } SCO.bonus(500, 'On the house'); this.burn() }
+  /** it burns all the way round your turn over the beach */
+  burn() { const o = this.o, at = (x, z, h = 1.1) => V(o.x + x, height(o.x + x, o.z + z) + h, o.z + z); FX.fire(at(-2.6, 1.6), 1.15, { flame: 1 }); FX.fire(at(2.4, -.8), .9, { flame: 1 }); FX.fire(at(-.6, -.4, 2.2), 1.35, { flame: 0, far: 1 }) }
+  tick(dt) {
+    this.t += dt; for (let i = 0; i < this.q.length;) { if (this.t >= this.q[i][0]) { const f = this.q[i][1]; this.q.splice(i, 1); f() } else i++ }
+    if (this.st === 1) { const B = this.r.blk[0]; if (!B || B.go) { this.st = 2; this.ride.jolt(.35); this.at(this.t + .30, () => this.empty(true)); this.at(this.t + .75, () => { this.empty(false); this.fallen() }); this.at(this.t + 1.0, () => { const o = this.o; for (let i = 0; i < 10; i++) FX.puff('puff', o.x + R.r(-6, 3), o.y + R.r(.5, 2.5), o.z + R.r(2, 6), { life: R.r(4, 7), size: [2.4, R.r(8, 12)], col: [.44, .41, .36], alpha: .6, vel: [R.r(-7, 1), R.r(.4, 2.2), R.r(3, 9)], drag: 1.2, wind: .8, rot: R() * 6, f0: 5, fin: .06, fout: .55 }) }) } }
+  }
+}
