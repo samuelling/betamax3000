@@ -2,18 +2,19 @@
 
 What every hold in the game is modelled on. The photographs were looked at, not copied: none of them is in the game.
 
-**A hold is judged from the player's eye**, not from the side. The rifle's went through four before it was right:
+**A hold is judged from the player's eye**, not from the side. The rifle's went through five before it was right:
 
 1. The clamp (thumb over the top rail) pointed the hand straight away from the eye, so the forearm hid it.
 2. A fist on a short, thin front grip squeezed four fingers round a pencil and looked strained.
 3. From below on the bare handguard is how many people really hold a rifle, but from the eye you look into the palm, with the thumb on the left. That is also what the back of a *right* hand looks like, and that is what people saw.
-4. A fist on a front grip as thick as a hand likes (32 mm by 38 mm): you see the back and the thumb side of a left hand, a straight wrist, and a forearm that comes up from an elbow at the ribs. This is the one.
+4. A fist on a front grip, its back and thumb side to the eye, was a left hand at last. But it hid the grip, the thumb and the fingers behind itself: a closed fist beside the gun, holding nothing.
+5. The same hand turned further round the post, and the post longer, slimmer (29 mm by 33 mm) and in the colour of the rifle: the thumb lies across the side you see, the fingertips come back round the right of it, and the grip shows between them and below. This is the one.
 
-What to look for: the back of the hand or its thumb side turned to the eye, never the palm; fingers bent evenly and lying side by side; the wrist bent about 30 degrees at most.
+What to look for: what is held, and the thumb and the fingertips closing round it from both sides; fingers bent evenly and lying side by side; the wrist bent about 30 degrees at most.
 
 | Weapon | What the photographs and manuals show | In the game |
 |---|---|---|
-| **M7 rifle, in your hands** | A front grip under the handguard, the whole left hand closed round it: palm on its left side, four fingers round the front, thumb across the back. The left elbow hangs near the ribs, so the forearm comes up from beneath you and runs into the hand with a straight wrist. [1] The firing hand is high, palm behind the grip, wrist low; the trigger finger lies straight along the receiver until it is time to shoot. [2] The two sniper rifles are held the same way. | `m7_fore`, `m7_safe`, `m7_trig`, `m7_pull`; the grip is `RG` in `src/foregrip.js` |
+| **M7 rifle, in your hands** | A front grip under the handguard, the whole left hand closed round it: palm on its left and front, four fingers round the far side with their tips back on the right, thumb across the side that faces you. The left elbow hangs near the ribs, so the forearm comes up from beneath you and runs into the hand with a straight wrist. [1] The firing hand is high, palm behind the grip, wrist low; the trigger finger lies straight along the receiver until it is time to shoot. [2] The two sniper rifles are held the same way. | `m7_fore`, `m7_safe`, `m7_trig`, `m7_pull`; the grip is `RG` in `src/foregrip.js` |
 | **M7 rifle, the Cape Cod soldiers'** | The support hand clamps the *bare* handguard near its front end: palm on the near lower side, thumb over the top rail, fingertips up the far lower edge. [2] [3] | `spear_aim` in `fist.json` |
 | **VHS-2 bullpup** (the Texans') | The support hand lies under the front of the bare handguard, fingers up the far side, thumb on the near side, elbow down. [4] | `bull_aim`, `bull_car` in `fist.json` |
 | **Carrying a rifle** across the chest or at a run | From below, square across the handguard, wrist straight. | `*_car` in `fist.json`; `src/grasp.js` goes from one to the other by where the rifle is against his shoulder |

@@ -3,8 +3,8 @@
 import * as T from 'three';
 const LG = { x: -.0038, top: .0122, z: -.196, len: .095, lean: 11 };          // where it hangs, how long, how far its foot leans to the front (degrees)
 export { LG as FG };
-/** the rifle's: a thicker post a whole hand closes round without strain */
-export const RG = { x: -.0038, top: .0132, z: -.232, len: .096, lean: 14, rx: .0158, rf: .0190, rb: .0186 };
+/** the rifle's: longer than a hand is wide, so that it shows below the fist, and slim enough for the fingertips to come all the way round */
+export const RG = { x: -.0038, top: .0132, z: -.236, len: .112, lean: 10, rx: .0146, rf: .0166, rb: .0162 };
 /** n rings up the post, N corners round it */
 export function foregrip(n = 64, N = 40, FG = LG) {
   const { rx: X = .0118, rf: F = .0150, rb: B = .0152 } = FG, P = [], I = [], sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x) }, k = FG.lean * Math.PI / 180, dn = [0, -Math.cos(k), -Math.sin(k)], fw = [0, Math.sin(k), -Math.cos(k)];
