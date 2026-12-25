@@ -3,8 +3,8 @@
 // when it comes up fast: crouch just before it, and you roll.
 import * as T from 'three'; import { S } from './state.js'; import { W, topAt, floorAt, ceilAt, inBox } from './world.js'; import * as FX from './fx.js'; import * as SL from './slide.js'; import { play, loop2 } from './audio.js'; import { PAD, cap, buzz } from './pad.js'; import { Hold, facing, mirror, grip } from './hands.js'; import { clamp, lerp, move, sstep, angd, rad, R } from './util.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), UP = V(0, 1, 0), EYE = 1.66;
-/** all from the feet, in metres. HANG: how far below the edge they hang; OUT: how far in front of it the body does. LOW: below this it is a vault. REACH: standing, RUN: with a step up the wall, AIR: hands stretched, in the air */
-const HANG = 1.76, OUT = .42, LOW = 1.42, REACH = 2.76, RUN = 3.62, AIR = 2.34;
+/** all from the feet, in metres. HANG: how far below the edge they hang; OUT: how far in front of it the body does. LOW: below this it is a vault. RUN: with a step or two up the wall, AIR: hands stretched, in the air. NEAR: how far off the wall may be when you jump at it without a run */
+const HANG = 1.76, OUT = .42, LOW = 1.42, RUN = 3.62, AIR = 2.34, NEAR = 1.5;
 /** ladders and pipes: { x, z, y0, y1, nx, nz (which way it faces), k: 'ladder' | 'pipe', w: half as wide as it is, n: how many rungs, lean: how much further in for every metre up } x, z are where it is at the top */
 const inn = (w, y) => w.lean ? (w.y1 - y) * w.lean : 0;
 export const ways = []; export const way = o => { ways.push(o); return o };
@@ -19,7 +19,7 @@ function edge(p, fx, fz, s, lo, hi, from, to) {
 }
 /** Something to hold on to in front of p, looking along (fx, fz), and where one would stand on top of it. o: lo, hi: how high; to: how far off */
 export function ledge(p, fx, fz, o = {}) {
-  const lo = p.y + (o.lo ?? LOW), hi = p.y + (o.hi ?? REACH), under = ceilAt(p.x, p.z, p.y) < hi + .5, e = edge(p, fx, fz, 0, lo, hi, under ? -.95 : .12, o.to ?? .95); if (!e) return null; let [d, t] = e;
+  const lo = p.y + (o.lo ?? LOW), hi = p.y + (o.hi ?? RUN), under = ceilAt(p.x, p.z, p.y) < hi + .5, e = edge(p, fx, fz, 0, lo, hi, under ? -.95 : .12, o.to ?? .95); if (!e) return null; let [d, t] = e;
   const l = edge(p, fx, fz, -.2, t - .5, t + .5, d - .4, d + .4), r = edge(p, fx, fz, .2, t - .5, t + .5, d - .4, d + .4), rx = -fz, rz = fx; let s = 0, k = 0; if (l && r) { k = (r[0] - l[0]) / .4; if (Math.abs(k) > 1.1) k = 0 } else if (l) s = -.10; else if (r) s = .10;
   const ux = rx + fx * k, uz = rz + fz * k, ul = Math.hypot(ux, uz), wx = uz / ul, wz = -ux / ul, x = p.x + fx * d + rx * s, z = p.z + fz * d + rz * s;
   // a building that has been hit is known in half-metre cells: feel for the real edge
@@ -33,12 +33,12 @@ const look = p => [-Math.sin(p.yaw), -Math.cos(p.yaw)], free = p => p.alive && !
 
 // ------------------------------------------------------------------ getting on
 /** the jump button, on the ground, when there was nothing low enough to vault */
-export function jump(p, I) { if (!free(p) || p.slide || I.mz < -.2) return false; const run = p.spd > 4.4 && I.mz > .3, L = ledge(p.pos, ...look(p), { hi: run ? RUN : REACH, to: run ? 1.35 + p.spd * .14 : .95 }); if (!L) return false; start(p, L, run); return true }
+export function jump(p, I) { if (!free(p) || p.slide || I.mz < -.2) return false; const run = p.spd > 4.4 && I.mz > .3, L = ledge(p.pos, ...look(p), { hi: RUN, to: run ? 1.35 + p.spd * .14 : NEAR }); if (!L) return false; start(p, L, run); return true }
 /** in the air: held out hands find the edge by themselves if you hold jump, press it again, or fall towards it */
 export function air(p, I) { if (!free(p) || S.clock < p.clT || I.mz < -.2) return false; if (!(I.hop || I.hit('jump') || (p.vel.y < -1.4 && I.mz > .3))) return false; const up = p.spd > 4.4 && p.vel.y > -3 ? p.tkY + RUN - p.pos.y : 0, L = ledge(p.pos, ...look(p), { lo: .92, hi: Math.max(AIR, up), to: .72 + clamp(p.spd * .03, 0, .25) }); if (!L || p.vel.y < -15) return false; const w = L.y - p.pos.y > AIR; start(p, L, w, !w); return true }
 function start(p, L, run, air) {
-  const y1 = L.y - HANG, a = p.pos, rise = Math.max(0, y1 - a.y), far = Math.hypot(L.x - L.wx * OUT - a.x, L.z - L.wz * OUT - a.z), c = p.clb = { k: 'up', L, a: a.clone(), t: 0, run: p.spd > 4.4 || p.spr > .5, wall: run && rise > .95, was: undefined, pk: 0, s: 0, hx: [-.23, .23], hm: null, st: 0, air };
-  c.TA = rise > .05 || far > .34 ? clamp(Math.max(.10 + rise * (c.wall ? .20 : .19), far * .16), .11, .46) : 0; if (air) { c.TA = clamp(Math.hypot(rise, far) / 6.5, .07, .26); c.wt = clamp((p.spd - 2) * .018 + -p.vel.y * .012, .02, .16); c.hy = Math.max(0, a.y - .10 + Math.min(0, p.vel.y) * .025 - y1) } c.v = p.vel.clone(); c.got = !c.TA; quit(p); if (c.got) grab(p, .6); else if (!air) { play(p.foot(), -4, .95); play('gear', -6, R.r(.95, 1.1)) } p.clN++; S.set.climbed = (S.set.climbed || 0) + 1;
+  const y1 = L.y - HANG, a = p.pos, rise = Math.max(0, y1 - a.y), far = Math.hypot(L.x - L.wx * OUT - a.x, L.z - L.wz * OUT - a.z), c = p.clb = { k: 'up', L, a: a.clone(), t: 0, run: p.spd > 4.4 || p.spr > .5, wall: !air && rise > .95, was: undefined, pk: 0, s: 0, hx: [-.23, .23], hm: null, st: 0, air };
+  c.TA = rise > .05 || far > .34 ? clamp(Math.max(.10 + rise * (run ? .20 : .22), far * (run ? .16 : .19)), .11, .52) : 0; if (air) { c.TA = clamp(Math.hypot(rise, far) / 6.5, .07, .26); c.wt = clamp((p.spd - 2) * .018 + -p.vel.y * .012, .02, .16); c.hy = Math.max(0, a.y - .10 + Math.min(0, p.vel.y) * .025 - y1) } c.v = p.vel.clone(); c.got = !c.TA; quit(p); if (c.got) grab(p, .6); else if (!air) { play(p.foot(), -4, .95); play('gear', -6, R.r(.95, 1.1)) } p.clN++; S.set.climbed = (S.set.climbed || 0) + 1;
 }
 /** both hands are needed: whatever they were doing is over */
 function quit(p) { p.rk = null; p.rel = 0; p.cy = -1; p.slide && SL.stop(p, true); p.lie = p.flat = p.crouch = false; p.gnd = false; p.aim = false; p.vlt = null; p.hot = 0 }
@@ -138,8 +138,8 @@ export function gun(p, o, r) { const s = sstep(0, 1, p.stow); if (!s) return; o.
 
 // ------------------------------------------------------------------ saying so
 /** something in front of you that you could climb: for the small arrows over the crosshair */
-export function hint(p, dt) { if ((p.hiT = (p.hiT || 0) - dt) > 0) return p.hi; p.hiT = .14; const c = p.clb; return p.hi = !c && p.alive && p.gnd && !p.aim && p.ads < .1 && free(p) ? (ledge(p.pos, ...look(p), { hi: RUN, to: 1.5 }) ? 1 : 0) : c?.k === 'hang' ? 2 : 0 }
+export function hint(p, dt) { if ((p.hiT = (p.hiT || 0) - dt) > 0) return p.hi; p.hiT = .14; const c = p.clb; return p.hi = !c && p.alive && p.gnd && !p.aim && p.ads < .1 && free(p) ? (ledge(p.pos, ...look(p), { hi: RUN, to: NEAR }) ? 1 : 0) : c?.k === 'hang' ? 2 : 0 }
 export function lesson(p) {
   if (p.mnt || !p.alive || (S.set.climbed || 0) > 5 || p.clS > 1) return; const say = t => S.rw ? S.rw.osd.teach(t, 7) : S.hud.feed(t.replace(/<[^>]+>/g, '')), j = S.touch && !PAD.on ? 'the jump button' : cap('Space'), busy = S.rw && (S.rw.osd.tcT || S.rw.real < 20); if (busy) return;
-  if (!p.clS && p.hi === 1 && (p.hiN = (p.hiN || 0) + 1) > 40) { p.clS = 1; say(`Run at a wall and press ${j} to <em>climb</em> it. Hold it in the air and your hands find the edge.`) } else if (p.clS === 1 && p.clb?.k === 'hang') { p.clS = 2; say(`Hanging on: ${PAD.on ? 'the stick' : S.touch ? 'the left thumb' : cap('A') + ' ' + cap('D')} along the edge, forward to pull up. <em>Aim</em> to look over it and shoot.`) }
+  if (!p.clS && p.hi === 1 && (p.hiN = (p.hiN || 0) + 1) > 40) { p.clS = 1; say(`Two arrows over the crosshair: press ${j} and you <em>climb</em> it. Hold it in the air and your hands find the edge.`) } else if (p.clS === 1 && p.clb?.k === 'hang') { p.clS = 2; say(`Hanging on: ${PAD.on ? 'the stick' : S.touch ? 'the left thumb' : cap('A') + ' ' + cap('D')} along the edge, forward to pull up. <em>Aim</em> to look over it and shoot.`) }
 }
