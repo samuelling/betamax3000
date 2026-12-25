@@ -51,14 +51,20 @@ export const BUMP = 'vec3 bump(vec3 n,float h){ vec3 dx=dFdx(vW),dy=dFdy(vW),r1=
 export function pbr(o = {}) {
   const u = { cT: c3(...(o.c || [1, 1, 1])), uvs: { value: o.uvs || 1 }, rk: { value: o.r ?? 1 }, mk_: { value: o.m ?? 0 }, nk: { value: o.nk ?? 1 }, sandy: { value: o.sandy ?? 0 }, spc: { value: o.spec ?? .5 }, em: c3(...(o.e || [0, 0, 0])), burn: o.burn || { value: 0 }, ...(o.u || {}) }; if (o.b) u.tB = { value: o.b }; if (o.n) u.tN = { value: o.n };
   return mk({
-    uniforms: u, side: o.side, dry: o.dry, vpars: 'varying vec3 vO;' + (o.vpars || ''), vmod: 'vO=p;' + (o.vmod || ''), alpha: o.alpha ? 'texture2D(tB,vUv*uvs).a+' + (.5 - o.alpha).toFixed(3) : null, defines: { ...(o.b ? { HB: 1 } : {}), ...(o.n ? { HN: 1 } : {}) },
+    uniforms: u, side: o.side, dry: o.dry, vpars: 'varying vec3 vO;' + (o.vpars || ''), vmod: 'vO=p;' + (o.vmod || ''), alpha: o.cut || (o.alpha ? 'texture2D(tB,vUv*uvs).a+' + (.5 - o.alpha).toFixed(3) : null), a2c: o.a2c, defines: { ...(o.b ? { HB: 1 } : {}), ...(o.n ? { HN: 1 } : {}), ...(o.boxed ? { BOXED: 1 } : {}) },
     fpars: 'varying vec3 vO; uniform vec3 cT,em; uniform float uvs,rk,mk_,nk,sandy,spc,burn;\n#ifdef HB\nuniform sampler2D tB;\n#endif\n#ifdef HN\nuniform sampler2D tN;\n#endif\n' + (o.fpars || ''),
     surf: `s.alb=cT; s.rough=rk; s.metal=mk_; s.spec=spc; vec2 uv=vUv*uvs;
+#ifdef BOXED
+ vec3 bx_=dFdx(vO)*uvs, by_=dFdy(vO)*uvs, bn_=abs(normalize(cross(bx_,by_)))+(n3(vO*4.)-.5)*.22, bp_=vO*uvs; vec2 gx_,gy_; if(bn_.y>bn_.x&&bn_.y>bn_.z){ uv=bp_.xz; gx_=bx_.xz; gy_=by_.xz; } else if(bn_.x>bn_.z){ uv=bp_.zy+.37; gx_=bx_.zy; gy_=by_.zy; } else { uv=bp_.xy+.71; gx_=bx_.xy; gy_=by_.xy; }
+ #define TX_(t) textureGrad(t,uv,gx_,gy_)
+#else
+ #define TX_(t) texture2D(t,uv)
+#endif
 #ifdef HB
- s.alb*=texture2D(tB,uv).rgb;
+ s.alb*=TX_(tB).rgb;
 #endif
 #ifdef HN
- vec3 nr=texture2D(tN,uv).rgb; s.rough=clamp(nr.b*rk,.05,1.); s.n=nrmap(nr.rg,N,vW,uv,nk);
+ vec3 nr=TX_(tN).rgb; s.rough=clamp(nr.b*rk,.05,1.); s.n=nrmap(nr.rg,N,vW,uv,nk);
 #endif
  float md=${o.still ? '.5' : 'fb3(vW*.9)*.7+fb3(vW*4.1)*.3'}; s.alb*=.80+.42*md; ${o.surf || ''}
  if(sandy>0.){ float k=sandy*smoothstep(.42,.95,s.n.y+md*.5-.18)*smoothstep(.40,.58,md*.72+fb3(vW*11.)*.28); s.alb=mix(s.alb,vec3(.37,.305,.225)*(.8+.4*n3(vW*60.)),k); s.rough=mix(s.rough,.95,k); s.metal*=1.-k; }

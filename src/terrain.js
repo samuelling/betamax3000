@@ -43,6 +43,8 @@ let was = null; export const keep = () => { was = { h: hm.slice(), s: solid.slic
 function soil(a, b, c, d) { dirty.push([a, b, c, d]); if (was && b >= a && d >= c) for (let z = c >> 5; z <= d >> 5; z++) for (let x = a >> 5; x <= b >> 5; x++) was.r.add(z * 64 + x) }
 /** put it back, k of the way there; 1 is all of it */
 export function mend(k = 1) { if (!was?.r.size) return; for (const q of was.r) { const a = (q & 63) << 5, c = (q >> 6) << 5, b = Math.min(NX - 1, a + 31), d = Math.min(NZ - 1, c + 31); for (let z = c; z <= d; z++) for (let x = a; x <= b; x++) { const i = z * NX + x, e = i * 4; hm[i] += (was.h[i] - hm[i]) * k; solid[i] += (was.s[i] - solid[i]) * k; for (let j = e; j < e + 4; j++) grd[j] = was.g[j] + (grd[j] - was.g[j]) * (1 - k) } dirty.push([a, b, c, d]) } if (k >= 1) was.r.clear() }
+/** the map of what is green was changed all over */
+export const greens = () => { gT.needsUpdate = true };
 export function flush() {                                                 // push only the changed patch of each map to the graphics card
   if (!dirty.length) return; const gl = renderer.getContext(), P = renderer.properties, h = P.get(hT).__webglTexture, g = P.get(gT).__webglTexture; if (!h || !g) return;
   renderer.state.activeTexture(gl.TEXTURE0); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ROW_LENGTH, NX);

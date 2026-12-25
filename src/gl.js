@@ -100,7 +100,7 @@ vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nv=
 #endif
 #ifdef ASH
 /* what comes down afterwards lies on everything that faces up, thickest where nobody has walked */
-void ashen(inout Surf s,vec3 P,vec3 N){ if(uAsh<=0.||uVm>.5) return; float up=smoothstep(.25,.85,max(N.y,s.n.y)), n=vnoise(P.xz*.5)*.45+vnoise(P.xz*2.3)*.35+vnoise(P.xz*9.)*.20, k=up*smoothstep(1.-uAsh*1.25,1.35-uAsh*.9,n+.35); s.alb=mix(s.alb,vec3(.235,.225,.215)*(.8+.4*vnoise(P.xz*31.)),k*.86); s.rough=mix(s.rough,.96,k); s.metal*=1.-k; s.spec*=1.-.7*k; s.trans*=1.-k; s.alb*=1.-.22*uAsh*(1.-k); }
+void ashen(inout Surf s,vec3 P,vec3 N){ if(uAsh<=0.||uVm>.5) return; float up=smoothstep(.25,.85,max(N.y,s.n.y)), n=vnoise(P.xz*.5)*.45+vnoise(P.xz*2.3)*.35+vnoise(P.xz*9.)*.20, k=up*smoothstep(1.-uAsh*1.12,1.5-uAsh*.72,n+.31); float dr=vnoise(P.xz*.13+7.)*.6+vnoise(P.xz*1.1)*.4, sp=smoothstep(.70,.86,vnoise(P.xz*17.+3.)*.7+vnoise(P.xz*43.)*.3); s.alb=mix(s.alb*(1.-.50*uAsh*up),mix(vec3(.105,.102,.100),vec3(.215,.210,.205),dr)*(.72+.56*vnoise(P.xz*31.)),k*.88); s.alb=mix(s.alb,vec3(.017,.016,.015),sp*up*uAsh*.85); s.rough=mix(s.rough,.96,k); s.metal*=1.-k; s.spec*=1.-.7*k; s.trans*=1.-k; s.alb*=1.-.22*uAsh*(1.-k); }
 #endif
 #ifdef WET
 vec2 ripples(vec2 p){ vec2 r=vec2(0.); for(int k=0;k<2;k++){ vec2 q=p*(k==0?2.9:4.3)+float(k)*7.3, c=floor(q), f=fract(q)-.5; float h=hash12(c+float(k)*31.), t=fract(uTime*(.8+h*.5)+h*7.); vec2 d=f-(hash22(c)-.5)*.5; float l=length(d), w=sin((l-t*.5)*44.)*exp(-abs(l-t*.5)*20.)*(1.-t); r+=d/max(l,.01)*w; } return r; }
@@ -223,7 +223,7 @@ void main(){ vec4 c0=textureLod(c,vUv,0.); float r0=textureLod(d,vUv,0.).r, rm=r
       disc: fsMat(`uniform sampler2D s; uniform float asp; void main(){ vec3 a=vec3(0.); float w=0.; for(int i=0;i<32;i++){ float t=sqrt((float(i)+.5)/32.), an=float(i)*2.399963; vec4 v=textureLod(s,vUv+vec2(cos(an)/asp,sin(an))*t*.0135,0.); float k=clamp((v.a-t)/.12+.5,0.,1.)/max(v.a*v.a,.04); a+=v.rgb*k; w+=k; } gl_FragColor=vec4(a,w)/32.; }`, { s: t(), asp: u(1) }),   // each spot is spread over a disc of its own size
       tone: fsMat(`uniform sampler2D c,b,hz,nb; uniform highp sampler2D d; uniform float exp_,ads,hurt,sat,time,asp,soft; uniform vec2 px,sun; uniform float sunv; uniform vec4 scp,scq; uniform float scr;
 vec3 aces(vec3 x){ x=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*x; x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.4329510)+.238081); return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*x,0.,1.); }
-void main(){ vec2 q=vUv-.5; float r2=dot(q*vec2(asp,1.),q*vec2(asp,1.)); vec3 col; vec2 ca=q*r2*.0035, uv=vUv; float sr=0., so=0.; bool gun=false;
+void main(){ vec2 q=vUv-.5; float r2=dot(q*vec2(asp,1.),q*vec2(asp,1.)); vec3 col; vec2 ca=q*r2*.0012, uv=vUv; float sr=0., so=0.; bool gun=false;
  if(scp.w>0.){ vec2 e=(vUv-scp.xy)*vec2(asp,1.); sr=length(e)/scp.z; gun=sr>.99&&sr<scr; so=smoothstep(scr-.006,scr+.002,sr); float m=sr<1.?pow(sr,6.):0.; uv=vUv+(vUv-scp.xy)*m*.045; ca=(vUv-scp.xy)*m*.012; uv+=vec2(sin(vUv.y*61.+time*3.1)+sin(vUv.y*143.-time*4.7+vUv.x*31.),sin(vUv.x*57.+time*2.7+vUv.y*23.))*scq.z*(1.-m); }
  col=vec3(textureLod(c,uv+ca,0.).r,textureLod(c,uv,0.).g,textureLod(c,uv-ca,0.).b);
  #ifdef DOF
