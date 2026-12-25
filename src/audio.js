@@ -1,6 +1,6 @@
 // Sound: positioned in stereo, dulled by distance, late by the speed of sound, with a wide outdoor echo on the loud things.
-import { S } from './state.js'; import { R, grab, clamp } from './util.js'; import { SP, feel } from './space.js'; import { buzz } from './pad.js';
-const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer; let ctx, master, dry, verb, duck, gd, hot, hotL, mix, raw = {}; const buf = {}; let voices = 0; const db = v => Math.pow(10, v / 20);
+import { S } from './state.js'; import { R, grab, clamp, bytes as unpack } from './util.js'; import { SP, feel } from './space.js'; import { buzz } from './pad.js';
+const bytes = s => unpack(s).buffer; let ctx, master, dry, verb, duck, gd, hot, hotL, mix, raw = {}; const buf = {}; let voices = 0; const db = v => Math.pow(10, v / 20);
 export async function fetchAll(tick, id = 'beach', side = null) { await Promise.all(['sounds', 'vo_' + id, ...(side ? ['vo_' + side] : [])].map(async f => { try { const o = await grab(`a/${f}.json`, r => r.json()); for (const n in o) raw[n] = bytes(o[n]) } catch (e) { console.warn('no sound', e) } })); tick() }
 /** What makes a battle clear and not just loud: what is far falls away quickly (far), and the world steps back a little for your own rifle (gun) and for anybody speaking to you (voice).
  *  What is only on the tape is quieter than what is really there (tape): a shot that sounds the right way round is one that is meant for you. */
