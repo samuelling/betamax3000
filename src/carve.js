@@ -18,7 +18,7 @@ const SURF = {
   hard: ['float g_=fb3(vO*5.); s.alb=mix(vec3(.085,.080,.075),vec3(.17,.075,.032),smoothstep(.45,.66,g_)*.8); s.rough=mix(.6,.9,smoothstep(.45,.66,g_)); s.n=bump(s.n,.004*g_);', .62, .35],
   bar: ['float g_=n3(vO*38.); s.alb=mix(vec3(.105,.062,.040),vec3(.20,.095,.045),g_); s.rough=.62+.3*g_;', .7, .45],
 };
-export const raw = k => RAW[k] ||= pbr({ c: [1, 1, 1], r: SURF[k][1], m: SURF[k][2], spec: .28, still: 1, dry: 1, fpars: BUMP, surf: SURF[k][0] + (Q.wet ? ' s.alb*=.72;' : '') });
+export const raw = k => RAW[k] ||= pbr({ mic: { rock: 'stone', brick: 'brick', wood: 'wood', hard: 'metal' }[k], c: [1, 1, 1], r: SURF[k][1], m: SURF[k][2], spec: .28, still: 1, dry: 1, fpars: BUMP, surf: SURF[k][0] + (Q.wet ? ' s.alb*=.72;' : '') });
 /** what shows where something that breaks like o has broken: the inside of the wall, and what held it together */
 export const inner = o => { const k = kindOf(o); return [raw(k), raw(k === 'rock' ? 'bar' : 'wood')] }; const kindOf = o => o.raw || (SURF[o.surf] ? o.surf : 'wood');
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = a => Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], mad = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], unit = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l] };
