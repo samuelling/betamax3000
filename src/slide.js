@@ -36,7 +36,7 @@ export function after(p, real, was, I) {
 }
 /** what to say about it, and when: once you have run a bit and never slid, and once more about the second tap */
 export function lesson(p, dt) {
-  if (S.set.slid >= 9 || p.tch > 1) return; if (p.spr > .9) p.ranS = (p.ranS || 0) + dt; const key = S.touch && !PAD.on ? 'the crouch button' : cap('C'), aim = PAD.on ? `Hold ${PAD.xb ? 'LT' : 'L2'}` : S.touch ? 'Tap sights' : 'Hold the right mouse button', say = t => S.rw ? S.rw.osd.teach(t, 7) : S.hud.feed(t.replace(/<[^>]+>/g, ''));
+  if (S.set.slid >= 9 || p.tch > 1 || S.ms?.nook) return; if (p.spr > .9) p.ranS = (p.ranS || 0) + dt; const key = S.touch && !PAD.on ? 'the crouch button' : cap('C'), aim = PAD.on ? `Hold ${PAD.xb ? 'LT' : 'L2'}` : S.touch ? 'Tap sights' : 'Hold the right mouse button', say = t => S.rw ? S.rw.osd.teach(t, 7) : S.hud.feed(t.replace(/<[^>]+>/g, ''));
   if (!p.tch && !S.set.slid && p.ranS > 3.5 && !(S.rw && (S.rw.osd.tcT || S.rw.real < 25))) { p.tch = 1; say(`Running? Press ${key} to <em>slide</em>. ${aim} and your sights stay up the whole way.`) }
   else if (S.set.slid >= 2 && p.tch !== 2 && p.slN && !p.slide && S.clock - p.slE > 1.5 && !(S.rw && S.rw.osd.tcT)) { p.tch = 2; if (S.set.slid < 9) say(`Press ${key} twice quickly to slide <em>on your back</em>: lower, and further.`) }
 }
