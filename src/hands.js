@@ -47,7 +47,7 @@ const WR = [-20 * D, 34 * D, -52 * D, 46 * D], soft = (x, lo, hi) => x > 0 ? hi 
 export class Arm {
   constructor(root, side) {
     this.side = side; this.B = Array.from({ length: N }, () => new T.Matrix4()); this.g = new T.Group(); this.g.scale.x = side; root.add(this.g); this.h = new Hold(); this.elbow = V(.30, -.42, .05); this.sh = V(.20, -.24, .16); this.twist = 0; this.mid = side < 0 ? 1.3 : 0; this.seed = side * 7.3; this.tight = 0;
-    for (const p of prims('hands', 0)) { const m = new T.Mesh(p.geo, handMat(p.part, this.B)); m.frustumCulled = false; this.g.add(m) }
+    for (const p of prims('hands', 0)) { const m = new T.Mesh(p.geo, handMat(p.part, this.B, side < 0 && p.part === 'sleeve')); m.frustumCulled = false; this.g.add(m) }
   }
   /** Where the elbow of a real arm hangs, into o: shoulder, wrist and bone lengths fix it but for a swing about the line between them; it hangs down, swung out by sw degrees. A wrist beyond reach takes the shoulder along. */
   hang(o, sh, sw) {
