@@ -54,6 +54,8 @@ export class Arm {
     const U = .31, u = u1.copy(this.h.p).sub(sh), l0 = u.length(), l = clamp(l0, .08, (U + L2) * .985), c = clamp((U * U + l * l - L2 * L2) / (2 * U * l), -1, 1), r = U * Math.sqrt(1 - c * c); u.divideScalar(l0 || 1); this.sh.copy(this.h.p).addScaledVector(u, -l);
     const dn = a1.set(0, -1, 0).addScaledVector(u, u.y).normalize(), ot = h1.set(1, 0, 0).addScaledVector(u, -u.x).addScaledVector(dn, -dn.x).normalize(); return o.copy(this.sh).addScaledVector(u, U * c).addScaledVector(dn, r * Math.cos(sw * D)).addScaledVector(ot, r * Math.sin(sw * D));
   }
+  /** Nobody holds a rifle with a bent wrist: the elbow goes to where the forearm runs straight on from the hand, k of the way there (0..1), and the shoulder follows as far as an upper arm reaches. o: the elbow, as it would hang */
+  straight(o, k) { const w = this.h.p, n = v1.copy(o).sub(w).normalize(), s = v2.set(0, 0, 1).applyQuaternion(this.h.q), a = n.angleTo(s); if (a < 1e-4) return o; const e = a1.copy(n).multiplyScalar(Math.sin(a * (1 - k))).addScaledVector(s, Math.sin(a * k)).divideScalar(Math.sin(a)); o.copy(w).addScaledVector(e, L2); const u = u1.copy(this.sh).sub(o).normalize(); this.sh.copy(o).addScaledVector(u, .31); return o }
   /** Bend everything to the pose in this.h; t drives the small movements of living fingers. */
   solve(t = 0) {
     const { p, q, a } = this.h, B = this.B, s = this.seed, b = this.w ||= new Float32Array(21); for (let i = 0; i < 21; i++) b[i] = a[i]; for (let f = 0; f < 5; f++) { const k = f ? 1 + f * 4 : 2, n = Math.sin(t * (.71 + f * .13) + s + f * 1.9) * .7 + Math.sin(t * (1.63 + f * .21) + s * 2 + f) * .4; b[k + (f ? 1 : 0)] += n + this.tight; b[k + (f ? 2 : 1)] += n * .8 + this.tight }
