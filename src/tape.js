@@ -1,5 +1,6 @@
 // A tape: one file of tightly packed columns. The first part says what is where; the rest is numbers.
 //   i16d: each value as its difference from the one before, starting afresh at every segment.  q16: stretched over the range the column covers.  ms: times in thousandths.
+import { grab } from './util.js';
 const TY = { u8: Uint8Array, i8: Int8Array, i16: Int16Array, u16: Uint16Array, i8d: Int8Array, i16d: Int16Array, u16d: Uint16Array, q16: Uint16Array, q16d: Uint16Array, q8: Uint8Array, ms: Uint32Array };
 export class Writer {
   constructor(meta) { this.meta = { ...meta, cols: {} }; this.b = []; this.o = 0 }
@@ -16,4 +17,5 @@ export function read(u8) {
 }
 /** first index whose time is not before t */
 export function lower(a, t, n = a.length) { let lo = 0, hi = n; while (lo < hi) { const m = lo + hi >> 1; if (a[m] < t) lo = m + 1; else hi = m } return lo }
-export async function fetchTape(url) { const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); const b = await r.arrayBuffer(), h = new Uint8Array(b, 0, 2); if (h[0] === 0x1f && h[1] === 0x8b) return read(new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())); return read(new Uint8Array(b)) }
+/** the whole tape is read inside grab, so one that is broken in the browser's store is fetched again */
+export const fetchTape = url => grab(url, async r => { const b = await r.arrayBuffer(), h = new Uint8Array(b, 0, 2); return read(new Uint8Array(h[0] === 0x1f && h[1] === 0x8b ? await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b)) });

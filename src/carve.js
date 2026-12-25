@@ -1,10 +1,14 @@
 // What a building looks like once it has come apart. shatter.js decides which pieces there are and how they fall; here they get their looks: broken along rough
 // lines, as thick as the wall they come from, with the bars or laths that held them sticking out, and crumbs that fly off when they land.
-import * as T from 'three'; import { A, pbr, BUMP } from './assets.js'; import { mk, Q } from './gl.js'; import { S as ST } from './state.js'; import { rng, clamp, TAU } from './util.js';
+import * as T from 'three'; import { A, pbr, BUMP } from './assets.js'; import { mk, Q } from './gl.js'; import { S as ST } from './state.js'; import { rng, clamp, TAU } from './util.js'; import { late } from './idle.js';
 const RAW = {}, v3 = new T.Vector3();
 /** half of what a wall is thick, when nothing else says so */
 export const THICK = { rock: .15, brick: .12, wood: .055, hard: .018 };
-const NOT = /glass|win|leaf|needle|cloth|rope|wire|lamp|bulb/i, nameOf = m => { for (const k in A.mats) if (A.mats[k] === m) return k; return '' };
+const NOT = /glass|win|leaf|needle|cloth|rope|wire|lamp|bulb/i; export const nameOf = m => { for (const k in A.mats) if (A.mats[k] === m) return k; return '' };
+/** one number for a cell of the grid the middles of the pieces are in */
+export const cell = (i, j, k) => ((i + 512) * 1024 + j + 512) * 1024 + k + 512;
+/** p: a part, {mat, id: what that surface is called} */
+export const isPane = (p, o) => !!(o.glass?.includes(p.mat) || /glass|win(?!d)/i.test(p.id));
 /** the inside of a wall, where it broke */
 const SURF = {
   rock: ['float a_=fb3(vO*3.7),g_=n3(vO*46.),q_=n3(vO*15.+5.),p_=n3(vO*27.+3.),st=smoothstep(.60,.68,q_)+smoothstep(.66,.74,p_)*.7; st=min(st,1.); s.alb=vec3(.36,.345,.325)*(.62+.62*a_); s.alb=mix(s.alb,mix(vec3(.20,.18,.165),vec3(.42,.37,.32),n3(vO*8.+2.)),st*.75); s.alb*=.74+.44*g_; s.n=bump(s.n,.034*a_+.010*st+.007*g_); s.ao*=.55+.55*a_;', .97, 0],
@@ -14,7 +18,9 @@ const SURF = {
   bar: ['float g_=n3(vO*38.); s.alb=mix(vec3(.105,.062,.040),vec3(.20,.095,.045),g_); s.rough=.62+.3*g_;', .7, .45],
 };
 export const raw = k => RAW[k] ||= pbr({ c: [1, 1, 1], r: SURF[k][1], m: SURF[k][2], spec: .28, still: 1, dry: 1, fpars: BUMP, surf: SURF[k][0] + (Q.wet ? ' s.alb*=.72;' : '') });
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = a => Math.hypot(a[0], a[1], a[2]), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], mad = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], unit = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l] };
+/** what shows where something that breaks like o has broken: the inside of the wall, and what held it together */
+export const inner = o => { const k = kindOf(o); return [raw(k), raw(k === 'rock' ? 'bar' : 'wood')] }; const kindOf = o => o.raw || (SURF[o.surf] ? o.surf : 'wood');
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = a => Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], mad = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], unit = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l] };
 /** an uneven number between -1 and 1 for a place: the same from both sides of a break */
 const wob = p => Math.sin(p[0] * 9.1 + 3.3 * Math.sin(p[2] * 7.7 + 1)) * .6 + Math.sin(p[1] * 11.3 + 2.1 + 2.7 * Math.sin(p[0] * 5.9 + p[2] * 6.7)) * .4;
 /** which way a flat piece faces, times twice its area */
@@ -27,51 +33,52 @@ function join(a, t) {
   const q = a.slice(); q.splice(j + 1, 0, t[o]); for (let k = 0; k < 4; k++) if (dot(cross(sub(q[(k + 1) % 4].p, q[k].p), sub(q[(k + 2) % 4].p, q[(k + 1) % 4].p)), n) <= 1e-6) return false; a.splice(0, 3, ...q); return true
 }
 /** all faces of a mesh where it stands */
-function faces({ geo, mat, m }) {
+function* faces({ geo, mat, m }) {
   const P = geo.attributes.position, N = geo.attributes.normal, ix = geo.index, n = ix ? ix.count : P.count, src = Object.entries(geo.attributes).filter(([k]) => k !== 'position' && k !== 'normal'), nm = m ? new T.Matrix3().getNormalMatrix(m) : null, L = []; let last = null;
   const vert = i => { v3.fromBufferAttribute(P, i); if (m) v3.applyMatrix4(m); const p = [v3.x, v3.y, v3.z]; v3.fromBufferAttribute(N, i); if (m) v3.applyMatrix3(nm).normalize(); return { p, w: [v3.x, v3.y, v3.z], x: src.map(([, a]) => Array.from({ length: a.itemSize }, (_, k) => a.getComponent(i, k))) } };
-  for (let i = 0; i < n; i += 3) { const t = [0, 1, 2].map(k => vert(ix ? ix.getX(i + k) : i + k)); if (last && last.length === 3 && join(last, t)) { last = null; continue } L.push(last = t) } return { mat, X: src.map(([k, a]) => ({ k, n: a.itemSize })), L }
+  for (let i = 0; i < n; i += 3) { const t = [0, 1, 2].map(k => vert(ix ? ix.getX(i + k) : i + k)); if (last && last.length === 3 && join(last, t)) { last = null; continue } L.push(last = t); if (i % 192 === 0 && late()) yield } return { mat, X: src.map(([k, a]) => ({ k, n: a.itemSize })), L }
 }
-const mix = (a, b, k) => ({ p: a.p.map((e, i) => e + (b.p[i] - e) * k), w: a.w.map((e, i) => e + (b.w[i] - e) * k), x: a.x.map((r, j) => r.map((e, i) => e + (b.x[j][i] - e) * k)) });
+const mix = (a, b, k) => { const p = a.p, q = b.p, w = a.w, u = b.w; return { p: [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, p[2] + (q[2] - p[2]) * k], w: [w[0] + (u[0] - w[0]) * k, w[1] + (u[1] - w[1]) * k, w[2] + (u[2] - w[2]) * k], x: a.x.map((r, j) => { const s = b.x[j], o = []; for (let i = 0; i < r.length; i++) o.push(r[i] + (s[i] - r[i]) * k); return o }), cut: undefined } };
 /** the part of a flat piece that is nearer to s than to t. A side made here remembers the plane it was cut along (cut) */
-function nearer(v, s, t, tall) {
-  const x = t[0] - s[0], y = (t[1] - s[1]) / tall / tall, z = t[2] - s[2], d = (t[0] * t[0] - s[0] * s[0] + (t[1] * t[1] - s[1] * s[1]) / tall / tall + t[2] * t[2] - s[2] * s[2]) / 2; let c = 0; for (const { p } of v) if (p[0] * x + p[1] * y + p[2] * z <= d) c++; if (c === v.length) return v; if (!c) return null; const o = [], u = unit([x, y, z]), h = v.map(({ p }) => p[0] * x + p[1] * y + p[2] * z - d);
-  for (let i = 0; i < v.length; i++) { const j = (i + 1) % v.length, a = v[i], b = v[j], A_ = h[i] <= 0, B_ = h[j] <= 0; if (A_) o.push({ ...a }); if (A_ !== B_) { const m = mix(a, b, h[i] / (h[i] - h[j])); m.cut = A_ ? u : a.cut; o.push(m) } } return o.length > 2 ? o : null
+const H_ = new Float64Array(256); function nearer(v, s, t, tall) {
+  const x = t[0] - s[0], y = (t[1] - s[1]) / tall / tall, z = t[2] - s[2], d = (t[0] * t[0] - s[0] * s[0] + (t[1] * t[1] - s[1] * s[1]) / tall / tall + t[2] * t[2] - s[2] * s[2]) / 2, n = v.length; let c = 0; for (let i = 0; i < n; i++) { const p = v[i].p, h = H_[i] = p[0] * x + p[1] * y + p[2] * z - d; if (h <= 0) c++ } if (c === n) return v; if (!c) return null; const o = [], u = unit([x, y, z]);
+  for (let i = 0; i < n; i++) { const j = i + 1 < n ? i + 1 : 0, a = v[i], b = v[j], A_ = H_[i] <= 0, B_ = H_[j] <= 0; if (A_) o.push({ p: a.p, w: a.w, x: a.x, cut: a.cut }); if (A_ !== B_) { const m = mix(a, b, H_[i] / (H_[i] - H_[j])); m.cut = A_ ? u : a.cut; o.push(m) } } return o.length > 2 ? o : null
 }
 /**
  * parts: what it is made of. ch: the pieces; key: cell -> piece; seed(i, j, k): the middle of a cell; S: how big the cells are; o: how it breaks (shatter.js)
  * -> [{mat, P, N, X, K, raw}] ready to be drawn, and how many triangles that is
  */
-export function carve(parts, ch, key, seed, S, o) {
-  const tall = o.tall || 1, kind = o.raw || (SURF[o.surf] ? o.surf : 'wood'), th = o.th ?? THICK[kind], amp = o.rough ?? { rock: .055, brick: .06, wood: .045, hard: .03 }[kind], step = { rock: .55, brick: .40, wood: .45, hard: .8 }[kind], lite = ST.set.q < 2, out = [], r = rng((o.seed || 7) + 900), by = ch.map(() => []), inn = { raw: 1, mat: raw(kind), P: [], N: [], X: [], K: [] }, rod = { raw: 1, mat: raw(kind === 'rock' ? 'bar' : 'wood'), P: [], N: [], X: [], K: [] };
-  const S_ = new Map(), at = (i, j, k) => { const id = i + ',' + j + ',' + k; let s = S_.get(id); if (!s) S_.set(id, s = { id, i, j, k, p: seed(i, j, k), nb: null, q: undefined }); return s }, D = (a, b) => Math.hypot(a[0] - b[0], (a[1] - b[1]) / tall, a[2] - b[2]);
+export function* carve(parts, ch, key, seed, S, o) {
+  const tall = o.tall || 1, kind = kindOf(o), th = o.th ?? THICK[kind], amp = o.rough ?? { rock: .055, brick: .06, wood: .045, hard: .03 }[kind], step = { rock: .55, brick: .40, wood: .45, hard: .8 }[kind], lite = ST.set.q < 2, out = [], r = rng((o.seed || 7) + 900), by = ch.map(() => []), inn = { raw: 1, mat: raw(kind), P: [], N: [], X: [], K: [] }, rod = { raw: 1, mat: raw(kind === 'rock' ? 'bar' : 'wood'), P: [], N: [], X: [], K: [] };
+  const S_ = new Map(), at = (i, j, k) => { const id = cell(i, j, k); let s = S_.get(id); if (!s) S_.set(id, s = { id, i, j, k, p: seed(i, j, k), nb: null, q: undefined }); return s }, D = (a, b) => { const x = a[0] - b[0], y = (a[1] - b[1]) / tall, z = a[2] - b[2]; return Math.sqrt(x * x + y * y + z * z) };
   const around = s => { if (s.nb) return s.nb; const l = []; for (let a = -2; a < 3; a++) for (let b = -2; b < 3; b++) for (let c = -2; c < 3; c++) if (a || b || c) { const t = at(s.i + a, s.j + b, s.k + c); l.push([D(s.p, t.p), t]) } return s.nb = l.sort((a, b) => a[0] - b[0]) };
   const piece = s => { if (s.q !== undefined) return s.q; let w = key.get(s.id); if (!w || w.keep) { w = null; for (const [, t] of around(s)) { const e = key.get(t.id); if (e && !e.keep) { w = e; break } } } return s.q = w ? w.i : -1 }, stay = ch.findIndex(q => q.keep), kq = (x, y, z) => { v3.x = x; v3.y = y; v3.z = z; return !!o.keep(v3) }, kp = o.keep ? p => kq(p[0], p[1], p[2]) : null;
   for (const src of parts) {
-    const F = faces({ ...src, geo: src.geo1 || src.geo }), g = { mat: F.mat, P: [], N: [], X: F.X.map(q => ({ ...q, d: [] })), K: [] }, id = nameOf(F.mat), pane = o.glass?.includes(F.mat) || /glass|win(?!d)/i.test(id), thin = F.mat.transparent || pane || NOT.test(id); g.glass = pane; out.push(g);
+    const F = yield* faces({ ...src, geo: src.geo1 || src.geo }), g = { mat: F.mat, P: [], N: [], X: F.X.map(q => ({ ...q, d: [] })), K: [] }, id = src.id, pane = isPane(src, o), thin = F.mat.transparent || pane || NOT.test(id); g.glass = pane; out.push(g);
     const put = (v, k) => { const f = facing(v), l = len(f); if (l < 4e-5) return; let n = [f[0] / l, f[1] / l, f[2] / l]; if (dot(n, v[0].w) < 0) n = n.map(e => -e); let c = [0, 0, 0]; for (const q of v) c = mad(c, q.p, 1 / v.length); by[k].push({ g, v, c, f: n, thin, A: l / 2, r: Math.max(...v.map(q => len(sub(q.p, c)))) }) };
     const cells = v => {
       const c = [0, 0, 0], lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const q of v) for (let i = 0; i < 3; i++) { const e = q.p[i]; c[i] += e / v.length; if (e < lo[i]) lo[i] = e; if (e > hi[i]) hi[i] = e } let R = 0; for (const q of v) R = Math.max(R, D(q.p, c)); const n = R > S ? unit(facing(v)) : null, e = n ? dot(n, c) : 0, lim = S * 1.75 * Math.max(1, tall), i1 = Math.floor(hi[0] / S) + 1, j1 = Math.floor(hi[1] / S / tall) + 1, k1 = Math.floor(hi[2] / S) + 1; let l = [], d0 = 1e9;
       for (let i = Math.floor(lo[0] / S) - 1; i <= i1; i++) for (let j = Math.floor(lo[1] / S / tall) - 1; j <= j1; j++) for (let k = Math.floor(lo[2] / S) - 1; k <= k1; k++) { const s = at(i, j, k); if (n && Math.abs(dot(n, s.p) - e) > lim) continue; const d = D(s.p, c); if (d < d0) d0 = d; l.push([d, s]) } l = l.filter(q => q[0] <= d0 + 2 * R).sort((a, b) => a[0] - b[0]); if (l.length === 1) { const w = piece(l[0][1]); if (w >= 0) put(v, w); return }
       for (const [, s] of l) { let p = v; if (l.length <= 16) { for (const [, t] of l) if (t !== s && !(p = nearer(p, s.p, t.p, tall))) break } else { let far = 1e9; for (const [d, t] of around(s)) { if (d > far * 2) break; if (!(p = nearer(p, s.p, t.p, tall))) break; far = 0; for (const q of p) far = Math.max(far, D(q.p, s.p)) } } if (!p) continue; const w = piece(s); if (w >= 0) put(p, w) }
     };
-    if (!kp) { for (const v of F.L) cells(v); continue }
+    if (!kp) { let i = 0; for (const v of F.L) { cells(v); if (++i % 16 === 0 && late()) yield } continue }
     // some of it stays standing: along that line the faces are cut up small, and what is on either side of it has broken edges
     const small = [], gap = Math.min(.6, S * .5), same = v => { const n = v.length; let x = 0, y = 0, z = 0; for (const { p } of v) { x += p[0] / n; y += p[1] / n; z += p[2] / n } const a = kq(x, y, z); for (let i = 0; i < n; i++) { const p = v[i].p, q = v[(i + 1) % n].p, X = q[0] - p[0], Y = q[1] - p[1], Z = q[2] - p[2], m = Math.ceil(Math.hypot(X, Y, Z) / gap); for (let j = 0; j < m; j++) { const t = (j + .5) / m, e = p[0] + X * t - x, f = p[1] + Y * t - y, g = p[2] + Z * t - z, K = Math.ceil(Math.hypot(e, f, g) / gap); for (let k = 1; k <= K; k++) { const u = k / K * .98; if (kq(x + e * u, y + f * u, z + g * u) !== a) return null } } } return [a] };
     // where the line crosses one side of a small triangle: found from the same end whichever triangle asks, and shaken a little along the side
     const cross_ = (a, b, sa) => { let u = 0, w = 1; const f = a.p[0] !== b.p[0] ? a.p[0] < b.p[0] : a.p[1] !== b.p[1] ? a.p[1] < b.p[1] : a.p[2] < b.p[2], [A_, B_, s0] = f ? [a, b, sa] : [b, a, !sa]; for (let i = 0; i < 7; i++) { const m = (u + w) / 2; if (kp(mad(A_.p, sub(B_.p, A_.p), m)) === s0) u = m; else w = m } const l = len(sub(B_.p, A_.p)) || 1, m = clamp((u + w) / 2 + wob(mad(A_.p, sub(B_.p, A_.p), (u + w) / 2)) * amp * 1.3 / l, .03, .97); return mix(A_, B_, m) };
     const part = v => { const s = v.map(q => kp(q.p)); if (s[0] === s[1] && s[1] === s[2]) return small.push([v, s[0], 0]); const o = s[0] === s[1] ? 2 : s[0] === s[2] ? 1 : 0, a = v[(o + 1) % 3], b = v[(o + 2) % 3], c = v[o], p1 = cross_(c, a, s[o]), p2 = cross_(b, c, !s[o]), n = cross(sub(p2.p, p1.p), unit(facing(v))), u = unit(n); small.push([[{ ...c }, { ...p1, cut: u }, { ...p2 }], s[o], 0], [[{ ...p1 }, { ...a }, { ...b }, { ...p2, cut: u }], s[(o + 1) % 3], 0]) };
-    const cut = (v, d) => { const q = same(v); if (q) return small.push([v, q[0], d]); let L = 0, w = 0; for (let i = 0; i < v.length; i++) { const l = len(sub(v[(i + 1) % v.length].p, v[i].p)); if (l > L) { L = l; w = i } } if (v.length === 3 && (d > 12 || L < step)) return part(v); if (v.length > 3) { cut([v[0], v[1], v[2]].map(q => ({ ...q })), d + 1); cut([v[0], ...v.slice(2)].map(q => ({ ...q })), d + 1); return } const [A_, B_, C_] = [v[w], v[(w + 1) % 3], v[(w + 2) % 3]], m = mix(A_, B_, .5); cut([{ ...A_ }, m, { ...C_ }], d + 1); cut([{ ...m }, { ...B_ }, { ...C_ }], d + 1) }; for (const v of F.L) cut(v, 0);
-    for (const [v, a] of small) { a ? stay >= 0 && put(v, stay) : cells(v) }
+    const cut = (v, d) => { const q = same(v); if (q) return small.push([v, q[0], d]); let L = 0, w = 0; for (let i = 0; i < v.length; i++) { const l = len(sub(v[(i + 1) % v.length].p, v[i].p)); if (l > L) { L = l; w = i } } if (v.length === 3 && (d > 12 || L < step)) return part(v); if (v.length > 3) { cut([v[0], v[1], v[2]].map(q => ({ ...q })), d + 1); cut([v[0], ...v.slice(2)].map(q => ({ ...q })), d + 1); return } const [A_, B_, C_] = [v[w], v[(w + 1) % 3], v[(w + 2) % 3]], m = mix(A_, B_, .5); cut([{ ...A_ }, m, { ...C_ }], d + 1); cut([{ ...m }, { ...B_ }, { ...C_ }], d + 1) }; { let i = 0; for (const v of F.L) { cut(v, 0); if (++i % 8 === 0 && late()) yield } for (const [v, a] of small) { a ? stay >= 0 && put(v, stay) : cells(v); if (++i % 16 === 0 && late()) yield } }
   }
   const tri = (G_, a, b, c, n, k) => { for (const q of [a, b, c]) { G_.P.push(q[0], q[1], q[2]); G_.N.push(n[0], n[1], n[2]); G_.K.push(k) } }, flat = (G_, a, b, c, k) => { const n = cross(sub(b, a), sub(c, a)); if (len(n) > 1e-7) tri(G_, a, b, c, unit(n), k) };
-  by.forEach((L, k) => {
-    const still = ch[k].keep; for (const a of L) { a.d = th; a.shut = false; if (a.thin || (still && !a.v.some(q => q.cut))) continue; for (const b of L) { if (a === b || b.thin || dot(a.f, b.f) > -.6) continue; const x = sub(a.c, b.c), h = dot(x, a.f); if (h > .004 && h < Math.max(a.d * 2, th * 4.2) && (!a.shut || h < a.d * 2) && dot(x, x) - h * h < (a.r + b.r) ** 2 * .7) { a.d = h / 2; a.shut = true } } }
+  for (let k = 0; k < by.length; k++) {
+    const L = by[k], M = L.length, still = ch[k].keep, W = new Float64Array(M * 7); L.forEach((a, i) => { W.set(a.f, i * 7); W.set(a.c, i * 7 + 3); W[i * 7 + 6] = a.thin ? -1 : a.r }); if (late()) yield;
+    // which face is the other side of the same wall
+    for (let i = 0; i < M; i++) { const a = L[i], e = i * 7, fx = W[e], fy = W[e + 1], fz = W[e + 2]; a.d = th; a.shut = false; if (a.thin || (still && !a.v.some(q => q.cut))) continue; for (let j = 0, g = 0; j < M; j++, g += 7) { if (W[g + 6] < 0 || fx * W[g] + fy * W[g + 1] + fz * W[g + 2] > -.6 || i === j) continue; const x = W[e + 3] - W[g + 3], y = W[e + 4] - W[g + 4], z = W[e + 5] - W[g + 5], h = x * fx + y * fy + z * fz; if (h > .004 && h < Math.max(a.d * 2, th * 4.2) && (!a.shut || h < a.d * 2) && x * x + y * y + z * z - h * h < (a.r + W[g + 6]) ** 2 * .7) { a.d = h / 2; a.shut = true } } if (i % 128 === 127 && late()) yield }
     for (const a of L) {
       const { g, f, d } = a, n = a.v.length, m = f.map(e => -e); let v = a.v, any = false;
       // roughen the broken sides
       if (!a.thin && a.A > .22 && amp) { v = []; const uvs = a.g.X.length ? frame(a.v) : null; for (let i = 0; i < n; i++) { const p = a.v[i], q = a.v[(i + 1) % n]; v.push(p); if (!p.cut) continue; const e = sub(q.p, p.p), l = len(e), c = Math.min(lite ? 2 : 6, Math.round(l / step)); if (c < 2) continue; any = true; let s = unit(cross(e, f)); if (s[0] + s[1] * 1.7 + s[2] * 2.3 < 0) s = s.map(x => -x); for (let j = 1; j < c; j++) { const w = mix(p, q, j / c); w.p = mad(w.p, s, wob(w.p) * Math.min(amp, l / c * .4)); if (uvs) w.x = uvs(w.p); w.cut = p.cut; w.on = true; v.push(w) } } }
-      const N_ = v.length, vtx = q => { g.P.push(q.p[0], q.p[1], q.p[2]); g.N.push(q.w[0], q.w[1], q.w[2]); q.x.forEach((e, j) => g.X[j].d.push(...e)); g.K.push(k) };
+      const N_ = v.length, vtx = q => { g.P.push(q.p[0], q.p[1], q.p[2]); g.N.push(q.w[0], q.w[1], q.w[2]); for (let j = 0; j < q.x.length; j++) { const e = q.x[j], d = g.X[j].d; for (let i = 0; i < e.length; i++) d.push(e[i]) } g.K.push(k) };
       if (any) { const c = { p: [0, 0, 0], w: [0, 0, 0], x: a.v[0].x.map(e => e.map(() => 0)) }; for (const q of a.v) { c.p = mad(c.p, q.p, 1 / n); c.w = mad(c.w, q.w, 1 / n); q.x.forEach((e, j) => e.forEach((z, i) => c.x[j][i] += z / n)) } for (let i = 0; i < N_; i++) { vtx(c); vtx(v[i]); vtx(v[(i + 1) % N_]) } } else for (let i = 1; i + 1 < N_; i++) { vtx(v[0]); vtx(v[i]); vtx(v[i + 1]) }
       if (a.thin || a.r < .11 || a.A < .012 || (still && !v.some(q => q.cut))) continue;
       // where each corner goes on its way into the wall: along the break, or along the next face
@@ -85,7 +92,7 @@ export function carve(parts, ch, key, seed, S, o) {
         else for (let x = r.r(.05, .4); x < l; x += r.r(.36, .44)) { if (r() < .35) continue; const b = mad(mad(p.p, u, x / l), m, d), d1 = unit(mad(w, [r.r(-1, 1), r.r(-1, 1), r.r(-1, 1)], .10)); lath(rod, mad(b, w, -.06), mad(b, d1, r.r(.08, .62)), unit(mad(mid, [.01, .02, .01], 1)), .042, .019, k, flat, r) }
       }
     }
-  });
+  }
   for (const g of [inn, rod]) if (g.K.length) out.push(g); let n = 0; for (const g of out) { n += g.K.length / 3; g.K = new Float32Array(g.K) } return { L: out.filter(g => g.K.length), n, inner: inn.K.length / 3, rods: rod.K.length / 3 }
 }
 /** what the surface has at any other place of a flat piece */

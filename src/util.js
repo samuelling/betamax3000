@@ -15,3 +15,12 @@ export function noise2(seed) {                                          // smoot
 export function cell2(seed) { return (x, y) => { const X = Math.floor(x), Y = Math.floor(y); let m = 9; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const h = Math.imul((X + i) * 374761393 + (Y + j) * 668265263 + seed * 97 | 0, 1274126177), h2 = Math.imul(h ^ h >>> 13, 1103515245), a = ((h ^ h >>> 16) >>> 0) / 4294967296, b = ((h2 ^ h2 >>> 16) >>> 0) / 4294967296, dx = X + i + a - x, dy = Y + j + b - y; m = Math.min(m, dx * dx + dy * dy) } return Math.sqrt(m) } }
 // a tag on every file's address, so a page that has just been updated never mixes old files with new (set by build.mjs --site)
 export const V = typeof __V__ === 'string' ? __V__ : '';
+/** What is in each of the game's files, as a short mark (set by build.mjs --site). A file is asked for under its mark and kept in the browser's own store, so a new version of the game only has to fetch what changed in it. */
+const MARKS = typeof __H__ === 'object' ? __H__ : {}; let shop = null;
+/** read one of the game's files: grab('a/models.json', r => r.json()). Whatever the store cannot give, or gives broken, comes over the net. */
+export async function grab(p, f) {
+  const h = MARKS[p], u = h ? `${p}?${h}` : p + V; let c = null; if (h) try { c = await (shop ||= caches.open('betamax3000')) } catch (e) { } if (c) try { const r = await c.match(u); if (r) return await f(r) } catch (e) { c.delete(u).catch(() => { }) }
+  const r = await fetch(u); if (!r.ok) throw new Error(p + ' ' + r.status); if (c) c.put(u, r.clone()).catch(() => { }); return f(r);
+}
+/** clear out of the store what this version of the game no longer asks for */
+export async function sweep() { try { const c = await shop; if (!c) return; const keep = new Set(Object.entries(MARKS).map(([p, h]) => new URL(`${p}?${h}`, location.href).href)); for (const q of await c.keys()) if (!keep.has(q.url)) await c.delete(q) } catch (e) { } }
