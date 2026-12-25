@@ -1,6 +1,6 @@
 // Cape dune plants, grown in code from sprays that were modelled leaf by leaf (tools/forge/plants.py): beach rose, bayberry, beach plum,
 // goldenrod, hydrangea, red cedar and pitch pine. Each has three levels of detail with about the same leaf area.
-import * as T from 'three'; import { mk } from './gl.js'; import { A } from './assets.js'; import { S } from './state.js'; import { rng, TAU, lerp, clamp } from './util.js'; import { grow } from './pines.js';
+import * as T from 'three'; import { mk } from './gl.js'; import { A } from './assets.js'; import { S } from './state.js'; import { rng, TAU, lerp, clamp } from './util.js'; import { grow } from './pines.js'; import { maple } from './maple.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), UP = V(0, 1, 0);
 class Leaves {
   constructor() { this.P = []; this.N = []; this.U = []; this.X = []; this.I = [] }
@@ -40,17 +40,6 @@ function cedar(seed, o) {
   } return out;
 }
 /** pitch pine: a crooked trunk and long bent boughs that fork, needled along their outer halves in loose, uneven shelves with sky between */
-/** sugar maple: a straight bole that forks low, limbs that sweep up and out, and a full round head of leaves with sky showing through */
-function maple(seed, H, W) {
-  const out = []; for (let l = 0; l < 3; l++) {
-    const r = rng(seed), rf = rng(seed + 9), L = new Leaves(), B = new Wood(), tw = [], fork = H * r.r(.20, .27); const b0 = H * .021 + .05; B.tube([V(0, -.3, 0), V(r.r(-.05, .05), fork * .5, r.r(-.05, .05)), V(r.r(-.15, .15), fork, r.r(-.15, .15))], b0 * 1.25, b0, [10, 7, 4][l]);
-    const limb = (o, d, len, w, lev) => { const m = lev ? 3 : 5, pts = [o]; d = d.clone(); for (let i = 1; i <= m; i++) { d.add(V(r.r(-.20, .20), r.r(.02, .16), r.r(-.20, .20))).normalize(); pts.push(pts[i - 1].clone().addScaledVector(d, len / m)) } if (l < 2 || lev < 1) B.tube(l === 2 ? [pts[0], pts[m]] : pts, w, w * .38, [6, 4, 3][l]); tw.push([pts, lev]); if (lev < 2) { const n = lev ? 3 : 5; for (let i = 0; i < n; i++) { const t = .30 + .65 * (i + r()) / n, k = Math.min(m - 1, Math.floor(t * m)), p = pts[k].clone().lerp(pts[k + 1], t * m - k), a = r() * TAU, s = V(Math.cos(a), r.r(.05, .7), Math.sin(a)).addScaledVector(d, .7).normalize(); limb(p, s, len * r.r(.38, .58), w * .45, lev + 1) } } };
-    const n = 7; for (let i = 0; i < n; i++) { const a = i * 2.4 + r.r(-.3, .3), up = i === 0 ? 2.4 : r.r(.75, 1.5); limb(V(0, fork * r.r(.86, 1.05), 0), V(Math.cos(a), up, Math.sin(a)).normalize(), (i === 0 ? H * .56 : H * r.r(.40, .52)), b0 * .62, 0) }
-    // leaves: a shell of sprays over the crown, hung from the nearest twig ends, thinner underneath
-    const cen = V(0, fork + (H - fork) * .50, 0), e = V(W, (H - fork) * .56, W), w1 = r() * 6, w2 = r() * 6, N_ = Math.round([1150, 420, 130][l] * W * W / 14), sz = [.95, 1.5, 2.6][l] * (.75 + H * .022); for (let i = 0; i < N_; i++) { const y = 1 - 2 * (i + .5) / N_ * .90, a = i * 2.39996 + rf.r(-.3, .3), h = Math.sqrt(Math.max(0, 1 - y * y)), d = V(Math.cos(a) * h, y, Math.sin(a) * h), lump = .82 + .13 * Math.sin(a * 3 + w1 + y * 5) + .10 * Math.sin(a * 5 + w2 - y * 8), deep = i % 4 === 0 ? rf.r(.45, .80) : rf.r(.84, 1.06), q = lump * deep, p = V(cen.x + d.x * e.x * q, cen.y + d.y * e.y * q, cen.z + d.z * e.z * q); const nn = V(d.x / e.x, d.y / e.y, d.z / e.z).normalize(), ax = nn.clone().multiplyScalar(.75).addScaledVector(UP, .10).addScaledVector(wander(rf), .75).normalize(), sd = across(ax, nn).applyAxisAngle(ax, rf.r(-.8, .8)), ao = clamp(.42 + .30 * (y + 1) * .5 + .40 * (deep - .6), .30, 1), s = sz * rf.r(.72, 1.22); L.card(p.addScaledVector(ax, -s * .45), ax, sd, s, [4, 0, 4, 1, 12, 5][i % 6], { isVector3: false, c: cen, o: nn, k: .45 }, [ao, rf(), .25, 1], l ? 1 : 2, .16) }
-    out.push([B.geo(), L.geo()]);
-  } return out;
-}
 export function plants(samples) {
   const t = A.tex; const opt = { a2c: samples > 0, defines: { LEAFY: 1 }, uniforms: { tB: { value: t.plants_b }, tN: { value: t.plants_n } }, side: T.DoubleSide, vpars: 'attribute vec3 aX; varying vec3 vX; varying float vK;', vmod: `
 #ifdef USE_INSTANCING
@@ -67,7 +56,7 @@ export function plants(samples) {
   const reg = (id, lods, dist) => { const bb = lods[0][1].boundingBox; A.models[id] = { bb: [bb.min.x, -.05, bb.min.z, bb.max.x, bb.max.y, bb.max.z], parts: {}, lods: 3, dist, prims: [{ part: 'main', mat: 'M_bark', lods: lods.map(l => l[0]) }, { part: 'main', mat: 'M_plant', lods: lods.map(l => l[1]) }] } };
   const pine = (n, k, s, id, d) => { reg(id, grow(n, k, s, { Leaves, Wood }), d); A.models[id].prims[1].mat = 'M_pine' };
   if (S.lv?.woods) [['pt_c', 1.06, 91], ['pt_a', 1.08, 117], ['pt_b', 1.10, 133]].forEach(([n, k, s], i) => pine(n, k, s, 'wp_' + i, [20, 74]));
-  if (S.lv?.maples) [[11, 11.5, 4.3], [23, 9.2, 3.6], [37, 13.2, 5.0]].forEach(([s, H, W], i) => { reg('maple_' + i, maple(s, H, W), S.lv.woods ? [22, 58] : [30, 95]); A.models['maple_' + i].prims[1].mat = 'M_fall' });
+  if (S.lv?.maples) [[11, 11.5, 4.3], [23, 9.2, 3.6], [37, 13.2, 5.0]].forEach(([s, H, W], i) => { reg('maple_' + i, maple(s, H, W, { Leaves, Wood }, A.small), S.lv.woods ? [22, 58] : [30, 95]); const P = A.models['maple_' + i].prims; P[0].mat = 'M_mbark'; P[1].mat = 'M_fall' });
   [[1, 1.15, 1.05, 5], [2, .85, .80, 4], [3, 1.35, 1.35, 7]].forEach(([s, h, r, k], i) => reg('rose_' + i, shrub(100 + s, { h, r, heads: k, n: 520 * h * r / .95, size: .33, cells: [2, 6, 6, 3, 6, 2], up: .55, twigs: 5 }), [13, 42]));
   [[1, 1.7, 1.25, 6], [2, 1.2, .95, 5], [3, 2.1, 1.5, 8]].forEach(([s, h, r, k], i) => reg('bay_' + i, shrub(200 + s, { h, r, heads: k, n: 430 * h * r / 1.5, size: .30, cells: [0, 1], up: .95, twigs: 6 }), [14, 46]));
   [[1, 1.8, 1.35, 6], [2, 1.35, 1.1, 5]].forEach(([s, h, r, k], i) => reg('plum_' + i, shrub(300 + s, { h, r, heads: k, n: 470 * h * r / 1.7, size: .34, cells: [4, 4, 5], up: .75, twigs: 7 }), [14, 46]));

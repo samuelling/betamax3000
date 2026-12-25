@@ -1,6 +1,6 @@
 // The controller: sticks, triggers and buttons coming in; rumble, the push of the triggers and the light going out. Any pad works. A DualSense gets the most, and in Chrome or Edge on
 // a computer, once it has been allowed to, the game talks to it directly: then the triggers push back.
-import { S, TEXAS } from './state.js'; import { clamp, lerp, sstep } from './util.js';
+import { S, TEXAS } from './state.js'; import { rect } from './screen.js'; import { clamp, lerp, sstep } from './util.js';
 /** on: the last thing anybody touched was the pad. ds: it is a DualSense. xb: it is an Xbox one. hid: the direct line is open */
 export const PAD = { on: false, ds: false, xb: false, hid: false, name: '', lx: 0, ly: 0, l2: 0, r2: 0, hum: 0, buz: 0, fps: 0 };
 const B = { x: 0, o: 1, s: 2, t: 3, l1: 4, r1: 5, l2: 6, r2: 7, cr: 8, op: 9, l3: 10, r3: 11, up: 12, dn: 13, lt: 14, rt: 15, ps: 16, tp: 17 };
@@ -93,5 +93,5 @@ export function menu(dt, back) {
 }
 function step(l, d) {
   if ((d === 'l' || d === 'r') && (cur.type === 'range' || cur.tagName === 'SELECT')) { const s = d === 'r' ? 1 : -1; if (cur.type === 'range') { const st = +cur.step || 1, big = Math.max(st, (cur.max - cur.min) / 24); cur.value = +cur.value + s * Math.round(big / st) * st } else cur.selectedIndex = clamp(cur.selectedIndex + s, 0, cur.options.length - 1); cur.dispatchEvent(new Event('input')); cur.dispatchEvent(new Event('change')); buzz('hit_tick', 1.4); return }
-  const r = cur.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let b = null, m = 1e9; for (const e of l) { if (e === cur) continue; const q = e.getBoundingClientRect(), dx = q.left + q.width / 2 - cx, dy = q.top + q.height / 2 - cy, f = d === 'd' ? dy : d === 'u' ? -dy : d === 'r' ? dx : -dx, s = d === 'd' || d === 'u' ? Math.max(0, Math.abs(dx) - (q.width + r.width) / 2) + Math.abs(dx) * .08 : Math.abs(dy) * 2.4; if (f < 4) continue; const k = f + s * 1.8; if (k < m) { m = k; b = e } } if (!b) return; cur.classList.remove('pf'); cur = b; cur.classList.add('pf'); cur.scrollIntoView({ block: 'nearest', inline: 'nearest' }); buzz('hit_tick', 1.6);
+  const r = rect(cur), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let b = null, m = 1e9; for (const e of l) { if (e === cur) continue; const q = rect(e), dx = q.left + q.width / 2 - cx, dy = q.top + q.height / 2 - cy, f = d === 'd' ? dy : d === 'u' ? -dy : d === 'r' ? dx : -dx, s = d === 'd' || d === 'u' ? Math.max(0, Math.abs(dx) - (q.width + r.width) / 2) + Math.abs(dx) * .08 : Math.abs(dy) * 2.4; if (f < 4) continue; const k = f + s * 1.8; if (k < m) { m = k; b = e } } if (!b) return; cur.classList.remove('pf'); cur = b; cur.classList.add('pf'); cur.scrollIntoView({ block: 'nearest', inline: 'nearest' }); buzz('hit_tick', 1.6);
 }
