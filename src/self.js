@@ -4,7 +4,7 @@ let b = null, l = null, yaw = 0; const me = { b: null, l: null, on: false };
 const wear = team => { if (b && b.team === team) return; b?.release(); l?.release(); b = new C.Body(team); l = new C.Body(team); b.scale = l.scale = 1; b.shade = l.shade = 1; b.pack = b.nvg = l.pack = l.nvg = false; l.nogun = true; l.gun = false; l.legs = .3; me.b = b; C.self(me) };
 /** what the legs are doing: [clip, how fast it runs, blend] */
 function gait(p) {
-  const v = p.spd; if (p.flat || p.lie) return ['supine', p.slide ? 1.6 : .25, .16]; if (p.slide) return ['slide', 1.4, .15]; if (p.vlt || !p.gnd) return ['run', .25, .15]; const back = p.fwd < -.2 ? -1 : 1;
+  const v = p.spd; if (p.flat || p.lie) return ['supine', p.slide ? 1.6 : .25, .16]; if (p.slide) return ['slide', 1.4, .15]; if (p.vlt || p.clb || !p.gnd) return ['run', .25, .15]; const back = p.fwd < -.2 ? -1 : 1;
   if (p.crouch) return v > .5 ? ['crouch_walk', v / 1.07 * back, .22] : ['kneel_aim', 1, .25]; if (v < .5) return [p.ads > .3 || S.clock < p.hot ? 'aim' : 'idle', 1, .25]; if (p.spr > .5) return ['sprint', v / 5.07, .2]; return v > 2.2 ? ['aim_run', v / 2.52 * back, .2] : ['aim_walk', v / 1.36 * back, .2];
 }
 export function tick(dt, on) {

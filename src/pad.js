@@ -32,7 +32,7 @@ export function poll(I, press, playing) {
   if (hit(B.t)) press('wn'); if (glass) { if (hit(B.up)) press('wu'); if (hit(B.dn)) press('wd') } else { if (hit(B.dn)) press('use'); if (S.rw || S.ms || S.hm) { if (hit(B.rt) || hit(B.up)) press('fast') } else { if (hit(B.up)) press('c_mortar'); if (hit(B.lt)) press('c_drone'); if (hit(B.rt)) press('c_gunship') } }
   // square: a tap reloads and a hold uses what is in front of you; with a full magazine, or nothing else it could mean, a tap does as well
   const offer = S.hud?.last?.pr || S.hm || S.rw?.osd?.asked; if (hit(B.s)) { const need_ = w && w.rl && w.ammo < w.mag && w.res > 0 && !S.hm && !S.rw?.osd?.asked; if (offer && !need_) { press('use'); squareT = -1 } else if (offer) { squareT = 0; squareU = false } else press('reload') } if (squareT >= 0) { if (now[B.s]) { squareT += dt; if (squareT > .28 && !squareU) { squareU = true; press('use') } } else { if (!squareU) press('reload'); squareT = -1 } }
-  if (hit(B.l3)) run = true; if (Math.hypot(L[0], L[1]) < .3 || L[1] > .2) run = false; return { mx: L[0], mz: -L[1], move: !!(L[0] || L[1]), fire: !!now[B.r2], aim: !!now[B.l2], run: run || !!now[B.l3] };
+  if (hit(B.l3)) run = true; if (Math.hypot(L[0], L[1]) < .3 || L[1] > .2) run = false; return { mx: L[0], mz: -L[1], move: !!(L[0] || L[1]), fire: !!now[B.r2], aim: !!now[B.l2], run: run || !!now[B.l3], hop: !!now[B.x] };
 }
 
 // ------------------------------------------------------------------ what a thing feels like: [the heavy side, the light side, thousandths of a second at full, thousandths to die away]
