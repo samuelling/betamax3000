@@ -7,8 +7,13 @@ export const ICON = { full: sv('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
 export const app = () => navigator.standalone === true || matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
 const on = () => !!(document.fullscreenElement || document.webkitFullscreenElement), ask = root.requestFullscreen || root.webkitRequestFullscreen, can = () => !!ask && (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true);
 const wide = () => { try { screen.orientation?.lock?.('landscape')?.catch?.(() => { }) } catch (e) { } }, phone = () => Math.min(screen.width, screen.height) < 600;
+/** the browser has lent us the Escape key */ export let lent = false;
+/** settled once the browser has finished turning the page into the whole screen: only then is the mouse caught, or the change would let go of it again */ export let ready = Promise.resolve();
+/** on a computer: all of the screen as soon as you step into the game, unless the settings say otherwise. Where the browser lends us the Escape key, it pauses; held down, it still leads out */
+export const desk = () => !S.set.full || S.nofull || app() || on() || !can() ? Promise.resolve() : new Promise(ok => { const z = setTimeout(ok, 1600), done = () => { clearTimeout(z); setTimeout(ok, 60) }; try { const p = ask.call(root, { navigationUI: 'hide' }), esc = () => { try { navigator.keyboard?.lock?.(['Escape'])?.then?.(() => { lent = true }, () => { }) } catch (e) { } done() }; p?.then ? p.then(esc, done) : setTimeout(done, 700) } catch (e) { done() } });
+export const whole = on, leave = () => { if (on()) (document.exitFullscreen || document.webkitExitFullscreen).call(document) };
 /** all of the screen, and sideways. Browsers only allow it from inside a tap */
-export function fill() { if (!S.touch) return; if (app() || on() || !can()) { wide(); return } try { const p = ask.call(root, { navigationUI: 'hide' }); p?.then ? p.then(wide, () => { }) : setTimeout(wide, 250) } catch (e) { } }
+export function fill() { if (!S.touch) { ready = desk(); return } if (app() || on() || !can()) { wide(); return } try { const p = ask.call(root, { navigationUI: 'hide' }); p?.then ? p.then(wide, () => { }) : setTimeout(wide, 250) } catch (e) { } }
 /** the button that says so: does it where a page may, and explains how where only the Home Screen can (iPhones) */
 export function button() { if (can()) { if (on()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else fill(); return } $('#hs').classList.add('on') }
 /** hold: the phone is upright, wait. go: it is sideways again. size: the picture has a new shape */
