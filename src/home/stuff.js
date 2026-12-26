@@ -1,7 +1,7 @@
 // What a kitchen is worked with, and the two arms that do it: fetched when you are about to need them (tools/home/pack.mjs and pictures.py make the files).
-import * as T from 'three'; import { MeshoptDecoder } from 'meshoptimizer'; import { pbr } from '../assets.js'; import { cast } from '../gl.js'; import { grab } from '../util.js';
+import * as T from 'three'; import { MeshoptDecoder } from 'meshoptimizer'; import { pbr } from '../assets.js'; import { cast } from '../gl.js'; import { grab } from '../util.js'; import { pic as load } from './pic.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), PARTS = new Map(), TEX = {}; let J = null, job = null, M = null;
-const pic = (n, srgb, o = {}) => TEX[n] ||= grab(`a/h/${n}.webp`, r => r.blob()).then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then(im => { const t = new T.Texture(im); t.flipY = false; t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; t.wrapS = t.wrapT = o.clamp ? T.ClampToEdgeWrapping : T.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true; return t });
+const pic = (n, srgb, o) => TEX[n] ||= load(n, srgb, o);
 /** bones as uniforms, thirty of them: the hand's twenty-five, four along the forearm, one upper arm */
 const SKIN = { vpars: 'attribute vec4 aJ,aW; uniform mat4 uB[30];', vmod: 'mat4 K=uB[int(aJ.x+.5)]*aW.x+uB[int(aJ.y+.5)]*aW.y+uB[int(aJ.z+.5)]*aW.z+uB[int(aJ.w+.5)]*aW.w; p=(K*vec4(p,1.)).xyz; n=normalize(mat3(K)*n);' };
 function unpack(q, bin) {
