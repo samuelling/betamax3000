@@ -154,8 +154,6 @@ const node = n => n.split('/')[0]; await model('at4', FG + 'at4.glb', { lods: [1
 await model('hands', FG + 'hands.glb', { lods: [31000], part: node, err: .01 });
 // soldiers
 const { doc } = await read('models/trooper_cape.glb');
-await model('trooper', 'models/trooper_cape.glb', { lods: [40000, 9000], filter: n => !/far/.test(n), part: n => /pack/.test(n) ? 'pack' : /nvg/.test(n) ? 'nvg' : 'main' });
-await model('trooper_far', 'models/trooper_cape.glb', { lods: [4500, 1300], filter: n => /far/.test(n) });
 const skin = doc.getRoot().listSkins()[0], joints = skin.listJoints(), names = joints.map(j => j.getName());
 const rig = { names, parent: joints.map(j => names.indexOf(j.getParentNode()?.getName())), rest: joints.map(j => j.getWorldTranslation().map(v => +v.toFixed(5))), rot: joints.map(j => j.getRotation()), clips: {} };
 for (const a of doc.getRoot().listAnimations()) {

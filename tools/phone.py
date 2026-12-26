@@ -8,7 +8,7 @@ from multiprocessing import Pool
 from PIL import Image
 from astc_encoder import ASTCConfig, ASTCContext, ASTCImage, ASTCSwizzle, ASTCProfile, ASTCType, ASTCConfigFlags
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'a'); OUT = os.path.join(R, 'm'); EXH = int(os.environ.get('EFFORT', 98))
-srgb = lambda k: bool(re.search(r'_b$|^tr_(cape|texas)|A$', k)) and not k.startswith('fx')
+srgb = lambda k: bool(re.search(r'_b$|A$', k)) and not k.startswith('fx')
 def path(f): return os.path.join(R, f if f.startswith('x/') or f.startswith('m_/') else 't/'+f)
 def read(f, mode='RGBA'): return np.array(Image.open(path(f)).convert(mode))
 TO = np.array([(v/12.92 if v <= .04045 else ((v+.055)/1.055)**2.4) for v in np.arange(256)/255], np.float32)
@@ -29,7 +29,7 @@ def pack(a, b, s, n):
     h, w = a.shape[:2]; return ASTCContext(c, 1).compress(ASTCImage(ASTCType.U8, w, h, 1, a.tobytes()), ASTCSwizzle.from_str('RGBA'))
 def one(job):
     """a picture, or a stack of them, into bytes: small copy after small copy, the layers of each one behind the other"""
-    k, src, size, b = job; L = src() if callable(src) else layers(src); h, w = L[0].shape[:2]; q = min(1, size/(w if len(L) > 1 else max(w, h))); w, h = round(w*q), round(h*q); s = srgb(k); M = [copies(a, w, h, s) for a in L]; d = b''.join(pack(m[i], b, s, bool(re.search(r'_n$|_n_w$|N$', k))) for i in range(len(M[0])) for m in M); return k, w, h, len(M[0]), b, len(L), d
+    k, src, size, b = job; L = src() if callable(src) else layers(src); h, w = L[0].shape[:2]; q = min(1, size/(w if len(L) > 1 else max(w, h))); w, h = round(w*q), round(h*q); s = srgb(k); M = [copies(a, w, h, s) for a in L]; d = b''.join(pack(m[i], b, s, bool(re.search(r'_n$|N$', k))) for i in range(len(M[0])) for m in M); return k, w, h, len(M[0]), b, len(L), d
 def layers(s):
     if s[0] == 'one': return [read(s[1])]
     if s[0] == 'ground':                                             # colour with the height behind it; slope and roughness with the wetness behind them
@@ -37,7 +37,9 @@ def layers(s):
     if s[0] == 'fx': return [read(f'fx_{n}_{s[1]}.jpg') for n in ('fireball', 'burst', 'dirt', 'splash', 'puff', 'flame', 'plume')]+[np.array(Image.open(os.path.join(R, '..', '..', 'tools', 'fx', 'sheet.png')).convert('RGBA')) if s[1] == 'a' else np.full((1536, 1536, 4), 190, np.uint8)]
 def rule(k, f):
     m = max(Image.open(path(f)).size)
-    if re.match(r'tr_|glove|sleeve|at4|plants|pines|m7|holo|w_', k): return 1024, 6
+    if re.match(r'man_|face_', k): return 1024, 5
+    if k == 'camo': return 512, 5
+    if re.match(r'glove|sleeve|at4|plants|pines|m7|holo|w_', k): return 1024, 6
     if re.match(r'tile_|shingle|roof|clap|brick|shell', k) and m > 512: return 1024, 8
     if k == 'lcac_ao': return 1024, 8
     return 512, 6 if m > 512 else 8
