@@ -7,18 +7,18 @@ export const G = {                                                   // uniforms
   uSH: { value: Array.from({ length: 9 }, () => new T.Vector3()) }, uEnv: { value: null }, uEnvR: { value: 6 }, uSky: { value: null }, uSkyP: { value: new T.Vector4() }, uEnvO: { value: 0 }, uPuffK: { value: 1 }, uFr: { value: 0 },
   uPL: { value: Array.from({ length: 16 }, () => new T.Vector4()) }, uRes: { value: new T.Vector2(1, 1) },
   uPrevC: { value: null }, uPrevD: { value: null }, uPrevVP: { value: new T.Matrix4() }, uPrevV: { value: new T.Matrix4() }, uPrevOn: { value: 0 },
-  uHgt: { value: null }, uGrd: { value: null }, uPat: { value: null }, uWind: { value: new T.Vector2(0.9, 0.42) }, uCam: { value: new T.Vector3() }, uShOn: { value: 1 }, uVm: { value: 0 }, uVmM: { value: new T.Matrix4() }, uVmT: { value: null }, uYd: { value: Array.from({ length: 7 }, () => new T.Vector4(0, 0, 1, 1)) },
+  uHgt: { value: null }, uGrd: { value: null }, uPat: { value: null }, uWind: { value: new T.Vector2(0.9, 0.42) }, uCam: { value: new T.Vector3() }, uShOn: { value: 1 }, uVm: { value: 0 }, uVmM: { value: new T.Matrix4() }, uVmT: { value: null }, uDesk: { value: new T.Vector4() }, uDeskC: { value: new T.Vector3() }, uDeskD: { value: new T.Vector4(0, -1, 0, .3) }, uYd: { value: Array.from({ length: 7 }, () => new T.Vector4(0, 0, 1, 1)) },
   uGI: { value: null }, uGIo: { value: new T.Vector4(0, 0, 0, 0) }, uGIl: { value: new T.Vector3() }, uGIs: { value: new T.Vector3(1, 1, 1) }, uGIn: { value: new T.Vector3(1, 1, 1) }, uGIr: { value: 1 },
   uFogP: { value: new T.Vector4(.0008, .018, .0008, 260) }, uFogC: { value: new T.Vector4(0, 0, 0, 0) }, uFogB: { value: 0 }, uVolP: { value: new T.Vector4(.0029, .10, 2.2, 0) },   // haze: density, how fast it thins with height, extra far away, from where; a colour of its own; its floor; shafts of light
   uTilt: { value: new T.Vector4(0, 0, 0, 0) }, uHull: { value: new T.Vector4(0, 0, 0, 0) }, uWet: { value: 0 }, uAsh: { value: 0 }, uSkyT: { value: new T.Vector3(1, 1, 1) }, uBrk: { value: 0 }, uRoof: { value: null }, uRoofP: { value: new T.Vector4(0, 0, 1, 0) }, uFootY: { value: new T.Vector2(-1e4, -1e4) }, uLampD: { value: null }, uLampG: { value: null }, uLampP: { value: new T.Vector4(0, 0, 0, 0) }, uGlow: { value: Array.from({ length: 24 }, () => new T.Vector4()) }, uMic: { value: null },
 };
 /** what this tape's world needs from every surface: lamps (fixed lights on a grid), wet (rain on whatever has no roof) */
-export const Q = { ssr: true, taps: 10, lamps: false, wet: false, ash: false, taa: false, mic: 2 };
+export const Q = { ssr: true, taps: 10, lamps: false, desk: false, wet: false, ash: false, taa: false, mic: 2 };
 export const COMMON = /* glsl */`
 #define PI 3.14159265
 uniform float uTime, uSkyK, uPuffK, uEnvO, uEnvR, uPrevOn, uShOn, uVm, uFr; uniform vec3 uSunDir, uSunCol, uSH[9], uCam, uEye; uniform vec4 uCsmC[4]; uniform mat4 uCsm[4], uPrevVP, uPrevV, uVmM; uniform vec4 uCsmFar, uCsmTex, uSkyP, uPL[16]; uniform vec2 uRes, uWind;
 uniform sampler2DShadow uShadow, uVmT; uniform sampler2D uEnv, uSky, uPrevC, uPrevD; uniform highp sampler3D uGI; uniform vec4 uGIo; uniform vec3 uGIl, uGIs, uGIn; uniform float uGIr;
-uniform vec4 uFogP, uFogC, uVolP, uRoofP, uLampP, uGlow[24]; uniform vec4 uTilt, uHull; uniform float uFogB, uWet, uAsh, uBrk; uniform vec3 uSkyT; uniform vec2 uFootY; uniform sampler2D uRoof, uLampD, uLampG;
+uniform vec4 uFogP, uFogC, uVolP, uRoofP, uLampP, uGlow[24]; uniform vec4 uTilt, uHull, uDesk, uDeskD; uniform vec3 uDeskC; uniform float uFogB, uWet, uAsh, uBrk; uniform vec3 uSkyT; uniform vec2 uFootY; uniform sampler2D uRoof, uLampD, uLampG;
 /* how far inside the house a point is (0 outdoors, 1 in a room) */
 float gin(vec3 e){ float d=min(5.72-abs(e.x),4.24-abs(e.z)), rf=2.62+(4.3-abs(e.z))*.9325, dm=min(abs(e.x),min(abs(e.x-3.6),abs(e.x+3.6))); if(dm<.80&&e.z<0.&&e.z>-3.34) rf=max(rf,4.82); return smoothstep(0.,.06,d)*smoothstep(-.03,.08,rf-e.y)*smoothstep(-.35,-.15,e.y); }
 vec4 giE(vec3 P,vec3 n){ if(uGIo.w<=0.) return vec4(0.); vec3 q=P-uGIo.xyz, a=abs(q); if(a.x>6.||a.z>4.6||q.y<-.5||q.y>6.4) return vec4(0.); float w=gin(q+n*.10); if(w<=0.) return vec4(0.); vec3 g=clamp((q+n*.20-uGIl)/uGIs,vec3(0.),uGIn-1.)+.5, m=n*n; float K=uGIn.z*6.; vec2 u=g.xy/uGIn.xy; vec3 x=texture(uGI,vec3(u,(g.z+(n.x>0.?0.:uGIn.z))/K)).rgb, y=texture(uGI,vec3(u,(g.z+(n.y>0.?2.:3.)*uGIn.z)/K)).rgb, z=texture(uGI,vec3(u,(g.z+(n.z>0.?4.:5.)*uGIn.z)/K)).rgb; return vec4((x*x*m.x+y*y*m.y+z*z*m.z)*uGIr*2.7,w); }
@@ -51,6 +51,12 @@ struct Surf{ vec3 alb,n,em; float rough,metal,ao,spec,trans,wet; };
 vec3 brdf(vec3 f0,float a,vec3 n,vec3 v,vec3 l,float nl,float nv);
 vec3 lamps(Surf s,vec3 P,vec3 V,vec3 dif,vec3 f0,float a,float nv,float wr){ vec3 c=vec3(0.); vec2 g=(P.xz-uLampP.xy)*uLampP.z; if(g.x<0.||g.y<0.||g.x>=64.||g.y>=64.) return c; ivec2 i=ivec2(g); if(P.y>uLampP.w) i.y+=64;
  for(int k=0;k<2;k++){ vec4 q=texelFetch(uLampG,ivec2(i.x+k*64,i.y),0)*255.; for(int j=0;j<4;j++){ int id=int(q[j]+.5); if(id==0) return c; vec4 p=texelFetch(uLampD,ivec2(0,id),0), h=texelFetch(uLampD,ivec2(1,id),0), u=texelFetch(uLampD,ivec2(2,id),0), b=texelFetch(uLampD,ivec2(3,id),0); vec3 L=p.xyz-P; float d2=dot(L,L), w=d2/(p.w*p.w); if(w>=1.||P.y<b.x||P.y>b.y) continue; L/=sqrt(d2+1e-4); w=1.-w*w; w*=w/(d2+.5); if(h.w>-1.5) w*=smoothstep(h.w,mix(h.w,1.,.45),-dot(L,u.xyz)); float l=(dot(s.n,L)+wr)/(1.+wr); c+=h.rgb*w*.09*dif*s.ao; if(l<=0.) continue; c+=h.rgb*w*l*(dif+brdf(f0,max(a,.05),s.n,V,L,l,nv)*(wr>0.?.3:1.)); } } return c; }
+#ifdef DESK
+/* the lamp you work by: one that throws real shadows (into the map that otherwise belongs to the hands). uDesk: where, how far; uDeskD: which way, how wide */
+vec3 desk(Surf s,vec3 P,vec3 gn,vec3 V,vec3 dif,vec3 f0,float a,float nv){ vec3 L=uDesk.xyz-P; float d2=dot(L,L), r2=uDesk.w*uDesk.w; if(uDesk.w<=0.||d2>=r2) return vec3(0.); float d=sqrt(d2); L/=d; float l=dot(s.n,L), w=1.-d2*d2/(r2*r2); w*=w/(d2+.03)*smoothstep(uDeskD.w,mix(uDeskD.w,1.,.55),-dot(L,uDeskD.xyz)); if(w<=0.||(l<=0.&&s.trans<=0.)) return vec3(0.);
+ float sh=1.; vec4 q=uVmM*vec4(P+gn*.0016+L*.0014,1.); q.xyz/=q.w; if(q.x>.004&&q.y>.004&&q.x<.996&&q.y<.996&&q.z<1.){ float z=ign()*6.2831853; vec2 e=vec2(cos(z),sin(z)); sh=0.; for(int k=0;k<12;k++){ sh+=texture(uVmT,vec3(q.xy+e*sqrt((float(k)+.5)/12.)*.0052,q.z)); e=vec2(e.x*-.737369-e.y*.675490,e.x*.675490+e.y*-.737369); } sh/=12.; }
+ vec3 c=vec3(0.); if(l>0.) c=l*(dif+brdf(f0,max(a,.012),s.n,V,L,l,nv)); if(s.trans>0.) c+=dif*s.trans*vec3(1.,.42,.26)*smoothstep(-.35,.25,l)*(1.-smoothstep(.0,.5,l))*.9; return uDeskC*w*sh*c; }
+#endif
 /* the dark that gathers under a thing standing on a floor: 0 clear, 1 right beneath it */
 float foot(vec3 P){ vec2 k=abs(P.y-uFootY); if(min(k.x,k.y)>.35) return 0.; vec4 f=textureLod(uRoof,(P.xz-uRoofP.xy)*uRoofP.z,0.); return k.x<k.y?f.g:f.b; }
 #endif
@@ -90,12 +96,19 @@ vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nv=
   for(int i=0;i<8;i++){ vec4 p=uPL[i*2]; if(p.w<=0.) continue; vec3 L=p.xyz-P; float d2=dot(L,L), w=d2/(p.w*p.w); if(w>=1.) continue; w=1.-w*w; float l=dot(s.n,L)/sqrt(d2+1e-4); if(l>0.){ L/=sqrt(d2+1e-4); c+=uPL[i*2+1].rgb*(w*w/(d2+.35))*l*(dif+brdf(f0,max(a,.05),s.n,V,L,l,nv)); } }
 #ifdef LAMPS
   c+=lamps(s,P,V,dif,f0,a,nv,.06)*(1.-.86*ft);
+#ifdef DESK
+  c+=desk(s,P,gn,V,dif,f0,a,nv);
+#endif
 #endif
   vec3 R=reflect(-V,s.n); R.y=mix(R.y,abs(R.y),step(.5,s.wet)); float so=clamp(pow(nv+s.ao,exp2(-12.*a-1.))-1.+s.ao,0.,1.); vec3 er=envAt(normalize(R),s.rough);
 #ifdef SSR
   if(s.wet>.12&&s.rough<.5){ vec4 r=ssr(P+s.n*.03,normalize(R),s.rough); er=mix(er,r.rgb/max(uSkyK*1.25,.01),r.a*smoothstep(.5,.25,s.rough)); }
 #endif
-  vec3 am=irr(s.n); vec4 gi=giE(P,s.n); if(gi.a>0.){ float k=clamp(dot(gi.rgb,vec3(.4))/max(dot(am,vec3(.4)),.02),.015,1.); am=mix(am,gi.rgb,gi.a); vec3 rg=giE(P,normalize(R)).rgb*.36; er=mix(er,mix(er*k*.5,rg,smoothstep(.10,.38,s.rough)),gi.a); }
+  vec3 am=irr(s.n); vec4 gi=giE(P,s.n); if(gi.a>0.){ float k=clamp(dot(gi.rgb,vec3(.4))/max(dot(am,vec3(.4)),.02),.015,1.); am=mix(am,gi.rgb,gi.a); vec3 rg=giE(P,normalize(R)).rgb*.36;
+#ifdef DESK
+ { float y_=dot(er,vec3(.30,.55,.15)); er=mix(er,mix(vec3(y_),er,.18)*mix(vec3(1.),gi.rgb/max(dot(gi.rgb,vec3(.33)),.002),.55),gi.a); }   /* in a room at dusk what shines back is the room, not the sky */
+#endif
+ er=mix(er,mix(er*k*.5,rg,smoothstep(.10,.38,s.rough)),gi.a); }
   c+=(am*dif*s.ao+er*envBRDF(f0,s.rough,nv)*so*1.25)*uSkyK; return c; }
 #endif
 #ifdef ASH
@@ -166,7 +179,7 @@ attribute float aK; uniform highp sampler2D tK;
  { int k_=int(aK+.5); vec4 q_=texelFetch(tK,ivec2(0,k_),0), d_=texelFetch(tK,ivec2(1,k_),0), c_=texelFetch(tK,ivec2(2,k_),0); vec3 e_=w.xyz-c_.xyz; w.xyz=c_.xyz+d_.xyz+e_+2.*cross(q_.xyz,cross(q_.xyz,e_)+q_.w*e_); wn=wn+2.*cross(q_.xyz,cross(q_.xyz,wn)+q_.w*wn); if(d_.w<.5) w.xyz=vec3(0.,-9999.,0.); }
 #endif${RUINM}
  vW=w.xyz; vN=wn; gl_Position=projectionMatrix*viewMatrix*w; ${o.vend || ''} }`;
-  const side = o.side ?? T.FrontSide, uni = { ...G, ...(o.uniforms || {}) }, defs = { TAPS: Q.taps, ...(o.defines || {}) }; if ((o.ssr || (Q.wet && o.puddles)) && Q.ssr) defs.SSR = 1; if (Q.lamps) defs.LAMPS = 1; if (Q.wet) defs.WET = 1; if (Q.ash) defs.ASH = 1; const mic = o.mic && Q.mic ? (Array.isArray(o.mic) ? o.mic : MICS[o.mic]) : null; if (mic) defs.MIC = Q.mic;
+  const side = o.side ?? T.FrontSide, uni = { ...G, ...(o.uniforms || {}) }, defs = { TAPS: Q.taps, ...(o.defines || {}) }; if ((o.ssr || (Q.wet && o.puddles)) && Q.ssr) defs.SSR = 1; if (Q.lamps) defs.LAMPS = 1; if (Q.desk) defs.DESK = 1; if (Q.wet) defs.WET = 1; if (Q.ash) defs.ASH = 1; const mic = o.mic && Q.mic ? (Array.isArray(o.mic) ? o.mic : MICS[o.mic]) : null; if (mic) defs.MIC = Q.mic;
   const F = `${COMMON}${LIGHT}\nvarying vec3 vW, vN; varying vec2 vUv; ${o.fpars || ''}${RUINF}\nvoid main(){ ${RUINC}${o.alpha ? (Q.taa ? `float A_=(${o.alpha}); A_=clamp((A_-.5)/clamp(fwidth(A_),.05,.45)+.5,0.,1.); if(A_<=ign()*.98+.01) discard;` : o.a2c ? `float A_=(${o.alpha}); A_=clamp((A_-.5)/clamp(fwidth(A_),.05,.45)+.5,0.,1.); if(A_<.04) discard;` : `if((${o.alpha})<.5) discard;`) : ''} vec3 N=normalize(vN); ${side === T.DoubleSide ? 'if(!gl_FrontFacing) N=-N;' : ''} Surf s; s.alb=vec3(.5); s.n=N; s.em=vec3(0.); s.rough=.8; s.metal=0.; s.ao=1.; s.spec=.5; s.trans=0.; s.wet=0.; ${o.surf || ''}\n${mic ? `micro(s,${o.micp || 'vW'},vW,vec4(${mic.map(v => v.toFixed(3)).join()}));` : ''}${Q.wet && !o.dry ? 'soak(s,vW,N);' : ''}${Q.ash && !o.dry ? 'ashen(s,vW,N);' : ''} ${RUINS} s.n=normalize(s.n); gl_FragColor=vec4(shade(s,vW,N),${o.a2c && !Q.taa ? 'A_' : '1.'}); ${o.fend || ''} }`;
   const m = new T.ShaderMaterial({ uniforms: uni, vertexShader: V, fragmentShader: o.raw ? `${COMMON}${LIGHT}\nvarying vec3 vW, vN; varying vec2 vUv; ${o.fpars || ''}\n${o.raw}` : F, side, defines: defs, transparent: !!o.blend, depthWrite: o.depthWrite ?? !o.blend, blending: o.blend || T.NoBlending });
   m.toneMapped = false; if (o.a2c && !Q.taa) m.alphaToCoverage = true;
@@ -316,9 +329,15 @@ void main(){ vec3 c; vec2 U=vUv; float ds=0.; if(tear>.004){ float L=floor(U.y*2
     const r = this.r, L = G.uSunDir.value, o = this.vmCam ||= Object.assign(new T.OrthographicCamera(-.66, .66, .66, -.66, 0, 2.6), { matrixAutoUpdate: false, matrixWorldAutoUpdate: false }), rt = V3.crossVectors(UPV, L).normalize().clone(), u2 = new T.Vector3().crossVectors(L, rt), c = new T.Vector3(0, -.07, -.42).applyQuaternion(cam.quaternion).add(cam.position).addScaledVector(L, 1.3); o.matrixWorld.makeBasis(rt, u2, L).setPosition(c); o.matrixWorldInverse.copy(o.matrixWorld).invert(); G.uVmM.value.makeScale(.5, .5, .5).setPosition(.5, .5, .5).multiply(o.projectionMatrix).multiply(o.matrixWorldInverse);
     const list = []; this.vm.traverseVisible(m => { if (m.isMesh && m.material.userData.depth) list.push(m) }); const q = this.quick, slow = []; r.setRenderTarget(this.vmRT); r.state.buffers.depth.setMask(true); r.clear(false, true, false); q.begin(o); for (const m of list) { const k = q.on && q.known(m, m.material.userData.depth, 1); k ? q.add(k) : slow.push(m) } q.draw(); this.slowly(slow, o, -1);
   }
+  /** the lamp over what you are doing: at, toward, how wide (cosine), how far, colour; what is in `root` throws its shadow. Nothing: out */
+  desk(root, at, to, cos = .3, far = 3, col = null) { if (!root) { this.dk = null; G.uDesk.value.w = 0; return } const c = this.dkCam ||= new T.PerspectiveCamera(2 * Math.acos(cos) * 180 / Math.PI + 2, 1, .06, far); c.position.copy(at); c.up.set(0, 0, 1); if (Math.abs(to.x - at.x) + Math.abs(to.z - at.z) > .02) c.up.set(0, 1, 0); c.lookAt(to); c.fov = Math.min(150, 2 * Math.acos(cos) * 180 / Math.PI + 2); c.far = far; c.updateProjectionMatrix(); c.updateMatrixWorld(); this.dk = root; G.uDesk.value.set(at.x, at.y, at.z, far); const d = to.clone().sub(at).normalize(); G.uDeskD.value.set(d.x, d.y, d.z, cos); if (col) G.uDeskC.value.set(...col); G.uVmM.value.makeScale(.5, .5, .5).setPosition(.5, .5, .5).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse) }
+  deskShadow() {
+    const r = this.r, o = this.dkCam; if (!this.dkRT) { const n = 2048, d = new T.DepthTexture(n, n, T.UnsignedIntType); d.compareFunction = T.LessEqualCompare; d.minFilter = d.magFilter = T.LinearFilter; this.dkRT = new T.WebGLRenderTarget(n, n, { depthTexture: d, depthBuffer: true, format: T.RedFormat, type: T.UnsignedByteType, minFilter: T.NearestFilter, magFilter: T.NearestFilter }); G.uVmT.value = d }
+    const list = []; this.dk.traverseVisible(m => { if (m.isMesh && m.material.userData.depth && !m.material.userData.nocast) list.push(m) }); const q = this.quick, slow = []; r.setRenderTarget(this.dkRT); r.state.buffers.depth.setMask(true); r.clear(false, true, false); q.begin(o); for (const m of list) { const k = q.on && q.known(m, m.material.userData.depth, 1); k ? q.add(k) : slow.push(m) } q.draw(); this.slowly(slow, o, -1);
+  }
   render(cam, vmCam, time) {
     const { r, m, w, h } = this, nf = [cam.near, cam.far], tan = Math.tan(cam.fov * Math.PI / 360), pr = [tan * cam.aspect, tan, 0, 0], hw = this.half.width, hh = this.half.height; r.info.reset(); G.uRes.value.set(w, h); G.uCam.value.copy(cam.position); cam.updateMatrixWorld(); settle(this.scene); settle(this.vm); if (!this.have) this.cnt = 0; const J = Q.taa && !this.still, jn = this.frame % 8 + 1, jx = J ? halton(jn, 2) - .5 : 0, jy = J ? halton(jn, 3) - .5 : 0; G.uFr.value = J ? this.frame % 64 : 0;
-    this.scene.matrixWorldAutoUpdate = this.vm.matrixWorldAutoUpdate = false; if (this.noShadow !== true) { this.shadows(cam); if (this.vm.visible && vmCam && this.vmRT) this.vmShadow(cam) }
+    this.scene.matrixWorldAutoUpdate = this.vm.matrixWorldAutoUpdate = false; if (this.noShadow !== true) { this.shadows(cam); if (this.vm.visible && vmCam && this.vmRT) this.vmShadow(cam); if (this.dk) this.deskShadow() }
     G.uPrevC.value = this.prevC.texture; G.uPrevD.value = this.prevD.texture; G.uPrevOn.value = this.have && Q.ssr ? 1 : 0;
     const eC = cam.projectionMatrix.elements, eV = vmCam?.projectionMatrix.elements, nudge = k => { eC[8] += k * jx * 2 / w; eC[9] += k * jy * 2 / h; if (eV) { eV[8] += k * jx * 2 / w; eV[9] += k * jy * 2 / h } }; if (J) nudge(1);
     r.setRenderTarget(this.main); r.state.buffers.depth.setMask(true); r.setClearColor(0, 1); r.clear(true, true, false); this.quick.render(this.scene, cam);

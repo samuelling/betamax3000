@@ -4,6 +4,8 @@ A first-person shooter that runs backwards. Seven tapes, one war between Cape Co
 
 **Play it: https://linglab.org/betamax3000/** (a computer with a proper graphics chip is best; the first visit fetches about 80 MB, which the browser then keeps: after that it only asks for what has changed)
 
+It starts with a cassette going into the machine. The set warms up, the tape runs back through the whole war at search speed, and you go in through the screen. (The film plays while the game loads behind it. Going from one chapter to the next only shows its last seconds. If a browser will not play it, or somebody has asked for less motion, the room is a photograph.)
+
 It is on tape, and the tape runs backwards. The fallen get up, the rounds go home, the craters close. You do not: you move forward while everything else rewinds.
 
 **A body only lasts so long.** Whoever you kill stays down, and the tape goes on without him. When your own body is giving out, the picture says so, and the people you could go to are marked: kill one of them and you move into theirs, whole again, whichever side they are on. The one you leave stands there a moment longer and then falls. If your health is gone altogether there are a few last seconds in which one kill is still enough. Otherwise the tape runs forward to the last safe place. *Settings, Advanced, Restless soul* brings back the older rule: you become everyone you kill, every time.
@@ -41,7 +43,7 @@ Each battle was fought once by soldiers with nobody at the controls, and recorde
 4. **The Bomb.** Ashland, after. The wave comes back through town putting the houses together as it goes, the cloud folds up, there is a flash, and it is an ordinary afternoon.
 5. **The Port.** Galveston, at night. Fallen towers stand up with you on the rubble. Then you go home as a paratrooper does: up, through the flak, to the door of the plane.
 6. **Ashland State Park.** Every mine that has gone off arms itself again, so the only safe ground is where somebody already walked. The sun goes down in the east, it gets quieter and quieter, and everybody you were fighting goes back to bed.
-7. **Home.** The only one that runs forwards. No gun. The photographs in the house remember what is coming. The phone rings, and you do not have to answer it.
+7. **Home.** The only one that runs forwards. No gun. An evening in your own house before any of it, for as long as you like: put the kettle on, spoon two scoops into the paper and pour it slowly, and take the cup with you when you go out to look at the sea. Make a sandwich, and spread it as badly as you want. Behind the house is a garden: take a pot from the table, the ring on the ground shows how much room it will want one day, click plants it, and the can is by the table. What you plant is there again the next time you come home, and bigger. There is a gap in the stone wall around it and a heap of fieldstone in front of the gap. Every stone has its weight and lies the way it lies. The photographs in the house remember what is coming. Some time later the phone rings, and you do not have to answer it.
 
 ### Side B
 Every tape has another side: one place, one job, played live and forwards while the tape's own battle goes on around you. When it goes wrong the tape winds back a few seconds and you have it again.
@@ -99,6 +101,8 @@ Controllers work (cable or Bluetooth), and phones get touch controls. A phone is
 If you fall you carry on as the nearest of your side. The menu can start at any chapter.
 
 ## Source (`src/`)
+- `open.js` the opening: it sits in the page itself, so that something moves before anything has been fetched
+- `home/` what you can do at home with your hands. `bench.js` a place where you work (step up, look down, your mouse is your hand), `hands.js` two bare arms that take hold of things with `rig.js`, `kit.js` small turned and bent things, how something is spread on bread, steam and water, `sandwich.js`, `coffee.js`, `carry.js` the cup. `garden.js` planting, `flora.js` draws the plants, `cape.js` the plot behind the white house, `stones.js` and `shape.js` fieldstone and the finished wall, `walling.js` the part you build, `stuff.js` fetches what all this needs when it needs it. Work is lit by one lamp that throws real shadows (`desk` in `gl.js`)
 - `gl.js` lighting shared by every surface (four-layer sun shadows, sky light, traced room light, baked reflections, screen reflections on wet ground), the last centimetre of all of them (sand and air holes in concrete, scratches and chips in paint, the grain of wood, stones in roofing felt), since climbing puts your face against the wall, and the image pipeline (occlusion, light shafts, half-resolution smoke, glow, film grade, VCR picture)
 - `quick.js` draws whatever has not changed since the last frame with a handful of calls instead of going through three.js again (about three times less work for the processor), and works out matrices only for what has moved. While loading, everything there is gets drawn once as a dot, so no program is built in the middle of a fight
 - `terrain.js` ground that tessellates around the camera and is dug by craters; sea, with foam that is a web of threads; sky. `world.js` props, collisions, dune grass, yards. `lot.js` the parking lot
@@ -125,6 +129,8 @@ Run them from the top folder. Everything the game loads is already in `public/`.
 - `tape.mjs` fights a battle a few times over with nobody watching and keeps the best recording: `node build.mjs --dev && node tools/tape.mjs ash 1 2 3 4`
 - `mend.mjs` goes over a finished tape afterwards and lets everybody down who is lying on nothing (let go of too early, or what he lay on was blown away later), and gives the dead their rifles back: `node tools/mend.mjs ash`, or without a name for all of them. It can be run as often as you like
 - `grain.py` makes `public/a/x/mic.webp`, the fine grain of stone, painted metal, wood and grit
+- `intro/` makes the opening: `clips.mjs` films the chapters running backwards, `room.py` builds the room with the deck, the set and the hand and renders it (Blender), `film.py` turns the clips into tape at search speed, puts them on the tube and the set's light into the room, `sound.py` what it sounds like, `page.py` puts it into the page
+- `home/` `pack.mjs` and `pictures.py` thin out the kitchen and the arms of Make a Sandwich, `plants.py` and `plants.mjs` the plants of Garden of Delight, `heap.mjs` lets the unfinished wall and its heap of stones fall and settle once, `sounds.py` works out kettle, jars, trowel and stones
 - `stills.mjs` photographs the view behind each menu for the loading screen: `node build.mjs --dev && node tools/stills.mjs bomb`, or without a name for all of them
 - `sky.py` turns a sky photograph into what the game reads, `tex.py` the same for ground and walls
 - `guns.py` builds every gunshot, blast, near miss and echo, and the handling of magazines and bolts, from the Free Firearm Sound Library
@@ -154,6 +160,8 @@ Checks, after `npm i --no-save playwright` and `node build.mjs --dev`: `flow.mjs
 - "Tactical Soldier (game ready) low poly" by MissingTray1151: https://sketchfab.com/3d-models/tactical-soldier-game-ready-low-poly-2bfce585144d4403a3ddf76a0e65767a
 - "Futuristic soldier (lowpoly)" by SlagPerch 3D: https://sketchfab.com/3d-models/futuristic-soldier-lowpoly-5ebade1ccbff4adb91ddd3a4d1fcd541
 - "Marine_Walk_with_rifle" by Elisey: https://sketchfab.com/3d-models/marine-walk-with-rifle-094a698e3ddf44cc87385eadea1350e2
+
+**At home:** the bread, jars, knife and plate, the cloth and the two bare arms are from [Make a Sandwich](https://github.com/samuelling/sandwichestime), the plants and how planting works from Garden of Delight, the stones from [Dry Stack](https://github.com/samuelling/dry-stack), all by the same people as this. Stones are weighed by [Rapier](https://rapier.rs) (Apache-2.0). Lettering in the opening: Permanent Marker (Apache-2.0), Reenie Beanie, Barlow Condensed and VT323 (OFL).
 
 **Soldiers and hands:** MakeHuman base mesh, body shapes and joint weights (CC0, makehumancommunity.org). The uniform, equipment, textures and rig were made for this game.
 

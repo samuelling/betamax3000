@@ -1,0 +1,24 @@
+// Behind the white house: a garden inside a stone wall that is not quite finished, a table of pots, and a string of bulbs somebody put up for a party.
+import * as T from 'three'; import { pbr } from '../assets.js'; import { cast } from '../gl.js'; import * as TR from '../terrain.js'; import { height } from '../terrain.js'; import { addBox } from '../world.js'; import * as LP from '../lamps.js'; import { Garden } from './garden.js'; import { Wall } from './stones.js'; import { Kit, V, tube, turned, mesh } from './kit.js'; import { S } from '../state.js'; import { G } from '../gl.js';
+const PI = Math.PI;
+export const CAPE = {
+  id: 'cape', zone: 1, rect: [-10.3, 1.7, 160.0, 167.3], paths: [[-1.15, .30, 157.8, 163.3], [-9.5, 1.2, 163.0, 164.15]], beds: [[-10.0, -1.35, 160.3, 162.9], [-10.0, 1.4, 164.25, 167.0], [.45, 1.4, 160.3, 162.9]], table: [2.55, 158.55, -PI / 2],
+  // the gap somebody left: from, to (along the front), and where the stones for it lie
+  gap: [-6.85, -4.95], front: 160.0,
+  own: [['hydrangea', -9.1, 166.0], ['hydrangea', -7.6, 166.3, .9], ['phloxJ', -6.4, 166.3], ['phloxJ', -5.8, 166.0, .9], ['solidago', -2.4, 166.3], ['hydrangea', -1.0, 166.1], ['hydrangea', .55, 166.0, .92], ['nepeta', -9.2, 164.75, .85], ['sedum', -8.35, 164.8], ['sedum', -7.75, 164.95, .9], ['lavandula', -7.1, 164.7], ['lavandula', -6.65, 164.75], ['lavandula', -6.2, 164.68], ['leucanthemum', -1.9, 165.2, .85], ['lavandula', -1.2, 164.7], ['lavandula', -.75, 164.76], ['lavandula', -.3, 164.68], ['nepeta', .75, 164.85, .85],
+    ['roseDA', -1.95, 160.95, .95], ['roseDA', -2.05, 162.0, .8], ['lavandula', -2.0, 162.6], ['lavandula', -2.55, 162.55], ['lavandula', -3.05, 162.6], ['echinacea', -9.4, 161.2], ['echinacea', -8.85, 161.6, .9], ['echinacea', -9.35, 161.85, .85], ['rudbeckia', -9.3, 162.5, .9], ['rudbeckia', -8.6, 160.9], ['schizachyrium', -8.1, 162.0], ['schizachyrium', -8.0, 161.2, .9], ['perovskia', -9.6, 160.7, .8], ['roseDA', .92, 160.95, .9], ['hemerocallis', .85, 161.8], ['hemerocallis', .95, 162.35, .9], ['salvia', -3.0, 161.9]],
+  chair: [-8.9, 163.6, -PI / 2 - .15]
+};
+/** before the grass is sown: nothing wild in here, and no lawn on the beds */
+export function clear(o) { const { grd, X0, Z0, ST, NX, NZ } = TR, [a, b, c, d] = o.rect; const box = (x0, x1, z0, z1, f) => { for (let j = Math.max(0, Math.ceil((z0 - Z0) / ST)); j <= Math.min(NZ - 1, (z1 - Z0) / ST); j++) for (let i = Math.max(0, Math.ceil((x0 - X0) / ST)); i <= Math.min(NX - 1, (x1 - X0) / ST); i++) f((j * NX + i) * 4) }; box(a - 2.5, b + 3, 157.3, d + 2.2, i => { grd[i + 3] = 0 }); for (const p of [...o.beds, ...o.paths]) box(p[0] + .1, p[1] - .1, p[2] + .1, p[3] - .1, i => { grd[i + 2] = Math.max(grd[i + 2], 110) }) }
+export const bare = o => (x, z) => x > o.rect[0] - 4 && x < o.rect[1] + 4 && z > 154 && z < o.rect[3] + 3;
+/** bulbs on a wire between posts; every few of them is a real lamp */
+export function strings(scene, lines, posts, M) {
+  const k = new Kit(), B = [], glass = M.bulb; for (const [x, z, h] of posts) { const y = height(x, z); k.beam(M.post, [x, y - .2, z], [x, y + h, z], .075); k.turn(M.black, [[h - .02, .010], [h + .03, .010], [h + .035, 0]], 8, new T.Matrix4().makeTranslation(x, y, z)); addBox(x, y + h / 2, z, .05, h / 2, .05, 0, 'wood') }
+  let n = 0; for (const [a, b, sag] of lines) { const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), N = Math.round(L / .42), P = []; for (let i = 0; i <= N; i++) { const u = i / N; P.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - sag * 4 * u * (1 - u), a[2] + (b[2] - a[2]) * u]) } k.add(M.black, tube(P, .0035, N * 2, 5, false)); for (let i = 1; i < N; i++) { const p = P[i]; B.push(p); if (++n % 6 === 3) LP.lamp([p[0], p[1] - .12, p[2]], 8, [10, 6.0, 2.5], { glow: .05 }) } }
+  k.put(scene, 1); const gl = turned([[0, .008], [-.018, .013], [-.040, .024], [-.062, .025], [-.080, .014], [-.086, 0]], 12), cap = turned([[.022, 0], [.022, .010], [-.004, .0115], [-.006, .009]], 10); for (const [g, m, c] of [[gl, glass, -1], [cap, M.black, -1]]) { const i = new T.InstancedMesh(g, m, B.length); B.forEach((p, j) => i.setMatrixAt(j, new T.Matrix4().makeTranslation(p[0], p[1] - .03, p[2]))); i.computeBoundingSphere(); scene.add(i) }
+}
+export function build(scene, o, M) {
+  Garden.ground(scene, o); const [a, b, c, d] = o.rect, g = o.gap, w = new Wall(scene, { seed: 11, detail: S.set.q === 0 ? 2 : 3 }); w.run([a, c], [g[0], c], 2); w.run([g[1], c], [-1.30, c], 3); w.run([.45, c], [b, c], 1); w.run([b, c + .28], [b, d - .28], 0); w.run([b, d], [a, d], 3); w.run([a, d - .28], [a, c + .28], 0); w.done(2); o.wall = w;
+  const y = height(-3, 160), H = 2.75; strings(scene, [[[-1.4, 5.55, 157.28], [-4.4, y + H, 162.95], .42], [[-4.4, y + H, 162.95], [-9.9, y + H, 167.0], .40], [[-4.4, y + H, 162.95], [1.35, y + H, 166.9], .42], [[1.35, y + H, 166.9], [2.4, 5.55, 157.28], .5]], [[-4.4, 162.95, 2.78], [-9.9, 167.0, 2.78], [1.35, 166.9, 2.78]], M);
+}
