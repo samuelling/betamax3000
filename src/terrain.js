@@ -90,7 +90,7 @@ export function mesh(scene, cells = 128) {
   const lim = n / 4 - 7, J = []; k = 0; for (let z = 0; z < n; z++) for (let x = 0; x < n; x++, k += 6) if (Math.max(Math.abs(x + .5 - n / 2), Math.abs(z + .5 - n / 2)) > lim) for (let q = 0; q < 6; q++) J.push(I[k + q]); const g2 = g.clone(); g2.setIndex(J);   // outer rings leave their middle to the finer ring inside
   for (let l = 0; l < 8; l++) {
     const cell = (cells === 128 ? .25 : .5) * 2 ** l, lv = { value: new T.Vector4(cell, 0, 0, l) };
-    const m = mk({ puddles: 1, uniforms: { ...(inland ? UK : {}), lv, gA: { value: A.tex.groundA }, gN: { value: A.tex.groundN }, dt: { value: dt } }, ssr: 1, vpars: HG + 'uniform vec4 lv;',
+    const ho = l < 2 && LAND?.holes, m = mk({ puddles: 1, uniforms: { ...(inland ? UK : {}), ...(ho ? { uHo: { value: ho } } : {}), lv, gA: { value: A.tex.groundA }, gN: { value: A.tex.groundN }, dt: { value: dt } }, ssr: 1, vpars: HG + 'uniform vec4 lv;',
       world: `vec2 q=position.xz, c=lv.yz; vec2 a=abs(q)/${(n / 2).toFixed(1)}; float mo=clamp((max(a.x,a.y)-.80)/.16,0.,1.); vec2 od=mod(q+${(n / 2).toFixed(1)},2.); q+=od*(1.-2.*step(1.5,od))*mo*-1.; vec2 xz=c+q*lv.x; float h=hext(xz); vec2 ci=floor(uEye.xz/lv.x+.5)*lv.x; float inr=${(n / 4).toFixed(1)}-3.; vec2 e=abs(xz-uEye.xz)/lv.x; bool ins=lv.w>.5&&max(e.x,e.y)<inr; w=vec4(xz.x,ins?h-2.5*lv.x-1.:h,xz.y,1.); wn=vec3(0.,1.,0.);`,
       fpars: HG + `uniform highp sampler2DArray gA,gN; uniform sampler2D dt; uniform vec4 lv;
 /* how the ground runs across one pixel, worked out once: then a tile can be read inside an if, and one that would not be seen is not read at all (reading them all took a third of every frame) */
@@ -99,8 +99,8 @@ vec4 tA(vec2 u,float k,float l,vec2 a,vec2 b){ return textureGrad(gA,vec3(u*k,l)
 vec4 tN(vec2 u,float k,float l,vec2 a,vec2 b){ return textureGrad(gN,vec3(u*k,l),a*k,b*k); }
 /* one kind of ground: near by, two turned copies of its tile (pick says which); further off, f of one stretched wide */
 vec4 grA(vec2 uv,vec2 ub,vec2 ur,float k1,float k2,float k3,float l,float pick,float f,bool nr){ vec4 c=vec4(0.); if(nr){ if(pick<1.) c=tA(uv,k1,l,gX,gY); if(pick>0.) c=mix(c,tA(ub,k2,l,MB*gX,MB*gY),pick); } else c=textureLod(gA,vec3(.5,.5,l),10.); if(f>0.) c=mix(c,tA(ur,k3,l,MR*gX,MR*gY),f); return c; }
-vec4 grN(vec2 uv,vec2 ur,float k1,float k3,float l,float f,bool nr){ vec4 c=nr?tN(uv,k1,l,gX,gY):textureLod(gN,vec3(.5,.5,l),10.); if(f>0.) c=mix(c,tN(ur,k3,l,MR*gX,MR*gY),f); return c; }` + (inland ? 'uniform vec3 gk[7]; uniform float hl;' : ''),
-      surf: inland ? INLAND.replace('WOODS', (LAND.woods ?? 1).toFixed(2)).replace('GROVE', LAND.grove ? '1.' : '0.') : `vec2 uv=vW.xz; float dist=length(vW-cameraPosition), y=vW.y; gX=dFdx(uv); gY=dFdy(uv); vec4 gd=texture2D(uGrd,guv(uv)); vec2 sl=gd.xy*2.-1.; bool off=abs(uv.x)>319.||uv.y<-439.||uv.y>199.; if(off){ vec3 q=normalize(cross(dFdy(vW),dFdx(vW))); if(q.y<0.) q=-q; sl=q.xz; } vec3 gn=normalize(vec3(sl.x,sqrt(max(.01,1.-dot(sl,sl))),sl.y)); N=gn;
+vec4 grN(vec2 uv,vec2 ur,float k1,float k3,float l,float f,bool nr){ vec4 c=nr?tN(uv,k1,l,gX,gY):textureLod(gN,vec3(.5,.5,l),10.); if(f>0.) c=mix(c,tN(ur,k3,l,MR*gX,MR*gY),f); return c; }` + (inland ? 'uniform vec3 gk[7]; uniform float hl;' : '') + (ho ? `uniform vec3 uHo[${ho.length}];` : ''),
+      surf: (ho ? `for(int i=0;i<${ho.length};i++) if(distance(vW.xz,uHo[i].xy)<uHo[i].z) discard;\n` : '') + (inland ? INLAND.replace('WOODS', (LAND.woods ?? 1).toFixed(2)).replace('GROVE', LAND.grove ? '1.' : '0.') : `vec2 uv=vW.xz; float dist=length(vW-cameraPosition), y=vW.y; gX=dFdx(uv); gY=dFdy(uv); vec4 gd=texture2D(uGrd,guv(uv)); vec2 sl=gd.xy*2.-1.; bool off=abs(uv.x)>319.||uv.y<-439.||uv.y>199.; if(off){ vec3 q=normalize(cross(dFdy(vW),dFdx(vW))); if(q.y<0.) q=-q; sl=q.xz; } vec3 gn=normalize(vec3(sl.x,sqrt(max(.01,1.-dot(sl,sl))),sl.y)); N=gn;
  float n1=vnoise(uv*.021+3.), n2=vnoise(uv*.11+7.)*.6+vnoise(uv*.31)*.4, n3a=vnoise(uv*.9)*.6+vnoise(uv*2.3+4.)*.4; float far=smoothstep(6.,40.,dist), burn=gd.b, veg=off?smoothstep(2.8,4.2,y)*.6:gd.a; bool nr=dist<60.;
  vec2 ub=MB*uv, ur=MR*uv+n1*9.; float pick=smoothstep(.38,.62,n2);
  float wet=1.-smoothstep(.36,1.22,y+(n2-.5)*.55), sheen=1.-smoothstep(.02,.20,y+(n3a-.5)*.09+(n2-.5)*.10), under=1.-smoothstep(-.28,.0,y), ch=clamp(burn*1.35-.15+(n3a-.5)*.6,0.,1.);
@@ -117,7 +117,7 @@ vec4 grN(vec2 uv,vec2 ur,float k1,float k3,float l,float f,bool nr){ vec4 c=nr?t
  float pud=sheen*(1.-smoothstep(.35,.75,rz*(d2.w*.9+d2.z*.2)))*(1.-ch*.4); al*=mix(1.,.50,max(pud,under)); al=mix(al,al*vec3(.60,.70,.68),under); ro=mix(ro,.055,pud*.96); nx*=1.-pud*.92; ro=mix(ro,ro*.62,w*(1.-pud)*.5);
  nx*=.95; vec3 tn=normalize(vec3(nx.x,1.,-nx.y)); vec2 ff=foot; s.n=normalize(vec3(gn.x+tn.x*gn.y,gn.y,gn.z+tn.z*gn.y)); s.alb=al; s.rough=clamp(ro,.045,1.); s.ao=mix(1.,ao,.75)*(1.-gr*.35); s.spec=mix(.28,.5,w); s.wet=smoothstep(.62,.25,s.rough)*w; 
  // grains catching the low sun
- if(dist<9.&&w<.6){ vec2 g=floor(uv*420.); float h=hash12(g); if(h>.994) s.alb+=.5*(1.-dist/9.)*step(.6,fract(h*913.+dot(normalize(cameraPosition-vW),vec3(37.,51.,29.)))); }`
+ if(dist<9.&&w<.6){ vec2 g=floor(uv*420.); float h=hash12(g); if(h>.994) s.alb+=.5*(1.-dist/9.)*step(.6,fract(h*913.+dot(normalize(cameraPosition-vW),vec3(37.,51.,29.)))); }`)
     }); const me = new T.Mesh(l ? g2 : g, m); me.frustumCulled = false; me.userData.lv = lv.value; me.matrixAutoUpdate = false; scene.add(me); cast(me); me.userData.from = l < 2 ? 0 : l < 3 ? 1 : l < 5 ? 2 : 3; grp.push(me);
   }
   return cam => { for (const me of grp) { const v = me.userData.lv, s = v.x * 2; v.y = Math.round(cam.x / s) * s; v.z = Math.round(cam.z / s) * s } };

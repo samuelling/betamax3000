@@ -1,6 +1,6 @@
 // Cape dune plants, grown in code from sprays that were modelled leaf by leaf (tools/forge/plants.py): beach rose, bayberry, beach plum,
 // goldenrod, hydrangea, red cedar and pitch pine. Each has three levels of detail with about the same leaf area.
-import * as T from 'three'; import { mk } from './gl.js'; import { A } from './assets.js'; import { S } from './state.js'; import { rng, TAU, lerp, clamp } from './util.js'; import { grow } from './pines.js'; import { maple } from './maple.js';
+import * as T from 'three'; import { mk } from './gl.js'; import { A } from './assets.js'; import { S } from './state.js'; import { rng, TAU, lerp, clamp } from './util.js'; import { grow } from './pines.js'; import { maple } from './maple.js'; import { oak, sprays } from './oak.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), UP = V(0, 1, 0);
 class Leaves {
   constructor() { this.P = []; this.N = []; this.U = []; this.X = []; this.I = [] }
@@ -57,6 +57,8 @@ export function plants(samples) {
   const pine = (n, k, s, id, d) => { reg(id, grow(n, k, s, { Leaves, Wood }), d); A.models[id].prims[1].mat = 'M_pine' };
   if (S.lv?.woods) [['pt_c', 1.06, 91], ['pt_a', 1.08, 117], ['pt_b', 1.10, 133]].forEach(([n, k, s], i) => pine(n, k, s, 'wp_' + i, [20, 74]));
   if (S.lv?.maples) [[11, 11.5, 4.3], [23, 9.2, 3.6], [37, 13.2, 5.0]].forEach(([s, H, W], i) => { reg('maple_' + i, maple(s, H, W, { Leaves, Wood }, A.small), S.lv.woods ? [22, 58] : [30, 95]); const P = A.models['maple_' + i].prims; P[0].mat = 'M_mbark'; P[1].mat = 'M_fall' });
+  // live oaks: small leathery leaves, dark on top and greyer from below, all year round
+  if (S.lv?.oaks) { const L_ = sprays(A.small), O = 'vec2(vUv.x*2.,vUv.y*4.)', o = q => q.replaceAll('texture2D(tB,vUv,-.6)', `texture2D(tB,${O},-.6)`).replace('texture2D(tN,vUv)', `texture2D(tN,${O})`); A.mats.M_oak = mk({ ...opt, uniforms: { tB: { value: L_.b }, tN: { value: L_.n } }, fpars: o(opt.fpars), surf: o(opt.surf).replace('s.alb=al*', 's.alb=al*1.25*') + ' s.rough=.42;' }); [[5, 8.6, 9.0], [17, 7.4, 7.2], [41, 9.6, 10.5]].forEach(([s, H, W], i) => { reg('oak_' + i, oak(s, H, W, { Leaves, Wood }, A.small), [34, 110]); const P = A.models['oak_' + i].prims; P[0].mat = 'M_mbark'; P[1].mat = 'M_oak' }) }
   [[1, 1.15, 1.05, 5], [2, .85, .80, 4], [3, 1.35, 1.35, 7]].forEach(([s, h, r, k], i) => reg('rose_' + i, shrub(100 + s, { h, r, heads: k, n: 520 * h * r / .95, size: .33, cells: [2, 6, 6, 3, 6, 2], up: .55, twigs: 5 }), [13, 42]));
   [[1, 1.7, 1.25, 6], [2, 1.2, .95, 5], [3, 2.1, 1.5, 8]].forEach(([s, h, r, k], i) => reg('bay_' + i, shrub(200 + s, { h, r, heads: k, n: 430 * h * r / 1.5, size: .30, cells: [0, 1], up: .95, twigs: 6 }), [14, 46]));
   [[1, 1.8, 1.35, 6], [2, 1.35, 1.1, 5]].forEach(([s, h, r, k], i) => reg('plum_' + i, shrub(300 + s, { h, r, heads: k, n: 470 * h * r / 1.7, size: .34, cells: [4, 4, 5], up: .75, twigs: 7 }), [14, 46]));

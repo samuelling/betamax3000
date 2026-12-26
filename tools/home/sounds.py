@@ -75,3 +75,33 @@ save('stone_set', room(mix(.5, (thump(.3, 120, 62, .055), 0, 1), (hit(.10, 200, 
 for i in range(3): k = U(.96, 1.05); d = .34; save(f'hammer_{i}', room(mix(d, (thump(.16, 330*k, 175*k, .026), 0, 1), (ring(.20, [(2140*k, .034, .5), (3380*k, .028, .5), (5210*k, .016, .4), (7900*k, .009, .25)]), 0, .75), (hit(.02, 1500, 9000, .0022), 0, 1.1)), .10, .30), .85)
 for i in range(2): d = .8; e = bump(d, (.10, .035, 1), (.42, .13, .7)); save(f'digger_{i}', mix(d, (thump(.28, 120, 55, .055), .07, 1.1), (N(bp(nz(d), 180, 1500)*e), 0, .8), (lp(crackle(d, 1500, e, 400, 3600, (.0005, .004), 2.4), 4600), 0, .8), (ring(.25, [(930, .045, .4), (1660, .030, .3)]), .07, .3)), .75)
 save('post_in', mix(.8, (thump(.45, 96, 46, .10), 0, 1.2), (hit(.14, 120, 900, .035), 0, .9), (ring(.14, [(310, .030, .6), (560, .020, .4)]), 0, .6), (crackle(.6, 700, np.exp(-T(.6)/.16), 500, 3200, (.0005, .003)), .03, .4)), .8); save('rail_down', room(mix(.6, (thump(.2, 240, 130, .035), 0, 1), (ring(.2, [(420, .035, .6), (890, .025, .5), (1480, .015, .35)]), 0, .8), (hit(.04, 700, 4500, .006), 0, .7), (thump(.16, 260, 150, .028), .10, .55), (ring(.16, [(450, .03, .5), (930, .02, .4)]), .10, .45)), .08), .75)
+# the digger comes out of the ground; it meets a stone; what it held falls on the heap; a bar on loose dirt; a spike that gives, and is drawn
+d = .55; e = bump(d, (.10, .05, 1), (.30, .10, .6)); save('digger_out', lp(mix(d, (N(bp(nz(d), 260, 2600)*e), 0, .8), (crackle(d, 900, e, 600, 4200, (.0004, .003)), 0, .7), (ring(.25, [(930, .035, .3), (1660, .025, .25)]), .06, .22)), 5200), .5)
+save('rock_hit', room(mix(.7, (ring(.45, [(1240, .10, .6), (2060, .075, .5), (3170, .050, .45), (4890, .028, .3)]), 0, .9), (thump(.2, 210, 95, .035), 0, 1.1), (hit(.03, 1400, 9000, .003), 0, 1), (crackle(.4, 500, np.exp(-T(.4)/.09), 900, 5200, (.0004, .003)), .02, .45)), .10, .35), .8)
+save('rock_drop', mix(.7, (thump(.3, 130, 60, .06), .02, 1.2), (hit(.10, 160, 1300, .025), .02, .9), (ring(.08, [(640, .013, .5), (1190, .009, .4)]), .02, .5), (crackle(.6, 900, bump(.6, (.05, .04, 1), (.20, .12, .5)), 500, 3800, (.0005, .003)), 0, .5), (thump(.2, 120, 66, .035), .21, .5)), .7)
+d = .75; e = bump(d, (.09, .05, 1), (.26, .14, .75)); save('soil', lp(mix(d, (N(bp(nz(d), 140, 1500)*e), 0, .9), (crackle(d, 2200, e, 500, 4200, (.0004, .003), 2.4), 0, .8), (thump(.2, 110, 62, .04), .06, .8)), 4800), .6)
+for i in range(3): k = U(.92, 1.08); d = .5; save(f'tamp_{i}', mix(d, (thump(.34, 104*k, 47*k, .070), 0, 1.4), (hit(.10, 130, 1000, .024), 0, .9), (crackle(.4, 800, np.exp(-T(.4)/.07), 500, 3400, (.0005, .003)), .005, .4), (ring(.30, [(780*k, .055, .4), (1490*k, .040, .3), (2630*k, .022, .2)]), .004, .16)), .8)
+save('spike_bent', room(mix(.45, (thump(.12, 300, 170, .02), 0, .9), (ring(.30, [(1310, .050, .6), (1420, .046, .5), (2650, .026, .4), (4030, .015, .3)]), 0, .9), (hit(.02, 1500, 8000, .002), 0, 1), (rub(.12, 1200, 5200, 120, 60, [(.05, .04, 1)], [(3100, .02, .4)]), .02, .4)), .10, .30), .8)
+save('spike_out', room(mix(.5, (rub(.22, 700, 4200, 150, 230, [(.10, .07, 1)], [(2300, .012, .4)]), 0, .7), (ring(.14, [(3900, .030, .5), (6100, .02, .4)]), .20, .35), (ring(.12, [(4100, .025, .5), (6600, .018, .4)]), .36, .22)), .08), .4)
+# ---- an evening in the hill country
+def cicada(d, fc, rate, swell, ph, bw=520):
+    t = T(d); r = rate*(1+.05*np.sin(2*np.pi*.9*t+ph)); p = np.cumsum(r)/SR; tr = (np.exp(-((p % 1)*5.5))+.55*np.exp(-(((p*2) % 1)*7)))*(.6+.4*np.sin(2*np.pi*p/11)**2); c = bp(nz(d), fc-bw, fc+bw, 2); c = N(c)*.6+np.sin(2*np.pi*np.cumsum(fc*(1+.004*lp(nz(d), 30)*20))/SR)*.4; return c*tr*swell(t)
+d = 13.0; sw = lambda f, p, k=2: (lambda t: (.5+.5*np.sin(2*np.pi*f*t+p))**k); y = cicada(d, 5200, 148, sw(1/6, 0), 0)+.8*cicada(d, 6300, 176, sw(1/4, 2), 1)+.7*cicada(d, 4550, 122, sw(1/12, 4, 1), 2)+.45*cicada(d, 7300, 205, sw(1/3, 1, 3), 3)
+def cricket(d, f, every, n=3):
+    y = np.zeros(int(d*SR)); t = U(0, every)
+    while t < d-.2:
+        for j in range(n): s = T(.020); i = int((t+j*.036)*SR); y[i:i+len(s)] += np.sin(2*np.pi*f*U(.995, 1.005)*s)*np.sin(np.pi*s/.020)**1.5
+        t += every*U(.94, 1.06)
+    return y
+save('cicada_loop', loop(N(y)*.62+N(cricket(d, 4150, .52)+.6*cricket(d, 4420, .61, 4)+.4*cricket(d, 3890, .47))*.30+N(bp(nz(d), 2500, 9000, 1))*.035, .9), .5)
+d = 6.7; t = T(d); rev = (t % (6.0/2))/3.0; creak = sum((lambda x, i: np.pad(x, (i, 0))[:len(t)])(np.pad(rub(.55, 700, 2600, 34, 62, [(.2, .12, 1), (.38, .06, .6)], [(1240, .028, .6), (1870, .020, .5), (2930, .012, .3)])*g, (0, len(t))), int(s*SR)) for s, g in [(.35, 1), (3.35, .8)]); clk = mix(d, *[q for s, g in [(1.55, 1), (4.55, .9), (2.9, .4), (5.9, .4)] for q in ((thump(.2, 150, 82, .03), s, g), (ring(.4, [(510, .08, .5), (870, .06, .4), (1530, .035, .3)]), s, .5*g))])
+save('windmill_loop', loop(N(lp(nz(d), 420, 1)*(1+.35*np.sin(2*np.pi*t/3)))*.16+N(creak)*.62+N(clk)*.60+N(bp(nz(d), 700, 2600)*(.5+.5*np.sin(2*np.pi*2.0*t+1))**2)*.030, .7), .6)
+def voice(F, A, br=.02):      # a throat a long way off: its pitch, how loud, and air
+    n = len(F); ph = 2*np.pi*np.cumsum(F)/SR; y = sum(np.sin(k*ph+k)*a for k, a in [(1, 1), (2, .55), (3, .28), (4, .12), (5, .06)]); return (y+rs.normal(0, 1, n)*br*6)*A
+far = lambda x, d=2.4, wet=.9, br=1900: room(lp(x, br, 1), wet, d, br)
+def howl(d, P, f=1.0): t = T(d); F = np.interp(t, [p[0]*d for p in P], [p[1]*f for p in P])*(1+.012*np.sin(2*np.pi*5.6*t)*np.clip(t/d*2-.3, 0, 1)+.006*lp(nz(d), 9)*18); return voice(F, np.sin(np.pi*np.clip(t/d, 0, 1))**.55*np.clip(t/.06, 0, 1))
+yip = lambda f: (lambda t: voice(np.interp(t, [0, .05, .12], [f*.75, f*1.35, f*.8]), np.sin(np.pi*t/.12)**.8))(T(.12))
+d = 6.2; save('coyote_0', far(mix(d, (howl(1.9, [(0, 470), (.18, 860), (.55, 905), (1, 640)]), .1, 1), (howl(1.5, [(0, 560), (.2, 1080), (.6, 1010), (1, 700)]), 1.5, .7), *[(yip(U(820, 1300)), 2.5+i*U(.15, .22), U(.35, .8)) for i in range(9)])), .5, 6)
+d = 5.6; save('coyote_1', far(mix(d, *[(yip(U(780, 1350)), .1+i*U(.13, .21), U(.3, .9)) for i in range(7)], (howl(2.1, [(0, 430), (.12, 790), (.45, 830), (.8, 760), (1, 520)]), 1.3, 1), *[(yip(U(900, 1500)), 2.6+i*U(.12, .2), U(.3, .7)) for i in range(6)])), .5, 6)
+def horn(d): t = T(d); a = np.clip(t/.10, 0, 1)*np.clip((d-t)/.14, 0, 1); return sum(sum(np.sin(2*np.pi*f*h*U(.998, 1.002)*t+U(0, 6))/h**1.15 for h in range(1, 8)) for f in (311, 370, 415, 494, 622))*a*(1+.03*lp(nz(d), 12)*20)
+d = 13.5; w = mix(d, (horn(2.7), .1, 1), (horn(2.6), 3.5, 1), (horn(.8), 6.9, .95), (horn(3.0), 8.3, 1)); t = T(d); save('train', mix(d+2.6, (N(far(w, 3.2, 1.2, 1300)), 0, 1), (N(lp(nz(d), 160))*np.clip(t/3, 0, 1)*np.clip((d-t)/3, 0, 1), 0, .16)), .5, 6)

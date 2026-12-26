@@ -1,9 +1,9 @@
 // The tapes, and what each one needs to know: where it was shot, whose body you start in, and which tape comes next for the side you go home with.
 import { crestZ, height } from './terrain.js'; import { W } from './world.js'; import { CAPE, TEXAS } from './state.js';
-import sandwich from './lv/sandwich.js'; import ship from './lv/ship.js'; import bomb from './lv/bomb.js'; import port from './lv/port.js'; import ash from './lv/ash.js'; import home from './lv/home.js'; import bridge from './lv/bridge.js';
+import sandwich from './lv/sandwich.js'; import ship from './lv/ship.js'; import bomb from './lv/bomb.js'; import port from './lv/port.js'; import ash from './lv/ash.js'; import home from './lv/home.js'; import bridge from './lv/bridge.js'; import ranch from './lv/ranch.js';
 const near = (rw, m, r, a, b) => { let n = 0; const B = rw.bl; if (B.t) for (let i = 0; i < B.t.length; i++) if (B.t[i] > m.dead + a && B.t[i] < m.dead + b && B.r[i] > 3 && Math.hypot(B.x[i] - m.end3[0], B.z[i] - m.end3[2]) < r) n++; return n };
 export const LEVELS = {
-  sandwich, ship, bomb, port, ash, home, bridge,
+  sandwich, ship, bomb, port, ash, home, ranch, bridge,
   beach: {
     id: 'beach', no: '1', title: 'Mayflower Beach', where: 'Dennis, Cape Cod', blurb: 'The battle is over and it is on tape. The tape runs backwards: the fallen get up, the rounds go home, the craters close. You do not. When your body gives out, kill someone and you move into theirs. The way out is the way they came in: Texas by sea, Cape Cod by air.', tape: 'a/beach.tape', clock: 6 * 3600 + 38 * 60, date: 'OCT 31 2026', amb: [['surf_loop', -13], ['battle_loop', -19]], air: { open: .4 }, next: { 0: 'sandwich', 1: 'ship' },
     zone(x, y, z) { const c = crestZ(x), H = W.house; if (H && Math.abs(x - H.o.x) < 8 && Math.abs(z - H.o.z) < 7) return 'THE WHITE HOUSE'; if (H && Math.abs(x - H.o.x) < 30 && z > H.o.z - 14) return z > H.o.z ? 'THE BACK YARD' : 'THE FRONT LAWN'; if (z > 121) return 'THE SHORE ROAD'; if (z > c + 22) return 'THE LOT'; if (z > c - 11) return x < -78 ? 'THE WEST CUT' : x > 78 ? 'THE EAST NEST' : 'THE CREST'; if (z > c - 62) return 'THE SAND'; return 'THE FLATS' },

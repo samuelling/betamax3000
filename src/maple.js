@@ -3,7 +3,7 @@
 import * as T from 'three'; import { rng, TAU, lerp, clamp } from './util.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), UP = V(0, 1, 0), across = (a, f) => { const s = V().crossVectors(a, f); return s.lengthSq() < 1e-4 ? s.set(1, 0, 0) : s.normalize() }, wander = r => V(r() - .5, r() - .5, r() - .5).multiplyScalar(2);
 /** a length of wood along pts whose thickness is R(t), n sides; dent(t, a) swells or pinches it on one side. It ends in a point */
-function wood(B, pts, R, n, dent) {
+export function wood(B, pts, R, n, dent) {
   const b = B.P.length / 3, m = pts.length, r0 = R(0); let run = 0, u = null; pts.forEach((p, i) => {
     const q = pts[Math.min(i + 1, m - 1)].clone().sub(pts[Math.max(i - 1, 0)]).normalize(), t = i / (m - 1); if (!u) { u = V(q.z, 0, -q.x); if (u.lengthSq() < 1e-4) u.set(1, 0, 0) } u.addScaledVector(q, -u.dot(q)).normalize(); const w = q.clone().cross(u), k0 = R(t); if (i) run += p.distanceTo(pts[i - 1]);
     for (let k = 0; k <= n; k++) { const a = k / n * TAU, d = u.clone().multiplyScalar(Math.cos(a)).addScaledVector(w, Math.sin(a)), f = k0 * (dent ? dent(t, a) : 1); B.P.push(p.x + d.x * f, p.y + d.y * f, p.z + d.z * f); B.N.push(d.x, d.y, d.z); B.U.push(k / n * Math.max(.25, Math.round(r0 * 9 * 2) / 2), run * .8) }

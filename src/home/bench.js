@@ -3,7 +3,7 @@
 import * as T from 'three'; import { inp } from '../input.js'; import { S } from '../state.js'; import * as AU from '../audio.js'; import { clamp, lerp } from '../util.js'; import { hold, ease } from './hands.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), $ = q => document.querySelector(q), _q = new T.Quaternion(), _e = new T.Euler(), _r = V(), _o = V(), ex = k => 1 - Math.exp(-k);
 export class Bench {
-  /** o: at (world), yaw (0 faces -Z), eye, look, fov, area [x0, x1, z0, z1], y (how high the free hand floats), lamp { at, to, cos, far, col } */
+  /** o: at (world), yaw (0 faces -Z), eye, look, fov, area [x0, x1, z0, z1], y (how high the free hand floats), plane (how high the pointer moves; with `rel` it pushes instead of pointing), lamp { at, to, cos, far, col } */
   constructor(home, hands, o) { Object.assign(this, { home, hands, o, items: [], cur: V(0, 0, .10), vis: V(0, 0, .10), sp: V(), on: false, u: 0, co: null, bg: [], label: '', back: 0, t: 0 }); this.g = new T.Group(); this.g.position.copy(o.at); this.g.rotation.y = o.yaw; this.g.userData.moves = 1; home.scene.add(this.g); this.g.updateMatrixWorld(true) }
   world(p, out = V()) { return out.copy(p).applyMatrix4(this.g.matrixWorld) } sound(n, p, v = 0, rate = 1) { AU.play3(n, p ? this.world(p) : this.g.position, v, rate, 40, 1.6) }
   enter() {
@@ -27,7 +27,7 @@ export class Bench {
     const c = S.cam, o = this.o, a = o.area; this.t += dt; this.u = Math.min(1, this.u + dt / .85); let act = false, press = false;
     if (this.on) {
       const P = inp.pt, k = .00118 * S.set.sens; act = inp.hit('fire') || inp.hit('jump') || this.home.tp; press = inp.fire || inp.hop || !!this.home.hold_;
-      if (P?.down || P?.up) { const w = this.under(P.x, P.y); if (w) { if (P.hit) { this.cur.copy(w); this.vis.copy(w); act = true } else this.cur.copy(w) } press = P.down; P.hit = false; P.up = false } else if (!inp.touch) { if (inp.nolock && !inp.locked && !inp.pad) { const w = this.under(inp.px, inp.py); if (w) this.cur.copy(w) } else { this.cur.x += inp.dx * k; this.cur.z += inp.dy * k * 1.15 } if (inp.pad) { this.cur.x += (inp.lx + inp.mx) * dt * .62; this.cur.z += (inp.ly - inp.mz) * dt * .55 } }
+      if (P?.down || P?.up) { const w = this.under(P.x, P.y, o.plane); if (w) { if (this.rel) { if (P.hit) act = true; else this.cur.add(w).sub(this.lw); this.lw = w.clone() } else if (P.hit) { this.cur.copy(w); this.vis.copy(w); act = true } else this.cur.copy(w) } press = P.down; P.hit = false; P.up = false } else if (!inp.touch) { if (inp.nolock && !inp.locked && !inp.pad) { const w = this.under(inp.px, inp.py, o.plane); if (w && this.rel) { if (this.lm) this.cur.add(w).sub(this.lm); this.lm = w.clone() } else if (w) this.cur.copy(w) } else { this.cur.x += inp.dx * k; this.cur.z += inp.dy * k * 1.15 } if (inp.pad) { this.cur.x += (inp.lx + inp.mx) * dt * .62; this.cur.z += (inp.ly - inp.mz) * dt * .55 } }
       this.cur.x = clamp(this.cur.x, a[0], a[1]); this.cur.z = clamp(this.cur.z, a[2], a[3]); this.sp.copy(this.vis); this.vis.lerp(this.cur, ex(dt * 26)); this.sp.sub(this.vis).multiplyScalar(-1 / Math.max(dt, .001));
       const leave = inp.hit('use') || inp.hit('crouch') || this.home.away; this.home.away = false; this.back = !inp.pad && inp.mz < -.5 ? this.back + dt : 0; if (this.t > .5 && (leave || this.back > .22)) this.want = !this.auto; if (this.want && !this.co) { this.leave(); return }
     }

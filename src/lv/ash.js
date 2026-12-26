@@ -79,7 +79,7 @@ class Crows {
   at(t) { this.u.cT.value = Math.max(0, t - TT.alarm); this.m.visible = t < TT.alarm + 26 }
 }
 export default {
-  id: 'ash', fuel: [[21.1,-89.4],[20.5,-89.4],[-27.5,-24.1],[-50.7,-20.6],[-50.1,-20.6],[46,-79.3],[35.1,-83.7],[-41.2,-14.3]], no: '6', title: 'Ashland State Park', where: 'The reservoir, before sunrise', tape: 'a/ash.tape', clock: 7 * 3600 + 4 * 60 + 20, date: 'OCT 28 2026', build1: 'letting the mist settle', next: { 0: 'home', 1: 'home' },
+  id: 'ash', fuel: [[21.1,-89.4],[20.5,-89.4],[-27.5,-24.1],[-50.7,-20.6],[-50.1,-20.6],[46,-79.3],[35.1,-83.7],[-41.2,-14.3]], no: '6', title: 'Ashland State Park', where: 'The reservoir, before sunrise', tape: 'a/ash.tape', clock: 7 * 3600 + 4 * 60 + 20, date: 'OCT 28 2026', build1: 'letting the mist settle', next: { 0: 'home', 1: 'ranch' },
   blurb: 'Two camps asleep in the pines and a dozen scouts on the path. Backwards the sun goes down in the east. Every mine that has gone off arms itself again, and the woods get quieter and quieter, until everybody you were fighting has gone back to bed.',
   stack: 'g2', sky: 'mist', sun: { el: 9, az: 120, col: [8, 5, 2.4] }, skyK: .6, tex: ['rock_boulder_dry', 'concrete_wall_008'], maples: true, turf: { leaves: [[.36, .11, .045], [.40, .22, .065], [.30, .155, .06], [.22, .125, .06], [.44, .30, .10]] }, woods: true, lamps: true, expo: 1.15, haze: { p: [.0065, .035, .0022, 110], v: [.0085, .06, 2.4, .0022], c: [.2, .2, .2, .55] }, leaves: { k: .55, sp: .35 }, wind: [.25, .12],
   bounds: [-114, 122, -114, 58], area: [-128, 128, -128, 128], amb: [['woods_loop', -14], ['wind_loop', -28]], air: { lake: 1, open: .5 }, calm: 13, last: 3, late: 118, gap: 40, ride: 24, look: [0, 1], kin: m => m.rode && m.th < 24,
