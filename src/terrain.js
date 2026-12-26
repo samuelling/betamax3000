@@ -157,7 +157,20 @@ export function water(scene) {
 }
 export function sky(scene) {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(6), 2));
-  const m = mk({ shadow: false, depthWrite: false, uniforms: { iv: { value: new T.Matrix4() } }, vpars: 'uniform mat4 iv; varying vec3 vR;', world: 'w=vec4(0.); wn=vec3(0.);', vend: 'gl_Position=vec4(position.xy,.99999,1.); vec4 q=inverse(projectionMatrix)*vec4(position.xy,1.,1.); vR=transpose(mat3(viewMatrix))*(q.xyz/q.w);', fpars: 'varying vec3 vR;', raw: `void main(){ vec3 d=normalize(vR); vec3 c=skyAt(vec3(d.x,max(d.y,.0015),d.z),0.); float s=max(dot(d,uSunDir),0.); c+=uSunCol*(.9*smoothstep(.99985,.99996,s)*2.+.020*pow(s,900.)+.010*pow(s,60.)); float h=exp(-max(d.y,0.)*26.); c=mix(c,fogCol(d),h*.55); if(d.y<0.) c=fogCol(d); gl_FragColor=vec4(c*uSkyK*1.15,1.); }` });
+  const m = mk({ shadow: false, depthWrite: false, uniforms: { iv: { value: new T.Matrix4() } }, vpars: 'uniform mat4 iv; varying vec3 vR;', world: 'w=vec4(0.); wn=vec3(0.);', vend: 'gl_Position=vec4(position.xy,.99999,1.); vec4 q=inverse(projectionMatrix)*vec4(position.xy,1.,1.); vR=transpose(mat3(viewMatrix))*(q.xyz/q.w);', fpars: `varying vec3 vR;
+#ifdef SEAS
+float cl_(vec2 p){ float a=0., w=.5; for(int i=0;i<5;i++){ a+=w*vnoise(p); p=mat2(1.6,1.2,-1.2,1.6)*p+3.1; w*=.5; } return a; }
+/* the sky while the years run: a clear one worked out from where the sun is, stars going round the pole, and clouds in a hurry */
+vec3 lap_(vec3 d){ float h=max(d.y,0.), mu=max(dot(d,uSunDir),0.); vec3 c=mix(uLapZ,uLapH,exp(-h*4.2)); c+=uLapS*(pow(mu,5.)*.55*exp(-h*1.4)+pow(mu,48.)*.8);
+ if(uLap.w>0.){ vec3 ax=normalize(vec3(0.,.67,-.74)); float a=uLap.y*.8, ca=cos(a), sa=sin(a); vec3 q=d*ca+cross(ax,d)*sa+ax*dot(ax,d)*(1.-ca), g=q*120., i=floor(g), f=fract(g)-.5; float s=h3(i+7.); c+=uLap.w*step(.972,s)*smoothstep(.40,.0,length(f+vec3(fract(s*91.)-.5,fract(s*37.)-.5,fract(s*53.)-.5)*.5))*vec3(.85,.93,1.1)*(.15+1.7*fract(s*771.)*fract(s*771.))*smoothstep(0.,.25,h); c+=uLap.w*vec3(.014,.016,.026)*smoothstep(.45,.75,vnoise(q.xz*2.1+q.y))*smoothstep(.35,.0,abs(dot(q,vec3(.5,.3,.81)))); }
+ if(h>.008){ vec2 p=d.xz/(h+.11)*1.05+vec2(uLap.y*1.3,uLap.y*.5); float n=cl_(p), m=cl_(p*2.4+9.), k=smoothstep(.70-uLap.z*.46,.86-uLap.z*.36,n*.78+m*.26), e=cl_(p+uSunDir.xz*.11), lit=clamp(.55+(n-e)*4.,0.,1.); vec3 C=mix(uLapH*.62+uLapZ*.35,uLapH*.92+uLapS*1.25,lit); c=mix(c,C,k*smoothstep(.008,.10,h)*.95); }
+ return c; }
+#endif
+`, raw: `void main(){ vec3 d=normalize(vR); vec3 c=skyAt(vec3(d.x,max(d.y,.0015),d.z),0.);
+#ifdef SEAS
+ if(uLap.x>0.) c=mix(c,lap_(d),uLap.x);
+#endif
+ float s=max(dot(d,uSunDir),0.); c+=uSunCol*(.9*smoothstep(.99985,.99996,s)*2.+.020*pow(s,900.)+.010*pow(s,60.)); float h=exp(-max(d.y,0.)*26.); c=mix(c,fogCol(d),h*.55); if(d.y<0.) c=fogCol(d); gl_FragColor=vec4(c*uSkyK*1.15,1.); }` });
   const me = new T.Mesh(g, m); me.frustumCulled = false; me.renderOrder = 4; scene.add(me); return me;
 }
 

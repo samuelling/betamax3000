@@ -25,9 +25,9 @@ let MAT = null; const mat = () => MAT ||= mk({ defines: { LEAFY: 1 }, side: T.Do
 export class Bed {
   constructor(scene, near = 7, max = 60) { this.scene = scene; this.near = near; this.max = max; this.list = []; this.sets = new Map(); this.dirty = true; this.c = V(1e9, 0, 0) }
   set(k, v, what) { const id = `${k}:${what}${v}`; let s = this.sets.get(id); if (s !== undefined) return s; const g = geo(k, v, what); if (!g) { this.sets.set(id, null); return null } const q = g.clone(); q.setAttribute('aB', new T.InstancedBufferAttribute(new Float32Array(this.max * 2), 2)); s = new T.InstancedMesh(q, mat(), this.max); s.count = 0; s.frustumCulled = false; s.matrixAutoUpdate = false; if (what === 'g' || what === 'h') cast(s, 1); this.scene.add(s); this.sets.set(id, s); return s }
-  static scale(p) { return who(p.k).h / natural(p.k)[0] * p.size }
+  static scale(p) { return who(p.k).h / natural(p.k)[0] * p.size * (p.hk ?? 1) }
   tick(cam) {
-    if (!this.dirty && this.c.distanceToSquared(cam) < .6) return; this.dirty = false; this.c.copy(cam); for (const s of this.sets.values()) if (s) s.count = 0; const put = (s, p, y) => { if (!s || s.count >= this.max) return; const i = s.count++, z = Bed.scale(p); _m.compose(_p.set(p.x, y, p.z), _q.setFromAxisAngle(UP, p.yaw), _s.setScalar(z)); s.setMatrixAt(i, _m); s.geometry.attributes.aB.setXY(i, p.bloom ?? 1, p.dry || 0) };
+    if (!this.dirty && this.c.distanceToSquared(cam) < .6) return; this.dirty = false; this.c.copy(cam); for (const s of this.sets.values()) if (s) s.count = 0; const put = (s, p, y) => { if (!s || s.count >= this.max) return; const i = s.count++, z = Bed.scale(p); _m.compose(_p.set(p.x, y, p.z), _q.setFromAxisAngle(UP, p.yaw), _s.setScalar(z)); s.setMatrixAt(i, _m); s.geometry.attributes.aB.setXY(i, p.bloom ?? 1, Math.max(p.dry || 0, p.th || 0)) };
     for (const p of this.list) { const y = p.y ?? height(p.x, p.z) - .012, n = Math.hypot(p.x - cam.x, p.z - cam.z) < this.near; put(this.set(p.k, p.v, n ? 'g' : 'l'), p, y); if ((p.bloom ?? 1) > .02) put(this.set(p.k, p.v, n ? 'h' : 'm'), p, y) } for (const s of this.sets.values()) if (s) { s.instanceMatrix.needsUpdate = true; s.geometry.attributes.aB.needsUpdate = true; s.visible = s.count > 0 }
   }
 }

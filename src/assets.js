@@ -67,7 +67,7 @@ export const BUMP = 'vec3 bump(vec3 n,float h){ vec3 dx=dFdx(vW),dy=dFdy(vW),r1=
 export function pbr(o = {}) {
   const u = { cT: c3(...(o.c || [1, 1, 1])), uvs: { value: o.uvs || 1 }, rk: { value: o.r ?? 1 }, mk_: { value: o.m ?? 0 }, nk: { value: o.nk ?? 1 }, sandy: { value: o.sandy ?? 0 }, spc: { value: o.spec ?? .5 }, em: c3(...(o.e || [0, 0, 0])), burn: o.burn || { value: 0 }, ...(o.u || {}) }; if (o.b) u.tB = { value: o.b }; if (o.n) u.tN = { value: o.n };
   return mk({
-    uniforms: u, side: o.side, dry: o.dry, mic: o.mic, micp: o.micp || 'vO', vpars: 'varying vec3 vO;' + (o.vpars || ''), vmod: 'vO=p;' + (o.vmod || ''), alpha: o.cut || (o.alpha ? 'texture2D(tB,vUv*uvs).a+' + (.5 - o.alpha).toFixed(3) : null), a2c: o.a2c, defines: { ...(o.b ? { HB: 1 } : {}), ...(o.n ? { HN: 1 } : {}), ...(o.boxed ? { BOXED: 1 } : {}) },
+    uniforms: u, side: o.side, dry: o.dry, ever: o.ever, mic: o.mic, micp: o.micp || 'vO', vpars: 'varying vec3 vO;' + (o.vpars || ''), vmod: 'vO=p;' + (o.vmod || ''), alpha: o.cut || (o.alpha ? 'texture2D(tB,vUv*uvs).a+' + (.5 - o.alpha).toFixed(3) : null), a2c: o.a2c, defines: { ...(o.b ? { HB: 1 } : {}), ...(o.n ? { HN: 1 } : {}), ...(o.boxed ? { BOXED: 1 } : {}) },
     fpars: 'varying vec3 vO; uniform vec3 cT,em; uniform float uvs,rk,mk_,nk,sandy,spc,burn;\n#ifdef HB\nuniform sampler2D tB;\n#endif\n#ifdef HN\nuniform sampler2D tN;\n#endif\n' + (o.fpars || ''),
     surf: `s.alb=cT; s.rough=rk; s.metal=mk_; s.spec=spc; vec2 uv=vUv*uvs;
 #ifdef BOXED
