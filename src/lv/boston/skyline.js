@@ -86,8 +86,6 @@ const NAMED = {
 /** what the map has no box for */
 function extra(L, r) {
   const g = (la, lo, a, f) => { const [x, z] = ll(la, lo); L.at(x, z, a); f() };
-  // Millennium Tower, over Downtown Crossing: folded glass, the tallest thing near the Common
-  L.at(205, 176, 14); { const p = [[-21, -12], [-4, -15.5], [21, -11], [21, 11], [3, 15.5], [-21, 12]], st = { k: GLASS, c: [.46, .57, .62], b: 1.5, f: 3.4, s: .7 }; L.up(p, 0, 176, st, { top: null }); L.up(p, 176, 209, st, { to: p.map(([x, z]) => [x * .93, z * .78]) }); L.up(sq(26, 12), 209, 212, { k: LOUVRE, c: CONC }) }
   // the Federal Reserve: a washboard of aluminium between two blank ends, standing on air
   g(42.3527, -71.0545, -52, () => { const c = [.56, .56, .54]; for (const s of [-1, 1]) L.up(mv(sq(8, 30), s * 34, 0), 0, 187, { k: PLAIN, c, b: 4, f: 3.8, s: .1 }); L.up(sq(60, 26), 34, 184, { k: BANDS, c, b: 60, f: 3.8, s: .2 }); L.up(sq(60, 22), 0, 20, { k: GLASS, c: [.3, .36, .38], b: 2, f: 5 }) });
   g(42.3518, -71.0552, -52, () => { const p = ring(24, 20, 28); L.up(p, 0, 150, { k: GLASS, c: [.42, .53, .58], b: 1.6, f: 3.8, s: .2 }, { round: true, top: null }); L.up(p, 150, 206, { k: GLASS, c: [.42, .53, .58], b: 1.6, f: 3.8, s: .2 }, { round: true, to: sc(p, .72) }) });

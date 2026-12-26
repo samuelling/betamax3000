@@ -106,7 +106,8 @@ MILLENNIUM TOWER|209|k|.30 .36 .40|-|1904 1420,1745 1620,2222 2091,2515 1727,216
 449 WASHINGTON STREET|37.6|l|.55 .51 .45|-|805 2257,717 2198,948 1848,1197 2008,934 2345
 BURNHAM BUILDING|28|l|.63 .60 .53|-|1451 1960,1633 2131,1936 2443,1720 2650,1210 2190
 60 TEMPLE PLACE|25|b|.42 .22 .16|-|592 2246,864 2436,693 2640,442 2462`;
-export const HOUSES = H.split('\n').map(l => { const [n, h, k, c, g, p] = l.split('|'); return { n, h: +h, k, c: c.split(' ').map(Number), g, p: p.split(',').map(q => q.split(' ').map(v => v / 10)) } });
+/** brick is never as red as one remembers it: a hundred and fifty years of soot, and pale joints */ const tone = (k, c) => { if (k !== 'b') return c; const l = c[0] * .4 + c[1] * .45 + c[2] * .15; return c.map((v, i) => (v + (l * [1.12, .98, .86][i] - v) * .26) * .86) };
+export const HOUSES = H.split('\n').map(l => { const [n, h, k, c, g, p] = l.split('|'); return { n, h: +h, k, c: tone(k, c.split(' ').map(Number)), g, p: p.split(',').map(q => q.split(' ').map(v => v / 10)) } });
 /** what was built on behind the old State House: yellow brick, and a wing of white marble on either side. outline, kind, colour, height */
 export const BIG = [[[[-106.5, -112.3], [-159.4, -101.6], [-164.6, -118.8], [-170.5, -138.6], [-179.4, -155.7], [-180.5, -218.7], [-170.3, -227.5], [-129.3, -229], [-125.9, -212.7], [-120.9, -178.9], [-111.6, -150.7], [-110.5, -127.9]], 'b', [.55, .46, .30], 21], [[[-105.8, -111.2], [-81, -116.3], [-75.8, -89.7], [-58, -93.4], [-68.9, -143.2], [-84.9, -139.9], [-83.7, -133.6], [-110.4, -127.7]], 'l', [.78, .77, .73], 16.6], [[[-164.5, -118.6], [-183.1, -96.6], [-177.9, -68.6], [-195.1, -65.1], [-205.2, -116.7], [-188.1, -120.1], [-186.9, -114], [-170.4, -138.4]], 'l', [.78, .77, .73], 16.6]];
 /** One Beacon Street: ten bays by seven of six and a half metres, thirty-six floors of four. x, z: its middle, yaw: how it is turned, y: the pavement before its doors */
