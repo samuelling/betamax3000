@@ -1,0 +1,24 @@
+// The Battle of Boston. The Common, Tremont Street, the State House, Park Street Church: all of it stands where it stands (© OpenStreetMap contributors), and above it a tower of thirty-four floors that both sides want.
+// It came down at half past nine with both of them inside. Backwards it stands up again, and picks you up on the way.
+import * as T from 'three'; import { G, cast, mk } from '../gl.js'; import { A, pbr } from '../assets.js'; import { height, solid } from '../terrain.js'; import { W, addBox, bake } from '../world.js'; import { V } from './kit.js'; import { rng, clamp, lerp, sstep, TAU, rad } from '../util.js'; import { S } from '../state.js';
+import * as MAP from './boston/map.js'; import * as GR from './boston/ground.js'; import * as CT from './boston/city.js';
+const PI = Math.PI;
+export default {
+  id: 'boston', no: '6', title: 'The Battle of Boston', where: 'Tremont Street, the day before', tape: 'a/boston.tape', clock: 9 * 3600 + 41 * 60, date: 'OCT 27 2026', build1: 'laying out Tremont Street', next: { 0: 'ash', 1: 'ash' }, blurb: '',
+  stack: 'g2', plan: 'boston', sky: 'boston', sun: { el: 27, az: 131, col: [11.5, 9.6, 7.2] }, skyK: .62, tex: ['rock_boulder_dry', 'concrete_wall_008'], maples: true, expo: 1, haze: { p: [.0016, .010, .0009, 240], v: [.0016, .035, 1.0, .0010] }, wind: [.5, .35],
+  bounds: [-152, 142, -168, 152], area: [-160, 160, -176, 160], amb: [['battle_loop', -20], ['wind_loop', -24]], calm: 13, last: 3, late: 200,
+  land: {
+    h: GR.H, veg(x, z) { return GR.green(x, z) > .3 && GR.path(x, z) < 0 ? .8 : 0 },
+    pat(x, z, o) { const g = clamp(GR.green(x, z) / .5 + .5, 0, 1), p = clamp(GR.path(x, z) / .5 + .5, 0, 1); o[0] = Math.max(1 - g, g * p); o[1] = 0; o[2] = g * (1 - p) * .35; o[3] = g * (1 - p) },
+    craters: () => [], woods: 0, tint: [[.62, .58, .50], [.72, .70, .68], [.86, .92, .60], [.8, .8, .78], [1, 1, 1], [1, 1, 1], [.86, .86, .88]]
+  },
+  zone(x, y, z) { return y > 60 ? 'ONE BEACON STREET' : 'TREMONT STREET' },
+  build(scene, q) {
+    const r = rng(1773); GR.raise(solid); GR.pave(scene); const Q = new CT.Sheet(), F = new CT.Sheet(); const ex = this.ex = {};
+    for (const b of MAP.HOUSES) { const y = Math.max(...b.p.map(([x, z]) => GR.H(x, z))) + .16, lo = y - Math.min(...b.p.map(([x, z]) => GR.H(x, z))) + 1; CT.raise(Q, b, y, r, { lo }) }
+    ex.city = Q.mesh(scene, 3); for (const [x, z, w, d, a, h] of MAP.FAR) { const k = h > 95 ? (r() < .6 ? 'k' : 'o') : h > 45 ? r.pick(['o', 't', 'l', 'c']) : r.pick(['b', 'b', 'l', 't']), y = clamp(GR.H(clamp(x, -320, 320), clamp(z, -440, 200)), 0, 24), c = { k: [.24, .30, .34], o: [.42, .38, .33], t: [.52, .49, .43], c: [.42, .28, .21], l: [.54, .50, .43], b: [.38, .19, .13] }[k]; F.box(x, y + h / 2, z, w, h, d, -rad(a), CT.KI[k], [r(), 0, 0, .2], c) } ex.far = F.mesh(scene, -1); ex.far.frustumCulled = false;
+    bake(scene); return { far: [] }
+  },
+  at() { }, menu(t, cam) { cam.position.set(-20, height(-20, 92) + 1.7, 92); cam.lookAt(60, 20, -20); cam.fov = 60 }, tick() { }
+};
+void T; void G; void cast; void mk; void A; void pbr; void W; void addBox; void V; void lerp; void sstep; void TAU; void S; void PI;

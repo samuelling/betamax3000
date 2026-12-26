@@ -37,6 +37,7 @@ vec3 fogCol(vec3 d){ d.y=max(d.y,.015); vec3 c=envAt(normalize(d),.42); float s=
 float fogAmt(vec3 a,vec3 b){ float L=length(b-a), ka=uFogP.y*max(a.y-uFogB,0.), kb=uFogP.y*max(b.y-uFogB,0.), d=kb-ka, e=abs(d)<.002?exp(-ka):(exp(-ka)-exp(-kb))/d; return 1.-exp(-(L*uFogP.x*e+max(L-uFogP.w,0.)*uFogP.z)); }
 `;
 export const LIGHT = /* glsl */`
+/* how much of the sun gets to this spot, as far as the surface itself knows (a front whose windows are only painted: lv/boston/city.js) */ float gSun=1.; float gRef=0.;
 float ign(){ return fract(52.9829189*fract(dot(gl_FragCoord.xy+uFr*5.588238,vec2(.06711056,.00583715)))); }   /* another grain each frame when frames are averaged */
 float shAt(vec3 c,float i,vec2 o,float r){ vec2 q=clamp(c.xy+o*r,.0015,.9985)*.5+vec2(mod(i,2.),floor(i*.5))*.5; return texture(uShadow,vec3(q,c.z)); }
 float vmSh(vec3 p,vec3 n){ vec3 q=(uVmM*vec4(p+n*.0016+uSunDir*.0012,1.)).xyz; if(q.x<.01||q.y<.01||q.x>.99||q.y>.99||q.z>=1.) return 1.; float a=ign()*6.2831853,s=0.; vec2 e=vec2(cos(a),sin(a)); for(int k=0;k<8;k++){ s+=texture(uVmT,vec3(q.xy+e*sqrt((float(k)+.5)/8.)*(2.2/1024.),q.z)); e=vec2(e.x*-.737369-e.y*.675490,e.x*.675490+e.y*-.737369); } return s*.125; }
@@ -85,12 +86,16 @@ vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nl=
   vec3 sky=irr(s.n)*s.alb+irr(-s.n)*thru*th*.55+(irr(vec3(0.,1.,0.))+irr(vec3(0.,-1.,0.)))*.5*s.alb*.35; float so=clamp(pow(nv+s.ao,exp2(-12.*a-1.))-1.+s.ao,0.,1.);
   return c+(sky*s.ao/PI*1.18+envAt(reflect(-V,s.n),s.rough)*envBRDF(f0,s.rough,nv)*so*.55)*uSkyK; }
 #else
+#ifdef CITY
+/* what a pane in a street mirrors below the roofs: the other side of the street. R: which way, e: the sky there */
+vec3 street(vec3 P,vec3 R,vec3 e,float ro){ float h=max(length(R.xz),.05), D=15.+9.*n3(vec3(P.xz*.02,3.)); vec2 q=R.xz/h; vec3 p=P+vec3(q.x*D,R.y/h*D,q.y*D); float al=dot(p.xz,vec2(-q.y,q.x))+dot(P.xz,vec2(.7,.3)), lot=floor(al/13.), top=P.y*.25+15.+24.*h3(vec3(lot,2.,7.)), sm=.03+ro*2.; float u=smoothstep(sm*D*.4,-sm*D*.4,p.y-top); if(u<=0.) return e; vec2 w=vec2(fract(al/3.1),fract(p.y/3.6)); vec2 b=smoothstep(vec2(sm),vec2(-sm),abs(w-.5)-vec2(.22,.26)); vec3 c=mix(vec3(.30,.145,.095),vec3(.47,.44,.38),step(.45,h3(vec3(lot,5.,1.))))*(.8+.4*h3(vec3(lot,9.,1.))); c=mix(c,vec3(.035,.042,.05),b.x*b.y*.9); float sl=max(dot(uSunDir,vec3(-q.x,0.,-q.y)),0.)*smoothstep(-2.,9.,p.y-top*.45); return mix(e,(c*(irr(vec3(-q.x,0.,-q.y))*.75+irr(vec3(0.,1.,0.))*.18)+c*uSunCol*sl/max(uSkyK,.05)*.8)/PI*.8,u); }
+#endif
 vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nv=clamp(dot(s.n,V),.03,1.), a=max(s.rough*s.rough,.003); vec3 f0=mix(vec3(.08*s.spec),s.alb,s.metal), dif=s.alb*(1.-s.metal)/PI;
   float nl=dot(s.n,uSunDir), sh=1.; vec3 c=s.em;
 #ifdef LAMPS
   float ft=gn.y>.7?foot(P):0.; s.ao*=1.-.8*ft;
 #endif
-  if(nl>0.||s.trans>0.) sh=csm(P,gn);
+  if(nl>0.||s.trans>0.) sh=csm(P,gn)*gSun;
   if(nl>0.) c+=uSunCol*sh*nl*(dif+brdf(f0,a,s.n,V,uSunDir,nl,nv));
   if(s.trans>0.) c+=uSunCol*sh*dif*s.trans*(.35*max(0.,.5-nl*.5)+1.7*pow(max(dot(-V,uSunDir),0.),5.));
   for(int i=0;i<8;i++){ vec4 p=uPL[i*2]; if(p.w<=0.) continue; vec3 L=p.xyz-P; float d2=dot(L,L), w=d2/(p.w*p.w); if(w>=1.) continue; w=1.-w*w; float l=dot(s.n,L)/sqrt(d2+1e-4); if(l>0.){ L/=sqrt(d2+1e-4); c+=uPL[i*2+1].rgb*(w*w/(d2+.35))*l*(dif+brdf(f0,max(a,.05),s.n,V,L,l,nv)); } }
@@ -101,6 +106,9 @@ vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nv=
 #endif
 #endif
   vec3 R=reflect(-V,s.n); R.y=mix(R.y,abs(R.y),step(.5,s.wet)); float so=clamp(pow(nv+s.ao,exp2(-12.*a-1.))-1.+s.ao,0.,1.); vec3 er=envAt(normalize(R),s.rough);
+#ifdef CITY
+ if(gRef>0.) er=mix(er,street(P,normalize(R),er,s.rough),gRef);
+#endif
 #ifdef SSR
   if(s.wet>.12&&s.rough<.5){ vec4 r=ssr(P+s.n*.03,normalize(R),s.rough); er=mix(er,r.rgb/max(uSkyK*1.25,.01),r.a*smoothstep(.5,.25,s.rough)); }
 #endif
