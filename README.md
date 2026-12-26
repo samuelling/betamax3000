@@ -63,7 +63,7 @@ Every tape has another side: one place, one job, played live and forwards while 
 
 The first tape can also be **played forward**, as the original battle: hold the crest, then the lot, then the house, until the helicopters come.
 
-The score is one tune. Each battle has it in its own key and speed, and plays it backwards at the speed of the tape. You hear it the right way round once, at home.
+The score is one tune. Each battle has it in its own key and speed, and plays it backwards at the speed of the tape. You hear it the right way round once, at home. On the start screen, and for as long as anything is loading, it is played slowly on a grand piano (`tools/piano.py`): alone and low, then the way it would sound if somebody had won, then alone again. If your browser keeps pages quiet until you touch something, the first click, tap or key starts it.
 
 It grew out of an earlier game, Betamax.
 
@@ -173,6 +173,8 @@ Checks, after `npm i --no-save playwright` and `node build.mjs --dev`: `flow.mjs
 **At home:** the bread, jars, knife and plate, the cloth and the two bare arms are from [Make a Sandwich](https://github.com/samuelling/sandwichestime), the plants and how planting works from Garden of Delight, the stones from [Dry Stack](https://github.com/samuelling/dry-stack), all by the same people as this. Stones are weighed by [Rapier](https://rapier.rs) (Apache-2.0). Lettering in the opening: Permanent Marker (Apache-2.0), Reenie Beanie, Barlow Condensed and VT323 (OFL).
 
 **Soldiers and hands:** MakeHuman base mesh, body shapes and joint weights (CC0, makehumancommunity.org). The uniform, equipment, textures and rig were made for this game.
+
+**Piano:** [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm (CC BY 3.0), played by `tools/piano.py`.
 
 **Voices:** ElevenLabs for the first lines, Kokoro (Apache-2.0, run offline) for the later ones. **Guns, blasts and handling:** built from [The Free Firearm Sound Library](https://github.com/buddingmonkey/FreeFirearmsSFXLibrary) (CC0) by `tools/guns.py`. **Everything else you hear:** cut from 204 recordings on [Freesound](https://freesound.org), all CC0, by Joao_Janz, craigsmith, FilmmakersManual, Sheyvan, Nox_Sound, TRP and 58 others, each named with its Freesound number in `tools/reels.json`; a few beds are ElevenLabs, a few tones are synthesized (`tools/synth2.py`). **Music:** written and synthesized in `tools/score.py` and `tools/score2.py`.
 
