@@ -31,7 +31,7 @@ export class Quick {
   }
   /** what is known about drawing this, if it is still true */
 known(o, m, slot) {
-    const q = slot ? o._q1 : o._q0; if (!q) return null; const b = q.b, g = q.g, A = q.at; if (q.gen !== this.gen || b.m !== m || b.v !== m.version || o.geometry !== g || g.index !== q.x || (q.x && q.x.version !== q.xv) || (g.gone || 0) !== q.d || (q.im && o.instanceMatrix !== q.im) || (b.smp && !this.tex)) return null;
+    const q = slot ? o._q1 : o._q0; if (!q) return null; const b = q.b, g = q.g, A = q.at; if (q.gen !== this.gen || b.m !== m || b.v !== m.version || o.geometry !== g || g.index !== q.x || (q.x && q.x.version !== q.xv) || (g.gone || 0) !== q.d || (q.im && o.instanceMatrix !== q.im) || (b.smp && !this.tex) || o.matrixWorld.determinantAffine() < 0 !== b.cw) return null;
     for (let i = 0; i < A.length; i++) { const e = A[i], a = e.a; if (a.version === e.v) continue; const r = a.array, gl = this.gl, R = a.updateRanges; if (r.byteLength !== e.n) return null; gl.bindBuffer(gl.ARRAY_BUFFER, e.b); if (R && R.length) { for (const u of R) gl.bufferSubData(gl.ARRAY_BUFFER, u.start * r.BYTES_PER_ELEMENT, r, u.start, u.count); a.clearUpdateRanges() } else gl.bufferSubData(gl.ARRAY_BUFFER, 0, r); e.v = a.version } return q }
   begin(cam) { this.cam = cam; this.ep++; this.act.length = 0; this.F.setFromProjectionMatrix(PV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)) }
   add(q, count = -1) { const o = q.o; if (o.frustumCulled && !this.F.intersectsObject(o)) return; const b = q.b; if (b.ep !== this.ep) { b.ep = this.ep; b.n = 0; this.act.push(b) } q.c = count; b.it[b.n++] = q }
