@@ -1,0 +1,5 @@
+"""Puts the finished film on the page: page.py <work dir>  -> public/a/x/opening.mp4, tv.webp (the room, for when nothing may move), and the first picture, tiny, straight into src/index.html"""
+import sys, re, base64, shutil, cv2
+OUT = sys.argv[1]; shutil.copy(OUT+'/opening.mp4', 'public/a/x/opening.mp4'); c = cv2.VideoCapture(OUT+'/opening.mp4'); ok, a = c.read(); assert ok
+ok, b = cv2.imencode('.webp', cv2.GaussianBlur(cv2.resize(a, (64, 29), interpolation=cv2.INTER_AREA), (0, 0), .7), [cv2.IMWRITE_WEBP_QUALITY, 60]); uri = 'data:image/webp;base64,'+base64.b64encode(b.tobytes()).decode()
+c.set(cv2.CAP_PROP_POS_FRAMES, 446); ok, t = c.read(); cv2.imwrite('public/a/x/tv.webp', t, [cv2.IMWRITE_WEBP_QUALITY, 80]); p = 'src/index.html'; s = open(p).read(); s, n = re.subn(r'background:#0d0906 (url\([^)]*\) )?center/100% 100% no-repeat', lambda m: f'background:#0d0906 url({uri}) center/100% 100% no-repeat', s); assert n == 1; open(p, 'w').write(s); print(len(uri), 'letters for the first picture')
