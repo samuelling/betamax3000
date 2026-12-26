@@ -23,9 +23,11 @@ class Holes {
 }
 export default class Steeple extends live(Sandwich) {
   constructor(def) {
-    super(def); const L = this.L = S.lv.loft(); this.penned = true; this.pen = [L.x - 1.2, L.x + 1.2, L.z - 1.2, L.z + 1.2]; this.duck = .74; this.reach = 230; S.expo = 1.14; this.glassK = 1.7; this.holes = new Holes(L); L.site.o.dead = () => true; for (const b of L.site.o.boxes) b.site = null; this.gy0 = height(-42, -33); this.rope(); ready(); this.cp = Q0;
+    super(def); const L = this.L = S.lv.loft(); this.site0 = [L.site.o.dead, L.site.o.boxes.map(b => b.site)]; this.penned = true; this.pen = [L.x - 1.2, L.x + 1.2, L.z - 1.2, L.z + 1.2]; this.duck = .74; this.reach = 230; S.expo = 1.14; this.glassK = 1.7; this.holes = new Holes(L); L.site.o.dead = () => true; for (const b of L.site.o.boxes) b.site = null; this.gy0 = height(-42, -33); this.rope(); ready(); this.cp = Q0;
   }
   start() { this.air('wind_loop', -18); this.open(this.cp) }
+  /** the rope, the bullet holes and the leaning tower go; the church can be shot at again */
+  tidy() { this.lean(0); for (const m of [this.rm, this.holes.hole, this.holes.shaft, this.holes.spot]) { S.scene.remove(m); m.geometry.dispose() } const o = this.L.site.o; o.dead = this.site0[0]; o.boxes.forEach((b, i) => { b.site = this.site0[1][i] }) }
   /** on the sights you lean out over the sill, so that the window is no narrower than the village */
   fore(p, c, e) { const L = this.L, f = .50 * sstep(.15, .85, e); if (f < .004 || this.cine) return; const x = c.x - Math.sin(p.yaw) * f - L.x, z = c.z - Math.cos(p.yaw) * f - L.z, lim = w => lerp(1.32, 1.68, sstep(.74, .54, Math.abs(w))), a = lim(z), b = lim(x); c.x = L.x + clamp(x, -a, a); c.z = L.z + clamp(z, -b, b) }
   cloak() { return true }

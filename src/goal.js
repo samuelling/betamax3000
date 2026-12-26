@@ -50,7 +50,7 @@ export class Goal {
   }
   /** the three things worth saying out loud, each once, and only when there is room */
   lesson() {
-    const o = this.rw.osd, g = this.cur, e_ = this.exit, T_ = this.told; if (o.tcT || this.rw.real < 1) return; const say = (k, h, d) => { if (T_[k]) return false; T_[k] = true; o.teach(h, d); return true };
+    const o = this.rw.osd, g = this.cur, e_ = this.exit, T_ = this.told; if (o.tcT || this.rw.real < 1 || this.rw.halt) return; const say = (k, h, d) => { if (T_[k]) return false; T_[k] = true; o.teach(h, d); return true };
     if (this.stop && !this.inside() && say('stop', 'This is as far back as he goes. The tape stops here and <em>waits for you at the way out.</em>', 7)) return; if (say('go', 'Go back the way you came: <em>follow the yellow marker.</em> It leads to the green <u>EXIT</u> sign, your way off this tape.', 8)) return; if (this.hold && this.dist < 5 && say('ring', 'Stand in the ring, where you stood, and <em>nothing on the tape can hit you.</em>', 6)) return; if (this.stray > 20 && !this.stop && say('far', 'You are a long way from anywhere you have been. <em>Get back to the marker</em> or the tape loses tracking.', 6)) return; if (g.exit && e_.up && this.de < 60 && say('up', `Your way out is <em>up there</em>: ${e_.up.tell}`, 8)) return; if (g.exit && this.de < 90) say('exit', 'That is your way out. <em>There is no hurry:</em> the tape waits.', 6);
   }
   /** what the line at the top says: [what, which, how much, a second line] */

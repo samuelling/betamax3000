@@ -1,11 +1,12 @@
 // Side B. Every tape has another side: one place, one rifle, one job, played live and forwards while the tape's own battle goes on around you.
 // The director of the tape (tapes/stage.js) runs the men, as he did the day it was filmed. This file puts you there, keeps the job in view, and when it goes wrong it winds the tape back.
-import * as T from 'three'; import { S, CAPE, TEXAS } from '../state.js'; import * as M from '../men.js'; import * as FX from '../fx.js'; import * as MT from '../mount.js'; import * as FR from '../frags.js'; import * as TK from '../talk.js'; import * as SH from '../shatter.js'; import * as RU from '../ruin.js'; import * as SHT from '../shots.js'; import * as C4 from '../c4.js'; import * as SCO from '../score.js'; import * as AU from '../audio.js'; import { W } from '../world.js'; import * as TR from '../terrain.js'; import { arm } from '../arms.js'; import { R, clamp, lerp, move, TAU } from '../util.js';
+import * as T from 'three'; import { S, CAPE, TEXAS } from '../state.js'; import * as M from '../men.js'; import * as C from '../crowd.js'; import * as FX from '../fx.js'; import * as MT from '../mount.js'; import * as FR from '../frags.js'; import * as TK from '../talk.js'; import * as SH from '../shatter.js'; import * as RU from '../ruin.js'; import * as SHT from '../shots.js'; import * as C4 from '../c4.js'; import * as SCO from '../score.js'; import * as AU from '../audio.js'; import { W } from '../world.js'; import * as TR from '../terrain.js'; import { arm } from '../arms.js'; import { R, clamp, lerp, move, TAU } from '../util.js';
 export const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), $ = q => document.querySelector(q), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const NOBODY = { men: [], start() { }, stop() { }, frame() { }, shot() { }, mark() { } }, HZ = 15, KEEP = 8, a1 = V(), BC = '"Barlow Condensed",sans-serif';
 const due = (l, t) => { for (let i = 0; i < l.length;) { if (t >= l[i][0]) { const f = l[i][1]; l.splice(i, 1); f() } else i++ } };
 /** the last page. o: where, title, line, grade, rows. tries: how often it had to be wound back */
 export function card(o, tries, done) {
+  if (S.sub) { S.sub.over(o, tries); return } /* in the middle of a chapter this is not a last page (turn.js) */
   const row = (a, c) => `<dt>${esc(a)}</dt><dd>${esc(c)}</dd>`, st = S.battle.stats, L = o.long ?? (SCO.SC.long | 0); $('#endcard').innerHTML = `<p>${esc(o.where)}</p><h2>${esc(o.title)}</h2>${o.line ? `<p>${esc(o.line)}</p>` : ''}<div class="big">${esc(o.grade)}</div><dl>${(o.rows || []).map(r => row(...r)).join('')}${row('Rounds', `${st.hits} of ${st.shots} on target`)}${st.hs ? row('Headshots', st.hs) : ''}${L > 20 ? row('Longest shot', L + ' m') : ''}${tries ? row(o.back || 'Tape wound back', tries + (tries > 1 ? ' times' : ' time')) : ''}</dl>`; done?.(o); S.hud.onEnd?.()
 }
 export const live = Base => class extends Base {
@@ -59,6 +60,10 @@ export const live = Base => class extends Base {
     this.face?.(x, W_, H, k, dt); x.restore();
   }
   // ---------------------------------------------------------------- how it ended
+  /** gone from the place, as if nobody had ever been here: the chapter it belongs to goes on (turn.js). tidy(): what the mission itself has put up */
+  quit() {
+    const b = this.b, p = S.player, u = document.getElementById('ui'); S.ts = 1; M.H.steer = null; M.H.truce = false; b.on = b.harass = b.over = false; b.goal(''); b.q.length = b.shots.length = 0; for (const v of b.v.slice()) v.gone(); b.v.length = 0; b.drones.clear?.(); for (const s of M.list.slice()) { s.mnt?.free(); M.remove(s) } for (const c of M.corpses) { c.b.doll = null; c.b.release(); c.gone = true } M.corpses.length = 0; C.looseGuns.length = C.dollsNow.length = 0; FR.reset(); SHT.clear(); C4.clear(); p.rockets.splice(0).forEach(r => S.scene.remove(r.o)); p.fly.length = 0; FX.douse(this.fires); RU.mend(this.ru0); TR.mend(); TR.forget(); for (const n in this.aa || {}) this.air(n, null); AU.music(null, 0, 1); AU.muffle(20000); this.lp?.stop(); this.lp = null; SHT.H.fired = null; S.scope = null; S.pipe.fx.scope = null; S.expo = undefined; S.hud.prompt(''); S.hud.last.cine = false; u.classList.remove('ms', 'cine', this.def?.ui || 'ms'); S.ms = null; this.tidy?.()
+  }
   end(o) {
     if (this.over) return; this.over = true; for (const n in this.aa || {}) this.air(n, null); AU.music(null, 0, 4); card(o, this.tries, this.done)
   }
