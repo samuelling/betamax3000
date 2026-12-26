@@ -1,7 +1,7 @@
 // Where to go. Everyone on the tape came from somewhere: a boat, a helicopter, the road. Going back there is the way out, and the places he stood on the way are the
 // goals, one at a time: which, how far, and how long until the tape gets there too. The tape keeps your pace. It hurries when you are ahead of it, waits a little when you
 // have fallen behind, and at the way out it stops until you come.
-import * as T from 'three'; import { S } from './state.js'; import { mk } from './gl.js'; import { play } from './audio.js'; import { floorAt, pushOut, W } from './world.js'; import { height } from './terrain.js'; import * as FX from './fx.js'; import * as C from './crowd.js'; import { clamp, lerp, TAU, sstep, angd } from './util.js';
+import * as T from 'three'; import { S } from './state.js'; import { mk } from './gl.js'; import { play } from './audio.js'; import { floorAt, pushOut, W } from './world.js'; import { height } from './terrain.js'; import * as FX from './fx.js'; import * as C from './crowd.js'; import { TELL } from './turn.js'; import { clamp, lerp, TAU, sstep, angd } from './util.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), q = V(), w = V(), STEP = .5, mmss = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` };
 export const SIDE = [{ n: 'CAPE COD', c: '#8fc3ff' }, { n: 'TEXAS', c: '#ffa468' }]; const AMB = '#ffcf5e', OUT = { c: '#8df5a6', bg: '#1f9a4d', rgb: [.16, 1.05, .34], sm: [.035, .40, .085] };   // yellow is where to go next, green is always the way out
 const RIDES = { lcac: ['THE HOVERCRAFT', 'Go aboard'], heli: ['THE HELICOPTER', 'Climb in'], apc: ['THE CARRIER', 'Climb in'] };
@@ -50,7 +50,7 @@ export class Goal {
   }
   /** the three things worth saying out loud, each once, and only when there is room */
   lesson() {
-    const o = this.rw.osd, g = this.cur, e_ = this.exit, T_ = this.told; if (o.tcT || this.rw.real < 1 || this.rw.halt) return; const say = (k, h, d) => { if (T_[k]) return false; T_[k] = true; o.teach(h, d); return true };
+    const o = this.rw.osd, g = this.cur, e_ = this.exit, T_ = this.told; if (o.tcT || this.rw.real < 1 || this.rw.halt || TELL.busy) return; const say = (k, h, d) => { if (T_[k]) return false; T_[k] = true; o.teach(h, d); return true };
     if (this.stop && !this.inside() && say('stop', 'This is as far back as he goes. The tape stops here and <em>waits for you at the way out.</em>', 7)) return; if (say('go', 'Go back the way you came: <em>follow the yellow marker.</em> It leads to the green <u>EXIT</u> sign, your way off this tape.', 8)) return; if (this.hold && this.dist < 5 && say('ring', 'Stand in the ring, where you stood, and <em>nothing on the tape can hit you.</em>', 6)) return; if (this.stray > 20 && !this.stop && say('far', 'You are a long way from anywhere you have been. <em>Get back to the marker</em> or the tape loses tracking.', 6)) return; if (g.exit && e_.up && this.de < 60 && say('up', `Your way out is <em>up there</em>: ${e_.up.tell}`, 8)) return; if (g.exit && this.de < 90) say('exit', 'That is your way out. <em>There is no hurry:</em> the tape waits.', 6);
   }
   /** what the line at the top says: [what, which, how much, a second line] */
