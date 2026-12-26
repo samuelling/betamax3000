@@ -16,6 +16,7 @@ const at = (K, t, th, o) => { let i = 1; while (i < K.length - 1 && t > K[i][0])
 function mark(p, far) {
   const c = S.cam.position, e = S.cam.matrixWorld.elements, f = V(-e[8], -e[9], -e[10]); let b = null, m = 1e9; for (const s of S.rw ? M.list : M.teams[1 - p.team]) { if (s.alive === false || s.held || s.hp <= 0 || S.rw && s.team === p.team) continue; const d = s.chest(V()).sub(c), l = d.length(); if (l > far) continue; const k = d.dot(f) / l; if (k < (l < 1.5 ? .30 : l < REACH ? .56 : .84)) continue; const w = l * (1.6 - k); if (w >= m) continue; if (l > 1.1 && ray(c, d.divideScalar(l), l - .45) && !hit.ref?.isMan) continue; m = w; b = s } return b
 }
+/** on a phone there is no key for it: when somebody is that near, the button under your thumb says so */ export function near(p) { const t = S.clock; if (t - (p.mnT ?? -9) > .12) { p.mnT = t; p.mnB = !p.mnt && !p.clb && p.alive ? mark(p, 2.7) : null } return !!p.mnB && p.mnB.alive !== false }
 export function start(p) {
   if (p.mel > 0 || p.mnt || p.clb || p.rol) return; const w = p.w[p.cur], now = S.clock, again = now - (p.mlT ?? -9) < 1.5, id = p.cur === 1 ? 'whip' : again && p.mlK === 'smash' ? 'jab' : 'smash', K = MOVE[id]; const b = mark(p, p.prone ? REACH : LUNGE + (p.spr > .5 ? .7 : 0)); p.ml = { id, K, t: 0, b, hot: 0, done: false, run: p.spr > .5 }; p.mel = K.T; p.mlK = id; p.mlT = now + K.T; void w;
   // he goes after whoever it is: the last steps, in the time the blow takes
