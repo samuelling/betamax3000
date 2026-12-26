@@ -38,14 +38,17 @@ class Gauge extends Osd {
 }
 
 export default class WayUp extends Rewind {
-  static async prep() { WayUp.tape ||= await fetchTape(S.lv.tape) }
+  /** M: the chapter's own tape, when this is played inside it */
+  static async prep(M) { WayUp.tape = M || WayUp.tape || await fetchTape(S.lv.tape) }
+  /** the elevator that can be climbed in the place of the one that fell, or the other way round */
+  static stage(on) { breaksOf().swap?.(on) }
   constructor(def) {
-    super(S.lv, WayUp.tape); S.ms = this; this.def = def; const tw = this.tw = breaksOf().up; this.goal = { stop: 0, ask: false, stray: 0, tick() { }, draw() { }, plan() { }, inside: () => false }; this.osd = new Gauge(this); this.tt = TW.ALL + 9; this.vt = 0; this.P = this.Pm = 0; this.clock = 0; this.best = S.set.up || 0; this.tries = 0; this.ln = 0; this.out = []; this.mem = []; this.mt_ = 0; this.ex_ = 0; this.said_ = {}; this.cp = { i: 0, tt: TW.ALL, P: 0 }; const st = S.battle.stats; st.shots = st.hits = st.hs = 0;
+    super(S.lv, WayUp.tape); S.ms = this; this.def = def; WayUp.stage(true); const tw = this.tw = breaksOf().up; this.goal = { stop: 0, ask: false, stray: 0, tick() { }, draw() { }, plan() { }, inside: () => false }; this.osd = new Gauge(this); this.tt = TW.ALL + 9; this.vt = 0; this.P = this.Pm = 0; this.clock = 0; this.best = S.set.up || 0; this.tries = 0; this.ln = 0; this.out = []; this.mem = []; this.mt_ = 0; this.ex_ = 0; this.said_ = {}; this.cp = { i: 0, tt: TW.ALL, P: 0 }; const st = S.battle.stats; st.shots = st.hits = st.hs = 0;
     for (const w of TW.WAY) { const l = LOOK[w.n]; w.m = l === null ? null : l ? V(...l) : V(w.p.x, w.p.y + .35, w.p.z) } tw.home = e => this.home_(e); tw.soon = e => this.soon_(e);
     // what the night recorded of the fall itself: here it falls another way
     this.TL.veto = (n, a, t) => t > 140.6 && t < 180 && /puff|dust|debris|trail|water/.test(n) && a[n === 'puff' ? 1 : 0] > 49 && a[n === 'puff' ? 1 : 0] < 90 && a[n === 'puff' ? 3 : 2] > -44 && a[n === 'puff' ? 3 : 2] < -12;
     const D = this.D; this.fell = this.men.filter(m => m.dead > 138 && m.dead < 152 && m.doll && Math.abs(D['d.0'][m.doll.at] / 100 - 68) < 12 && D['d.1'][m.doll.at] / 100 > 20); this.foes = [new Foe(this, 'f4', .7, [72.4, 21.6, -27.6], 1.9), new Foe(this, 'mouth', -4.6, [68.4, 21.6, -31.6], 2.9, [1, 1, -5]), new Foe(this, 'f7', 1.2, [83.5, 36.9, -33.4], 1.4, [1, 2, -6]), new Foe(this, 'dk', 1.5, [92.5, 36.9, -32.4], 1.5, [1, 2, -6]), new Foe(this, 'gr', 1.2, [77.4, 42.3, -28.6], -1.5, [-5, 2, -2]), new Foe(this, 'grW', -.8, [68.2, 44.6, -23.2], -2.0, [-2, 1, 5])];
-    this.guns = breaksOf().fifty; for (const g of this.guns) { g.o.fixed = true; g.off = true } const man = () => { const b = new C.Body(TEXAS); Object.assign(b, { pack: false, nvg: false, scale: 1, hide: true }); b.pos = V(0, -99, 0); return b }; this.bro = man(); this.pal = man(); document.getElementById('ui').classList.add('ms', 'up')
+    this.guns = breaksOf().fifty; this.guns0 = this.guns.map(g => [g.o.fixed, g.pivot.clone(), g.fy, g.g.position.clone(), g.g.quaternion.clone()]); for (const g of this.guns) { g.o.fixed = true; g.off = true } const man = () => { const b = new C.Body(TEXAS); Object.assign(b, { pack: false, nvg: false, scale: 1, hide: true }); b.pos = V(0, -99, 0); return b }; this.bro = man(); this.pal = man(); document.getElementById('ui').classList.add('ms', 'up')
   }
   get fading() { return false } get nook() { return true } /** nobody is going to shoot anybody any more */ get ease_() { return this.st === 'top' || this.st === 'fin' } cloak() { return true } offer() { return null } save() { }
   cling() { if (this.st === 'run' || this.st === 'lift') this.fall('down'); return true }
@@ -120,6 +123,10 @@ export default class WayUp extends Rewind {
   f_fin(dt) { const t = this.t, fx = S.pipe.fx; IN.keep(['pause']); inp.mx = inp.mz = 0; inp.aim = inp.fire = false; this.ex_ += .5 * dt; fx.fade = sstep(0, 2.2, t); for (const l of this.amb || []) l?.vol(-20 - 30 * sstep(0, 2.2, t)); if (t > 2.4) this.end_() }
   end_() {
     this.go('end'); S.player.alive = false; for (const l of [...(this.amb || []), this.bed]) l?.stop(); this.rain?.stop?.(); AU.tapeHush(.4); AU.unscore(3); const c = this.T_, g = c <= FAST[0] ? 'SP' : c <= FAST[1] ? 'LP' : 'EP', n = this.foes.filter(f => f.st === 'dead').length; card({ where: 'Galveston, the grain elevator', title: `${Math.round(HIGH)} metres in ${mss(c)}`, line: 'Beto never found out that he fell.', grade: g, back: 'You fell', rows: [['Best', mss(S.set.up)], ['Did not get up twice', `${n} of ${this.foes.length}`]], score: Math.max(1, Math.round(1e4 / c)) }, this.tries, this.done)
+  }
+  /** gone from the roof: the chapter goes on (turn.js) */
+  quit() {
+    const p = S.player; for (const l of [...(this.amb || []), this.bed, this.lp]) l?.stop(); this.rain?.stop?.(); this.rain = this.bed = this.lp = null; for (const f of this.foes) f.free(); for (const b of [this.bro, this.pal]) { b.mount = null; b.release() } this.guns.forEach((g, i) => { const [f, v, y, q, r] = this.guns0[i]; g.o.fixed = f; g.off = false; g.pivot.copy(v); g.fy = y; g.g.position.copy(q); g.g.quaternion.copy(r); g.g.updateMatrixWorld(true) }); this.tw.home = this.tw.soon = null; p.unman(true); p.inv = 0; p.alive = false; p.view.hide(true); S.scope = null; S.pipe.fx.scope = null; inp.aim = inp.fire = false; S.hud.prompt(''); this.fold(); WayUp.stage(false); S.ms = null; document.getElementById('ui').classList.remove('ms', 'up')
   }
   tune() { } radio() { }
 }

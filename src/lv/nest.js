@@ -31,4 +31,4 @@ export function nest(scene, M) {
 export const at = k => { for (const l of red) LP.dim(l, k) };
 /** the light at one of his places, or at none; and the one on you, for when it is his turn to look */
 export const seen = i => him.forEach((l, j) => LP.dim(l, i === j ? 1 : 0)); export const hers = k => her.forEach(l => LP.dim(l, k));
-export default { nest, at };
+export default { nest, at, inside: { nest, at } };

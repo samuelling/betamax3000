@@ -75,6 +75,8 @@ export class Shatter {
   }
   /** while somebody is shooting it to pieces (ruin.js) it is not ours to draw */
   lend(on) { this.lent = on; this.whole.visible = !on && this.isW !== false; for (const x of this.solid) x.dead = on || this.isW === false }
+  /** taken out of the world for a while: something else stands in its place, or lies there (a mission inside a chapter) */
+  away(on) { const i = all.indexOf(this); if (on) { if (i >= 0) all.splice(i, 1); this.whole.visible = this.broken.visible = this.live = false; for (const x of [...this.solid, ...this.rubble]) x.dead = true } else if (i < 0) { all.push(this); this.isW = this.isR = undefined } }
   /** does a flying piece meet a man standing at p? -> its speed */
   strike(p, h, t) { if (!this.live) return 0; const { n, Tk, ch } = this, f = clamp(Math.floor((t - this.t0) * HZ), 0, this.last - 1); let m = 0; for (let i = 0; i < n; i++) { const k = ch[i]; if (k.keep || k.A < .25) continue; const e = (f * n + i) * 7, x = k.c.x + Tk[e] - p.x, z = k.c.z + Tk[e + 2] - p.z; if (Math.abs(x) > 1.2 || Math.abs(z) > 1.2) continue; const y = k.c.y + Tk[e + 1]; if (y < p.y + .1 || y > p.y + h + .3 || Math.hypot(x, z) > .35 + k.R * .6) continue; const g = e + n * 7, s = Math.hypot(Tk[g] - Tk[e], Tk[g + 1] - Tk[e + 1], Tk[g + 2] - Tk[e + 2]) * HZ; if (s > m) m = s } return m }
 }

@@ -81,7 +81,10 @@ class Slate extends Osd {
 }
 
 export default class Follow extends Rewind {
-  static async prep() { Follow.tape ||= await fetchTape(S.lv.tape) }
+  /** M: the chapter's own tape, when this is played inside it */
+  static async prep(M) { Follow.tape = M || Follow.tape || await fetchTape(S.lv.tape) }
+  /** a little light on her, for a camera that looks from behind */
+  static stage(on) { N.hers(on ? 1 : 0) }
   constructor(def) {
     super(S.lv, Follow.tape); S.ms = this; this.def = def; this.E = EIGHT; this.goal = { stop: 0, ask: false, stray: 0, tick() { }, draw() { }, plan() { }, inside: () => false }; this.osd = new Slate(this); this.diff = S.set.diff ?? 1; this.life0 = this.left = [255, 210, 172][this.diff]; this.him = new Him(this); this.her = null; this.duck = .87; this.cine = null; this.loose = null; this.th = null; this.sus = 0; this.ln = 0; this.saved = []; this.ai = -1; this.tries = 0; this.dn = null; this.wary_ = 0; this.said_ = {};
     this.pen = this.roof = [75.84, N.X1 - .4, N.Z0 + .36, N.Z1 - .36]; for (const e of EIGHT) { e.hit = e.past = false; const m = e.m === undefined ? null : this.men[e.m]; e.who = m ? who(m.i, m.team, m.name, 'port') : YOU; e.nm = m ? e.who.last : 'You' } SHT.H.fired = r => this.fired(r); const st = S.battle.stats; st.shots = st.hits = st.hs = 0; ready(); this.brass = N.brass(); S.scene.add(this.brass); document.getElementById('ui').classList.add('ms', 'fol')
@@ -118,11 +121,6 @@ export default class Follow extends Rewind {
     super.crowd(dt); const L = M.list, A = M.teams, h = this.him; for (const e of this.saved) if (e.m !== undefined && !e.hit) this.walkOn(this.men[e.m], dt);
     if (this.dn !== null) { if (this.st !== 'cut' && this.st !== 'aft' && this.st !== 'fin') M.corpses.push(h) } else { if (this.loose) h.free(dt, this.loose); else h.at(this.tau, dt); if (h.on) { L.push(h); A[TEXAS].push(h) } } const k = h.on && h.stay && h.u < .6 && this.st !== 'aft' && this.st !== 'fin' ? h.stay.k : 7; N.seen(k > 6 ? -1 : k ? k - 1 : 0); N.hers(this.her ? 1 : 0); if (this.loose?.ph === 'aim' && !this.cine) this.glare(h);
     if (this.her && this.ai >= 0) { const q = this.her; if (q.alive) { q.b.step(dt); L.push(q); A[CAPE].push(q) } else M.corpses.push(q) }
-  }
-  /** those who were to have died: from there on they go on with what they were doing */
-  walkOn(m, dt) {
-    const b = m.b, te = m.s0 + (m.n - 2) / 10, u = this.tau - te; if (!b || m.held || u < 0) return; if (!m.wk) { const p = where(m, te, V()), v = p.clone().sub(where(m, te - .5, V())).multiplyScalar(2); v.y = 0; let s = v.length(); if (s > 4.6) { v.multiplyScalar(4.6 / s); s = 4.6 } let T_ = 0; if (s > .7) { const d = v.clone().divideScalar(s), o = p.clone(); while (T_ < 3 && !ray(a1.set(o.x, o.y + .9, o.z), d, s * .25 + .45)) { o.addScaledVector(v, .25); o.y = floorAt(o.x, o.z, o.y + .5); T_ += .25 } } m.wk = { p, v, s, T: T_, y: Math.atan2(-v.x, -v.z) } }
-    const w = m.wk, k = Math.min(u, w.T); m.pos.copy(w.p).addScaledVector(w.v, k); m.pos.y = floorAt(m.pos.x, m.pos.z, m.pos.y + .6); if (w.T > .1) m.yaw = b.yaw = lerpA(m.yaw, w.y, clamp(u * 3, 0, 1)); m.crouch = u > w.T; b.live = true; b.play(u > w.T ? 'kneel' : w.s > 2.6 ? 'run' : 'walk', .3); b.pitch = 0; b.step(dt);
   }
   // ---------------------------------------------------------------- the opening: on your side on a roof, and somebody else's brass
   f_open(dt, rdt) {
@@ -203,7 +201,11 @@ export default class Follow extends Rewind {
   f_fin(dt) { const t = this.t, fx = S.pipe.fx; IN.keep(['pause']); inp.mx = inp.mz = 0; inp.aim = inp.fire = false; fx.fade = sstep(1.0, 3.4, t); for (const l of this.amb || []) l?.vol(-20 - 30 * sstep(.5, 3.4, t)); if (t > 3.7) this.done_() }
   done_() {
     if (this.st === 'end') return; this.go('end'); this.v = this.want = 0; for (const l of this.amb || []) l?.stop(); AU.tapeHush(.4); AU.unscore(3); const n = this.saved.filter(e => !e.hit).length, shot = this.saved.length - n, q = this.end_, g = n >= 8 ? 'SP' : n >= 5 ? 'LP' : 'EP', where_ = ['the roof of the ship’s bridge', '', 'the roof of Pier 19', 'the harbour master’s tower', 'the top of the crane', 'the containers', 'the elevator, over your head', 'your own roof'][q.k];
-    card({ where: 'Galveston, the roof of the silos', title: `${n} of 8 on their feet`, line: shot ? shot === 1 ? 'You had one of them in the glass, and you fired.' : `You had ${shot} of them in the glass, and you fired.` : n >= 8 ? 'He never fired a round that night. He could not have told you why.' : 'The rest were shot before you caught him.', grade: g, long: q.d, back: 'Tape run forward', rows: [['You caught him on', where_], ['Left in you', mmss(q.left)]], score: n * 100 + Math.round(q.left) }, this.tries, this.done);
+    card({ where: 'Galveston, the roof of the silos', title: `${n} of 8 on their feet`, line: shot ? shot === 1 ? 'You had one of them in the glass, and you fired.' : `You had ${shot} of them in the glass, and you fired.` : n >= 8 ? 'He never fired a round that night. He could not have told you why.' : 'The rest were shot before you caught him.', grade: g, long: q.d, back: 'Tape run forward', rows: [['You caught him on', where_], ['Left in you', mmss(q.left)]], score: n * 100 + Math.round(q.left), kept: this.saved.filter(e => !e.hit && e.m !== undefined).map(e => e.m) }, this.tries, this.done);
+  }
+  /** gone from the roof: the chapter goes on (turn.js) */
+  quit() {
+    const p = S.player, sc = S.scene; if (this.cine) { ready().visible = false; this.cine = null } S.ts = 1; for (const o of [this.him, this.her]) if (o) { const i = C.dollsNow.indexOf(o.b); if (i >= 0) C.dollsNow.splice(i, 1); o.b.doll = o.b.lie = null; o.b.release() } N.seen(-1); N.hers(0); sc.remove(this.brass); this.brass.geometry.dispose(); SHT.H.fired = null; S.scope = null; S.pipe.fx.scope = null; inp.aim = inp.fire = false; p.inv = 0; p.alive = false; p.view.hide(true); S.hud.prompt(''); this.fold(); S.ms = null; document.getElementById('ui').classList.remove('ms', 'fol', 'aft'); S.pipe.fx.fade = 0; S.pipe.fx.vcr = S.set.vcr ? 1 : 0
   }
   // ---------------------------------------------------------------- it goes wrong: the tape runs forward to where this part began
   gone_(t, why) { this.tries++; this.die(why); this.osd.big(t, 1.9); this.loose = null; this.th = null; this.sus = 0 }
