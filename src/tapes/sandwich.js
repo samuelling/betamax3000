@@ -1,7 +1,7 @@
 // East Sandwich as it happened. A Black Hawk with ten men aboard is hit over the pines and goes in behind the village; they fight their way out of the woods, over
 // the road and across the green to the meadow, and two more come down for whoever is left.
 import * as T from 'three'; import { S, CAPE, TEXAS } from '../state.js'; import * as M from '../men.js'; import * as VH from '../vehicles.js'; import * as FX from '../fx.js'; import * as TR from '../terrain.js'; import { height } from '../terrain.js'; import { W } from '../world.js'; import { play3, playD } from '../audio.js'; import { POSTS } from '../inside.js'; import { R, lerp, clamp, sstep, angd, TAU } from '../util.js'; import { Stage, V } from './stage.js'; import { rz, laneX, sandX, CRASH, TT } from '../lv/sandwich.js';
-const at = (x, z) => V(x, height(x, z), z), N = 'Lt. Freeman', DO = 'Cpl. Ryder';
+const at = (x, z) => V(x, height(x, z), z), N = 'Lt. Freeman', DO = 'Sgt. Eldredge';
 class Crash extends VH.Heli {
   constructor() { super(CAPE, [V(-150, 52, 236), V(-60, 44, 170)], false); const c = this.c = new T.CatmullRomCurve3([[-168, 56, 250], [-96, 46, 196], [-46, 36, 152], [-20, 20, 118], [CRASH[0] - 6, height(...CRASH) + 1.6, CRASH[1] + 7.5]].map(p => V(...p)), false, 'centripetal'); c.arcLengthDivisions = 300; this.L = c.getLength(); this.s = 0; this.t = 0; this.open = false; this.hp = 1e9; this.st = 'fly'; this.w = 0; this.hit = 6.4 }
   tick(dt) {

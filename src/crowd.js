@@ -4,7 +4,7 @@ import * as T from 'three'; import { toCreasedNormals } from 'three/examples/jsm
 const NB = 24, ROWS = 420; let rig, off, par, ix = {}, tex, data; const free = [];
 /* twelve more bones stand half-way between two others, so that shoulders, elbows and knees keep their shape; and what his hands are doing: how the fingers are bent is written behind the last man */
 const HALF = ['L', 'R'].flatMap(s => [['cla' + s, 'ua' + s], ['ua' + s, 'fa' + s], ['tw' + s, 'hd' + s], ['pelvis', 'th' + s], ['th' + s, 'sh' + s], ['sh' + s, 'ft' + s]]), NT = NB + HALF.length, HA = new Uint8Array(24), UP = [24, 25, 26, 30, 31, 32], _h = new Float32Array(4); let PO = {};
-const HANDS = { rope: ['pole', 'pole'], chute: ['fist', 'fist'], phone: ['fist', 'loose'], film: ['fist', 'fist'], swim: ['flat', 'flat'], crawl: ['safe', 'flat'] };
+const HANDS = { rope: ['pole', 'pole'], chute: ['fist', 'fist'], phone: ['fist', 'loose'], film: ['fist', 'fist'], swim: ['flat', 'flat'], crawl: ['safe', 'flat'], call: ['fist', 'flat'], grab: ['fist', 'fist'] };
 const qmul = (o, i, a, j, b, k) => { const ax = a[j], ay = a[j + 1], az = a[j + 2], aw = a[j + 3], bx = b[k], by = b[k + 1], bz = b[k + 2], bw = b[k + 3]; o[i] = aw * bx + ax * bw + ay * bz - az * by; o[i + 1] = aw * by - ax * bz + ay * bw + az * bx; o[i + 2] = aw * bz + ax * by - ay * bx + az * bw; o[i + 3] = aw * bw - ax * bx - ay * by - az * bz };
 const qrot = (o, i, q, j, x, y, z) => { const qx = q[j], qy = q[j + 1], qz = q[j + 2], qw = q[j + 3], tx = 2 * (qy * z - qz * y), ty = 2 * (qz * x - qx * z), tz = 2 * (qx * y - qy * x); o[i] = x + qw * tx + qy * tz - qz * ty; o[i + 1] = y + qw * ty + qz * tx - qx * tz; o[i + 2] = z + qw * tz + qx * ty - qy * tx };
 const LOOP = n => !(n.startsWith('die') || n.includes('reload'));
@@ -113,11 +113,12 @@ export function dollsTick(dt) {
 }
 // ------------------------------------------------------------------ drawing
 const GUNX = HELD.map(({ R: r, o }) => new T.Matrix4().set(...r[0], o[0], ...r[1], o[1], ...r[2], o[2], 0, 0, 0, 1)), LAX = [0, 0, 0, 1];
+/** the picture every man's bones are in */ export const bones = () => tex;
 let men = [], guns = [], own = null; const loose = []; export const lodD = [4.5, 13, 36, 100];
 /** what a man looks like comes from two numbers he was born with, so that he looks the same on the tape, off it and when he is dead: his face, what is over his eyes and nose, whose name he wears */
 function look(b) {
   const key = b.shade * 7919 + b.scale * 104729 + (b.pack ? .1 : 0) + (b.nvg ? .2 : 0) + b.team * .4; if (b.lk === key) return; b.lk = key; let h = Math.floor(Math.abs(Math.sin(b.shade * 931.7 + b.scale * 497.3) * 43758.5453) % 1 * 2147483646) + 1; const r = () => (h = h * 48271 % 2147483647) / 2147483647, g = A.hero.g; r(); r();
-  const eyes = r(), up = r() < (b.team ? .5 : .36), gog = eyes < (b.team ? .40 : .20), m = ['body', 'helmet', 'head' + (r() * 4 | 0), up ? 'gaiter_up' : 'gaiter_dn']; if (gog) m.push('goggles'); else { if (eyes < .74) m.push('glasses'); if (!b.nvg && r() < .34) m.push('gogup') } if (b.nvg) m.push('nvg'); if (b.pack) m.push('pack'); b.look = m.reduce((s, k) => s | 1 << g[k], 0); b.seed = b.team + 2 * (r() * 251 | 0);
+  const eyes = r(), up = r() < (b.team ? .5 : .36), gog = eyes < (b.team ? .40 : .20), m = ['body', 'helmet', 'head' + (r() * 4 | 0), up ? 'gaiter_up' : 'gaiter_dn']; if (gog) m.push('goggles'); else { if (eyes < .74) m.push('glasses'); if (!b.nvg && r() < .34) m.push('gogup') } if (b.nvg) m.push('nvg'); if (b.pack) m.push('pack'); b.look = m.reduce((s, k) => s | 1 << g[k], 0); { let q = r() * 251 | 0; if (b.nom !== undefined) q = q - q % 4 + b.nom; b.seed = b.team + 2 * q }
 }
 /** him, on the list of his level */
 const put = (e, b, hand, mask) => { const a = e.at.array, c = e.bt.array, o = e.n++ * 4; a[o] = b.row; a[o + 1] = b.shade; a[o + 2] = b.wet; a[o + 3] = b.fx || 0; c[o] = b.seed; c[o + 1] = mask ?? b.look; c[o + 2] = hand ? b.hr : 0; c[o + 3] = hand ? b.hl : 0 };
@@ -130,6 +131,10 @@ const POSES = {
   bench: { d: 4.2, r: [0, .52, .06], tilt: .10, b: { ...mir({ ua: [.16, -.88, -.42], fa: [-.26, -.30, -.90], th: [.14, -.08, -.98], sh: [.03, -.99, -.02], ft: [.05, -.12, -.98] }), neck: [0, .95, -.32] }, sway: .015 },
   phone: { d: 4.6, r: [0, .98, .04], tilt: .03, b: { uaR: [.30, -.80, -.45], faR: [-.20, .86, -.30], neck: [.10, .96, -.26] }, sway: .02 },
   film: { d: 5.2, r: [0, .98, .04], tilt: .03, b: { uaR: [.26, -.52, -.81], faR: [-.40, .84, -.36], uaL: [-.22, -.55, -.80], faL: [.52, .74, -.42], neck: [.03, .98, -.20] }, sway: .010 },
+  /* at the radio: a handset at his ear, the other hand on the table; both hands at his own throat; and face down on the table */
+  call: { d: 4.4, r: [0, .50, .06], tilt: .17, b: { ...mir({ th: [.14, -.08, -.98], sh: [.03, -.99, -.02], ft: [.05, -.12, -.98] }), uaR: [.34, -.74, -.58], faR: [-.24, .90, -.30], uaL: [-.20, -.66, -.72], faL: [.36, -.12, -.92], neck: [.06, .93, -.36] }, sway: .016 },
+  grab: { d: .9, r: [0, .53, .12], tilt: -.10, b: { ...mir({ ua: [.36, -.30, -.88], fa: [-.52, .80, .30], th: [.20, .04, -.97], sh: [.10, -.92, -.38], ft: [.05, .20, -.98] }), neck: [-.05, .90, .42] }, sway: .10 },
+  slump: { d: 9, r: [0, .47, .02], tilt: .98, b: { ...mir({ th: [.20, -.10, -.97], sh: [.06, -.98, .10], ft: [.05, -.12, -.98] }), uaL: [-.30, -.22, -.93], faL: [.62, -.04, -.78], uaR: [.34, -.93, -.12], faR: [.02, -1, -.04], neck: [.26, -.02, -.96] }, sway: .001 },
   coat: { d: 4.8, r: [0, .985, .05], tilt: 0, b: { uaL: [-.18, -.96, -.20], faL: [.24, -.16, -.96], uaR: [.16, -.98, .06], faR: [.04, -.96, -.26] }, sway: .016 },
   stand: { d: 5, r: [0, .985, .05], tilt: 0, b: { uaL: [-.16, -.98, .06], faL: [-.04, -.96, -.26], uaR: [.16, -.98, .06], faR: [.04, -.96, -.26] }, sway: .018 },
   swim: { d: 1.9, r: [0, .30, .10], tilt: 1.15, b: { ...mir({ ua: [.62, .10, -.78], fa: [.20, .02, -.97], th: [.14, -.42, .88], sh: [.10, -.30, .94] }), neck: [0, .45, -.90] }, sway: .30 },

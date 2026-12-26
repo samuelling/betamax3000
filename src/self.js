@@ -8,7 +8,7 @@ function gait(p) {
   if (p.crouch) return v > .5 ? ['crouch_walk', v / 1.07 * back, .22] : ['kneel_aim', 1, .25]; if (v < .5) return [p.ads > .3 || S.clock < p.hot ? 'aim' : 'idle', 1, .25]; if (p.spr > .5) return ['sprint', v / 5.07, .2]; return v > 2.2 ? ['aim_run', v / 2.52 * back, .2] : ['aim_walk', v / 1.36 * back, .2];
 }
 export function tick(dt, on) {
-  const p = S.player; me.on = false; if (!on || !p || !p.alive || p.mnt || CI.fpv || (S.rw && S.rw.st !== 'run')) return; wear(p.team); me.on = true; const [clip, sp, bl] = gait(p), low = p.slK > .01 || p.lieK > .01, down = !low && p.pitch < -.25 && p.gnd && !p.clb && !p.vlt && !p.prone && !(p.prK > .02) && !S.lv?.peace && !S.film; me.l = low || down ? l : null; l.legs = low ? lerp(.30, .06, p.lieK) : 0; l.cut = down;
+  const p = S.player; me.on = false; if (!on || !p || !p.alive || p.mnt || CI.fpv || (S.rw && S.rw.st !== 'run')) return; wear(p.team); me.on = true; const [clip, sp, bl] = gait(p), low = p.slK > .01 || p.lieK > .01, down = !low && p.pitch < -.25 && p.gnd && !p.clb && !p.vlt && !p.prone && !(p.prK > .02) && !S.lv?.peace && !S.film && !S.ms?.bare; b.nogun = !!S.ms?.bare; me.l = low || down ? l : null; l.legs = low ? lerp(.30, .06, p.lieK) : 0; l.cut = down;
   if (p.slide) yaw = p.slD; else if (p.lie) { const d = angd(yaw, p.yaw); if (Math.abs(d) > .5) yaw += (d - Math.sign(d) * .5) * clamp(dt * 9, 0, 1) } else yaw += angd(yaw, p.yaw) * clamp(dt * (p.spd > .5 ? 14 : 9), 0, 1);
   const s = Math.sin(yaw), c = Math.cos(yaw), back = low ? 0 : .09; for (const q of [b, l]) { q.pos.set(p.pos.x + s * back, p.pos.y, p.pos.z + c * back); q.yaw = yaw; q.pitch = q === b ? p.pitch : 0; q.play(clip, bl, sp); q.step(dt) }
   // his neck belongs under your eyes, however he happens to stand

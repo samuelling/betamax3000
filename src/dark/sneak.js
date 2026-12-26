@@ -16,7 +16,7 @@ export class Watch {
   /** how fast he would make you out from where he is, per second */
   eyes(p) {
     const m = this.m, q = p.pos, ex = m.pos.x, ey = m.pos.y + 1.62, ez = m.pos.z, dx = q.x - ex, dz = q.z - ez, d = Math.hypot(dx, dz, q.y - m.pos.y); if (d > 34 || !p.alive) return 0; const an = Math.abs(angd(this.yaw, Math.atan2(-dx, -dz))); if (an > 1.25) return d < 1.35 ? .9 : 0;
-    const beam = this.torch ? sstep(.34, .15, an) * clamp(1.05 - d / 25, 0, 1) : 0; let fire = 0; for (const [x, z, r] of this.sn.fires) fire = Math.max(fire, clamp(1 - Math.hypot(q.x - x, q.z - z) / r, 0, 1)); const lit = this.sn.dim + beam * 1.05 + Math.pow(fire, 1.4) * .5 * (this.dazzled ? .25 : 1), post = p.lie ? .20 : p.crouch || p.eh < 1.25 ? .46 : 1, side = an < .6 ? 1 : lerp(1, .30, (an - .6) / .65), v = lit * post * (1 + .45 * clamp(p.spd / 3.5, 0, 1.5)) * (post < 1 ? this.sn.hid : 1) * side * (d < 3 ? 2.1 : 1) * clamp(1.25 - d / 32, .15, 1.1); if (v < .012) return 0;
+    const beam = this.torch ? sstep(.34, .15, an) * clamp(1.05 - d / 25, 0, 1) : 0; let fire = 0; for (const [x, z, r] of this.sn.fires) fire = Math.max(fire, clamp(1 - Math.hypot(q.x - x, q.z - z) / r, 0, 1)); const lit = this.sn.dim + beam * 1.05 + Math.pow(fire, 1.4) * .5 * (this.dazzled ? .25 : 1), post = p.prone ? .15 : p.lie ? .20 : p.crouch || p.eh < 1.25 ? .46 : 1, side = an < .6 ? 1 : lerp(1, .30, (an - .6) / .65), v = lit * post * (1 + .45 * clamp(p.spd / 3.5, 0, 1.5)) * (post < 1 ? this.sn.hid : 1) * side * (d < 3 ? 2.1 : 1) * clamp(1.25 - d / 32, .15, 1.1); if (v < .012) return 0;
     let n = 0; a1.set(ex, ey, ez); for (const h of [p.eh - .04, p.eh * .55]) { a2.set(q.x, q.y + h, q.z).sub(a1); const l = a2.length(); if (!ray(a1, a2.divideScalar(l), l - .25)) n++ } return n ? v * 2.1 * (n > 1 ? 1 : .55) : 0
   }
   hear(p, r, k = 1) { const d = Math.hypot(this.m.pos.x - p.x, this.m.pos.z - p.z); if (d > r || this.deaf > 0 || this.sn.gr > 0 || this.st === 'seen') return; const u = 1 - d / r; this.sus = Math.min(d < 1.6 ? 1 : .95, this.sus + (.07 + .34 * u) * k); this.pt.copy(p); this.hu = 2.2; if (this.st === 'beat' && this.sus > .34) this.go('huh') }
@@ -56,7 +56,7 @@ export class Sneak {
   tick(dt) {
     const p = S.player, q = p.pos; this.gr -= dt; if ((this.ht -= dt) <= 0) { this.ht = .15; this.hid = cover(q.x, q.z) }
     if (p.alive && !this.over) {
-      const low = p.crouch || p.lie, run = p.spr > .4; if (p.stepA < this.sa - .3 && p.gnd) this.noise(q, p.lie ? .8 : p.crouch ? 2.7 : run ? 19 : 8.5, run ? .55 : low ? .30 : .42); this.sa = p.stepA; if (!this.gd && p.gnd && this.vy < -3.4) this.noise(q, 10, .8); this.gd = p.gnd; this.vy = p.vel.y;
+      const low = p.crouch || p.lie, run = p.spr > .4; if (p.stepA < this.sa - .3 && p.gnd) this.noise(q, p.lie || p.prone ? .8 : p.crouch ? 2.7 : run ? 19 : 8.5, run ? .55 : low ? .30 : .42); this.sa = p.stepA; if (!this.gd && p.gnd && this.vy < -3.4) this.noise(q, 10, .8); this.gd = p.gnd; this.vy = p.vel.y;
       if (p.gnd && p.spd > .8 && !p.lie && (this.tw -= dt) <= 0) for (const [x, y, z] of this.snap) if (Math.abs(x - q.x) < .62 && Math.abs(z - q.z) < .62 && Math.abs(y - q.y) < .6) { this.tw = 1.1; AU.play3('twig', a3.set(x, y, z), 2, R.r(.92, 1.08), 40, 4); this.noise(a3, low ? 8 : 13, .9); this.ontwig?.(); break }
     }
     for (const w of this.l) if (w.on) w.tick(dt); for (const z of this.z) z.tick(dt); this.eye_ = lerp(this.eye_ ?? .3, this.shown(p), 1 - Math.exp(-dt * 7));
@@ -66,7 +66,7 @@ export class Sneak {
   /** how much of you there is to be seen from where nobody in particular stands: the light that falls on you, how you hold yourself, and what you are crouching in. 0 to 1 */
   shown(p) {
     let fire = 0, beam = 0; const q = p.pos; for (const [x, z, r] of this.fires) fire = Math.max(fire, clamp(1 - Math.hypot(q.x - x, q.z - z) / r, 0, 1)); for (const w of this.l) { if (!w.torch || !w.m.alive) continue; const m = w.m, dx = q.x - m.pos.x, dz = q.z - m.pos.z, d = Math.hypot(dx, dz); if (d > 26) continue; const b = sstep(.34, .15, Math.abs(angd(w.yaw, Math.atan2(-dx, -dz)))) * clamp(1.05 - d / 25, 0, 1); if (b <= beam) continue; a1.set(m.pos.x, m.pos.y + 1.4, m.pos.z); a2.set(q.x, q.y + p.eh * .8, q.z).sub(a1); const l = a2.length(); if (!ray(a1, a2.divideScalar(l), l - .25)) beam = b }
-    const post = p.lie ? .20 : p.crouch || p.eh < 1.25 ? .46 : 1; return clamp(Math.pow((.10 + beam * 1.05 + Math.pow(fire, 1.4) * .5) * post * (post < 1 ? this.hid : 1) * (1 + .3 * clamp(p.spd / 3.5, 0, 1.5)), .62), 0, 1)
+    const post = p.prone ? .15 : p.lie ? .20 : p.crouch || p.eh < 1.25 ? .46 : 1; return clamp(Math.pow((.10 + beam * 1.05 + Math.pow(fire, 1.4) * .5) * post * (post < 1 ? this.hid : 1) * (1 + .3 * clamp(p.spd / 3.5, 0, 1.5)), .62), 0, 1)
   }
   /** what hangs round the middle of the picture: a short bow for each of them who has begun to wonder, towards where he is, longer and redder the surer he gets */
   draw(x, W_, H, k) {
