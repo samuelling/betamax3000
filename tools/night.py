@@ -20,3 +20,9 @@ for i in range(3):
     f0 = [31, 27, 36][i]; a = T(1.25); fl = np.clip(np.sin(2*np.pi*np.cumsum(f0*(1+.10*np.sin(2*np.pi*1.7*a)+.05*np.interp(a, [0, .6, 1.25], [0, 1, .4])))/SR), 0, 1)**2.2; x = (bp(nz(1.25), 170, 900)*fl*1.0+bp(nz(1.25), 900, 2600)*fl*.35+bp(nz(1.25), 700, 3000)*.10)*env(a, (0, 0), (.18, .5), (.75, 1), (1.1, .8), (1.25, 0)); b = T(1.05); y = (bp(nz(1.05), 260, 1500)+.4*bp(nz(1.05), 1500, 4200))*env(b, (0, 0), (.10, .55), (.5, .3), (1.05, 0))*.42; save(f'snore_{i}', room(mix(2.55, (x, 0, 1), (y, 1.42, 1)), .16, .14, 2600), .62)
 # a deer that has had enough: one hard breath out
 t = T(.42); x = (bp(nz(.42), 700, 2600)+.7*bp(nz(.42), 2600, 7200))*env(t, (0, 0), (.012, 1), (.10, .75), (.20, .25), (.42, 0))+.25*bp(nz(.42), 1900, 2300, 3)*env(t, (0, 0), (.02, 1), (.18, 0), (.42, 0))*2; save('snort', echo_(x) if 'echo_' in globals() else room(x, .4, .3, 3600), .8)
+# on your belly: cloth, webbing and buttons over the ground, one pull at a time; and getting down there
+for i in range(3):
+    d = .50; t = T(d); g = np.zeros(int(d*SR));
+    for _ in range(26): n = int(U(.008, .05)*SR); k = int(U(.02, d-.06)*SR); q = bp(rs.normal(0, 1, n), U(220, 700), U(1800, 5200))*np.hanning(n)*U(.15, 1)**1.5; g[k:k+n] += q[:len(g)-k]
+    save(f'crawl_{i}', mix(.56, (bp(nz(d), 180, 1500)*env(t, (0, 0), (.10, .8), (.24, .55), (.36, .8), (d, 0)), 0, .55), (g*env(t, (0, .3), (.12, 1), (d, .2)), 0, .9), (thump(.12, 120, 66, .028), .34, .5), *[(ring(.04, [(U(2600, 5200), .005, 1)]), U(.05, .40), .06) for _ in range(3)]), .7)
+save('prone_dn', mix(.75, (thump(.22, 108, 46, .05), 0, 1.1), (bp(nz(.4), 160, 2200)*np.exp(-T(.4)/.075), .004, .75), (hit(.05, 900, 5200, .012), .012, .35), (bp(nz(.35), 700, 5200)*np.exp(-T(.35)/.09), .13, .22), *[(ring(.06, [(U(1700, 4400), .010, 1)]), .02+U(0, .22), .09) for _ in range(7)], (thump(.12, 90, 50, .03), .15, .5)), .85)

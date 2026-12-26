@@ -3,7 +3,7 @@
 import * as T from 'three'; import { Quick, settle } from './quick.js';
 export const G = {                                                   // uniforms shared by every material
   uTime: { value: 0 }, uSunDir: { value: new T.Vector3() }, uSunCol: { value: new T.Color(7.4, 5.0, 2.9) }, uSkyK: { value: 0.60 },
-  uCsm: { value: [0, 1, 2, 3].map(() => new T.Matrix4()) }, uCsmFar: { value: new T.Vector4(9, 30, 95, 330) }, uCsmC: { value: [0, 1, 2, 3].map(() => new T.Vector4()) }, uEye: { value: new T.Vector3() }, uCsmTex: { value: new T.Vector4(1, 1, 1, 1) }, uShadow: { value: null },
+  uCsm: { value: [0, 1, 2, 3].map(() => new T.Matrix4()) }, uCsmFar: { value: new T.Vector4(9, 30, 95, 330) }, uCsmC: { value: [0, 1, 2, 3].map(() => new T.Vector4()) }, uEye: { value: new T.Vector3() }, uLie: { value: new T.Vector4(0, -1, 0, 0) }, uCsmTex: { value: new T.Vector4(1, 1, 1, 1) }, uShadow: { value: null },
   uSH: { value: Array.from({ length: 9 }, () => new T.Vector3()) }, uEnv: { value: null }, uEnvR: { value: 6 }, uSky: { value: null }, uSkyP: { value: new T.Vector4() }, uEnvO: { value: 0 }, uPuffK: { value: 1 }, uFr: { value: 0 },
   uPL: { value: Array.from({ length: 16 }, () => new T.Vector4()) }, uRes: { value: new T.Vector2(1, 1) },
   uPrevC: { value: null }, uPrevD: { value: null }, uPrevVP: { value: new T.Matrix4() }, uPrevV: { value: new T.Matrix4() }, uPrevOn: { value: 0 },
@@ -16,7 +16,7 @@ export const G = {                                                   // uniforms
 export const Q = { ssr: true, taps: 10, lamps: false, desk: false, wet: false, ash: false, taa: false, mic: 2 };
 export const COMMON = /* glsl */`
 #define PI 3.14159265
-uniform float uTime, uSkyK, uPuffK, uEnvO, uEnvR, uPrevOn, uShOn, uVm, uFr; uniform vec3 uSunDir, uSunCol, uSH[9], uCam, uEye; uniform vec4 uCsmC[4]; uniform mat4 uCsm[4], uPrevVP, uPrevV, uVmM; uniform vec4 uCsmFar, uCsmTex, uSkyP, uPL[16]; uniform vec2 uRes, uWind;
+uniform float uTime, uSkyK, uPuffK, uEnvO, uEnvR, uPrevOn, uShOn, uVm, uFr; uniform vec3 uSunDir, uSunCol, uSH[9], uCam, uEye; uniform vec4 uCsmC[4]; uniform mat4 uCsm[4], uPrevVP, uPrevV, uVmM; uniform vec4 uCsmFar, uCsmTex, uSkyP, uPL[16], uLie; uniform vec2 uRes, uWind;
 uniform sampler2DShadow uShadow, uVmT; uniform sampler2D uEnv, uSky, uPrevC, uPrevD; uniform highp sampler3D uGI; uniform vec4 uGIo; uniform vec3 uGIl, uGIs, uGIn; uniform float uGIr;
 uniform vec4 uFogP, uFogC, uVolP, uRoofP, uLampP, uGlow[24]; uniform vec4 uTilt, uHull, uDesk, uDeskD; uniform vec3 uDeskC; uniform float uFogB, uWet, uAsh, uBrk; uniform vec3 uSkyT; uniform vec2 uFootY; uniform sampler2D uRoof, uLampD, uLampG;
 /* how far inside the house a point is (0 outdoors, 1 in a room) */

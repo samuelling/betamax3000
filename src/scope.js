@@ -15,7 +15,7 @@ function lesson(p, dt) { const n = S.set.glass || 0; if (p.taught || n > 2 || S.
 export function tick(p, dt, I, w, e) {
   const sc = w.scope, open = sc && e > OPEN; if (!sc || p.ads < .05) { p.hold = 0; p.swx = p.swy = 0; p.rest = false } p.zm = open ? lerp(p.zm, sc.z[Math.min(p.zi, sc.z.length - 1)], clamp(dt * 16, 0, 1)) : sc ? sc.z[Math.min(p.zi, sc.z.length - 1)] : 1;
   if (open) lesson(p, dt); if (sc && p.ads > .3) {
-    if ((p.rt_ -= dt) <= 0) { p.rt_ = .12; const was = p.rest; p.rest = p.spd < .4 && (p.lie || p.flat || lean(p)); if (p.rest && !was) play('bipod', -10, R.r(.96, 1.04)) }
+    if ((p.rt_ -= dt) <= 0) { p.rt_ = .12; const was = p.rest; p.rest = p.spd < .4 && (p.prone || p.lie || p.flat || lean(p)); if (p.rest && !was) play('bipod', -10, R.r(.96, 1.04)) }
     // breath: held while the run key is down, five seconds of it; run dry and you are the worse for it for a while
     const want = open && (I.run || (I.touch && p.air > .4)) && !p.gasp && p.air > 0; if (want && p.hold < .02) play('breath_in', -8, R.r(.96, 1.04)); const h0 = p.hold; p.hold = move(p.hold, want ? 1 : 0, dt * (want ? 4.5 : 2.6)); if (want) { p.air -= dt * (p.rest ? .6 : 1); if (p.air <= 0) { p.air = 0; p.gasp = true; play('breath_out', -4, .94) } } else { if (h0 > .9 && !p.gasp) play('breath_out', -12); p.air = Math.min(AIR, p.air + dt * (p.gasp ? 1.1 : 1.7)); if (p.air > AIR * .7) p.gasp = false }
     if (p.hold > .8 && (p.thump -= dt) <= 0) { p.thump = lerp(.62, .95, p.air / AIR); play('heart', -13 - p.air) }
