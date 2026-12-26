@@ -116,6 +116,8 @@ const POSES = {
   sit: { d: 4.2, r: [0, .16, .10], tilt: .20, b: { ...mir({ ua: [.22, -.80, -.55], fa: [-.22, -.12, -.95], th: [.18, .52, -.84], sh: [-.02, -.93, -.32], ft: [.05, -.12, -.98] }), neck: [0, .92, -.42] }, sway: .015 },
   bench: { d: 4.2, r: [0, .52, .06], tilt: .10, b: { ...mir({ ua: [.16, -.88, -.42], fa: [-.26, -.30, -.90], th: [.14, -.08, -.98], sh: [.03, -.99, -.02], ft: [.05, -.12, -.98] }), neck: [0, .95, -.32] }, sway: .015 },
   phone: { d: 4.6, r: [0, .98, .04], tilt: .03, b: { uaR: [.30, -.80, -.45], faR: [-.20, .86, -.30], neck: [.10, .96, -.26] }, sway: .02 },
+  film: { d: 5.2, r: [0, .98, .04], tilt: .03, b: { uaR: [.26, -.52, -.81], faR: [-.40, .84, -.36], uaL: [-.22, -.55, -.80], faL: [.52, .74, -.42], neck: [.03, .98, -.20] }, sway: .010 },
+  coat: { d: 4.8, r: [0, .985, .05], tilt: 0, b: { uaL: [-.18, -.96, -.20], faL: [.24, -.16, -.96], uaR: [.16, -.98, .06], faR: [.04, -.96, -.26] }, sway: .016 },
   stand: { d: 5, r: [0, .985, .05], tilt: 0, b: { uaL: [-.16, -.98, .06], faL: [-.04, -.96, -.26], uaR: [.16, -.98, .06], faR: [.04, -.96, -.26] }, sway: .018 },
   swim: { d: 1.9, r: [0, .30, .10], tilt: 1.15, b: { ...mir({ ua: [.62, .10, -.78], fa: [.20, .02, -.97], th: [.14, -.42, .88], sh: [.10, -.30, .94] }), neck: [0, .45, -.90] }, sway: .30 },
   lie: { d: 5.6, r: [0, .15, -.05], tilt: -1.46, b: { uaL: [-.34, -.10, -.93], faL: [.78, .30, -.55], uaR: [.30, .02, .95], faR: [-.72, .10, .69], thL: [-.10, .10, -.99], shL: [.02, -.06, -1], thR: [.12, .34, -.93], shR: [-.10, -.30, -.95], ftL: [-.25, .85, -.46], ftR: [.35, .82, -.45], neck: [0, .34, .94] }, sway: .008 },
@@ -191,6 +193,8 @@ export function tapePose(b, D, i, u) {
 export function puppet(b, px, py, pz, Q, loc) {
   const D = b.pup ||= { bs: RD.map(d => ({ d, p: v3(), q: Qn() })) }; D.loc = loc; D.bs.forEach((k, i) => { k.q.set(Q[i * 4], Q[i * 4 + 1], Q[i * 4 + 2], Q[i * 4 + 3]).normalize(); if (!i) k.p.set(px, py, pz); else { const a = D.bs[PARENT[i]]; k.p.copy(k.d.ap).applyQuaternion(a.q).add(a.p).sub(t1.copy(k.d.ac).applyQuaternion(k.q)) } }); b.doll = D; dollPose(b);
 }
+/** where one of his joints is, by the skeleton's own name for it */
+export function joint(b, n, p) { b.solve(); const j = ix[n], s = b.scale; p.set(_p[j * 3], _p[j * 3 + 1], _p[j * 3 + 2]).multiplyScalar(s); return p.applyQuaternion(q1.setFromAxisAngle(t1.set(0, 1, 0), b.yaw)).add(b.pos) }
 /** where his eyes are and which way his head is turned, standing or falling */
 export function head(b, p, q) { if (b.doll) { const h = b.doll.bs[2]; p.copy(h.p); q?.copy(h.q); return p } b.solve(); const j = ix.head, s = b.scale; p.set(_p[j * 3], _p[j * 3 + 1] + .09, _p[j * 3 + 2]).multiplyScalar(s); q1.setFromAxisAngle(t1.set(0, 1, 0), b.yaw); p.applyQuaternion(q1).add(b.pos); q?.copy(q1); return p }
 export const parts = () => RD; export const dollsNow = dolls;
