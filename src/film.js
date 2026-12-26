@@ -4,6 +4,13 @@ import * as T from 'three'; import { S } from './state.js'; import { play, play3
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), BC = '"Barlow Condensed",sans-serif', a1 = V(), a2 = V(), a3 = V(), a4 = V(), e1 = new T.Euler(0, 0, 0, 'YXZ'), q1 = new T.Quaternion();
 /** how it is carried, how it is held up, and where it goes when the hand is needed elsewhere: metres from the eye, degrees */
 export const POSE = { rest: [[-.158, -.128, -.150], [-3, -13, 5]], film: [[-.152, -.082, -.056], [0, -4, 0]], run: [[-.150, -.215, -.110], [-24, -20, 16]], away: [[-.19, -.52, -.05], [-52, -8, 18]] };
+/** Where a thing in the left hand is, this frame. o: whoever carries it (a: how far it is held up; p, q, vv, kick, stow, t are kept there). -> how far it has been put away */
+export function carry(o, g, dt, s, P = POSE) {
+  const W = s.w, run = clamp(s.spr * (1 - o.a), 0, 1), T_ = s.kind ? s.relT ?? 2 : 0; let aw = s.nade >= 0 || s.clack >= 0 ? 1 : 0; if (s.rel >= 0) aw = Math.max(aw, sstep(.02, .30, s.rel) * (1 - sstep(T_ - .42, T_ - .02, s.rel))); if (s.hold || o.busy) aw = 1; o.stow = move(o.stow, aw, dt * (aw ? 6.5 : 4)); const st = Math.max(o.stow * o.stow * (3 - 2 * o.stow), 0), k = o.a * o.a * (3 - 2 * o.a), mix = (v, i) => { v.set(...P.rest[i]).lerp(a2.set(...P.film[i]), k).lerp(a2.set(...P.run[i]), run * run * (3 - 2 * run)).lerp(a2.set(...P.away[i]), st); return v };
+    mix(a1, 0); mix(a3, 1); const im = 1 - k * .72, bx = (s.p.x - W.hp[0]) * im, by = (s.p.y - W.hp[1]) * im; a1.x += clamp(bx, -.03, .03); a1.y += clamp(by, -.03, .03); a1.y += Math.sin(o.t * 1.3) * .0016 * im; o.kick = Math.max(0, o.kick - dt * 5); a1.z += o.kick * .012; e1.set(rad(a3.x) + s.r.x * .25 * im + o.kick * .02, rad(a3.y) - s.r.y * .15 * im, rad(a3.z) + s.r.z * .3 * im + Math.sin(o.t * .9 + 1) * .004); q1.setFromEuler(e1);
+    // a hand has some weight in it: it follows, it does not jump
+    if (dt > 0) { o.vv.addScaledVector(a2.copy(a1).sub(o.p), 520 * dt).multiplyScalar(Math.exp(-dt * 34)); o.p.addScaledVector(o.vv, Math.min(dt, .02)); if (o.p.distanceTo(a1) > .3) o.p.copy(a1); o.q.slerp(q1, 1 - Math.exp(-dt * 16)) } g.position.copy(o.p); g.quaternion.copy(o.q); return st
+}
 export class Reel {
   /** T: where its clock stops of its own accord. lo: how far back this tape goes. k: how fast it runs back. flat: the box to take aim by, if that is not the one that is drawn. pri: how many degrees it is ahead of its neighbours. at(u, v, dt): put it where it was. box: [min, max] in the world, or f(o) that fills one in */
   constructor(name, o) { Object.assign(this, { name, T: 3.6, lo: -8, k: 2.8, reach: 80, cone: 8, v: 1, on: true, seen: 0, near: 99, ang: 9 }, o); this.u = o.u ?? this.T; this.b = Array.isArray(o.box) ? o.box : [V(), V()]; this.last = this.u }
@@ -28,10 +35,7 @@ export class Film {
   quiet() { this.lp?.vol(-60) }
   /** where the thing in your left hand is. Called while the hands are being placed */
   hand(view, dt, s) {
-    const g = this.cam.g, W = s.w, run = clamp(s.spr * (1 - this.a), 0, 1), T_ = s.kind ? s.relT ?? 2 : 0; let aw = s.nade >= 0 || s.clack >= 0 ? 1 : 0; if (s.rel >= 0) aw = Math.max(aw, sstep(.02, .30, s.rel) * (1 - sstep(T_ - .42, T_ - .02, s.rel))); if (s.hold) aw = 1; this.stow = move(this.stow, aw, dt * (aw ? 6.5 : 4)); const st = Math.max(this.stow * this.stow * (3 - 2 * this.stow), 0), k = this.a * this.a * (3 - 2 * this.a), P = POSE, mix = (o, i) => { o.set(...P.rest[i]).lerp(a2.set(...P.film[i]), k).lerp(a2.set(...P.run[i]), run * run * (3 - 2 * run)).lerp(a2.set(...P.away[i]), st); return o };
-    mix(a1, 0); mix(a3, 1); const im = 1 - k * .72, bx = (s.p.x - W.hp[0]) * im, by = (s.p.y - W.hp[1]) * im; a1.x += clamp(bx, -.03, .03); a1.y += clamp(by, -.03, .03); a1.y += Math.sin(this.t * 1.3) * .0016 * im; this.kick = Math.max(0, this.kick - dt * 5); a1.z += this.kick * .012; e1.set(rad(a3.x) + s.r.x * .25 * im + this.kick * .02, rad(a3.y) - s.r.y * .15 * im, rad(a3.z) + s.r.z * .3 * im + Math.sin(this.t * .9 + 1) * .004); q1.setFromEuler(e1);
-    // a hand has some weight in it: it follows, it does not jump
-    if (dt > 0) { this.vv.addScaledVector(a2.copy(a1).sub(this.p), 520 * dt).multiplyScalar(Math.exp(-dt * 34)); this.p.addScaledVector(this.vv, Math.min(dt, .02)); if (this.p.distanceTo(a1) > .3) this.p.copy(a1); this.q.slerp(q1, 1 - Math.exp(-dt * 16)) } g.position.copy(this.p); g.quaternion.copy(this.q); g.visible = !(s.hold && st > .96);
+    const g = this.cam.g, st = carry(this, g, dt, s); g.visible = !(s.hold && st > .96);
     const f = this.f, w = f || (this.who?.shy && this.a < .3 ? null : this.who), u = w ? w.u : 0, v = f && !f.full ? -1 : 1, pipe = S.pipe, o = w && (f || w.u < 0) ? { no: w.u > 0 ? `+${w.u.toFixed(1)}` : `${w.full ? 'HOLDS ' : '-'}${Math.abs(u).toFixed(1)}`, sub: w.name, c: w.u > 0 ? '#ffcf5e' : '#fff' } : w ? { sub: w.name, no: ' ' } : null; if (g.visible) this.cam.tick(dt, v, o, this.t, pipe.exposure || 1, pipe.lensT()); pipe.lens = g.visible
   }
   // ---------------------------------------------------------------- on the picture
