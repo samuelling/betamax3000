@@ -14,10 +14,10 @@ class Teller {
   /** is she speaking, or about to? */ get busy() { return this.l.length > 0 || this.t < this.end + .2 }
 }
 export const TELL = new Teller();
-/** the line of a chapter at one of its places: open, run, end */
-export const line = (id, k) => STORY[id]?.[k];
+/** the lines of a chapter at one of its places. How it opens can depend on the tape you come from, and how it ends on whose side you are going home with */
+export const line = (id, k) => { const l = STORY[id]?.[k]; return !l || Array.isArray(l) ? l : l[k === 'open' ? S.from : S.rw?.me?.team] || l.any };
 /** how long the picture has to stand still for what she says over it */
-export const pause = id => (STORY[id]?.open || []).reduce((a, [g, t]) => a + g + long(t), 0);
+export const pause = id => (line(id, 'open') || []).reduce((a, [g, t]) => a + g + long(t), 0);
 export const turns = rw => (TURNS[rw.L.id] || []).map(q => new Turn(rw, q));
 
 export class Turn {
