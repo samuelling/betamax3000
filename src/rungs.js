@@ -11,7 +11,7 @@ export function ladder(scene, x, z, y0, y1, yaw, o = {}) {
 /** An extension ladder leaning on something: lean metres in for every metre up */
 export function leaning(scene, x, z, y0, y1, yaw, o = {}) {
   const m = mats(), k = new Kit(), H = y1 - y0, L = H + (o.over ?? .75), e = o.lean ?? .27, n = Math.floor(L / GAP - .3), nx = Math.sin(yaw), nz = Math.cos(yaw), W = .215, at = y => (H - y) * e + .03; for (const s of [-1, 1]) { k.beam(m.alu, [s * W, 0, at(0)], [s * W, L * .62, at(L * .62)], .028, .075); k.beam(m.alu, [s * (W - .032), L * .40, at(L * .40) + .05], [s * (W - .032), L, at(L) + .05], .026, .07); k.c(m.rubber, s * W - .03, s * W + .03, -.01, .05, at(0) - .05, at(0) + .06) }
-  for (let i = 1; i <= n; i++) { const y = i * GAP; rod(k, m.alu, [-W, y, at(y) + (y > L * .40 ? .05 : 0)], [W, y, at(y) + (y > L * .40 ? .05 : 0)], .0155) } return hang(scene, k, x, y0, z, yaw, { x: x + nx * (at(H) + .04), z: z + nz * (at(H) + .04), y0, y1, nx, nz, k: 'ladder', w: W, n: Math.floor(H / GAP), lean: e, ...o });
+  for (let i = 1; i <= n; i++) { const y = i * GAP; rod(k, m.alu, [-W, y, at(y) + (y > L * .40 ? .05 : 0)], [W, y, at(y) + (y > L * .40 ? .05 : 0)], .0155) } return hang(scene, k, x, y0, z, yaw, { x: x + nx * (at(H) + .05), z: z + nz * (at(H) + .05), y0, y1, nx, nz, k: 'ladder', w: W, n: Math.floor(H / GAP), lean: e, lo: y0 + L * .40, ...o });
 }
 /** a downpipe, or a conduit up a wall: clamps, a hopper at the top */
 export function pipe(scene, x, z, y0, y1, yaw, o = {}) {

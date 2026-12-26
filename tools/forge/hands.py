@@ -95,7 +95,7 @@ def sew(S, P, N, W):
     for i, f in enumerate('timrp'):
         q = fg & (fi == i); R = 8.6 if f != 'p' else 7.4; a = ang*np.pi/180*R; L1, L2, L3 = seg(f, 1), seg(f, 2), seg(f, 3)
         if f == 't':
-            c = (s-1)*L2; [lay(np.where(q, rbx(a, c-o, 6.2-.35*j, 2.9, 1.4), 9), .0021, TPR, 1.1) for j, o in enumerate((9.5, 16.4, 23.3))]; continue
+            c = (s-1)*L2; [lay(np.where(q, rbx(a, c-o, 6.2-.35*j, 2.9, 1.4), 9), .0021, HEM, 1.1) for j, o in enumerate((9.5, 16.4, 23.3))]; continue
         c = s*L1; o0 = L1*.56 if f != 'p' else L1*.60; [lay(np.where(q, rbx(a, c-(o0+o), (7.8 if f != 'p' else 6.4)-.25*j, 3.0, 1.5), 9), .0021, TPR, 1.2) for j, o in enumerate((-7.0, .2, 7.2) if f in 'mr' else (-6.4, .4, 7.0) if f == 'i' else (-3.6, 3.0))]
         c = (s-1)*L2; lay(np.where(q, rbx(a, c-L2*.52, 6.8 if f != 'p' else 5.6, L2*.27, 2.6), 9), .0017, TPR, 1.3); fine -= np.where(q & (np.abs(a) < 5.4) & (np.abs(c-L2*.52) < L2*.2), .5+.5*np.cos(c*2*np.pi/2.6), 0)*.00035
     # knuckle guard: four linked shells behind a raised brow

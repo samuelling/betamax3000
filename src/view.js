@@ -88,7 +88,7 @@ export class View {
   camcorder() { if (!this.kc) { this.kc = new Camcorder(); this.root.add(this.kc.g) } return this.kc }
   /** place one hand key in the left arm's space */
   place(k, h) {
-    if (k.f === 'cam') { const g = grip('m7_fore'), c = this.kc.g; mirror(c.position, c.quaternion, mP, mQ); h.p.copy(g.p).applyQuaternion(mQ).add(mP); h.q.copy(mQ).multiply(g.q); h.a.set(g.a); return }
+    if (k.f === 'cam') { const g = grip('k_fore'), c = this.kc.g; mirror(c.position, c.quaternion, mP, mQ); h.p.copy(g.p).applyQuaternion(mQ).add(mP); h.q.copy(mQ).multiply(g.q); h.a.set(g.a); return }
     if (k.f === 'chamber') { const g = k.g === 'f_open' ? this.fo : grip('f_hold'), q = this.drumAt(this.swing || 0); _p.set(q.x - Math.sin(q.a) * .036, q.y + Math.cos(q.a) * .036, -.022 + k.o); mirror(_p, eul(0, 0, 0), mP, mQ); mQ.multiply(LOADQ); h.p.copy(g.p).sub(LOADC).applyQuaternion(mQ).add(mP); h.q.copy(mQ).multiply(g.q); h.a.set(g.a); h.p.applyQuaternion(gQ).add(gP); h.q.premultiply(gQ); return }
     if (k.f === 'pouch') { const g = grip('f_hold'); h.p.set(-.02, -.46, -.19); h.q.copy(gQ).multiply(LOADQ).multiply(g.q); h.a.set(g.a); return }
     if (k.f === 'eye') { h.p.set(-k.p[0], k.p[1], k.p[2]); h.q.copy(k.q); h.a.set((k.g === 'f_open' ? this.fo : grip(k.g)).a); return }

@@ -1,12 +1,14 @@
 // Climbing. Jump at anything whose edge is within reach, higher up if you run at it: hands on the edge, a pull, and you are up there with the speed you came with. Stop pushing forward and you
 // hang: left and right along the edge, forward or jump up, crouch lets go, and on the sights you look over it with the pistol in the one hand that is free. Ladders and pipes. And the ground
 // when it comes up fast: crouch just before it, and you roll.
-import * as T from 'three'; import { S } from './state.js'; import { W, topAt, floorAt, ceilAt, inBox } from './world.js'; import * as FX from './fx.js'; import * as SL from './slide.js'; import { play, loop2 } from './audio.js'; import { PAD, cap, buzz } from './pad.js'; import { Hold, facing, mirror, grip } from './hands.js'; import { clamp, lerp, move, sstep, angd, rad, R } from './util.js';
+import * as T from 'three'; import { S } from './state.js'; import { W, topAt, floorAt, ceilAt, inBox } from './world.js'; import * as FX from './fx.js'; import * as SL from './slide.js'; import { play, loop2 } from './audio.js'; import { PAD, cap, buzz } from './pad.js'; import { HELD } from './assets.js'; import { Hold, facing, mirror, grip } from './hands.js'; import { clamp, lerp, move, sstep, angd, rad, R } from './util.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), UP = V(0, 1, 0), EYE = 1.66;
 /** all from the feet, in metres. HANG: how far below the edge they hang; OUT: how far in front of it the body does. LOW: below this it is a vault. RUN: with a step or two up the wall, AIR: hands stretched, in the air. NEAR: how far off the wall may be when you jump at it without a run */
 const HANG = 1.76, OUT = .42, LOW = 1.42, RUN = 3.62, AIR = 2.34, NEAR = 1.5;
-/** ladders and pipes: { x, z, y0, y1, nx, nz (which way it faces), k: 'ladder' | 'pipe', w: half as wide as it is, n: how many rungs, lean: how much further in for every metre up } x, z are where it is at the top */
+/** ladders and pipes: { x, z, y0, y1, nx, nz (which way it faces), k: 'ladder' | 'pipe', w: half as wide as it is, n: how many rungs, lean: how much further in for every metre up, lo: up to where it is the lower half of an extension ladder } x, z are where it is at the top */
 const inn = (w, y) => w.lean ? (w.y1 - y) * w.lean : 0;
+/** the same for a rung or a side, where a hand is: the two halves of an extension ladder lie one before the other, and the upper one is narrower */
+const held = (w, y) => inn(w, y) - (w.lo && y < w.lo + .02 ? .05 : 0), wide = (w, y) => (w.w || .235) - (w.lo && y > w.lo ? .032 : 0);
 export const ways = []; export const way = o => { ways.push(o); return o };
 export const init = p => { Object.assign(p, { clb: null, stow: 0, clP: 0, clR: 0, clT: -9, clN: 0, tkY: 0, offT: -9, hopT: -9, rol: null, clH: { l: new Hold(), r: new Hold(), kl: 0, kr: 0, sl: V(.19, -.22, 0), sr: V(.19, -.22, 0) } }) };
 
@@ -111,19 +113,32 @@ export function rolling(p, dt, I) { const r = p.rol; r.t += dt / .60; const k = 
 /** for the right hand, on an edge: x to the right along it, y up, z towards you, from the point of the edge the hand is at */
 const H = (f, b, p, th, fg) => { const h = new Hold(); h.q.copy(facing(f, b)); h.p.set(...p); th.forEach((v, i) => { h.a[i] = v }); fg.forEach((v, i) => { h.a[5 + i] = v }); return h };
 const HOOK = H([-.06, 1, -.12], [0, .12, 1], [.004, -.121, .037], [18, -8, 4, 16, 14], [4, 58, 36, 12, 1, 60, 36, 12, -1, 60, 36, 12, -4, 58, 36, 12]), FLAT = H([-.42, -.02, -1], [.03, 1, .06], [.03, .044, .030], [-6, -6, -4, 8, 8], [5, 4, 9, 6, 1, 3, 8, 6, -2, 3, 8, 6, -6, 5, 9, 6]);
-const ARM = .66; let BAR = null, POLE = null; const _P = V(), _Q = new T.Quaternion(), _M = new T.Matrix4(), _x = V(), _y = V(), _z = V(), ci = new T.Quaternion(), mp = V(), mq = new T.Quaternion(), tH = new Hold();
-/** the fist from the rifle's front grip, taken off it: round an upright (POLE) and round a rung (BAR), with the bar through the origin */
-function fists() { const g = grip('m7_fore'), a = rad(10), O = V(.0038, -.0437, -.2465), M = new T.Matrix4().makeBasis(V(1, 0, 0), V(0, Math.cos(a), Math.sin(a)), V(0, -Math.sin(a), Math.cos(a))).setPosition(O).invert(), G = new T.Matrix4().compose(g.p, g.q, V(1, 1, 1)).premultiply(M), out = m => { const h = new Hold(); new T.Matrix4().multiplyMatrices(m, G).decompose(h.p, h.q, V()); h.a.set(g.a); return h }; POLE = out(new T.Matrix4()); BAR = out(new T.Matrix4().makeRotationX(rad(74)).multiply(new T.Matrix4().makeRotationZ(rad(90)))) }
+const ARM = .66, _P = V(), _Q = new T.Quaternion(), _M = new T.Matrix4(), _x = V(), _y = V(), _z = V(), ci = new T.Quaternion(), mp = V(), mq = new T.Quaternion(), tH = new Hold();
+/** a hand on its way to the next hold lets go: k 0 closed, 1 open. Round an upright it lies aslant with the thumb up, as on a rope (c_pole); over a rung the knuckles are on top (c_rung). Both were solved in tools/forge/hold.py */
+const open = (o, k) => { if (k <= 0) return; const a = o.a; a[0] += 12 * k; a[3] *= 1 - .6 * k; a[4] *= 1 - .6 * k; for (let f = 0; f < 4; f++) { a[6 + f * 4] *= 1 - .50 * k; a[7 + f * 4] *= 1 - .58 * k; a[8 + f * 4] *= 1 - .58 * k } };
 /** a hold g at the world point P (its axes in Q) as the arm's own space has it: hands and world are seen through different lenses */
 function place(p, s, g, P, Q, o) { const cam = S.cam, k = Math.tan(rad(cam.fov) / 2) / Math.tan(rad(p.vfov) / 2); _P.copy(P).sub(cam.position).applyQuaternion(ci); _P.x /= k; _P.y /= k; _Q.copy(ci).multiply(Q); if (s < 0) { mirror(_P, _Q, mp, mq) } else { mp.copy(_P); mq.copy(_Q) } o.p.copy(g.p).applyQuaternion(mq).add(mp); { const h = p.clH, b = s < 0 ? h.sl : h.sr, l = o.p.distanceTo(b); if (l > ARM) o.p.sub(b).multiplyScalar(ARM / l).add(b) } o.q.copy(mq).multiply(g.q); o.a.set(g.a) }
 /** where the shoulders are while the head looks about: they stay square to the wall */
 function shoulders(p, wx, wz, h) { const cam = S.cam, rx = -wz, rz = wx; for (const s of [-1, 1]) { _P.set(rx * s * .19 - wx * .02, -.23, rz * s * .19 - wz * .02).applyQuaternion(ci); _P.x *= s; (s < 0 ? h.sl : h.sr).copy(_P) } }
 const mix = (a, b, k, o) => { o.p.lerpVectors(a.p, b.p, k); o.q.slerpQuaternions(a.q, b.q, k); for (let i = 0; i < 21; i++) o.a[i] = lerp(a.a[i], b.a[i], k) }, G0 = new Hold(), P0 = V(), Q0 = new T.Quaternion();
 const frame = (wx, wz, tilt, o) => { _x.set(-wz, 0, wx); _z.set(-wx, 0, -wz); _y.set(0, 1, 0); if (tilt) { const c = Math.cos(tilt), s = Math.sin(tilt); _y.set(-wx * s, c, -wz * s); _z.set(-wx * c, -s, -wz * c) } return o.setFromRotationMatrix(_M.makeBasis(_x, _y, _z)) };
+/** what hand i is round, at height y, for the shader that hides the fingers behind it (assets.js) */
+function round(p, w, i, a, y) {
+  const cam = S.cam, q = HELD[i].value, l = w.lean || 0, n = 1 / Math.hypot(l, 1); q[0].set(w.x + w.nx * a - cam.position.x, y - cam.position.y, w.z + w.nz * a - cam.position.z, Math.tan(rad(cam.fov) / 2) / Math.tan(rad(p.vfov) / 2)); q[1].set(-w.nx * l * n, n, -w.nz * l * n, w.k === 'pipe' ? 0 : 1); q[2].set(_x.x, 0, _x.z, w.k === 'pipe' ? w.r || .029 : wide(w, y)); q[3].set((w.y0 - y) / n, RUNG / n, l ? .0155 : .0145, l ? .014 : .007);
+}
 /** once the camera stands where it will: where both hands go this frame. The gun is out of sight as long as it is not in one of them */
 export function hands(p, dt) {
-  const h = p.clH, c = p.clb; let kl = 0, kr = 0, fast = 9; ci.copy(S.cam.quaternion).invert(); const arms = c && c.was === undefined; const ez = !c && !p.rol && !!S.ms?.ease_; p.stow = move(p.stow, c ? (arms ? 1 : 0) : p.rol ? .8 : ez ? 1 : 0, dt / (c ? .12 : ez ? .7 : .24)); if (!c) { h.kl = move(h.kl, 0, dt * 6.5); h.kr = move(h.kr, 0, dt * 6.5); return h.kl > 0 || h.kr > 0 ? h : null }
-  if (c.k === 'way') { if (!BAR) fists(); const w = c.w; shoulders(p, -w.nx, -w.nz, h); frame(-w.nx, -w.nz, 0, Q0); const g = w.k === 'pipe' ? POLE : BAR, G = w.k === 'pipe' ? HAND : RUNG; for (const s of [-1, 1]) { const i = s < 0 ? 0 : 1, e = c.ht[i], u = e * e * (3 - 2 * e), y = w.y0 + lerp(c.hf[i], c.hy[i], u) * G, o = Math.sin(Math.PI * u) * .07, sd = w.k === 'pipe' ? 0 : s * .125, sl = c.sl ? .10 : 0; P0.set(w.x + w.nx * (o + (w.r || 0)) + _x.x * (sd + s * sl), c.sl ? p.pos.y + EYE + .05 - i * .08 : y, w.z + w.nz * (o + (w.r || 0)) + _x.z * (sd + s * sl)); frame(-w.nx, -w.nz, 0, Q0); { const l = o + inn(w, P0.y); P0.x = w.x + w.nx * l + _x.x * (sd + s * sl); P0.z = w.z + w.nz * l + _x.z * (sd + s * sl) } place(p, s, g, P0, Q0, s < 0 ? h.l : h.r) } kl = 1; kr = c.was === undefined ? 1 : 0 }
+  const h = p.clH, c = p.clb; let kl = 0, kr = 0, fast = 9; HELD[0].value[0].w = HELD[1].value[0].w = 0; ci.copy(S.cam.quaternion).invert(); const arms = c && c.was === undefined; const ez = !c && !p.rol && !!S.ms?.ease_; p.stow = move(p.stow, c ? (arms ? 1 : 0) : p.rol ? .8 : ez ? 1 : 0, dt / (c ? .12 : ez ? .7 : .24)); if (!c) { h.kl = move(h.kl, 0, dt * 6.5); h.kr = move(h.kr, 0, dt * 6.5); return h.kl > 0 || h.kr > 0 ? h : null }
+  if (c.k === 'way') {
+    const w = c.w, pole = w.k === 'pipe', G = pole ? HAND : RUNG; shoulders(p, -w.nx, -w.nz, h); frame(-w.nx, -w.nz, 0, Q0); const rail = c.slK = pole ? 0 : move(c.slK || 0, c.sl ? 1 : 0, dt * 8); // sliding down, the hands go round the sides
+    for (const s of [-1, 1]) {
+      const i = s < 0 ? 0 : 1, e = c.ht[i], u = sstep(.04, .90, e), op = c.sl ? 0 : Math.sin(Math.PI * Math.min(1, e * 1.15)), H = s < 0 ? h.l : h.r, y = w.y0 + lerp(c.hf[i], c.hy[i], u) * G;
+      // round a pole the open hand runs up along it; from rung to rung it comes off towards you and down on the next one from above
+      const Y = c.sl ? p.pos.y + EYE + .05 - i * .08 : pole ? y : y + op * .035, a = held(w, Y), l = a + (pole ? 0 : Math.sin(Math.PI * u) * .06), sd = pole ? s * op * .026 : s * lerp(.125, wide(w, Y), rail); P0.set(w.x + w.nx * l + _x.x * sd, Y, w.z + w.nz * l + _x.z * sd); place(p, s, grip(pole || rail === 1 ? 'c_pole' : 'c_rung'), P0, Q0, H);
+      if (rail > 0 && rail < 1) { place(p, s, grip('c_pole'), P0, Q0, tH); mix(H, tH, rail, H) } open(H, Math.max(op, Math.sin(Math.PI * rail) * .8)); if ((i ? h.kr : h.kl) > .6 && (!i || c.was === undefined)) round(p, w, i, a, Y)
+    }
+    kl = 1; kr = c.was === undefined ? 1 : 0;
+  }
   else {
     const L = c.L, b = c.b, k = b ? Math.min(1, b.t) : 0, m = b ? sstep(.16, .46, k) : 0, rx = -L.wz, rz = L.wx, reach = c.TA && c.t < c.TA ? c.t / c.TA : 1; shoulders(p, L.wx, L.wz, h);
     // along the edge one hand follows the other
