@@ -3,7 +3,7 @@
 // Landmarks carry positions only, so each bone's orientation is built from their geometry (bone direction + a reference axis of the palm).
 // The construction is calibrated once against the mesh's own pose: C = F_bind^-1 * Q_bind, so at run time Q = F * C. That makes it
 // independent of the rig's axis conventions.
-import * as THREE from 'three';      // (from Make a Sandwich, github.com/samuelling/sandwichestime, src/interact/rig.js, as it is there but for this line, the shapes at the end of SHAPES, and `floor`)
+import { lies, plane } from '../limb.js'; import * as THREE from 'three';      // (from Make a Sandwich, github.com/samuelling/sandwichestime, src/interact/rig.js, as it is there but for the shapes at the end of SHAPES and the arm, which is limb.js)
 
 const FINGER_NAMES = ['index-finger', 'middle-finger', 'ring-finger', 'pinky-finger'];
 // 25 joints: [name, landmark or -1 (finger metacarpals are not landmarks), kind, finger]
@@ -82,7 +82,7 @@ export class HandBones extends THREE.Skeleton {
   update() { this.now.forEach((m, j) => m.toArray(this.boneMatrices, 16 * j)); if (this.boneTexture) this.boneTexture.needsUpdate = true; }
 }
 const _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _x = new THREE.Matrix4(), _z = new THREE.Matrix4(), ONE = new THREE.Vector3(1, 1, 1), _u = new THREE.Vector3(), _v = new THREE.Vector3(), _w = new THREE.Vector3();
-const FORE = 25, UPPER = 29, LEAD = { L: 1, R: -1 };      // bones 25..28 along the forearm, 29 the upper arm (sleeve)
+const FORE = 25, UPPER = 29, ROLL = [0.05, 0.34, 0.70, 1];      // bones 25..28 along the forearm (and how much of the turn of the palm each has), 29 the upper arm (sleeve)
 export class ArmRig {
   // bind: positions of the 25 joints and the 4 forearm bones, the elbow and the shoulder, all in the mesh's own coordinates
   constructor(side, { J, elbow, shoulder }) {
@@ -91,31 +91,20 @@ export class ArmRig {
     this.P = this.B.slice(0, 25).map(p => p.clone()); this.F = this.P.map(() => new THREE.Quaternion()); const palm = solve(L, null, 0, this.P, this.F), inv = palm.clone().invert();
     this.size = L[9].distanceTo(L[0]); this.meta = [0, 1, 2, 3].map(k => this.B[5 + 5 * k].clone().sub(this.B[0]).applyQuaternion(inv)); this.F0 = this.F.map(f => f.clone());
     this.next = RIG.map(([, , kind], j) => (kind === 'wrist' || kind === 'tip' || kind === 'thumbtip' ? -1 : j + 1)); this.len = this.next.map((n, j) => (n < 0 ? 1 : this.B[j].distanceTo(this.B[n])));
-    // the forearm at rest: along elbow -> wrist, turned like the palm
-    this.foreLen = this.elbow.distanceTo(this.B[0]); this.upperLen = this.shoulder.distanceTo(this.elbow); const across = _u.set(LEAD[side], 0, 0).applyQuaternion(_q.identity()), hand = this.across(palm, _w).clone();
-    this.fore0 = frameFrom(_v.subVectors(this.B[0], this.elbow).normalize(), hand, across, new THREE.Quaternion()); this.upper0 = frameFrom(_v.subVectors(this.elbow, this.shoulder).normalize(), hand, across, new THREE.Quaternion());
+    // the arm at rest, as the mesh was modelled: which way it folds, and how far its palm is turned (see limb.js)
+    this.foreLen = this.elbow.distanceTo(this.B[0]); this.upperLen = this.shoulder.distanceTo(this.elbow); const r = lies(this.shoulder, this.elbow, this.B[0]); this.fore0 = plane(r.d, r.f); this.upper0 = plane(r.a, r.g); this.turn0 = 11.9;
     this.at = { elbow: new THREE.Vector3(), shoulder: new THREE.Vector3() };
   }
-  across(q, out) { return out.set(1, 0, 0).applyQuaternion(q); }
   set(j, from, frame0, to, frame, thick, along) {      // the place `from` with its frame goes to `to` with frame `frame`; thickness and length change
     _z.makeRotationFromQuaternion(_q.copy(frame0).invert()).multiply(_x.makeTranslation(-from.x, -from.y, -from.z)); this.bones.now[j].compose(to, frame, _s.set(thick, along, thick)).multiply(_z);
   }
-  // L: 21 landmarks (world); shoulder: where the arm comes from (world) or null; yaw: the way the body faces
-  pose(L, shoulder, yaw = 0) {
-    const palm = solve(L, this.meta, this.size, this.P, this.F), k = L[9].distanceTo(L[0]) / this.size, thick = THREE.MathUtils.clamp(k, 0.7, 1.35);
+  // L: 21 landmarks (world); limb: the arm behind them, solved (limb.js)
+  pose(L, limb) {
+    solve(L, this.meta, this.size, this.P, this.F); const k = L[9].distanceTo(L[0]) / this.size, thick = THREE.MathUtils.clamp(k, 0.7, 1.35);
     for (let j = 0; j < 25; j++) { const n = this.next[j]; this.set(j, this.B[j], this.F0[j], this.P[j], this.F[j], thick, n < 0 ? thick : this.P[j].distanceTo(this.P[n]) / this.len[j]); }
-    this.arm(L, palm, shoulder, yaw, thick);
-  }
-  arm(L, palm, shoulder, yaw, thick) {
-    const W = L[0], back = _u.subVectors(L[0], L[9]).normalize(), E = this.at.elbow, S = this.at.shoulder, f = this.foreLen * thick; E.copy(W).addScaledVector(back, f);
-    if (shoulder) {      // the elbow hangs below the shoulder, a little outward; the wrist bends toward it
-      S.copy(shoulder); _v.set(LEAD[this.side] * -0.07, -0.30, -0.06).applyAxisAngle(Y, yaw).add(S).sub(W).normalize(); back.multiplyScalar(0.3).addScaledVector(_v, 0.7); if (back.lengthSq() < 0.02) back.copy(_v); back.normalize(); E.copy(W).addScaledVector(back, f);
-    } else S.copy(E).addScaledVector(back, this.upperLen);
-    if (this.floor !== undefined && E.y < this.floor) { E.y = this.floor; back.subVectors(E, W).normalize(); E.copy(W).addScaledVector(back, f); }      // not through the counter
-    // turned like the palm at the wrist, only half as far at the elbow
-    const dir = _v.subVectors(W, E).normalize(), across = this.across(palm, _w), F = frameFrom(dir, across, _p.set(0, 0, 1).applyQuaternion(palm), new THREE.Quaternion()), side = _p.set(LEAD[this.side], 0, 0).applyAxisAngle(Y, yaw);
-    const x = _a.set(1, 0, 0).applyQuaternion(F), rest = side.addScaledVector(dir, -side.dot(dir)).normalize(), roll = Math.atan2(_b.crossVectors(rest, x).dot(dir), rest.dot(x)), along = W.distanceTo(E) / this.foreLen;
-    for (let n = 0; n < 4; n++) { const t = n / 3, q = new THREE.Quaternion().setFromAxisAngle(dir, -(1 - t) * 0.5 * roll).multiply(F); this.set(FORE + n, this.elbow, this.fore0, E, q, thick, along); if (n === 0) this.foreQ = q; }
-    const up = _e.subVectors(E, S), u = up.length(); this.set(UPPER, this.elbow, this.upper0, E, frameFrom(up.divideScalar(u || 1), _a.set(1, 0, 0).applyQuaternion(this.foreQ), side, new THREE.Quaternion()), thick, u / this.upperLen);
+    // the palm turns because one bone of the forearm rolls round the other: all of it at the wrist, next to nothing at the elbow, and the upper arm has no part in it
+    const E = this.at.elbow.copy(limb.E), S = this.at.shoulder.copy(limb.S), W = L[0], F = plane(limb.d, limb.f), roll = limb.m * (limb.pro - this.turn0) * RAD, along = W.distanceTo(E) / this.foreLen; void S;
+    for (let n = 0; n < 4; n++) this.set(FORE + n, this.elbow, this.fore0, E, new THREE.Quaternion().setFromAxisAngle(limb.d, roll * ROLL[n]).multiply(F), thick, along);
+    this.set(UPPER, this.elbow, this.upper0, E, plane(limb.a, limb.g), thick, 1.16);
   }
 }

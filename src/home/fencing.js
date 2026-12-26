@@ -47,7 +47,7 @@ class Setting extends Bench {
   put(H) { this.H = H; this.g.position.set(H.x, H.y, H.z); this.g.updateMatrixWorld(true); return this }
   started() { const H = this.H; this.g.add(this.B); this.B.rotation.set(0, 0, 0); this.L.visible = true; const a = R.r(0, TAU); this.ox = Math.cos(a) * .046 + H.lx; this.oz = Math.sin(a) * .040 + H.lz; this.cur.set(0, 0, 0); this.vis.set(0, 0, 0); this.lw = V(); this.lm = null; this.h = .02; this.s = 'rest'; this.v = 0; this.px = .135; this.pz = .095; this.hands.L.to(() => this.lg(), .5); this.hands.R.to(() => this.rg(), .5) }
   lg() { const p = this.f.top(this.H, 1.13, V()).sub(this.g.position), n = this.up(); return hold.jar(1, V(p.x, p.y - .045, p.z), .074, .09, n, V(.80, 0, -.60)) } up() { const H = this.H; return V(H.lx, 1, H.lz).normalize() }
-  rg() { const q = this.B.quaternion, n = V(0, 1, 0).applyQuaternion(q); return hold.grip(-1, V(0, 1.04, 0).applyQuaternion(q).add(this.B.position), n, V(-.42, -.12, -.90), .026) }
+  rg() { const q = this.B.quaternion, n = V(0, 1, 0).applyQuaternion(q); return hold.grip(-1, V(0, .95, 0).applyQuaternion(q).add(this.B.position), n, V(-.42, -.12, -.90), .026) }
   ended() { this.L.visible = false; this.stand(); this.f.keep() } get deg() { return Math.hypot(this.H.lx, this.H.lz) * 57.3 }
   hint() { const H = this.H, d = this.deg; return this.co ? '' : H.firm < .04 ? d > .8 ? `${inp.touch ? 'Drag to push it' : 'Push it'} until the bubble sits in the ring` : 'Hold it there. Lift and drop the bar to tamp' : `${d < .55 ? 'Plumb' : d.toFixed(1) + '° off'} · ${Math.round(H.firm * 100)}% firm` }
   work(dt, press) {
