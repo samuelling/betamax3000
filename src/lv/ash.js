@@ -32,7 +32,7 @@ function mats() {
   M.net = pbr({ c: [.070, .082, .045], r: 1, still: 1, side: T.DoubleSide, alpha: 1, surf: 's.trans=.5; s.alb*=.5+1.*n3(vW*4.);' }); return M;
 }
 /** a squad tent: cloth over a ridge pole, hanging a little between the uprights, a skirt of it over the walls, the door tied back, and ropes out to stakes */
-function tent() {
+export function tent() {
   const k = new Kit(), W2 = 2.15, H = 2.45, E = .95, L = 2.9, n = 24, R = [], hang = z => { const u = (z / L + 1) * 1.5; return Math.sin((u - Math.floor(Math.min(u, 2.999))) * PI) }, side = (z, s) => { const g = hang(z), o = [[W2 + .15, 0], [W2 + .06 + .05 * g, .34], [W2 + .02 + .06 * g, .68], [W2 - .01, E - .02]]; for (let i = 1; i <= 7; i++) { const t = i / 7; o.push([lerp(W2, .045, t), lerp(E, H, t) - Math.sin(t * PI) * (.055 + .075 * g) - (1 - t) * .05 * g - t * .035 * g]) } return o.map(([x, y]) => [s * x, y, z]) };
   for (let i = 0; i <= n; i++) { const z = lerp(-L, L, i / n); R.push([...side(z, -1), ...side(z, 1).reverse()]) } k.loft('cloth', R, { open: 1, u: 5, v: .4 });
   for (const s of [-1, 1]) { const Q = []; for (let i = 0; i <= n; i++) { const z = lerp(-L - .05, L + .05, i / n), g = hang(clamp(z, -L, L)); Q.push([[s * (W2 - .03), E + .015 - .05 * g, z], [s * (W2 + .09), E - .06 - .05 * g, z], [s * (W2 + .13), E - .19 - .04 * g + .018 * Math.sin(z * 9), z]]) } k.loft('cloth', Q, { open: 1, flip: s < 0 }) }
@@ -158,4 +158,4 @@ export default {
   mark: 'light', out: (m, rw, clip) => clip === 'lie' ? ['YOUR BEDROLL', 'Go back to sleep'] : clip === 'paddle' ? ['THE CANOES', 'Climb in'] : clip === 'sit' ? ['THE TRUCK', 'Climb in'] : m.t0 < 1 ? ['YOUR POST', 'Stand down'] : null, more: t => t > TT.alarm + 2 ? 'They have not all gone back to bed.' : 'Nobody is awake, back there.',
   first(rw) { return firstIn(rw, 40, 30, 26, 32, 3, null, S.as ?? null) }
 };
-let NM = null; function netMat() { return NM ||= mk({ side: T.DoubleSide, vpars: 'varying vec3 vO;', vmod: 'vO=p;', fpars: 'varying vec3 vO;', alpha: '.5+(n3(vO*vec3(3.2,3.2,3.2))*.6+n3(vO*7.3)*.4-.44)*3.', surf: 's.alb=mix(vec3(.060,.075,.036),vec3(.13,.11,.06),n3(vO*1.7)); s.rough=1.; s.trans=.5;' }) }
+let NM = null; export function netMat() { return NM ||= mk({ side: T.DoubleSide, vpars: 'varying vec3 vO;', vmod: 'vO=p;', fpars: 'varying vec3 vO;', alpha: '.5+(n3(vO*vec3(3.2,3.2,3.2))*.6+n3(vO*7.3)*.4-.44)*3.', surf: 's.alb=mix(vec3(.060,.075,.036),vec3(.13,.11,.06),n3(vO*1.7)); s.rough=1.; s.trans=.5;' }) }
