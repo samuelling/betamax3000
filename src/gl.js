@@ -21,7 +21,9 @@ uniform sampler2DShadow uShadow, uVmT; uniform sampler2D uEnv, uSky, uPrevC, uPr
 uniform vec4 uFogP, uFogC, uVolP, uRoofP, uLampP, uGlow[24]; uniform vec4 uTilt, uHull, uDesk, uDeskD; uniform vec3 uDeskC; uniform float uFogB, uWet, uAsh, uBrk; uniform vec3 uSkyT; uniform vec2 uFootY; uniform sampler2D uRoof, uLampD, uLampG; uniform vec4 uSeas, uLap; uniform float uBlue; uniform vec3 uLapZ, uLapH, uLapS;
 /* how far inside the house a point is (0 outdoors, 1 in a room) */
 float gin(vec3 e){ float d=min(5.72-abs(e.x),4.24-abs(e.z)), rf=2.62+(4.3-abs(e.z))*.9325, dm=min(abs(e.x),min(abs(e.x-3.6),abs(e.x+3.6))); if(dm<.80&&e.z<0.&&e.z>-3.34) rf=max(rf,4.82); return smoothstep(0.,.06,d)*smoothstep(-.03,.08,rf-e.y)*smoothstep(-.35,-.15,e.y); }
-vec4 giE(vec3 P,vec3 n){ if(uGIo.w<=0.) return vec4(0.); vec3 q=P-uGIo.xyz, a=abs(q); if(a.x>6.||a.z>4.6||q.y<-.5||q.y>6.4) return vec4(0.); float w=gin(q+n*.10); if(w<=0.) return vec4(0.); vec3 g=clamp((q+n*.20-uGIl)/uGIs,vec3(0.),uGIn-1.)+.5, m=n*n; float K=uGIn.z*6.; vec2 u=g.xy/uGIn.xy; vec3 x=texture(uGI,vec3(u,(g.z+(n.x>0.?0.:uGIn.z))/K)).rgb, y=texture(uGI,vec3(u,(g.z+(n.y>0.?2.:3.)*uGIn.z)/K)).rgb, z=texture(uGI,vec3(u,(g.z+(n.z>0.?4.:5.)*uGIn.z)/K)).rgb; return vec4((x*x*m.x+y*y*m.y+z*z*m.z)*uGIr*2.7,w); }
+/* the light in the streets of a town: a grid that lies on the ground (how high that is comes in its fourth channel), its floors further apart the higher they are (tools/city_gi.mjs) */
+vec4 giC(vec3 P,vec3 n){ vec3 q=P+n*1.7; vec2 g=(q.xz-uGIl.xz)/uGIs.xz, b=g/(uGIn.xz-1.); float w=smoothstep(0.,.04,min(min(b.x,1.-b.x),min(b.y,1.-b.y))); if(w<=0.) return vec4(0.); float K=uGIn.z*6., u=(g.x+.5)/uGIn.x, z=clamp(g.y,0.,uGIn.z-1.)+.5, l=log2(1.+max(q.y-texture(uGI,vec3(u,.5/uGIn.y,z/K)).a*31.875-.6,0.)/2.5), v=(min(l,uGIn.y-1.)+.5)/uGIn.y; w*=1.-smoothstep(uGIn.y-1.2,uGIn.y-.3,l); if(w<=0.) return vec4(0.); vec3 m=n*n, x=texture(uGI,vec3(u,v,(z+(n.x>0.?0.:uGIn.z))/K)).rgb, y=texture(uGI,vec3(u,v,(z+(n.y>0.?2.:3.)*uGIn.z)/K)).rgb, c=texture(uGI,vec3(u,v,(z+(n.z>0.?4.:5.)*uGIn.z)/K)).rgb; return vec4((x*x*m.x+y*y*m.y+c*c*m.z)*uGIr,w); }
+vec4 giE(vec3 P,vec3 n){ if(uGIo.w<=0.) return vec4(0.); if(uGIo.w>1.5) return giC(P,n); vec3 q=P-uGIo.xyz, a=abs(q); if(a.x>6.||a.z>4.6||q.y<-.5||q.y>6.4) return vec4(0.); float w=gin(q+n*.10); if(w<=0.) return vec4(0.); vec3 g=clamp((q+n*.20-uGIl)/uGIs,vec3(0.),uGIn-1.)+.5, m=n*n; float K=uGIn.z*6.; vec2 u=g.xy/uGIn.xy; vec3 x=texture(uGI,vec3(u,(g.z+(n.x>0.?0.:uGIn.z))/K)).rgb, y=texture(uGI,vec3(u,(g.z+(n.y>0.?2.:3.)*uGIn.z)/K)).rgb, z=texture(uGI,vec3(u,(g.z+(n.z>0.?4.:5.)*uGIn.z)/K)).rgb; return vec4((x*x*m.x+y*y*m.y+z*z*m.z)*uGIr*2.7,w); }
 float hash12(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 vec2 hash22(vec2 p){ vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33); return fract((q.xx+q.yz)*q.zy); }
 float vnoise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash12(i),hash12(i+vec2(1,0)),f.x),mix(hash12(i+vec2(0,1)),hash12(i+vec2(1,1)),f.x),f.y); }
@@ -84,6 +86,7 @@ vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nl=
   c+=lamps(s,P,V,s.alb/PI,f0,a,nv,.5)*(1.-uSeas.w);
 #endif
   vec3 sky=irr(s.n)*s.alb+irr(-s.n)*thru*th*.55+(irr(vec3(0.,1.,0.))+irr(vec3(0.,-1.,0.)))*.5*s.alb*.35; float so=clamp(pow(nv+s.ao,exp2(-12.*a-1.))-1.+s.ao,0.,1.);
+  if(uGIo.w>1.5){ vec4 gi=giC(P,vec3(0.,1.,0.)); if(gi.a>0.) so*=0.<gi.a?mix(1.,clamp(dot(gi.rgb,vec3(.4))/max(dot(irr(vec3(0.,1.,0.)),vec3(.4)),.02),.05,1.),gi.a):1.; sky*=gi.a>0.?mix(1.,clamp(dot(gi.rgb,vec3(.4))/max(dot(irr(vec3(0.,1.,0.)),vec3(.4)),.02),.25,1.15),gi.a):1.; }
   return c+(sky*s.ao/PI*1.18+envAt(reflect(-V,s.n),s.rough)*envBRDF(f0,s.rough,nv)*so*.55)*uSkyK; }
 #else
 #ifdef CITY
@@ -112,7 +115,11 @@ vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nv=
 #ifdef SSR
   if(s.wet>.12&&s.rough<.5){ vec4 r=ssr(P+s.n*.03,normalize(R),s.rough); er=mix(er,r.rgb/max(uSkyK*1.25,.01),r.a*smoothstep(.5,.25,s.rough)); }
 #endif
-  vec3 am=irr(s.n); vec4 gi=giE(P,s.n); if(gi.a>0.){ float k=clamp(dot(gi.rgb,vec3(.4))/max(dot(am,vec3(.4)),.02),.015,1.); am=mix(am,gi.rgb,gi.a); vec3 rg=giE(P,normalize(R)).rgb*.36;
+  vec3 am=irr(s.n); vec4 gi=giE(P,s.n); if(gi.a>0.&&uGIo.w>1.5){ float k=clamp(dot(gi.rgb,vec3(.4))/max(dot(am,vec3(.4)),.02),.03,1.15); am=mix(am,gi.rgb,gi.a);
+#ifdef CITY
+ k=mix(1.,k,smoothstep(.10,.35,s.rough));
+#endif
+ er=mix(er,mix(er*k,giE(P,normalize(R)).rgb*.33,smoothstep(.16,.5,s.rough)),gi.a); } else if(gi.a>0.){ float k=clamp(dot(gi.rgb,vec3(.4))/max(dot(am,vec3(.4)),.02),.015,1.); am=mix(am,gi.rgb,gi.a); vec3 rg=giE(P,normalize(R)).rgb*.36;
 #ifdef DESK
  { float y_=dot(er,vec3(.30,.55,.15)); er=mix(er,mix(vec3(y_),er,.18)*mix(vec3(1.),gi.rgb/max(dot(gi.rgb,vec3(.33)),.002),.55),gi.a); }   /* in a room at dusk what shines back is the room, not the sky */
 #endif
