@@ -132,8 +132,8 @@ export function lamps() {
   for (const z of [-4.6, .4]) a('mains', 28.6, 3.0, z, .16, .06, .16, 7, { ...down, k: 'dome', cos: .1 }); for (const [x, z] of [[34, -5.4], [38.8, -5.4], [34, .6], [38.8, .6]]) a('mains', x, 3.95, z, .6, .02, .15, 14, { ...down, k: 'box' }); a('mains', 36.6, 3.6, 7.6, .07, .07, .07, 4, { k: 'bulb' });
   // cellar
   a('mains', 33, -1.0, -20.4, .08, .08, .08, 6.5, { k: 'cage' }); a('mains', 40, -1.4, -16.8, .08, .08, .08, 3.5, { k: 'cage' }); a('mains', 14, -2.12, -17.1, .06, .06, .06, 2.4, { k: 'cage' }); a('mains', -12, -2.12, -17.1, .06, .06, .06, 2.4, { k: 'cage' }); a('mains', 28.62, -3.55, -21.2, .05, .13, .24, 5, { k: 'furnace', dir: [1, -.12, 0], cos: -.1 });
-  // the yard: a floodlight over the generator, a lamp over each door
-  a('mains', 8.4, 2.3, -7.4, .2, .14, .06, 16, { k: 'flood', dir: [-.25, -.8, .75], cos: .25, r: 24 }); a('mains', 13 - .16, 2.75, 2.25, .06, .12, .12, 4, { k: 'pack', dir: [-1, -.7, 0], cos: -.1 }); a('mains', 35, 3.4, 12.12, .25, .1, .1, 9, { k: 'pack', dir: [0, -.8, 1], cos: -.05, r: 20 });
+  // over the loading dock. The lamps in the yard and on the roofs are put out one by one: over.js
+  a('mains', 35, 3.4, 12.12, .25, .1, .1, 9, { k: 'pack', dir: [0, -.8, 1], cos: -.05, r: 20 });
   // the gym by night: two stands turned to the ceiling, the scoreboard, a few lanterns between the cots
   a('gym', -14.6, 1.5, -4.2, .25, .15, .12, 14, { k: 'stand', dir: [-.55, .55, .6], cos: .1, r: 30 }); a('gym', -38.6, 1.5, 10.8, .25, .15, .12, 9, { k: 'stand', dir: [.6, .6, -.5], cos: .1, r: 30 }); for (const [x, z] of [[-34.6, -1.2], [-28.2, 6.4], [-22.6, .6], [-17.4, 7.2], [-31, 1.9], [-15.9, -2.1]]) a('gym', x, GY + .34, z, .05, .08, .05, 1.35, { k: 'lantern', r: 8 }); a('gym', -11.55, 6.0, 3.3, .02, .55, 1.5, 1.6, { k: 'board', dir: [-1, 0, 0], cos: 0, r: 26 });
   // when the generator stops: batteries on the walls, two eyes each
