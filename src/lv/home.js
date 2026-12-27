@@ -75,7 +75,7 @@ export function lights(scene, H, fire) {
     ex.fk = flames(scene, [[H.hearth[0] - .02, H.hearth[1] + .04, H.hearth[2], .46, .27], [fire[0], height(...fire) + .06, fire[1], .95, .42]]);
 }
 export default {
-  id: 'home', no: '7', title: 'Home', card: 'Home, on the Cape', where: 'Mayflower Beach, that August', tape: 'a/ash.tape', done: true, peace: true, gi: 'home', go: 'Go in', clock: 19 * 3600 + 12 * 60, date: 'AUG 22 2026', build1: 'leaving the porch light on',
+  id: 'home', no: '8', title: 'Home', card: 'Home, on the Cape', where: 'Mayflower Beach, that August', tape: 'a/ash.tape', done: true, peace: true, gi: 'home', go: 'Go in', clock: 19 * 3600 + 12 * 60, date: 'AUG 22 2026', build1: 'leaving the porch light on',
   blurb: 'The last tape, and the only one that runs the right way round. Nobody is shooting at you. There is coffee, there is a garden, and the stone wall has had a gap in it since spring. The photographs are of places you have already been, and it has not happened yet.',
   sky: 'dusk', sun: { el: 6, az: 300, col: [3.7, 1.32, .34] }, skyK: .50, expo: 1.10, lamps: true, desk: true, haze: { p: [.0026, .030, .0010, 160], v: [.0026, .055, 2.2, .0022] }, wind: [.9, -.35], amb: [['surf_loop', -13]],
   extra: { bare: bare(CAPE), build() { clear(CAPE) } },

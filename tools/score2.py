@@ -1,7 +1,7 @@
-"""One tune, seven tapes. The epilogue (score.py home()) plays it forwards, in major, on an electric piano. Every battle has the same tune in its own key, mode and speed, and the game
+"""One tune, eight tapes. The epilogue (score.py home()) plays it forwards, in major, on an electric piano. Every battle has the same tune in its own key, mode and speed, and the game
 plays those backwards, at the speed of the tape. Two layers that keep time with each other: 'a' the air (pads, the tune), 'b' the blood (bass, drums), which comes up with the shooting.
 The camcorder mission (bridge) has it forwards, and turns it round for as long as something is being filmed.
-usage: python3 tools/score2.py [beach sandwich ship bomb port ash bridge]   -> sounds/mu_<tape>_a.mp3, _b.mp3 and sounds/mu_len.json"""
+usage: python3 tools/score2.py [beach sandwich ship bomb port boston ash bridge]   -> sounds/mu_<tape>_a.mp3, _b.mp3 and sounds/mu_len.json"""
 import sys, os, json, subprocess, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from score import SR, saw, env, Loop, filt, verb, wob, chorus, D, gate, tape
 MODE = dict(minor=[0, 2, 3, 5, 7, 8, 10], dorian=[0, 2, 3, 5, 7, 9, 10], major=[0, 2, 4, 5, 7, 9, 11], mixo=[0, 2, 4, 5, 7, 9, 10], phryg=[0, 1, 3, 5, 7, 8, 10], harm=[0, 2, 3, 5, 7, 8, 11])
@@ -117,6 +117,12 @@ def cues():
         for b, v in enumerate(ch):
             for s, i in ((0, 0), (2, 2), (4, 1), (6, 3), (8, 2), (10, 1), (12, 3), (14, 2)): A.put('air', (b*16+s)*st+rs.integers(-200, 200), pluck(hz(v[i]), int(1.5*SR), 1, .8), .15*(1.15 if s % 8 == 0 else .85), (-.4, .1, .4, -.1)[i])
     yield 'ash', lambda: cue('ash', 67, 'mixo', 8704, lambda f, n, v=1: pluck(f, n, v, 1.2), 'glass', pulse([(1, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (.5, 0), (0, 0), (.7, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (.45, 1), (0, 0)], cut=(180, 420), g=.6), kit(kick='x.......o.......', t3=['......o.........', '..............o.'], hat='--o---o---o---o-'), wet=(2.6, 4600, .55), tunegain=.24, tuneoct=-1, padgain=.05, lohi=(48, 68), extra=picks)
+    # The Battle of Boston: A minor, a march that has lost its band: horns, a choir, field drums, and the big bell of Park Street Church
+    def toll(A, B, K, st):
+        for b in (0, 2, 4, 6, 8, 10, 12, 14):
+            n = int(7.5*SR); t = np.arange(n)/SR; f0 = hz(K(ROOT[b] % 7, -2 if K(ROOT[b] % 7, -1) > 60 else -1)); y = sum(g*np.sin(2*np.pi*f0*q*(1+rs.normal(0, .0008))*t+rs.uniform(0, 6))*np.exp(-t/d) for q, g, d in ((.5, .55, 5.5), (1, 1, 4.2), (1.19, .62, 3.0), (1.5, .30, 2.4), (2.0, .70, 2.0), (2.52, .26, 1.3), (3.01, .22, .9), (4.1, .14, .5), (5.4, .08, .3)))
+            A.put('air', b*16*st, (y+noise(n, 900, 4200)*np.exp(-t/.012)*.35)*np.clip(t/.002, 0, 1)*np.clip((n/SR-t)/.4, 0, 1), .085, -.35 if b % 4 else .30)
+    yield 'boston', lambda: cue('boston', 57, 'minor', 6930, horn, 'ah', pulse([(1, 0), (0, 0), (.42, 0), (0, 0), (.72, 0), (0, 0), (.42, 0), (.55, 1)]*2, cut=(170, 560), g=.5), lambda B, st: (kit(kick=['x.....x...x.....', 'x.....x...x..x..'], snare=['................']*8+['....x.......x...']*8, hat='o.-.o.-.o.-.o.-.', t2=['................']*7+['........x..x....'], t3=['................', '............o...'], t4=['..............oo', '................'], crash=['x...............']+['................']*7)(B, st), roll(B, (3, 7, 11, 15), st, .13)), wet=(4.0, 3100, .8), tunegain=.115, tuneoct=0, late=(3, 6), padgain=.078, lohi=(48, 68), extra=toll)
     # Home Movie: E mixolydian, a wedding video from 1986. Glass bells, a sequencer, a snare with the gate shut on it; the one tape that is played the right way round
     def shine(A, B, K, st):
         for b in range(16):
