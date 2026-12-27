@@ -1,0 +1,135 @@
+# The acting script, part one: Nell. Who speaks, with which voice, and how every line is meant. tools/acted.py turns it into prompts and cuts the takes.
+# @ name | voice | treatment          = take          key: [how it is said] what is said. A direction holds until the next one.
+
+@ nell | OtHu0lbpdNTqJVqaxDtR Maven | near .03
+= nell, on the bridge
+huh_look_at: [surprised] [softly] Huh. [pause] Look at that. [slowly] It's running BACKWARDS.
+that_carrier_blew: [thoughtful] That carrier blew up a minute ago. [curious] It can do it again.
+return_to_sender: [deadpan] Return to sender.
+the_middle_is: [frustrated] The middle's too big. I can't get all of it in the picture from here. [sighs] Over the top, then.
+fortyone_weddings_not: [breathless] [wry] Forty one weddings. Not ONE of them up here.
+you_can_see: [in awe] [softly] You can see the whole Cape from here. [sad] As if nothing had happened.
+there_that_one: [satisfied] There. That one was here first.
+three_pieces_none: [annoyed] Three pieces. None of them wants to stay.
+that_is_ray: [shaken] [quietly] That's Ray. [tenderly] I filmed his wedding in June.
+no_once_more: [firmly] No. [pleading] [trembling voice] Once more, Ray. Get up.
+i_film_everything: [matter of fact] I film everything.
+i_have_never: [nervous laugh] I've never done a helicopter.
+from_up_here: [excited] [loudly] From up here I can get all of it in. Keep her steady!
+this_one_i: [softly] [moved] This one, I'm keeping.
+there_he_has: [whispers] There. He hasn't seen me yet.
+no_not_you: [cold] No. [pause] Not you.
+
+= nell, the last tape
+this_is_the: [tired] [softly] This is the last tape. [pause] This is how it ends.
+i_can_only: I can only watch it. [gently] YOU can go in.
+take_it_back: [urgent] [quietly] Take it back. [pause] All the way, to before anybody picked up a phone.
+no_no_not: [alarmed] No, no! Not now.
+there_is_a: [exhales] [wry] There's a hole in the tape. [pause] That's me. I'm not here yet.
+an_hour_before: [quickly] [quietly] An hour before this, I was on the wrong side of a bridge. If I don't get over it, nobody films any of this.
+there_i_am: [softly] [surprised] There I am. On the dune, with the camera.
+and_ray_holding: [fondly] And Ray... holding my coat.
+we_were_dug: [serious] We were dug in before the first boat showed. We knew which beach. [uneasy] I never asked how.
+one_in_the: [quietly] One in the morning, the same night. This is the ship they came on.
+thirty_of_ours: Thirty of ours found her in the dark, in a storm, to the mile. [suspicious] Somebody told them where to look.
+east_sandwich_the: [tired] East Sandwich, the afternoon before. Ten men and a list, on their way back from Texas.
+they_got_as: [sad] They got as far as the trees behind the church.
+watch_the_church: [urgent] [whispers] Watch the church.
+stop_stop_the: [sharply] Stop! [quietly] Stop the tape.
+i_filmed_that: [haunted] I filmed that steeple until it came down.
+somewhere_in_here: [thoughtful] Somewhere in here... we stopped hearing Ryder.
+stop_stop_it: [quickly] Stop. Stop it there.
+they_found_ryder: [grave] They found Ryder at his radio that night. [pause] He had a strip of burlap in his hand.
+all_afternoon_i: [matter of fact] All afternoon I filmed that marsh. There's nothing in it but grass.
+look_again: [whispers] [uneasy] Look again.
+that_was_steeple: [sorrowful] That was Steeple, calling him back. [pause] One minute late.
+nobody_ever_told: [wondering] Nobody ever told me who Steeple was. [gently] Keep going.
+she_called_ryder: [sad] [quietly] She called Ryder from the first radio she found. Now you know why he never answered.
+look_at_the: [whispers] Look at the belfry. There's somebody UP there.
+thirtyone_years_she: [ashamed] [softly] Thirty one years she rang that bell. None of us ever looked up.
+
+= nell, the roof in Galveston
+it_was_counted: [thoughtful] It was counted on a roof in Galveston, by somebody who was GOOD at counting.
+galveston_the_night: [quietly] Galveston, the night they sailed.
+one_man_with: [grave] [slowly] One man with a rifle shot eight people that night. She was the last. [pause] For you, she is the first.
+dolores_avellar_made: [respectfully] Dolores Avellar made a list on that roof. This is how it got off the dock.
+dolores_avellar_counted: [warmly] Dolores Avellar counted whales for a living. That night, she counted ships.
+she_read_it: [proud] [quietly] She read it all out, every last ship. And nobody stopped her.
+so_that_is: [realizing] So THAT'S how the list was made. This is how it got off the dock.
+stop_the_elevator: [sharply] Stop! [in awe] The elevator.
+a_boy_in: [gently] A boy in the road, down there. [pause] His name is Ochoa.
+i_know_that: [bitter] I know that name. He was on my bridge, behind the sandbags. [voice breaking] He's the one who shot Ray.
+this_is_two: [softly] This is two nights before that. His brother was on the roof.
+they_stayed_home: [amazed] They stayed home, the two of them. So there was nobody behind the sandbags.
+they_went_to: [exhausted] They went to Galveston because of what happened the day before. [pause] I would've gone too.
+twenty_past_four: [dread] [quietly] Twenty past four, on a Wednesday. Boston is twenty five miles away.
+i_have_watched: [hollow] I've watched this one a hundred times. [pause] It doesn't say who did it.
+it_was_on: [matter of fact] It was on a list. [bitter] Every ship, every hour, one beach.
+and_it_was: [quietly] And it was made the night they sailed, on a roof in Galveston.
+ten_men_do: [knowing] Ten men don't fly to Texas for nothing. Two days before, somebody had given them a reason.
+that_list_got: [moved] That list got out because of her. And nobody ever knew.
+
+= nell, boston
+boston_the_day: [exhales] [serious] Boston, the day before the bomb. One tower over all of it, and both of them wanted it.
+it_came_down: [numb] It came down at fourteen minutes to ten... with everybody in it.
+stay_on_it: [quickly] [excited] Stay on it. It's going to stand up again.
+somebody_gave_the: [quietly] [intense] Somebody gave the guns this address. Listen for him.
+captain_doane_taught: [sad] [gently] Captain /ˈdoʊn/ taught chemistry, in Harwich. Half of them up there had been in his class.
+by_that_evening: [quietly] By that evening there was nobody left in Boston. [pause] When the bomb came, it came down on empty streets.
+they_walked_out: [wondering] They walked out of there that night, both sides, on the same road. Nobody gave the order.
+it_only_says: [puzzled] It only says that the day before, both of them were in Boston.
+everybody_in_galveston: [rueful] Everybody in Galveston had heard about the bomb. Nobody down there had heard about the tower.
+texas_knew_which: [cold] Texas knew which road we would take, and at what hour. That was written down in ONE place.
+you_knew_which: [accusing] [quietly] You knew which road we would take, and at what hour. [pause] I always wondered who told you.
+stop_listen_to: [quickly] Stop. [softly] Listen to that voice.
+that_is_captain: [gently] That's Captain /ˈdoʊn/. He taught chemistry in Harwich until August.
+he_is_up: [uneasy] He's up on the gold dome, and the guns go where he looks.
+three_minutes_before: [quickly] Three minutes before this, he was still climbing.
+he_read_that: [sorrowful] [quietly] He read that list every morning, at ten past eight.
+he_found_the: He found the boy at noon. He'd been at the station all morning, giving out water.
+they_had_two: [holding back tears] They had two days.
+
+= nell, the school
+nineteen_hours_before: [inviting] [quietly] Nineteen hours before that, nobody had shot anybody. [darkly] Come and see who did.
+watertown_high_a: [quietly] Watertown High, a quarter past two, the night before Boston. Sixty of ours, asleep in a gymnasium.
+and_fourteen_of: [dry] And fourteen of THEIRS, who wanted to know what was written on a blackboard.
+they_put_the: [whispers] They put the lights out. [pause] So wait. [pause] They come on again.
+that_was_the: [breathless] That was the chemistry room. Somebody left a tap open. [wry] You know who.
+quiet_now_they: [whispers] Quiet now. They're all asleep. Don't wake anybody.
+every_night_he: [tenderly] Every night he went down those rows and put their feet back under the blankets. All of them. [whispers] Not only the one.
+thirteen_came_up: [incredulous] [quietly] Thirteen came up out of that cellar, and one came over the roof, and nobody EVER knew they had been there.
+stop_there_who: [quickly] Stop. There. [curious] Who turned that off?
+the_school_had: [dry] The school had nine cameras. Eight of them looked at children. [amused] This one looks at the generator.
+inez_quintana_from: [fondly] Inez Quintana, from Marfa. They called her Cricket. [wry] She didn't do cellars.
+she_never_fired: [impressed] [quietly] She never fired a shot, and she never went inside.
+and_now_they: [whispers] [excited] And now they come on again. Watch.
+stop_that_voice: [quickly] Stop. [softly] That voice.
+captain_doane_again: [quietly] Captain /ˈdoʊn/ again. This is eight hours before the dome.
+he_did_this: [gently] He did this every night.
+he_looked_in: [tenderly] He looked in on everybody that night, awake or asleep.
+he_never_went: [regretful] He never went down those stairs.
+eight_hours_later: [grave] Eight hours later he stood on that dome, with a light in his hand.
+and_he_knew: [voice breaking] And he knew what every one of them had on his feet.
+
+= nell, before sunrise
+monday_before_sunrise: [quietly] Monday, before sunrise. Two camps asleep in the pines, and a dozen of ours on the path.
+nobody_had_shot: [whispers] Nobody had shot anybody yet. [pause] Then somebody put a foot wrong.
+that_is_as: [tired] That's as far back as the war goes. [warmly] Before that... it was only summer.
+stop_there: [quickly] Stop. [softly] There.
+the_park_counts: [quietly] The park counts deer with that camera. [grave] This is an hour before anybody had shot anybody.
+that_is_ruth: [warmly] [sad] That's Ruth Amaral. She'd been in there since four, putting a light on every mine.
+she_had_put: [horrified] [quietly] She'd put a light on every mine. [pause] They thought it was the way IN.
+she_called_out: [tense] She called out to him. [pause] He turned round... to hear her.
+she_got_to: [relieved] [softly] She got to him. He thought she'd come to say hello.
+she_did_not: [desolate] She didn't make a sound. It wouldn't have mattered.
+and_that_is: [tired] So that's who started it. [long pause] Nobody did.
+i_never_knew: [thoughtful] I never knew a single one of them. [gently] You're going home with one.
+ask_any_of: [smiling] [sad] Ask any of them what they were doing out there. They all tell you about the same afternoon.
+august_this_one: [warmly] August. [amused] This one runs the RIGHT way round.
+june_the_wedding: [tenderly] June. The wedding was on the Saturday. [whispers] This is the Sunday.
+
+@ nell on her own tape | OtHu0lbpdNTqJVqaxDtR Maven | camcorder
+= nell, on her own tape
+rolling_sagamore_bridge: [tired] [loudly] Rolling. [pause] Sagamore Bridge, twenty to six. Everybody who wanted to leave has left.
+no_no_no: [horrified] No. [crying out] No, no, NO! [stunned] That was the only way home.
+it_is_all: [numb] It's all gone. [whispers] The whole middle of it.

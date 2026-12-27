@@ -1,0 +1,370 @@
+# The acting script, part two: the Northern front. See script_nell.txt for how to read it.
+
+@ doane on the net | n534w4THNGoXM5mLDi4g Gary | radio
+= captain doane, on the net
+texas_is_in: [grim] Texas is in Winter Street. [pause] ALL of it.
+back_to_the: [shouting] Back to the station! Leave the bus!
+six_of_you: [breathless] [commanding] Six of you, up the front of that tower. I want EYES.
+guns_this_is: [strained] Guns, this is the State House. [pause] Target is One Beacon Street. [heavy] The whole of it.
+i_know_who: [voice breaking] I KNOW who is in there. [long pause] [whispers] Fire.
+god_forgive_me: [crying] [whispers] God forgive me.
+guns_check_fire: [firmly] Guns, check fire. [exhales] That's enough.
+this_is_doane: [shouting] This is /ˈdoʊn/! Doors! Take the DOORS! Corridor side, with me!
+everybody_out_of: [loudly] [calm] Everybody out of the chemistry room. [sternly] Now, please.
+never_leave_a: [exasperated] Never leave a tap open. [sighs] Eleven YEARS I've been telling them that.
+has_anybody_seen: [frightened] Has anybody seen my boy?
+
+@ doane | n534w4THNGoXM5mLDi4g Gary | near .02
+= captain doane, his rounds
+with_our_people: [appalled] [quietly] With our people in it.
+somebody_writes_it: [tired] Somebody writes it.
+one_more: [quietly] One more.
+after_everybody_else: [dry] After everybody else.
+it_is_five: [amused] [quietly] It's five past one.
+here_give_it: [kindly] Here. [pause] Give it back at four.
+what_is_in: [curious] [quietly] What's in it?
+not_yet: [cautiously] Not yet.
+never_leave_gas: [muttering] Never leave gas on. Eleven years I've been telling them that.
+caleb: [softly] [surprised] Caleb?
+in_gloves: [amused] In gloves?
+a_b_caleb: [gently] A B, Caleb. You always play it flat.
+your_mother_does: [warmly] Your mother does EVERYTHING faster.
+has_he: [very quietly] [worried] Has he.
+and_harwich: [softly] And Harwich.
+the_guns: [heavy] The guns.
+i_feel_a: [distracted] I feel a draft in here.
+and: [quietly] And?
+nobody_fits_down: [dismissive] Nobody fits down a coal chute.
+bed: [firmly] [fondly] Bed.
+i_do_everybody: [softly] I do everybody.
+those_are_my: [whispers] [amused] Those are my socks.
+somebody_has_my: [whispers] Somebody has my watch.
+go_to_sleep: [whispers] [tenderly] Go to sleep.
+no_neither_was: No. [pause] Neither was I.
+baxter_that_sock: Baxter. [pause] That sock was new on Sunday.
+rosa_she_told: Rosa. [pause] She told them she was twenty. [sad] She was in my class in June.
+cabral_those_are: [whispers] [stern] Cabral. [pause] Those are not regulation. [warmly] Good.
+avery_he_darns: [whispers] [touched] Avery. [pause] He darns them himself. His grandmother showed him.
+gomes_he_set: [whispers] [dry] Gomes. [pause] He set fire to my lab. [pause] TWICE.
+higgins_one_of: [amused] Higgins. [pause] One of each. [pause] C plus.
+not_yet_go: [whispers] Not yet. Go back to sleep.
+it_is_only: [soothing] It's only me.
+nothing_sleep: Nothing. [pause] Sleep.
+no_you_are: [whispers] [dry] No, you're not.
+take_three_hours: Take three hours.
+tomorrow: [smiling] Tomorrow.
+
+= captain doane, the dome
+you_have_my: [breathless] [kindly] You have my watch. [firmly] You stay where I can see it.
+who_is_on: [tense] Who's on that cradle?
+i_know_how: [quietly] I know how they STAND.
+baxter: [dread] Baxter.
+rosa: Rosa.
+avery: Avery.
+gomes: [voice breaking] Gomes.
+higgins: Higgins.
+mayo: Mayo.
+fourth: [whispers] Fourth.
+guns_state_house: [commanding] Guns, State House. Follow my light.
+again_up_ten: [clipped] Again. Up ten.
+chemistry: [distracted] Chemistry.
+mostly_i_read: [warmly] Mostly I read out their names, and they say... here.
+i_want_to: [tense] [quietly] I want to see where it goes.
+i_have_it: [gently] I have it.
+it_was_wrong: [dry] [tenderly] It was wrong anyway.
+texas_on_that: [grim] Texas, on that roof. From up there they can see every GUN we have.
+thirteen: [bracing] Thirteen.
+i_know: [hoarse] I know.
+read_me_the: [cold] Read me the range.
+avery_thomas: [slowly] [quietly] Avery. [pause] Thomas.
+baxter_william: Baxter. [pause] William.
+cabral_joseph: Cabral. [pause] Joseph.
+gomes_michael: [holding back tears] Gomes. [pause] Michael.
+higgins_daniel: Higgins. [pause] Daniel.
+mayo_john: Mayo. [pause] John.
+rosa_lucia: [trembling voice] Rosa. [pause] Lucia.
+snow_peter: Snow. [pause] Peter.
+eldredge: [hopeful] Eldredge.
+doane_caleb: [voice breaking] /ˈdoʊn/. [long pause] [crying] [whispers] Caleb.
+
+@ alden | EHv5lWelUfHBY3RU1D50 Kendall | near .05
+= colonel alden, in the library
+the_tower_goes: [tired] [quietly] The tower goes to Weeks. Forty people, and up there by nine.
+and_if_texas: [grim] And if Texas is up there before us, somebody takes it down again. [pause] With the guns.
+i_want_somebody: [quietly] I want somebody on them who knows their names.
+is_that_everything: [tired] Is that everything?
+go_to_bed: [gently] Go to bed, Nathan.
+@ alden on the net | EHv5lWelUfHBY3RU1D50 Kendall | radio
+= colonel alden, on the net
+doane_what_do: [calm] /ˈdoʊn/. [pause] What do you SEE?
+how_many_of: [cautiously] How many of ours are up there?
+they_are_calling: [urgent] They're calling it down on the Common! I lose a gun every MINUTE!
+nathan_you_know: [very quietly] Nathan. [long pause] You know what I have to ask.
+do_not_stop: [pained] Don't stop now, Nathan.
+
+@ weeks | 8zgEE2zyMxa8MjbTroUh Jacob Boston | near .05
+= sergeant weeks, in the library
+thirtysix_flights_i: [dry] [quietly] Thirty six FLIGHTS. [pause] I told them to eat first.
+you_do_not: [gently] You don't have to write that yourself, Captain.
+@ weeks on the net | 8zgEE2zyMxa8MjbTroUh Jacob Boston | radio
+= sergeant weeks, on the net
+ruthie_it_is: [quietly] [friendly] Ruthie, it's Weeks. We leave in half an hour. How many have you found?
+you_are_breaking: [straining to hear] You're breaking up. [pause] Lights. Copy. We'll look for your lights.
+we_are_at: [cheerful] [quietly] We're at the lot, Ruthie. We see your lights.
+ruthie_say_again: [puzzled] Ruthie? Say again?
+nice_work_we: [pleased] Nice work. We'll follow them in.
+light_to_light: [quietly] Light to light. Stay on the man in front.
+out_down_the: [shouting] Out! Down the hill! They WANT us up in that tower!
+they_have_the: [shouting] They have the corner! Get behind the bus!
+the_lifts_are: [breathless] [annoyed] The lifts are dead. Use the cradle. [dry] Yes, THAT one.
+check_fire_check: [screaming] Check fire! CHECK FIRE! That's US up here!
+captain_it_is: [strangely calm] Captain, it's Weeks. [pause] We can hear the steel.
+get_behind_something: [shouting] Get behind something! They're on the track!
+bravo_is_in: [shouting] [relieved] Bravo's in from the buses!
+now_it_is: [breathless] Now it's raining. [pause] [dry] Of course it is.
+they_are_going: [shouting] They're going for the field!
+let_them_go: [tired] Let them go. Captain wants everybody inside.
+captain_they_are: [screaming] Captain, they're on the roof WITH us!
+
+@ eldredge | LOo9Bth4vwKVICRwk2QF Ezra Holt | near .06
+= private eldredge, at the door
+front_door_sir: [nervous] [whispers] Front door, sir. Nobody in, nobody out.
+thank_you_sir: [relieved] Thank you, sir.
+yes_sir: [proud] [whispers] Yes, sir.
+@ eldredge on the dome | LOo9Bth4vwKVICRwk2QF Ezra Holt | near .015
+= private eldredge, on the dome
+that_was_going: [shaken] That was going to be ME, sir. [pause] I was at the door.
+nineteen_minutes_to: [trembling voice] Nineteen minutes to ten.
+i_only_see: [unsure] I only see helmets, sir.
+that_is_your: [dismayed] That's your whole third period.
+the_roof_with: [urgent] The roof with the letters, sir! He's shooting at our people!
+short: [tense] Short!
+you_just_look: [awed] [quietly] You just LOOK at it, sir. [pause] And then it's gone.
+were_you_really: [shy] [curious] Were you really a teacher?
+and_what_is: [chuckles] And what's that like?
+that_is_not: [alarmed] That's not one of ours.
+seven_of_them: [breathless] Seven of them. They're all getting on.
+it_is_coming: [frightened] It's coming this way.
+sir_he_can: [urgent] Sir, he can see your glass! [screaming] SIR!
+i_let_go: [weakly] [apologetic] I let go of your watch.
+he_shoots_when: [frightened] [whispers] He shoots when you LOOK.
+down: [screaming] Down!
+drones_two_from: [shouting] Drones! Two, from the tower!
+sir_rosa_is: [pleading] [quietly] Sir. [pause] Rosa's up there.
+there_are_six: [desperate] There's six more on the cradle. They're still going UP.
+sir_that_is: [horrified] Sir, that's the sergeant.
+is_caleb_with: [frightened] [whispers] Is Caleb with them?
+two_hundred_and: [trembling voice] Two hundred and thirty seven.
+they_are_still: [crying] They're still coming.
+here_sir: [softly] [clear voice] Here, sir.
+
+@ caleb | 9DBpq4d3I5VhJDVjADwk Dillan | near .05
+= caleb, at the piano
+i_kept_it: [whispers] [guilty] I kept it quiet.
+it_is_freezing: [chuckles] [quietly] It's FREEZING in here.
+you_always_say: [teasing] You always say that. [warmly] Sit down. You do the low part.
+mom_plays_it: [wistful] Mom plays it faster.
+weeks_has_put: [casual] Weeks has put me down for the tower.
+they_say_you: [excited] [quietly] They say you can see Provincetown from up there.
+what_have_you: [curious] What have YOU got?
+that_is_good: [relieved] That's good. That's a long way back.
+it_is_the: [casual] It's the stairs. They go to the boiler room. Weeks has been down.
+nothing_down_there: Nothing down there but a coal chute.
+did_you_do: [sleepy] [teasing] Did you do everybody else first?
+they_are_good: [sleepy] [amused] They're good socks.
+dad_what_time: [half asleep] Dad? [pause] What time is it?
+
+@ cpl. doane | 9DBpq4d3I5VhJDVjADwk Dillan | shout .2
+= caleb, on the beach
+somebody_get_on: [shouting] Somebody get on that FIFTY! Rake the waterline!
+beach_is_wired: Beach is wired! Let them bunch up, then BLOW it!
+stay_off_the: Stay off the open asphalt! Use the CARS!
+we_cant_hold: [shouting] [desperate] We can't hold the lot! Into the white house, NOW!
+take_the_windows: Take the windows! NOBODY gets through that door!
+theyre_inside_kitchen: [screaming] They're INSIDE! Kitchen side! Clear them out!
+back_door_theyre: Back door! They're at the BACK door!
+ladders_round_the: [shouting] Ladder's round the back! Up on the roof, MOVE!
+atfours_are_upstairs: A T fours are upstairs, by the window!
+good_hits_keep: [shouting] [excited] Good hits! Keep it going!
+ha_thats_how: [laughs] [shouting] Ha! THAT'S how you do it!
+thats_our_ride: [screaming] That's our ride! Go, go, GO!
+this_is_it: [hoarse] [grim] This is it. Make every round count.
+thats_the_last: [exhausted] That's the last of them. [exhales] Let's go home.
+that_was_a: [breathless] [dry] That was a nice house.
+
+@ amaral | r2goToszgNLUzvFARGqy Paul Urbina | near .06
+= the cook
+sixty_breakfasts_i: [cheerful] [quietly] Sixty breakfasts. [proud] I found the BIG pot.
+kale_soup_my: [warmly] Kale soup. My mother makes it. Everybody gets a potato.
+captain_has_anybody: [worried] [quietly] Captain? [pause] Has anybody said anything about Ruth? She was at Ashland.
+she_will_be: [hopeful] She'll be all right. She knows those woods.
+take_one_out: [chuckles] Take one out to Mayo. He's talking to the generator again.
+
+@ mayo | 4m3xt3xfssayzO1e9shv Mr. Pete | near .015
+= mayo and his generator
+come_on_sweetheart: [coaxing] [tenderly] Come on, sweetheart. [pause] Four more hours.
+sir_oh_thank: [gasps] Sir! [chuckles] Oh. Thank you, sir.
+she_coughs_every: [quietly] She /ˈkɔfs/. Every night, about now.
+there_that_is: [pleased] There. That's her. [pause] Ten minutes.
+nobody_even_gets: [dry] Nobody even gets UP for it any more.
+do_not_make: [uneasy] Don't make that noise. [pause] [muttering] I hate that noise.
+
+@ the other man at the door | mJLoRs5SbVkwvjq6r9h4 Andrew | near .08
+= the other man at the door
+he_has_asked: [whispers] [exasperated] He's asked me FOUR times if it's four o'clock yet.
+hey_who_touched: [alarmed] [loudly] Hey! [pause] Who touched the lights?
+
+@ sleepers one | hiprxSq58Ak2ya40kHTN Micah | near .1
+= sleepers, one
+captain: [half asleep] Captain?
+i_am_up: [mumbling] I'm up. [suddenly loud] I'm UP!
+are_we_there: [mumbling] [sleepy] Are we there?
+@ sleepers two | 3XOBzXhnDY98yeWQ3GdM Brayden | near .1
+= sleepers, two
+is_it_time: [sleepy] [whispers] Is it time?
+five_more_minutes: [mumbling] [whining] Five more minutes, Mom.
+what_is_it: [sleepy] [whispers] What is it?
+i_was_not: [whispers] I wasn't asleep.
+contact_up_everybody: [screaming] Contact! UP! Everybody UP!
+
+@ ruth | 6WqQP8EHCQCXw4eUGFPj Jesia | near .02
+= ruth, in the woods
+seventeen_there_is: [whispers] [concentrating] Seventeen. [pause] There's a light on every one.
+close_enough: [exhales] [whispers] Close enough.
+there_is_one: There's one.
+eighteen: Eighteen.
+nineteen: [whispers] Nineteen.
+twenty: [tired] [whispers] Twenty.
+twentyone: Twenty one.
+twentytwo: [nervous] [whispers] Twenty two.
+twentythree_all_of: [relieved] [whispers] Twenty three. [pause] All of them.
+twentyfour: [shocked] [whispers] Twenty FOUR.
+somebody_must_have: [thoughtful] [whispers] Somebody must have written down how many there are.
+they_are_looking: [whispers] They're looking into the fire. They couldn't see a truck.
+twentythree_four_i: [frightened] [whispers] Twenty three. [pause] Four, I haven't got.
+right_beside_him: [bitter] [whispers] RIGHT beside him. [pause] Of course.
+no_no: [disbelief] [whispers] No. [pleading] No.
+go_on_go: [tenderly] [whispers] Go on. [pause] Go home, the three of you.
+weeks_wait_do: [urgent] [quietly] Weeks, WAIT! Don't move!
+no_no_the: [panicked] No. NO! The lights are the MINES!
+that_is_teddy: [horrified] [whispers] That's Teddy Snow, in front. He had the beach office.
+teddy_do_not: [very calm] [softly] Teddy. [pause] Don't move your foot.
+@ ruth aloud | 6WqQP8EHCQCXw4eUGFPj Jesia | shout .1
+= ruth, aloud
+stop_those_are: [screaming] [desperate] STOP! Those are the MINES!
+
+@ teddy | 3XOBzXhnDY98yeWQ3GdM Brayden | near .07
+= teddy
+ruthie_is_that: [whispers] [glad] Ruthie? Is that you?
+
+@ ryder | 9vM4b3wwAqkNGbidD7Mi Justin | radio
+= ryder, on the net
+steeple_this_is: [calm] [quietly] Steeple, this is Ryder. Stay low, and stay quiet.
+scouts_five_of: [alert] [quietly] Scouts, five of them, coming out of the pines.
+bells_about_to: [quickly] Bell's about to strike. Nobody will hear you over it.
+thats_all_of: [relieved] That's all of them. Nobody heard a thing.
+machine_gun_on: [shouting] Machine gun on the crew! Take him OUT!
+rocket_he_is: [shouting] [alarmed] ROCKET! He's lining up on them!
+thats_their_spotter: That's their spotter! Drop him before he calls it in!
+sniper_hes_looking: [shouting] Sniper! He's looking for YOU! Watch for the glint!
+got_him_good: [exhales] [impressed] Got him. Good shooting.
+they_heard_that: [shouting] They heard that! They're running for the trees!
+theyve_seen_you: [shouting] They've SEEN you! Get your head down!
+we_lost_one: [shouting] [pained] We lost one! Keep the rest of them alive!
+get_out_of: [screaming] Get OUT of there! Take the rope! GO!
+sir_there_was: [bewildered] [quietly] Sir? [pause] There was somebody up there.
+come_in_steeple: [worried] [quietly] Come in, Steeple. This is Ryder.
+that_was_their: [warmly] That was their sniper you got. Nobody ELSE could have made that shot. [pause] [hopeful] Come in.
+steeple_if_you: [gently] Steeple, if you can't talk... key the mike twice.
+come_on_steeple: [pleading] Come on, Steeple. Say something.
+i_cant_see: [frightened] [quietly] I can't see the bell anymore. [pause] Where ARE you?
+anybody_with_eyes: [desperate] [quietly] Anybody with eyes on the church. [pause] Anybody.
+@ ryder in the room | 9vM4b3wwAqkNGbidD7Mi Justin | near .05
+= ryder, at his radio
+no_sir_nothing: [exhausted] No, sir. Nothing since it came down.
+she_never_said: [tired] She never said. [chuckles softly] She said she had a KEY.
+one_more_try: [quietly] [stubborn] One more try, sir.
+steeple_ryder_one: [exhausted] Steeple. [pause] Ryder. [pause] One last time.
+please: [pleading] [voice breaking] Please...
+@ freeman, low | MsKSBhZOyNTOZbNgQ6fv Mike | near .05
+= freeman, low
+anything: [quietly] Anything?
+who_was_it: [gently] Who was it, up there?
+were_pulling_back: [firmly] [quietly] We're pulling back to the meadow. Two minutes. [pause] [gently] Leave the radio.
+@ constance on the net | InPfT8SCsBWmxrEUIkkQ Ann Hawes | radio
+= constance, on the net
+ryder_this_is: [breathless] [hoarse] Ryder. [pause] This is Steeple. [pause] [relieved] I'm all right.
+ryder: [softly] [worried] Ryder?
+
+@ baptiste | JC5CBXLZbkEMt52L9Raa Mark | near .015
+= baptiste, in the grass
+ducks_my_grandfather: [quietly] [nostalgic] Ducks. My grandfather had a blind, right about here.
+cold_mostly: [dry] Cold, mostly.
+its_grass_it: [calm] [quietly] It's grass. [pause] It moves.
+did_you_see: [alert] [whispers] Did you see that?
+muskrat: [flat] Muskrat.
+@ crocker | MsKSBhZOyNTOZbNgQ6fv Mike | near .015
+= crocker, in the grass
+you_ever_come: [nervous] [quietly] You ever come out here? Before all this?
+you_get_any: [curious] You get any?
+the_grass_moved: [uneasy] The grass MOVED.
+something_moved_out: [tense] [whispers] Something moved out there.
+its_only_the: [exhales] It's only the wind.
+i_need_some: [yawning] I need some sleep.
+there_in_the: [shouting] THERE! In the GRASS!
+
+@ nickerson on the net | UZvBfqEdvCFLqsBOo9Zr Jerry Boston | radio
+= nickerson, on the net
+theyre_in_the: [shouting] They're in the HOUSE! Guns, drop it ON the house!
+on_the_house: [firmly] [quietly] On... the house.
+dolores_dolores_stay: [urgent] [gently] Dolores? [pause] Dolores, stay with me.
+that_one_was: [quietly] That one was yours. It went home to the ship, the roof of the bridge.
+you_have_a: [kindly] You've got a few minutes left in you. He shot seven others tonight.
+quinn_is_next: [focused] Quinn's next. In the stacks, by the ship. Watch the bullet.
+whoever_is_back: [amazed] [quietly] Whoever's back on their feet when you kill him... STAYS on their feet.
+now_ortiz_middle: [quickly] Now Ortiz. Middle of the yard.
+cabral_by_the: Cabral, by the boxcars. He'll be up in a second.
+doane_he_is: [pained] /ˈdoʊn/. [pause] He's nineteen.
+hold_on_to: [alarmed] Hold on to something! The elevator's getting UP!
+brooks_is_next: [focused] Brooks is next. West side of the stacks.
+teixeira_far_side: /teɪˈʃɛrə/. Far side of the tracks.
+wait_that_came: [whispers] [alarmed] Wait. That came from right ABOVE you.
+one_left_sears: [quietly] One left. [pause] Sears.
+dolores_he_was: [horrified] [quietly] Dolores. [pause] He was on YOUR roof.
+he_has_seen: [shouting] He's SEEN you! Get DOWN!
+he_is_gone: [cautiously] He's gone. He'll be back.
+you_got_him: [exhales] You got him. [pause] [gently] Dolores?
+dolores_are_you: [casual] [warmly] Dolores, are you all right up there?
+@ nickerson | UZvBfqEdvCFLqsBOo9Zr Jerry Boston | near .03
+= nickerson, on the range
+range_is_hot: [cheerful] [loudly] Range is hot! Take anything you like, it never runs out.
+steel_starts_at: [friendly] Steel starts at twenty five meters. The last one is SIX HUNDRED.
+behind_you_is: [mischievously] Behind you is a street of empty houses. Be my guest.
+six_hundred_metres: [amazed] [laughs] Six hundred meters! I SAW it land!
+well_there_goes: [dry] Well. There goes the neighborhood.
+twelve_plates_the: [matter of fact] Twelve plates. The clock starts with your first round.
+that_is_the: [pleased] That's the dozen. I'll put it on the board.
+i_never_get: [chuckles] I never get tired of that.
+try_it_from: [teasing] Try it from further away.
+@ sgt. nickerson | UZvBfqEdvCFLqsBOo9Zr Jerry Boston | shout .2
+= nickerson, on the beach
+eyes_north_engines: [tense] [loudly] Eyes NORTH. Engines on the water!
+incoming_heads_down: [screaming] INCOMING! Heads DOWN!
+theyre_popping_smoke: [shouting] They're popping smoke on the beach! Watch the gaps!
+theyre_massing_on: They're massing on the west cut! Get OVER there!
+good_pour_it: [shouting] [fierce] Good! Pour it ON! Nothing gets through that gap!
+armor_on_the: [screaming] ARMOR on the boardwalk! Somebody get an A T four on that thing!
+good_kill_thats: [shouting] [triumphant] Good kill! That's the A P C burning!
+theyre_ranging_the: [screaming] They're ranging the crest! Fall back to the lot! Move, MOVE!
+theyre_pulling_back: [hoarse] [disbelief] They're pulling back to the boats. [exhales] We HELD it.
+@ dolores | 5u41aNhyCU6hXOcjPPv0 Carol | radio
+= dolores, on her roof
+i_am_fine: [dazed] [warmly] I'm fine. [pause] I thought I saw somebody.
+
+@ ray | klk1EIvBNZXZ2vDZxoLF Danny | near .035
+= ray, on the bridge
+nell_i_was: [bewildered] [breathless] Nell? [pause] I was DEAD a second ago.
+he_is_behind: [shouting] He's behind the sandbags! Get him, before he gets me AGAIN!
+did_you_film: [incredulous] [chuckles] Did you FILM that?
+our_ride_went: [breathless] Our ride went down right there. [hopeful] Can you do a helicopter?
+all_of_it: [amazed] ALL of it? [teasing] You'll run out of tape.

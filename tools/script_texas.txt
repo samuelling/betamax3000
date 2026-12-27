@@ -1,0 +1,363 @@
+# The acting script, part three: the Southern front, the men in the fights, the radio, the news and the two old record programs. See script_nell.txt for how to read it.
+
+@ harlan in boston | 0GKwxxcRYcg0OlQ1l822 David Texan | radio
+= lieutenant harlan, in boston
+see_the_gold: [quietly] See the gold dome? That's what you walk towards.
+not_the_street: [quickly] Not the street. Up the ladder. Somebody's coming for us.
+that_is_their: [grim] That's THEIR flag. Take it down.
+those_are_their: [stunned] [quietly] Those are their own GUNS.
+into_the_graveyard: [wry] Into the graveyard. Go on, they won't mind.
+= lieutenant harlan, in the school
+fourteen_of_us: [whispers] Fourteen of us. Sixty of them, asleep. [firmly] NOBODY shoots until the lights go.
+it_is_a: [whispers] [uneasy] It's a school. Keep left. [pause] No talking.
+now: [sharply] [whispers] Now.
+off_the_track: [shouting] Off the track! Up the stairs! LIBRARY!
+i_have_the: [breathless] [amazed] I have the map. It's ALL on the board here. The Common. Nine o'clock.
+out_the_back: [urgent] Out the back! Over the roof! Go, GO!
+trucks_are_on: [shouting] Trucks are on the grass! Leapfrog! Don't bunch up!
+put_something_between: [breathless] Put something between us. [pause] The buses.
+harlan_to_anybody: [breathless] [triumphant] Harlan to anybody. We HAVE it. They walk in from the west, at nine.
+= lieutenant harlan, in cricket's ear
+thirteen_go_under: [whispers] [dry] Thirteen go under. One goes over. [pause] That's you, Cricket.
+nobody_goes_in: Nobody goes in with that lamp on. Put it out.
+he_has_turned: [tense] [whispers] He's turned round. [pause] Go.
+the_lamp_first: [patient] [whispers] The lamp first.
+he_saw_that: [alarmed] [whispers] He SAW that. [urgent] Up, Cricket.
+is_he_looking: [whispers] Is he looking at you?
+then_you_know: [cold] [whispers] Then you know what to do.
+the_library_doane: [whispers] The library. /ˈdoʊn/ keeps a blackboard in there. What's on it?
+light_off_he: [urgent] [whispers] Light OFF! He's looking at you!
+i_want_it: [stubborn] [whispers] I want it in my HAND. We're going in.
+find_the_generator: [whispers] Find the generator. When we're in place, you put it out.
+how_many: How many?
+then_eight_of: [uneasy] [whispers] Then eight of them are AWAKE. [pause] Mind those.
+count_him: [cold] [whispers] Count him.
+we_have_the: [very quietly] We have the corridor. [pause] One of them turned round.
+we_are_all: [whispers] We're all in place. Any time, Cricket.
+that_is_it: [quickly] That's it. Everybody up the stairs.
+@ harlan on the net | 0GKwxxcRYcg0OlQ1l822 David Texan | far
+= harlan, on somebody's radio
+then_put_it: [irritated] Then put it IN.
+
+@ cricket | DCJ53Jyl6Yue4JEOi4o9 Sugarling | near .01
+= cricket, under her breath
+good_i_do: [whispers] [dry] Good. I don't DO cellars.
+hot_hot: [pained] [whispers] Hot. HOT!
+there_is_somebody: [startled] [whispers] There's somebody on the roof.
+he_is_looking: [amused] [whispers] He's looking at the moon.
+light_over_the: [whispers] Light over the door, and somebody under it.
+nine_oclock_the: [slowly] [whispers] Nine o'clock. The Common.
+four_guns_somebody: Four guns. Somebody called /ˈdoʊn/ has them.
+and_a_tower: And a tower. They want to be up there first.
+you_have_all: [hopeful] [whispers] You have all of it, Harlan. That's what you came for.
+i_just_read: [frustrated] [whispers] I just READ it to you.
+he_is_humming: [softly] [whispers] He's humming.
+they_are_asleep: [uneasy] [whispers] They're asleep. [pause] All of them.
+fortyfive_and_eight: [whispers] Forty five. And eight empty.
+there_is_an: [touched] [whispers] There's an old man going round, with blankets.
+fortysix: [reluctant] [whispers] Forty six.
+you_said_nobody: [angry] [whispers] You said NOBODY.
+one_man_and: [amused] [whispers] One man, and he's TALKING to it.
+
+@ kessler | BAa4mkwD2kJCAJebRztV Modern Alpha Texan | near .07
+= kessler, on watch in the woods
+a_loon: [bored] [quietly] A loon.
+twentythree_that_is: [quietly] Twenty three. That's all there was in the box.
+then_the_box: [stubborn] Then the BOX is wrong.
+who_is_there: [startled] [loudly] Who's there?
+nothing_it_is: [exhales] Nothing. It's ALWAYS nothing.
+i_hate_these: [muttering] I hate these woods.
+hey_who_is: [shouting] [alarmed] HEY! Who's THAT?
+@ the watchman | Zg15Et3nnFl0MqqzwK3w Hayden | near .07
+= the watchman at the school
+hello: [nervous] [loudly] Hello?
+who_is_up: [nervous] Who's up there?
+pigeons: [relieved] [muttering] Pigeons.
+this_whole_place: [muttering] This whole place creaks.
+i_am_hearing: I'm hearing things.
+there_goes_that: [annoyed] There goes that bulb again.
+and_another_one: [sighs] And ANOTHER one.
+did_that_just: [puzzled] Did that just go out?
+somebody_bought_cheap: [grumbling] Somebody bought cheap bulbs.
+not_my_problem: [yawning] Not my problem.
+i_will_tell: [lazy] I'll tell them in the morning.
+hey_stay_right: [shouting] HEY! Stay right THERE!
+@ kessler on the net | BAa4mkwD2kJCAJebRztV Modern Alpha Texan | far
+= kessler, on the net
+i_found_the: [quietly] [proud] I found the other one. It was in the truck.
+it_is_in: [yawning] It's in. By the path, where the wire starts.
+@ womack | YUV6QMQkHFvJu0y8DX2t Dale | near .07
+= womack
+what_is_that: [quietly] What is THAT?
+it_sounds_like: [deadpan] It sounds like my aunt.
+how_many_did: [suspicious] How many did you put in?
+the_box_says: [slowly] The box says twenty FOUR.
+what_was_that: [alert] [quietly] What was that?
+somebody_out_there: [loudly] Somebody out there?
+just_a_deer: [relieved] Just a deer.
+@ asleep | Zg15Et3nnFl0MqqzwK3w Hayden | asleep
+= asleep
+did_somebody_feed: [mumbling] [half asleep] Did somebody... feed the dog?
+@ weems on the net | J3Ei0Lj6fAobhIqY5ySH Paul Southern | radio
+= weems, on the net
+tolliver_your_brother: [gently] [sad] Tolliver. [long pause] Your brother is gone.
+it_came_from: [fatherly] [tired] It came from that steeple, and that steeple is DOWN. [pause] It's done, son. Come on home.
+@ voss on the net | 9PVP7ENhDskL0KYHAKtD Jerry Southern | radio
+= voss, on the net
+ochoa_ochoa_answer: [shouting] [frantic] Ochoa! OCHOA, answer me! [pause] Are you alive down there?
+your_brother_was: [sad] Your brother was on the roof when it went. [pause] I'm sorry.
+ochoa_that_building: [bewildered] Ochoa... that building is getting UP. What did you TOUCH?
+it_goes_up: [excited] It goes up when YOU go up! So go UP!
+the_men_who: [alarmed] The men who blew it up went down with it. They're getting up TOO!
+the_belt_gallery: [shouting] The belt gallery is coming home ahead of you! RUN!
+now_back_over: Now back over the ROOF of it!
+there_are_pieces: [shouting] [amazed] There are pieces still in the AIR! USE them!
+company_on_the: [shouting] Company on the silos!
+under_the_sign: Under the sign, and ALL the way west!
+a_piece_of: [shouting] A piece of the roof! Get ON it!
+
+@ texas one | TxWZERZ5Hc6h9dGxVmXa Jerry Commander | shout .2
+= a texan sergeant, shouting
+wall_is_blown: [shouting] Wall is BLOWN! Go through the gap, GO!
+there_goes_the: [laughs] [shouting] There goes the barn! Keep moving!
+armor_on_a: [screaming] ARMOR on six A, coming from the EAST!
+making_a_hole: [shouting] Making a hole in the churchyard wall! Fire in the HOLE!
+go_go_get: [screaming] Go, GO! Get ON! Do NOT stop shooting!
+ropes_ropes_on: [screaming] [alarmed] ROPES! Ropes on the fantail! Sound the ALARM!
+up_up_off: [screaming] Up, UP! Off the boat! This is NOT a drill!
+fuel_on_the: [shouting] Fuel on the deck! Stay off the PORT side!
+the_gate_is: [screaming] [terrified] The gate is GONE! She is FLOODING! Get up top!
+nobody_left_to: [shouting] [triumphant] Nobody left to stop us! Straight through, ALL the way!
+bring_up_the: [cold] [commanding] Bring up the heavy gun. Put it on that CLOCK.
+off_the_pumps: [screaming] Off the pumps! Get AWAY from the pumps!
+mine_somebody_is: [screaming] MINE! Somebody is in the WIRE! Everybody UP!
+lower_camp_is: [shouting] [desperate] Lower camp is gone! Hold the fuel! HOLD THE FUEL!
+they_are_burning: [shouting] [furious] They are burning our GAS! Get the company up from the road!
+sun_is_up: [cold] [exhausted] Sun is up. FINISH it.
+they_are_in: [shouting] They are in the rail yard! Off the wharf, INTO the rail yard!
+that_is_aviation: [screaming] That is AVIATION SPIRIT! Get away from the tank car!
+every_man_at: [shouting] [commanding] Every man at the gate, with ME! Push them into the WATER!
+
+@ cape one | qQ6yw8h6WDUGtFoZPHRq Jacob Commander | shout .2
+= a cape sergeant, in the village and on the ship
+bird_down_in: [shouting] Bird DOWN in the pines! Everybody south of the road, NOW!
+back_over_the: Back over the road! Get behind the north wall!
+theyre_shooting_at: [shouting] [confused] They're shooting at the STEEPLE! There's nobody UP there!
+off_the_porch: [screaming] Off the porch! Get OFF the porch!
+fall_back_church: [shouting] Fall BACK! Church yard and the green! Move, MOVE!
+to_the_meadow: [shouting] [hopeful] To the meadow! Birds are coming back for us!
+on_the_deck: [urgent] [whispers] On the deck! Move off the ropes!
+take_yours_below: [quietly] [commanding] Take yours below. The gate is all the way aft.
+island_door_inside: [urgent] Island door! Inside, GO!
+down_the_ladder: [quietly] Down the ladder. Hangar deck.
+charges_on_the: [focused] Charges on the gate. Cover them.
+lit_get_off: [shouting] LIT! Get off this deck, get FORWARD!
+up_the_ramp: Up the ramp! Flight deck, forward end!
+everybody_back_to: [shouting] Everybody back to the bow! Hang on to SOMETHING!
+first_seven_go: First seven, GO! The rest of you, keep SHOOTING!
+= a cape sergeant, under the bomb
+dont_look_at: [screaming] DON'T look at it! Get DOWN!
+brick_get_behind: [screaming] Brick! Get behind BRICK! It's still COMING!
+whos_up_whos: [dazed] [hoarse] Who's up? Who's still UP?
+back_across_the: [shouting] Back across the common! Church and town hall!
+clocks_coming_down: [screaming] Clock's coming DOWN! Move, MOVE!
+behind_the_town: [shouting] Behind the town hall! Go! GO!
+the_field_everybody: [exhausted] [shouting] The field! Everybody to the field!
+is_that_everybody: [hoarse] Is that everybody? [voice breaking] Is that EVERYBODY?
+= a cape sergeant, in the pines
+everybody_out_quietly: [whispers] Everybody out. Quietly. They have MINED the woods.
+down_nobody_moves: [urgent] [whispers] Down. NOBODY moves until I do.
+so_much_for: [shouting] So much for quiet! Go, go, GO!
+canoes_are_in: Canoes are in! Off the beach, up into the trees!
+mast_is_wired: [shouting] Mast is WIRED! Get out from under it!
+not_the_tents: [quickly] Not the tents. The big black PILLOW. Put one in it.
+that_is_a: [shouting] [alarmed] That is a COMPANY! Back! BACK through the pines!
+to_the_water: [shouting] To the water! Everybody on the sand!
+that_is_all: [hoarse] [grim] That is all the back there IS. Dig in!
+= a cape sergeant, in galveston
+on_me_get: [shouting] On ME! Get out of that silk and get ON me!
+north_through_the: North! Through the boxcars, into the stacks!
+get_the_charges: [shouting] Get the charges on that elevator! LEGS first!
+it_is_lit: [screaming] It is LIT! Back! It comes down across the ROAD!
+over_the_rubble: [shouting] Over the rubble! The quay, the QUAY!
+leave_the_crane: [quickly] Leave the crane. Burn through the landside legs and leave it.
+she_is_going: [screaming] She is GOING! Get off the east quay!
+tower_is_wired: [shouting] Tower is wired! Clear the TRACKS!
+the_ship_everything: [shouting] [commanding] The SHIP! EVERYTHING we have left goes on that ship!
+get_back_from: [screaming] Get BACK from her! Get back, GET BACK!
+
+@ the captain of the ship | YerJM9EwfUlEIAVeYMlP Jim | shout .1
+= the captain of the ship
+she_will_not: [hoarse] [heartbroken] She will not come back up. [commanding] Push them off my bow.
+anybody_who_can: [exhausted] Anybody who can hear me. Forward. [pause] Come forward.
+
+@ osprey six | 87sr5H2kTKYCAx3ML9aR John | radio
+= osprey pilots
+sandwich_this_is: [calm] Sandwich, this is Osprey Six, two minutes out.
+six_is_hit: [alarmed] Six is HIT! We're going in. [bracing] We're going IN!
+raider_this_is: [tense] Raider, this is Osprey. One minute. Put a light on the bow.
+osprey_flight_to: [worried] Osprey flight, to anybody in Ashland. Two birds, the north field.
+one_minute_we: [firmly] One minute. We are NOT landing twice.
+that_is_everybody: [sad] [quietly] That is everybody.
+roads_too_hot: [shouting] Road's too HOT, I can't set down! Get up on the ROOF, I'll take you off it!
+@ osprey on the bridge | hWhGhek2FTOGZaByvSGa Rob | radio
+= the pilot on the bridge
+i_do_not: [shaken] [deadpan] I don't know how we got up here... and I'm not going to ask.
+missile_missile_missile: [screaming] MISSILE! Missile, MISSILE!
+another_one_from: [shouting] ANOTHER one, from the road!
+the_whole_bridge: [incredulous] The WHOLE bridge? [chuckles] You'll run out of tape.
+@ mayflower | qkkY5e6U7s9Qa5NAYC1r Timothy Nixon | radio
+= mayflower control
+mayflower_confirm_on: [shocked] Mayflower, confirm. ON the house?
+two_more_birds: [encouraging] Two more birds inbound to the meadow. Hold on, Sandwich.
+osprey_two_and: [quickly] Osprey Two and Three, one minute. Pop smoke.
+three_is_up: [relieved] Three is up. Two is up. [quietly] God help the rest.
+sylvia_mayflower_texas: [urgent] Sylvia, Mayflower. Texas BLEW the bridge. Stay on the mainland!
+rocket_rocket_get: [screaming] Rocket! ROCKET, get DOWN!
+sylvia_on_my: [puzzled] Sylvia, on my map, you're standing on NOTHING.
+texans_on_top: [tense] Texans on top of the arch. Two of them have rockets.
+sylvia_your_ride: [gently] Sylvia, your ride went down, on the road in front of you. [pause] I'm sorry.
+ashland_there_are: [alarmed] Ashland, there are no boats. Say again, NO boats.
+drones_inbound_low: [urgent] Drones inbound, low off the water. Shoot them DOWN!
+mayflower_armor_on: [quickly] Mayflower, armor on the shore road. Hit it from upstairs!
+guns_are_sixty: [firmly] Guns are sixty seconds out. STAY in that house.
+birds_on_the: [shouting] Bird's on the road! Load up, LOAD UP!
+hovercraft_on_the: [tense] Hovercraft on the flats. Infantry dismounting, three hundred meters.
+more_of_ours: [encouraging] More of ours coming up from the road.
+gunship_low_from: [shouting] GUNSHIP, low from the west! Get DOWN!
+hold_on_mayflower: [reassuring] Hold on, Mayflower. Birds are two minutes out.
+guns_guns_guns: [quickly] Guns, guns, GUNS. Keep your heads down.
+mortars_are_yours: [matter of fact] Mortars are yours. Mark a target.
+drones_up_you: Drone's up. You have the stick.
+@ the door gun | 87sr5H2kTKYCAx3ML9aR John | radio
+= the pilot at the end, and the gunship
+door_gun_youre: [shouting] Door gun, you're cleared HOT! Light UP those boats!
+coming_around_last: [shouting] Coming around! Last one's running for open water!
+gunship_on_station: [confident] Gunship on station. Call your run.
+copy_your_mark: Copy your mark. Coming in hot.
+@ the guns | CCub67R4ok5tmWzzPdWM JB | radio
+= the guns
+say_again_we: [appalled] Say AGAIN? [pause] We have PEOPLE in there.
+we_have_stopped: [very quietly] We have stopped, Captain.
+show_me: [matter of fact] Show me.
+then_show_me: [quietly] [heavy] Then show me.
+shot_over_rounds: [crisp] Shot, over. Rounds on the way.
+@ sargent hall | qkkY5e6U7s9Qa5NAYC1r Timothy Nixon | radio
+= boston, on the net
+sargent_hall_get: [urgent] Sargent Hall, get your heads DOWN! Thirty seconds!
+oh_no_no: [horrified] Oh, no. [whispers] No, no, no.
+one_beacon_one: [desperate] One Beacon, One Beacon. Anybody. [long pause] [voice breaking] Anybody at all.
+@ the texan radio | PODaWQBE9fnXYis1ztG8 Penfist | radio
+= texan radio, harbour and ship
+deck_watch_bridge: [bored] Deck watch, bridge. Anything out there?
+two_is_hit: [shouting] [alarmed] Two is HIT! Two is going IN!
+the_bowie_is: [horrified] [shouting] The BOWIE is hit! She is burning END to END!
+harbour_to_all: [bored] Harbor to all wharves. Loading at forty percent.
+harbour_i_have: [puzzled] Harbor. I have ENGINES, low, from the west.
+three_is_hit: [stunned] Three is hit. Three is on fire. [slowly] Three is STILL in the turn.
+harbour_is_off: [grim] Harbor is off the air.
+lower_camp_upper: [sleepy] Lower camp, upper camp. Radio check.
+@ the deck watch | Zg15Et3nnFl0MqqzwK3w Hayden | radio
+= the deck watch, and the lower camp
+rain_sir_and: [dry] Rain, sir. [pause] And more rain.
+loud_and_clear: [sleepy] [amused] Loud and clear. Nothing out here but the loons.
+
+@ beto | hiprxSq58Ak2ya40kHTN Micah | near .06
+= beto
+manny_where_did: [stunned] [breathless] Manny? [pause] Where did YOU come from?
+@ manny | 3XOBzXhnDY98yeWQ3GdM Brayden | near .06
+= manny
+downstairs: [casual] Downstairs.
+
+@ news | aP5l1hyhDgBqmbpoQl8c Trey Radel | news
+= the news
+a_fine_evening: [warmly] A fine evening on the Cape. Seventy four degrees, and a light wind from the southwest.
+the_governor_of: [serious] The governor of Texas says the Guard there will answer to Texas, and to nobody else.
+the_navy_will: The Navy will not say where two of its ships have gone.
+officials_in_washington: [dry] Officials in Washington are calling it a misunderstanding.
+we_will_be: [tired] [warmly] We will be here all night. Stay with us.
+ninetyone_degrees_at: [relaxed] Ninety one degrees at sundown in the hill country, and no rain in it.
+the_governor_says: [serious] The governor says the Texas Guard answers to Texas, and to nobody else.
+four_nineteen_fiftyone: [cheerful] Four nineteen. Fifty one degrees in Kenmore Square.
+we_interrupt_this: [urgent] We interrupt this program for a bulletin.
+we_return_you: [smoothly] We return you to the music.
+the_talks_go: [dry] The talks go on. Each side says the OTHER side should go first.
+the_pentagon_says: The Pentagon says it is a drill. [pause] Austin says it is a drill.
+reservists_are_reminded: [serious] Reservists are reminded to answer their telephones.
+nothing_happened_today: [deadpan] Nothing happened today. [pause] We CHECKED.
+first_frost_is: [gently] First frost is late again this year.
+another_quiet_year: [warmly] Another quiet year. We would like to thank whoever is responsible.
+there_is_still: There is still nothing to report. It is the best news we have had all year.
+the_duty_desk: [dry] The duty desk would like a word. [pause] You know who you are.
+@ phone | GxGSne3qX4QsbtuEIkbJ Isabelle | phone
+= the duty desk
+camp_edwards_the: [tired] [formal] Camp Edwards, the duty desk. All leave is cancelled. You report at six tomorrow morning.
+camp_mabry_the: Camp Mabry, the duty desk. All leave is cancelled. You report at six tomorrow morning, wherever you are.
+i_am_sorry: [softly] [sad] I am sorry. I have forty more of these to make tonight.
+@ the old colony hour | wotIgHENlCHT5cBi7I5v Tom | wireless
+= the old colony hour
+old_colony_hour: [warmly] [slowly] Old Colony Hour. [pause] Records older than anybody you know.
+the_tide_is: [quietly] The tide is going out. [pause] WE are staying.
+if_you_have: [amused] If you have work in the morning, that's between you and the morning.
+the_heidelberg_quintet: [warmly] The Heidelberg Quintet, nineteen fourteen. Here's one for anybody with sand in his shoes.
+nicholas_orlando_and: Nicholas Orlando and his orchestra. Nineteen nineteen, and everybody was coming home.
+paul_whiteman_nineteen: [mischievously] Paul Whiteman, nineteen twenty. Somebody you are related to DANCED to this.
+ben_selvins_orchestra: [dry] Ben Selvin's orchestra, nineteen nineteen. Bubbles, the man says.
+here_is_a: [dreamy] Here's a waltz about a river, a long way from here. Nineteen nineteen.
+ada_jones_and: [tenderly] Ada Jones and Billy Murray, nineteen oh nine. If there's a moon, go out and look at it.
+the_american_quartet: [cheerful] The American Quartet, from the winter of nineteen eleven. If you're out on the water, turn it UP.
+from_nineteen_twentyone: [amused] From nineteen twenty one. Look for the silver lining, it says here.
+henry_burr_nineteen: [softly] Henry Burr, nineteen twenty two. This one is for somebody who did not come back.
+john_mccormack_nineteen: [serious] John McCormack, nineteen seventeen. [pause] There was a war on.
+vernon_dalhart_nineteen: [soothing] Vernon Dalhart, nineteen twenty three. You may close your eyes for this one.
+joseph_smiths_orchestra: [fondly] Joseph Smith's orchestra, from the summer of nineteen eighteen.
+@ the hill country hour | Zww7Vk68Pv9fU5HAxzk9 Earl | wireless
+= the hill country hour
+hill_country_hour: [warmly] [slowly] Hill Country Hour. If it has a fiddle on it, we HAVE it.
+still_no_rain: [deadpan] Still no rain. [pause] I went out and looked.
+whoever_left_the: [amused] Whoever left the gate open on Route Sixteen... your cows are at MY house.
+eck_robertson_of: [respectfully] Eck Robertson, of Amarillo, Texas. And ONE fiddle. Nineteen twenty two.
+two_texans_with: [chuckles] Two Texans with fiddles walked into a record company in New York, one of them dressed as a cowboy. THIS is what they played.
+carl_sprague_nineteen: [warmly] Carl Sprague, nineteen twenty five. A cowboy who is going home, as soon as the work is done.
+vernon_dalhart_out: Vernon Dalhart, out of Jefferson, Texas, and the wreck of the old ninety seven.
+dalhart_again_nineteen: [chuckles] Dalhart again, nineteen twenty four. Millions of people bought this one. My granddad had TWO.
+here_is_one: [serious] Here's one about a ship. Nineteen twenty five.
+fred_van_eps: [cheerful] Fred Van Eps and his banjo. Nineteen fourteen.
+henry_burr_and: [wistful] Henry Burr and Albert Campbell, for everybody who would rather be in Colorado tonight.
+nineteen_thirteen_two: [dreamy] Nineteen thirteen. Two men, and a mountain in Virginia.
+
+@ calls c1 | hiprxSq58Ak2ya40kHTN Micah | call .3
+= short calls, cape, one
+sh_c_contact_front: [screaming] CONTACT FRONT!
+sh_c_reloading: RELOADING!
+sh_c_man_down: [horrified] [screaming] MAN DOWN!
+sh_c_keep_firing: [screaming] KEEP FIRING!
+sh_c_watch_the_left: WATCH THE LEFT!
+sh_c_drones_overhead: DRONES! OVERHEAD!
+sh_c_get_away_from: GET AWAY FROM THAT BARREL!
+@ calls c2 | qQ6yw8h6WDUGtFoZPHRq Jacob Commander | call .3
+= short calls, cape, two
+sh_c_grenade_get_down: [screaming] GRENADE! GET DOWN!
+sh_c_theyre_moving_up: THEY'RE MOVING UP!
+sh_c_changing_mags: CHANGING MAGS!
+sh_c_get_off_my: [furious] [screaming] GET OFF MY BEACH!
+sh_c_i_am_hit: [pained] [screaming] I AM HIT!
+sh_c_fuel_its_going: [screaming] FUEL! IT'S GOING UP! RUN!
+@ calls t1 | TxWZERZ5Hc6h9dGxVmXa Jerry Commander | call .3
+= short calls, texas, one
+sh_t_move_up_move: [screaming] MOVE UP, MOVE UP!
+sh_t_frag_out: FRAG OUT!
+sh_t_blow_that_door: BLOW THAT DOOR!
+sh_t_go_on_get: GO ON, GET UP THERE!
+sh_t_fall_back_to: FALL BACK TO THE BOATS!
+sh_t_grenade_move: GRENADE! MOVE!
+sh_t_its_gonna_blow: IT'S GONNA BLOW! RUN!
+@ calls t2 | BAa4mkwD2kJCAJebRztV Modern Alpha Texan | call .3
+= short calls, texas, two
+sh_t_push_that_dune: [screaming] PUSH THAT DUNE!
+sh_t_man_down: [horrified] [screaming] MAN DOWN!
+sh_t_cover_me_im: [screaming] COVER ME, I'M MOVING!
+sh_t_theyre_in_the: THEY'RE IN THE HOUSE!
+sh_t_reloading: RELOADING!
+sh_t_clear_that_room: CLEAR THAT ROOM!
+sh_t_get_away_from: GET AWAY FROM THAT DRUM!
