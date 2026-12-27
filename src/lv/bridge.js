@@ -122,7 +122,7 @@ export const GONE = [['a1', -150.4, -141, -1, 11], ['a2', -141, -131.6, 1, 12], 
 /** what is left of the chords: panels [from, to) of the north one and the south one */
 const CH = { n: [[0, 4], [5, 6], [8, 20]], s: [[0, 20]] };
 export default {
-  id: 'bridge', parts: BR, no: '9', title: 'Home Movie', where: 'The Sagamore Bridge, ten to six in the morning', tape: '', only: 'movie', clock: 5 * 3600 + 51 * 60, date: 'OCT 31 2026', build1: 'waiting for the tide to turn', blurb: '',
+  id: 'bridge', parts: BR, no: '10', title: 'Home Movie', where: 'The Sagamore Bridge, ten to six in the morning', tape: '', only: 'movie', clock: 5 * 3600 + 51 * 60, date: 'OCT 31 2026', build1: 'waiting for the tide to turn', blurb: '',
   sunny: true, maples: true, woods: true, sky: 'waste', skyAz: 113, sun: { el: 8.2, az: 113, col: [12.6, 7.7, 3.9] }, skyK: .92, expo: .92, stack: 'g2', csm: [13, 44, 130, 420], haze: { p: [.0052, .20, .00060, 300], b: 2, v: [.0013, 0, .95, 0] }, wind: [.5, 1.1], puff: .7, air: { open: .9 },
   bounds: [-212, 214, -9.4, 9.4], area: [-216, 216, -40, 40], amb: [['wind_loop', -15], ['battle_loop', -30]],
   land: { grove: true, sea: [.22, 0, 0, 0], seaC: [.012, .040, .043], h: hill, ext: 'float e_=max(abs(p.x)-318.,0.); if(e_>0.) h+=smoothstep(0.,140.,e_)*(vnoise(p*.011)*16.+vnoise(p*.004)*22.-3.); return h;', veg: (x, z, y) => { const a = Math.abs(x); return a > 94 && y > 3 ? (Math.abs(z - ZC) < 9.5 ? .2 : a < 150 ? .85 : 1) : 0 },

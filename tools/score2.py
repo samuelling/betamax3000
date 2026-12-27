@@ -1,7 +1,7 @@
 """One tune, eight tapes. The epilogue (score.py home()) plays it forwards, in major, on an electric piano. Every battle has the same tune in its own key, mode and speed, and the game
 plays those backwards, at the speed of the tape. Two layers that keep time with each other: 'a' the air (pads, the tune), 'b' the blood (bass, drums), which comes up with the shooting.
 The camcorder mission (bridge) has it forwards, and turns it round for as long as something is being filmed.
-usage: python3 tools/score2.py [beach sandwich ship bomb port boston ash bridge]   -> sounds/mu_<tape>_a.mp3, _b.mp3 and sounds/mu_len.json"""
+usage: python3 tools/score2.py [beach sandwich ship bomb port boston school ash bridge]   -> sounds/mu_<tape>_a.mp3, _b.mp3 and sounds/mu_len.json"""
 import sys, os, json, subprocess, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from score import SR, saw, env, Loop, filt, verb, wob, chorus, D, gate, tape
 MODE = dict(minor=[0, 2, 3, 5, 7, 8, 10], dorian=[0, 2, 3, 5, 7, 9, 10], major=[0, 2, 4, 5, 7, 9, 11], mixo=[0, 2, 4, 5, 7, 9, 10], phryg=[0, 1, 3, 5, 7, 8, 10], harm=[0, 2, 3, 5, 7, 8, 11])
@@ -123,6 +123,15 @@ def cues():
             n = int(7.5*SR); t = np.arange(n)/SR; f0 = hz(K(ROOT[b] % 7, -2 if K(ROOT[b] % 7, -1) > 60 else -1)); y = sum(g*np.sin(2*np.pi*f0*q*(1+rs.normal(0, .0008))*t+rs.uniform(0, 6))*np.exp(-t/d) for q, g, d in ((.5, .55, 5.5), (1, 1, 4.2), (1.19, .62, 3.0), (1.5, .30, 2.4), (2.0, .70, 2.0), (2.52, .26, 1.3), (3.01, .22, .9), (4.1, .14, .5), (5.4, .08, .3)))
             A.put('air', b*16*st, (y+noise(n, 900, 4200)*np.exp(-t/.012)*.35)*np.clip(t/.002, 0, 1)*np.clip((n/SR-t)/.4, 0, 1), .085, -.35 if b % 4 else .30)
     yield 'boston', lambda: cue('boston', 57, 'minor', 6930, horn, 'ah', pulse([(1, 0), (0, 0), (.42, 0), (0, 0), (.72, 0), (0, 0), (.42, 0), (.55, 1)]*2, cut=(170, 560), g=.5), lambda B, st: (kit(kick=['x.....x...x.....', 'x.....x...x..x..'], snare=['................']*8+['....x.......x...']*8, hat='o.-.o.-.o.-.o.-.', t2=['................']*7+['........x..x....'], t3=['................', '............o...'], t4=['..............oo', '................'], crash=['x...............']+['................']*7)(B, st), roll(B, (3, 7, 11, 15), st, .13)), wet=(4.0, 3100, .8), tunegain=.115, tuneoct=0, late=(3, 6), padgain=.078, lohi=(48, 68), extra=toll)
+    # Watertown High: D minor and careful. A school clock, a double bass that walks on its toes, and somebody at the music room piano with one finger
+    def clock(A, B, K, st):
+        for b in range(16):
+            for s in (0, 4, 8, 12): n = int(.05*SR); t = np.arange(n)/SR; f0 = 2350 if s % 8 == 0 else 1850; B.put('hat', (b*16+s)*st, (np.sin(2*np.pi*f0*t)*np.exp(-t/.004)+noise(n, 2500, 7000)*np.exp(-t/.0016)*.6+.4*np.sin(2*np.pi*310*t)*np.exp(-t/.010)), .20 if s % 8 == 0 else .14, .22)
+            if b % 4 == 3: n = int(2.6*SR); t = np.arange(n)/SR; A.put('air', (b*16+8)*st, sum(g*np.sin(2*np.pi*f*t+i)*np.exp(-t/d) for i, (f, g, d) in enumerate(((842, 1, .9), (858, .7, .8), (1730, .4, .5), (2712, .25, .3))))*(np.exp(-t/.7))*np.clip(t/.25, 0, 1), .020, .55)
+        ch = voices(K, ROOT, 38, 56)
+        for b, v in enumerate(ch):
+            for s, i, g in ((0, 0, 1), (6, 2, .6), (10, 1, .7), (14, 0, .45)): B.put('bass', (b*16+s)*st, pluck(hz(v[i]-(12 if v[i] > 50 else 0)), int(1.1*SR), 1, .7), .34*g)
+    yield 'school', lambda: cue('school', 62, 'minor', 8268, bell, 'glass', drone(g=.22, cut=130), kit(kick=['x...............', 'x.........o.....'], t4=['................']*3+['............o.o.'], hat='................'), wet=(3.4, 3300, .75), tunegain=.15, tuneoct=0, late=(3, 6), padgain=.060, lohi=(47, 67), extra=clock)
     # Home Movie: E mixolydian, a wedding video from 1986. Glass bells, a sequencer, a snare with the gate shut on it; the one tape that is played the right way round
     def shine(A, B, K, st):
         for b in range(16):

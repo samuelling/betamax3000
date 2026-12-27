@@ -98,6 +98,12 @@ float torch(int i,vec3 P,out vec3 L){ vec4 p=uTo[i*2], q=uTo[i*2+1]; L=vec3(0.);
 uniform highp sampler2DArray uLm; varying vec2 vL;
 vec3 lmE(out float sk){ vec4 a=texture(uLm,vec3(vL,0.)), b=texture(uLm,vec3(vL,1.)); a*=a; b*=b; sk=a.z; return uLc[0]*a.x+uLc[1]*a.y+uLc[2]*a.z+uLc[3]*a.w+uLc[4]*b.x+uLc[5]*b.y+uLc[6]*b.z+uLc[7]*b.w+uFil; }
 #endif
+#ifdef TORCH
+/* by moonlight there are no colours: what only the moon and the sky shine on is seen with the rods of the eye, and they know light from dark and like blue best. Under a lamp everything has its own again */
+vec3 rods(vec3 a){ return mix(a,vec3(dot(a,vec3(.16,.56,.28)))*vec3(.84,1.,1.16),.84); }
+#else
+#define rods(a) (a)
+#endif
 #ifdef LEAFY
 /* sun inside a plant: look a little further toward the light at each sample; the sooner it clears, the less leaf is in the way */
 #ifndef DEEP
@@ -107,12 +113,12 @@ float csmLeaf(vec3 p){ if(uShOn<.5) return 1.; float z=ign(); int i=csI(p,1.+.16
   for(int k=0;k<10;k++){ float t=(float(k)+z)/10.; vec3 c=(uCsm[i]*vec4(p+uSunDir*(tx*1.4+.015+DEEP*t*t),1.)).xyz; s+=c.z>=1.||c.z<=0.?1.:shAt(c,float(i),e*sqrt(fract(t*3.7)),r); e=vec2(e.x*-.737369-e.y*.675490,e.x*.675490+e.y*-.737369); } return s*.1; }
 vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nl=dot(s.n,uSunDir), sh=csmLeaf(P), nv=clamp(abs(dot(s.n,V)),.05,1.), a=max(s.rough*s.rough,.01), th=s.trans; vec3 thru=s.alb*vec3(1.22,1.30,.46)+vec3(.010,.013,.002)*th, f0=vec3(.04);
   float wrap=clamp((nl+.30)/1.30,0.,1.), back=clamp((.35-nl)/1.35,0.,1.), glow=pow(max(dot(-V,uSunDir),0.),4.);
-  vec3 c=s.em+uSunCol*sh*(s.alb*wrap*wrap*1.05+thru*th*(back*.62+glow*1.15))/PI; if(nl>0.) c+=uSunCol*sh*nl*brdf(f0,a,s.n,V,uSunDir,nl,nv)*.55*s.spec*2.*smoothstep(.35,.9,s.ao);
+  vec3 c=s.em+uSunCol*sh*rods(s.alb*wrap*wrap*1.05+thru*th*(back*.62+glow*1.15))/PI; if(nl>0.) c+=uSunCol*sh*nl*brdf(f0,a,s.n,V,uSunDir,nl,nv)*.55*s.spec*2.*smoothstep(.35,.9,s.ao);
   for(int i=0;i<8;i++){ vec4 p=uPL[i*2]; if(p.w<=0.) continue; vec3 L=p.xyz-P; float d2=dot(L,L), w=d2/(p.w*p.w); if(w>=1.) continue; w=1.-w*w; float l=dot(s.n,L)/sqrt(d2+1e-4); c+=uPL[i*2+1].rgb*(w*w/(d2+.35))*(s.alb*clamp((l+.3)/1.3,0.,1.)+thru*th*clamp(.4-l,0.,1.)*.5)/PI; }
 #ifdef LAMPS
   c+=lamps(s,P,V,s.alb/PI,f0,a,nv,.5)*(1.-uSeas.w);
 #endif
-  vec3 sky=irr(s.n)*s.alb+irr(-s.n)*thru*th*.55+(irr(vec3(0.,1.,0.))+irr(vec3(0.,-1.,0.)))*.5*s.alb*.35; float so=clamp(pow(nv+s.ao,exp2(-12.*a-1.))-1.+s.ao,0.,1.);
+  vec3 sky=irr(s.n)*rods(s.alb)+irr(-s.n)*rods(thru)*th*.55+(irr(vec3(0.,1.,0.))+irr(vec3(0.,-1.,0.)))*.5*rods(s.alb)*.35; float so=clamp(pow(nv+s.ao,exp2(-12.*a-1.))-1.+s.ao,0.,1.);
 #ifdef TORCH
   for(int i=0;i<4;i++){ vec3 L; float w=torch(i,P,L); if(w<=0.) continue; float l=dot(s.n,L); c+=uToc[i]*w*(s.alb*clamp((l+.3)/1.3,0.,1.)+thru*th*clamp(.4-l,0.,1.)*.5)/PI; }
 #endif
@@ -130,7 +136,7 @@ vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nv=
   float ft=gn.y>.7?foot(P):0.; s.ao*=1.-.8*ft;
 #endif
   if(nl>0.||s.trans>0.) sh=csm(P,gn)*gSun;
-  if(nl>0.) c+=uSunCol*sh*nl*(dif+brdf(f0,a,s.n,V,uSunDir,nl,nv));
+  if(nl>0.) c+=uSunCol*sh*nl*(rods(dif)+brdf(f0,a,s.n,V,uSunDir,nl,nv));
   if(s.trans>0.) c+=uSunCol*sh*dif*s.trans*(.35*max(0.,.5-nl*.5)+1.7*pow(max(dot(-V,uSunDir),0.),5.));
   for(int i=0;i<8;i++){ vec4 p=uPL[i*2]; if(p.w<=0.) continue; vec3 L=p.xyz-P; float d2=dot(L,L), w=d2/(p.w*p.w); if(w>=1.) continue; w=1.-w*w; float l=dot(s.n,L)/sqrt(d2+1e-4); if(l>0.){ L/=sqrt(d2+1e-4); c+=uPL[i*2+1].rgb*(w*w/(d2+.35))*l*(dif+brdf(f0,max(a,.05),s.n,V,L,l,nv)); } }
 #ifdef TORCH
@@ -149,14 +155,14 @@ vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nv=
 #ifdef SSR
   if(s.wet>.12&&s.rough<.5){ vec4 r=ssr(P+s.n*.03,normalize(R),s.rough); er=mix(er,r.rgb/max(uSkyK*1.25,.01),r.a*smoothstep(.5,.25,s.rough)); }
 #endif
-  vec3 am=irr(s.n); vec4 gi=giE(P,s.n);
+  vec3 am=irr(s.n); vec4 gi=giE(P,s.n); float out_=1.;
   if(uGIo.w>2.5){
 #ifdef LM
    { float sk_, k_=1.; am=lmE(sk_); if(gLw>0.){ vec3 d_=normalize(gLd+gn*gLw*.35); k_=clamp((dot(s.n,d_)+.22)/(max(dot(gn,d_),0.)+.22),.25,1.9); k_=mix(1.,k_,.85*clamp(gLw*max(dot(gn,d_),0.)/(dot(am,vec3(.3,.5,.2))+1e-4),0.,1.)); } am*=k_; }
 #else
    am=mix(am,gi.rgb,gi.a);
 #endif
-   vec4 g_=giV(P,normalize(R)); er=er*mix(1.,clamp(gvS/uSkO,0.,1.),g_.a)+gvN*.33*g_.a;
+   vec4 g_=giV(P,normalize(R)); out_=g_.a; er=er*mix(1.,clamp(gvS/uSkO,0.,1.),g_.a)+gvN*.33*g_.a;
   } else if(gi.a>0.&&uGIo.w>1.5){ float k=clamp(dot(gi.rgb,vec3(.4))/max(dot(am,vec3(.4)),.02),.03,1.15); am=mix(am,gi.rgb,gi.a);
 #ifdef CITY
  k=mix(1.,k,smoothstep(.10,.35,s.rough));
@@ -166,6 +172,9 @@ vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nv=
  { float y_=dot(er,vec3(.30,.55,.15)); er=mix(er,mix(vec3(y_),er,.18)*mix(vec3(1.),gi.rgb/max(dot(gi.rgb,vec3(.33)),.002),.55),gi.a); }   /* in a room at dusk what shines back is the room, not the sky */
 #endif
  er=mix(er,mix(er*k*.5,rg,smoothstep(.10,.38,s.rough)),gi.a); }
+#ifdef TORCH
+  dif=mix(rods(dif),dif,out_);
+#endif
   c+=(am*dif*s.ao+er*envBRDF(f0,s.rough,nv)*so*1.25)*uSkyK; return c; }
 #endif
 #ifdef ASH
