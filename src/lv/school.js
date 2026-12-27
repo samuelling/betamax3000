@@ -1,6 +1,6 @@
 // Watertown High, the night before Boston. Sixty men from the Cape asleep on cots in a gymnasium, eleven from Texas in the coal cellar, and one generator between them and the dark.
 // Backwards the last of them come in from the football field through a hole in the cafeteria that closes behind them; the sprinklers drink up the corridor; the lights come back on. And then it gets quiet, and stays quiet.
-import * as T from 'three'; import { G, cast, mk } from '../gl.js'; import { A, pbr } from '../assets.js'; import { height } from '../terrain.js'; import { W, addBox, bake, boxes } from '../world.js'; import { V, Works, firstIn } from './kit.js'; import { rng, clamp, lerp, sstep, TAU, rad } from '../util.js'; import { S } from '../state.js'; import * as LP from '../lamps.js'; import * as WX from '../weather.js'; import { Nav } from '../nav.js'; import { Shell } from '../shell.js'; import * as P from './school/plan.js'; import { skins } from './school/skin.js'; import { fitout, lit } from './school/fit.js'; import { rooms } from './school/rooms.js'; import * as YD from './school/yard.js';
+import * as T from 'three'; import { G, cast, mk } from '../gl.js'; import { A, pbr } from '../assets.js'; import { height } from '../terrain.js'; import { W, addBox, bake, boxes } from '../world.js'; import { V, Works, firstIn } from './kit.js'; import { rng, clamp, lerp, sstep, TAU, rad } from '../util.js'; import { S } from '../state.js'; import * as LP from '../lamps.js'; import * as WX from '../weather.js'; import { Nav } from '../nav.js'; import { Shell } from '../shell.js'; import * as P from './school/plan.js'; import { skins } from './school/skin.js'; import { fitout, lit } from './school/fit.js'; import { rooms } from './school/rooms.js'; import * as YD from './school/yard.js'; import { living } from './school/live.js';
 const PI = Math.PI, { GY, F1, F2, RF, BF, TR, CF, TT, MOON } = P; let ex = {};
 /** what each kind of light looks like: tubes, work lamps, the moon (worked out from the sky), the batteries, the signs, gas, bedding, headlamps */
 const TINT = [[.98, 1.0, .80], [1.12, .78, .40], [1, 1, 1], [1.05, .98, .82], [.42, .020, .012], [1.15, .50, .13], [1.2, .47, .12], [.95, 1.0, 1.08]].map(c => c.map(v => v * 1.5));
@@ -13,19 +13,29 @@ export default {
   bounds: [-58, 62, -44, 112], area: [-64, 68, -50, 118], amb: [['wind_loop', -26]], calm: 13, last: 20, late: 60, gap: 40, ride: 25, look: [0, 1], kin: m => m.rode && m.th < 30,
   land: { flat: true, dry: true, h: YD.lie, veg: YD.veg, pat: YD.pat, craters: () => [], woods: 0, edge: 1, tint: [[.62, .58, .50], [.72, .70, .68], [.62, .80, .42], [.8, .8, .78], [1, 1, 1], [1, 1, 1], [.86, .86, .88]] },
   async build(scene, q) {
-    ex = this.ex = {}; W.floors = true; W.dustC = [.30, .30, .30]; const sh = ex.sh = await Shell.fetch('school', TINT), plan = P.shell(), M = ex.M = skins(); ex.shell = sh.raise(scene, M, 2);
+    ex = this.ex = {}; W.floors = true; W.dustC = [.30, .30, .30]; G.uFil.value.set(.0042, .0056, .0088); const sh = ex.sh = await Shell.fetch('school', TINT), plan = P.shell(), M = ex.M = skins(); ex.shell = sh.raise(scene, M, 2);
     for (const b of plan.box) { if (b.s === 0) continue; const e = addBox((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2, (b.x1 - b.x0) / 2, (b.y1 - b.y0) / 2, (b.z1 - b.z0) / 2, 0, /maple|oak|wood|bench|track|plank/.test(b.m.py || b.m.a) ? 'wood' : /steel|chute/.test(b.m.a) ? 'hard' : 'rock'); if (b.st) e.stair = true }
     // the lamps themselves: only their glint is worked out while you play
     ex.lamps = P.lamps().filter(l => l.e > 0).map(l => { const r = P.ROOMS.find(([, a, b, c, d, e, f]) => l.at[0] > a - .3 && l.at[0] < b + .3 && l.at[2] > c - .3 && l.at[2] < d + .3 && l.at[1] > e && l.at[1] < f), c = TINT[l.g].map(v => v * l.e); return { g: l.g, l: LP.lamp(l.at, l.r, c, { dir: l.dir || undefined, cos: l.dir ? l.cos : -2, y0: r ? r[5] : -9, y1: r ? r[6] : 20, box: r ? [r[1] - .2, r[2] + .2, r[3] - .2, r[4] + .2] : null, glow: l.k === 'eye' ? .05 : l.k === 'none' ? .03 : .10 }) } });
-    ex.fit = fitout(scene, plan, ex, M); rooms(ex.fit, ex, M); for (const q of ex.fit.dyn.shelves) scene.add(q.h); ex.fit.fin(); YD.yard(scene, ex, M, q);
-    bake(scene); W.nav = new Nav({ x0: -46, x1: 50, z0: -34, z1: 60, c: .62, r: .30 }); return { far: [] };
+    ex.fit = fitout(scene, plan, ex, M); rooms(ex.fit, ex, M); for (const q of ex.fit.dyn.shelves) scene.add(q.h); YD.yard(scene, ex, M, q); ex.live = living(scene, ex, M, ex.fit); ex.fit.fin();
+    bake(scene); W.nav = new Nav({ x0: -47, x1: 60, z0: -37, z1: 118, low: -5, c: .5, r: .27 }); return { far: [] };
   },
   at(t, dt = 0, rw = null) {
-    if (!ex.sh) return; ex.t = t; const k = power(t, ex.k ||= []); if (!ex.open) { ex.open = ex.sh.open(-44, 11.5, 17.5) || .5; G.uSkO.value = ex.open; const i = up(); ex.sh.tint[2] = i.map(v => v / ex.open / ex.sh.range[2]) } ex.sh.light(k); for (const l of ex.lamps) LP.dim(l.l, k[l.g]); { const g = ex.fit.glow; for (const n of ['tube', 'globe', 'warm', 'work']) lit(g[n], .015 + k[0]); lit(g.spare, k[3]) } void dt; void rw;
+    if (!ex.sh) return; ex.t = t; const k = power(t, ex.k ||= []); if (!ex.open) { ex.open = ex.sh.open(-44, 11.5, 17.5) || .5; G.uSkO.value = ex.open; const i = up(); ex.sh.tint[2] = i.map(v => v / ex.open / ex.sh.range[2]) } ex.sh.light(k); for (const l of ex.lamps) LP.dim(l.l, k[l.g]); { const g = ex.fit.glow; for (const n of ['tube', 'globe', 'warm', 'work']) lit(g[n], .015 + k[0]); lit(g.spare, k[3]) } ex.live(t, dt, rw); if (S.cam) { const c = S.cam.position, v = Math.max(0, ex.sh.at(c.x, c.y, c.z)), out = ex.sh.at(c.x, c.y, c.z) < 0 || !inn(c), m = out ? 1.15 : clamp(Math.pow(.42 / (v + .012), .40), .80, 3.4); ex.eye = dt > 0 && dt < .5 && ex.eye ? lerp(ex.eye, m, 1 - Math.exp(-dt * (m < ex.eye ? 3.2 : 1.1))) : m; S.expo = ex.eye }
   },
   zone(x, y, z) { for (const [n, a, b, c, d, e, f] of P.ROOMS) if (x > a && x < b && z > c && z < d && y > e - .4 && y < f) return n; return z > 60 ? 'THE FOOTBALL FIELD' : z > 14 ? 'THE BACK LOT' : z < -29 ? 'COLUMBIA STREET' : 'THE SCHOOL GROUNDS' },
+  keep: t => t < TT.dark + 2,
+  pass: m => m.team === 0 && m.rode && m.bed ? ['ASLEEP.', 'went back to bed'] : null,
+  mark: 'light', out: (m, rw, clip) => m.bed || clip === 'lie' ? ['YOUR COT', 'Lie down'] : m.team === 1 && m.t0 < 1 ? ['THE COAL CHUTE', 'Back under the hedge'] : m.t0 < 1 ? ['YOUR POST', 'Stand down'] : null, more: t => t > TT.dark ? 'The lights are still off.' : 'They are all asleep, back there.',
+  /** whoever lay in a cot can go back to it as soon as the lights are on */
+  first(rw) { for (const m of rw.men) if (m.team === 0 && m.rode && m.t0 < 1 && m.th > TT.dark && m.th < TT.open + 14 && m.path(2, m.rec).y < 0) { m.bed = true; m.th = 101 } const L = rw.men.filter(m => m.dead > rw.T - 74 && m.dead < rw.T - 3 && m.doll && m.th < TT.open && (S.as === undefined || S.as === null || m.team === S.as)).map(m => { const n = (rw.by.get(m.i) || []).filter(i => rw.sh.t[i] > m.dead - 16 && rw.sh.t[i] <= m.dead).length; return [m.dead * .06 + Math.min(4, n * .5) - Math.max(0, n - 14) * .3, m] }).sort((a, b) => b[0] - a[0]); return L[0]?.[1] || firstIn(rw, 6, 56, 30, 70, 3, null, S.as ?? null) },
+  /** what one sees of somebody in the dark: 1 in the light, less without one */
+  murk(m, p) { const v = Math.max(0, ex.sh.at(p.pos.x, p.pos.y + 1.2, p.pos.z)), l = p.team === 0 && ex.torch?.you ? 1 : clamp(.30 + Math.sqrt(v) * 1.5, .30, 1); return m.nvg ? Math.max(l, .8) : l },
+  hush: t => t < TT.dark,
   menu(t, cam) { this.at(60 + t % 40, 0, null); cam.position.set(-38.5, 3.7, 12.6); cam.lookAt(-16, .4, -4); cam.fov = 62 }, tick() { }
 };
+/** under a roof */
+const inn = p => P.ROOMS.some(([n, a, b, c, d, e, f]) => n !== 'THE COURTYARD' && !/ROOF/.test(n) && p.x > a && p.x < b && p.z > c && p.z < d && p.y > e && p.y < f);
 /** what an open sky does to something that faces it */
 function up() { const H = G.uSH.value, f = k => Math.max(0, H.map(v => v[k]).reduce((a, h, i) => a + h * [.886227, 1.023328, 0, 0, 0, 0, -.247708, 0, -.429043][i], 0)); return ['x', 'y', 'z'].map(f) }
 void T; void cast; void mk; void A; void pbr; void height; void V; void Works; void firstIn; void rng; void clamp; void TAU; void rad; void S; void WX; void boxes; void PI; void F1; void F2; void RF; void BF; void TR; void CF;
