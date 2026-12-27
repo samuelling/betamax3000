@@ -38,7 +38,7 @@ export class Goal {
   get ahead() { return this.rw.past > 8 && this.stray < 14 ? Math.max(0, -this.lag) : 0 }
   /** seconds until the tape gets to where you are already standing */
   get early() { return !this.hold && this.dist < 5 && !this.stop ? Math.max(0, this.rw.tau - this.cur.t1) : 0 }
-  pick(quiet) { const t = this.rw.tau, L = this.list; let k = Math.max(0, this.k); while (k < L.length && (t < L[k].t0 + 1.3 || (this.on < L[k].t0 - 1 && this.stray < 9 && this.rw.past > 10))) k++; if (k !== this.k) { this.k = k; this.ping = 1; if (!quiet) play('ui_tick', -7, 1.35) } }
+  pick(quiet) { const t = this.rw.tau, L = this.list; let k = Math.max(0, this.k); while (k < L.length && (t < L[k].t0 + 1.3 || (this.on < L[k].t0 - 1 && this.stray < 9 && this.rw.past > 10 && t - this.on < (this.rw.L.knot ?? 1e9)))) k++; if (k !== this.k) { this.k = k; this.ping = 1; if (!quiet) play('ui_tick', -7, 1.35) } }
   inside() { const p = S.player.pos, e = this.exit.p; return this.ride || Math.hypot(p.x - e.x, p.z - e.z) < (this.exit.up ? 3 : 4.3) && Math.abs(p.y - e.y) < (this.exit.up ? 1.2 : 2.6) }
   /** a way out nobody can get to would be the end of the game, so after a while the tape comes to you */
   late() { const d = S.clock - this.stop, p = S.player.pos, e = this.exit.p; return this.stop && (this.exit.up ? d > 200 : d > 30 || (d > 5 && Math.hypot(p.x - e.x, p.z - e.z) < 14 && Math.abs(p.y - e.y) > 2.6)) }
