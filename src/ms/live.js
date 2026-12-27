@@ -42,6 +42,7 @@ export const live = Base => class extends Base {
   /** the ones who are yours to stop take no orders from the director */
   men(t) { return super.men(t).filter(s => !s.brave) }
   /** can this one of them not see you? */ cloak() { return false }
+  /** what a hand can do here, once */ tell(k, t, d = 7) { const q = this.told_ ||= {}; if (q[k]) return; q[k] = 1; $('#tip').innerHTML = t; S.hud.tipT = S.clock + d }
   /** nobody else is going to do it for you */
   yours(m, hp = 60) { m.hp = hp; m.brave = true; const f = m.damage; m.damage = (a, from, by, hs) => { if (by?.mine) f.call(m, a, from, by, hs) } }
   mark(m, kind, T, f, o = {}) { const q = { m, kind, T: T * this.ease, t: 0, f, n: 0, on: false, up: 0, ...o }; this.marks.push(q); return q }

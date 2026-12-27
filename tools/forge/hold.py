@@ -2,7 +2,7 @@
 The palm settles on the surface, and every finger curls, base first, until each of its three bones rests on something; thousands of
 small shifts of the hand are tried and the best kept (compiled: pip install numba). Left hands are solved as right hands in a mirror.
 usage: hold.py <work dir with rig.json, glove.npz> <geometry dir from dump.mjs> src/grips.json [name ...]
-names: m7 (safe, trig, pull) m7_fore k_fore m7_mag m7_bolt  p (safe, trig, pull) p_sup p_mag p_push  a_fore  s_bolt  c_pole c_rung
+names: m7 (safe, trig, pull) m7_fore k_fore m7_mag m7_bolt  p (safe, trig, pull) p_sup p_mag p_push  a_fore  s_bolt s_lift  c_pole c_rung
 what they are modelled on: photographs and manuals, listed in tools/forge/HOLDS.md"""
 import sys, os, json, math, numpy as np
 from collections import Counter
@@ -255,9 +255,16 @@ if go('p_push'):                                                           # the
 if go('a_fore'):                                                          # a fist on the launcher's front grip, the forearm coming from below and behind
     s = distance(['at4_main', 'at4_fg'], (-.14, -.18, -.40), (.17, .12, -.18), mirror=True); al = rad(-15); R, t = left((math.sin(al)*.97, .20, -math.cos(al)*.97), (-math.cos(al), 0, -math.sin(al)), (-.013, -.087, -.288), s); d = np.array((-.25, -.55, .80)); d /= np.linalg.norm(d)
     R, t, q = settle(s, R, t, want=[(60, 86, 46), (64, 88, 46), (64, 86, 46), (62, 80, 44)], name='a_fore', turn=(2.2, 3), shift=(.8, 10), n=1700, starts=5, palm=(1., .45, 1.5), fore=[*(d*MXV), .8], thumb0=(42, -22, 12, 20, 20), soft=3.5); keep('a_fore', R, t, thumb(s, R, t, q, np.array((.0177, -.074, -.310))*MXV, prior=(40, -22, 14, 32, 34), kp=.06), True)
-if go('s_bolt'):                                                          # the knob of a bolt handle in the hollow of the right hand: two fingers hooked round its front to pull it back, the thumb behind it to send it home
-    s = distance(['mk22_bolt'], (-.06, -.16, -.03), (.24, .16, .32)); f = np.array((-.34, .30, -.89)); R = facing(f/np.linalg.norm(f), (.80, .52, -.10)); t = lay(s, R, seat(R, 'pads', np.array((.080, .004, .128)))); d = np.array((.30, -.62, .72)); d /= np.linalg.norm(d)
-    R, t, q = settle(s, R, t, want=[(46, 62, 36), (48, 64, 38), (50, 64, 38), (50, 60, 36)], name='s_bolt', turn=(3.4, 5), shift=(1.4, 9), n=1900, starts=5, palm=(.8, .25, 1.0), fore=[*d, .7], thumb0=(26, -18, 8, 18, 14), soft=1.6); keep('s_bolt', R, t, thumb(s, R, t, q, np.array((.066, .010, .146)), prior=(26, -18, 12, 22, 18), kp=.05))
+# the knob of a bolt handle, worked by a hand that stays low: the forearm comes up from the lower right, the palm looks up and back, two fingers hook round the front of the knob from below and the thumb lies behind it.
+# s_bolt is how it is taken when the handle is down, s_lift when it is up. s_lift is solved with the handle turned up, and written down as if the hand were part of the bolt (view.js turns it with the handle)
+KNOB, BORE, UP = np.array((.0715, -.0015, .1300)), np.array((0, .036, 0)), rad(62)
+def about(X, a): c, s_ = math.cos(a), math.sin(a); return (np.asarray(X)-BORE)@np.array([[c, -s_, 0], [s_, c, 0], [0, 0, 1]]).T+BORE
+def onknob(name, a, f, b, off, d, want, tip, prior, **o):
+    np.concatenate([about(np.fromfile(f'{GD}/mk22_bolt.f32', np.float32).reshape(-1, 3), a)]).astype(np.float32).tofile(f'{GD}/_bolt.f32'); s = distance(['_bolt', 'mk22_main', 'mk22_scope'], (-.06, -.17, -.04), (.26, .22, .36)); k = about(KNOB, a); R = facing(np.array(f)/np.linalg.norm(f), b); t = lay(s, R, seat(R, 'pads', k+np.array(off))); d = np.array(d, float); d /= np.linalg.norm(d)
+    R, t, q = settle(s, R, t, want=want, name=name, turn=o.get('turn', (3.0, 5)), shift=o.get('shift', (1.6, 9)), n=2200, starts=6, palm=(.8, .25, 1.0), fore=[*d, .9], thumb0=(26, -18, 8, 18, 14), soft=1.6, spr=(3, 1, -1, -3)); q = thumb(s, R, t, q, k+np.array(tip), prior=prior, kp=.05)
+    c, s_ = math.cos(-a), math.sin(-a); Z = np.array([[c, -s_, 0], [s_, c, 0], [0, 0, 1]]); keep(name, Z@R, about(t, -a), q); return R, t, q
+if go('s_bolt'): onknob('s_bolt', 0, (-.44, .46, -.77), (.12, -.86, -.50), (.002, -.014, .000), (.44, -.52, .73), [(44, 60, 36), (48, 64, 38), (52, 66, 38), (56, 66, 38)], (.006, .006, .015), (26, -18, 12, 22, 18))
+if go('s_lift'): onknob('s_lift', UP, (-.40, .56, -.72), (.40, -.62, -.67), (.006, -.012, .002), (.42, -.62, .66), [(44, 62, 36), (48, 66, 38), (54, 68, 38), (58, 68, 38)], (.004, .008, .015), (26, -18, 12, 22, 18))
 def tube(name, ax, a, b, l=.30, n=48):
     """a pipe through the origin along axis ax, a by b thick"""
     o = [i for i in range(3) if i != ax]; T = []; P = lambda k, e: (lambda v: (v.__setitem__(o[0], a*math.cos(k)), v.__setitem__(o[1], b*math.sin(k)), v.__setitem__(ax, e), v)[3])(np.zeros(3))

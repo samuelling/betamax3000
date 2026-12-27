@@ -4,7 +4,7 @@ import * as T from 'three'; import { S } from '../state.js'; import { inp } from
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), _q = new T.Quaternion(), _m = new T.Matrix4(), UP = V(0, 1, 0), e1 = new T.Euler(0, 0, 0, 'YXZ');
 export { hold, ease };
 const KIT = {}, kit = (t, s) => t + '_' + s; /** the skin and the sleeves, before anybody needs them. side: whose uniform it is */
-export const fetched = (tone, side = 1) => stuff(tone, true).then(() => tint(tone)).then(skin => { const c = cloth(side); KIT[kit(tone, side)] ||= { skin, sleeve: () => pbr({ n: MATS.t.linen_n, uvs: 1, r: 1, still: 1, side: T.DoubleSide, ...SKIN, fpars: c.fpars, surf: c.surf, u: { uB: { value: null }, ...c.u } }) }; if (!MATS.worn) wear(tone, side) });
+export const fetched = (tone, side = 1, gloved = false) => stuff(tone, true).then(() => tint(tone, gloved)).then(skin => { const c = cloth(side); KIT[kit(tone, side)] ||= { skin, sleeve: () => pbr({ n: MATS.t.linen_n, uvs: 1, r: 1, still: 1, side: T.DoubleSide, ...SKIN, fpars: c.fpars, surf: c.surf, u: { uB: { value: null }, ...c.u } }) }; if (!MATS.worn) wear(tone, side) });
 /** and from now on these are the arms you have: two missions of one chapter are two people */
 export const wear = (tone, side = 1) => { const k = KIT[kit(tone, side)]; if (k) { MATS.worn = kit(tone, side); MATS.skin = k.skin; MATS.sleeve = k.sleeve } else fetched(tone, side).then(() => wear(tone, side)).catch(() => { }) };
 export class Reach {
@@ -15,7 +15,7 @@ export class Reach {
   /** o: at (world), yaw (which way you face), eye, look, fov, from (where your feet are: x, y, z), T (how long it takes to get there), low (do you crouch); run(r): the routine */
   go(o, run, done) {
     const c = S.cam, p = S.player; this.o = o; this.on = true; this.t = 0; this.k = 0; this.out = false; this.done = done; this.g.position.copy(o.at); this.g.rotation.y = o.yaw; this.g.updateMatrixWorld(true); this.c0 = { p: c.position.clone(), q: c.quaternion.clone(), f: c.fov }; this.p0 = p.pos.clone(); this.p1 = V(...o.from); this.y0 = p.yaw; this.x0 = p.pitch; p.vel.set(0, 0, 0); p.spd = 0; p.crouch = !!o.low; this.lean.set(0, 0, 0); this.eye = V(...o.eye); this.look = V(...o.look); this.fov = o.fov || 62;
-    const h = this.h; if (h) { h.off = false; h.floor = o.floor ?? -9; h.eye = V(...o.eye); h.lean?.set(0, 0, 0); h.reach = o.reach ?? .22; for (const a of [h.L, h.R]) { a.sh.set(-a.m * .19, o.eye[1] - .24, o.eye[2] + .06); a.w.set(-a.m * .30, o.eye[1] - .66, o.eye[2] + .10); a.b = 1; a.goal = null; a.hid = true } } p.view.hide(true); this.co = run(this); this.co.next()
+    const h = this.h; if (h) { h.off = false; h.floor = o.floor ?? -9; h.eye = V(...o.eye); h.lean?.set(0, 0, 0); h.reach = o.reach ?? .22; for (const a of [h.L, h.R]) { a.sh.set(o.eye[0] - a.m * .19, o.eye[1] - .24, o.eye[2] + .06); a.w.set(o.eye[0] - a.m * .30, o.eye[1] - .66, o.eye[2] + .10); a.b = 1; a.goal = null; a.hid = true } } p.view.hide(true); this.co = run(this); this.co.next()
   }
   *step(d, f, e = true) { let t = 0; while (t < d) { t += yield; const u = Math.min(1, t / d); f?.(e ? ease(u) : u, t) } } *wait(d) { yield* this.step(d) }
   /** enough of it: let go, and back */ stop() { this.out = true }

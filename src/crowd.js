@@ -195,7 +195,7 @@ export function draw(bodies, cam, dt) {
   looseTick(dt); pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); fr.setFromProjectionMatrix(pm); for (const e of men) e.n = 0; const gn = [[0, 0, 0], [0, 0, 0]]; const cp = S.scope && S.eye || cam.position, sun = G.uSunDir.value, split = S.lv?.split;
   for (const b of bodies) {
     const d = b.d = b.pos.distanceTo(cp); sph.center.set(b.pos.x, b.pos.y + .9, b.pos.z); sph.radius = 1.6; let see = fr.intersectsSphere(sph); if (!see && d < 60) { sph.center.addScaledVector(sun, -4); sph.radius = 6; see = fr.intersectsSphere(sph) } if (split !== undefined && see && d > 15 && (cp.y > split) !== (b.pos.y > split) && Math.hypot(b.pos.x - cp.x, b.pos.z - cp.z) > 13) see = false; if (see && d > 2 && S.lv?.seen && !S.lv.seen(b.pos)) see = false; b.vis = see;
-    if (!b.doll && b.live !== false && (see || d < 25)) { b.solve(); b.write() } if (!see || b.hide) continue; const dd = d * (b.live === false ? 1.7 : 1) * lodK; let l = A.small ? 1 : 0; while (l < 4 && dd >= lodD[l]) l++; if (l < 3) near_[l >> 1]++; look(b); put(men[l], b, b.gun || b.nogun);
+    if (!b.doll && b.live !== false && (see || d < 25)) { b.solve(); b.write() } if (!see || b.hide || b.thin) continue; const dd = d * (b.live === false ? 1.7 : 1) * lodK; let l = A.small ? 1 : 0; while (l < 4 && dd >= lodD[l]) l++; if (l < 3) near_[l >> 1]++; look(b); put(men[l], b, b.gun || b.nogun);
     if (b.gun && !b.nogun && d < 170) { const q = d * lodK < 12 ? 0 : d * lodK < 38 ? 1 : 2; M.multiplyMatrices(b.hand, GUNX[b.team]); const i = gn[b.team][q]++; for (const m of guns[b.team][q]) m.setMatrixAt(i, M) }
   }
   own.body.n = 0; for (const L of own.gun) for (const m of L) m.visible = false;

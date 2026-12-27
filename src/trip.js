@@ -1,6 +1,6 @@
 // A phone that runs out of memory closes the page without a word. So a note is left when the page starts, and taken away when it is left in the ordinary way: closed, reloaded, or put
 // aside. A note that is still there at the next start means that it went wrong, and then everything comes lighter.
-const K = 'betamax-trip-1', get = () => { try { return JSON.parse(localStorage.getItem(K) || '{}') || {} } catch (e) { return {} } }, put = o => { try { localStorage.setItem(K, JSON.stringify(o)) } catch (e) { } };
+const K = 'betamax-trip-1', get = () => { try { return JSON.parse(localStorage.getItem(K) || '{}') || {} } catch (e) { return {} } }, put = o => { if (/[?&](peek|dev)\b/.test(location.search)) return; try { localStorage.setItem(K, JSON.stringify(o)) } catch (e) { } };
 const HOUR = 36e5, shut = () => { const o = get(); delete o.open; put(o) }, open = () => { const o = get(); o.open = Date.now(); put(o) };
 /** -> 0: as usual, 1: lighter, 2: as light as it goes */
 export function start() {

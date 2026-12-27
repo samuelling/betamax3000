@@ -30,12 +30,12 @@ const on = (g, x, y, z) => V(x, y, z).applyQuaternion(g.quaternion).add(g.positi
 export class Cup extends Held { constructor(view) { super(view, CUP, g => hold.grip(1, on(g, 0, .050, .061), way(g, 0, 1, 0), way(g, .55, 0, -.83), .024)); const m = this.m = mug(); this.g.add(m) } tick(dt) { const c = S.cam; if ((this.st = (this.st || 0) - dt) < 0) { this.st = .16; a1.set(-.13, -.20, -.52).applyMatrix4(c.matrixWorld); FX.puff('dust', a1.x, a1.y, a1.z, { life: R.r(.7, 1.2), size: [.012, .05], col: [.6, .6, .6], vel: [R.r(-.03, .03), R.r(.08, .16), R.r(-.03, .03)], drag: .5, grav: -.02, alpha: .10 }) } } }
 /** the light. own: what lv/school/torch.js is to do with it. red: the red glass is over it */
 export class Flash extends Held {
-  constructor(view) { super(view, POSE, g => hold.grip(1, on(g, 0, -.066, 0), way(g, 0, 1, 0), way(g, .40, 0, -.92), .031)); const m = this.m = torch(); this.g.add(m); this.lit = 0; this.red = false; this.rk = 0; this.d = V(0, 0, -1); this.own = { p: V(), d: V(0, 0, -1), k: 0, cos: .905, e: 26, c: [1, .92, .78] } }
+  constructor(view) { super(view, POSE, g => hold.grip(1, on(g, 0, -.066, 0), way(g, 0, 1, 0), way(g, .40, 0, -.92), .031)); const m = this.m = torch(); this.g.add(m); this.lit = 0; this.red = false; this.rk = 0; this.d = V(0, 0, -1); this.own = { p: V(), d: V(0, 0, -1), k: 0, cos: .905, e: 11, c: [1, .92, .78], fw: .36 } }
   light(on, quiet) { if (on === this.lit > 0) return; this.lit = on ? 1 : 0; if (!quiet) play('switch', -6, on ? 1 : .92) }
   glass(on) { if (on === this.red) return; this.red = on; play('switch', -9, on ? 1.35 : 1.2) }
   tick(dt) {
     const o = this.own, c = S.cam, e = c.matrixWorld.elements, k = 1 - Math.exp(-dt * 26); o.k = lerp(o.k, this.lit, k); this.rk = lerp(this.rk, this.red ? 1 : 0, 1 - Math.exp(-dt * 18)); a1.set(-e[8], -e[9], -e[10]); /* it follows your eyes, a little late */ this.d.lerp(a1, 1 - Math.exp(-dt * 15)).normalize(); o.d.copy(this.d); if (!this.held) { a2.set(e[0], e[1], e[2]); a3.set(e[4], e[5], e[6]); o.p.set(e[12], e[13], e[14]).addScaledVector(a2, -.14).addScaledVector(a3, -.13).addScaledVector(a1, .22) }
-    const r = this.rk; o.e = lerp(26, 9.5, r); o.c[0] = lerp(1, 1, r); o.c[1] = lerp(.92, .055, r); o.c[2] = lerp(.78, .022, r); o.cos = lerp(.905, .88, r); const g = 16 * o.k; mats().lens.uniforms.em.value.set(g, g * lerp(.94, .05, r), g * lerp(.82, .02, r))
+    const r = this.rk; o.e = lerp(11, 6, r); o.c[0] = lerp(1, 1, r); o.c[1] = lerp(.92, .055, r); o.c[2] = lerp(.78, .022, r); o.cos = lerp(.905, .88, r); const g = 16 * o.k; mats().lens.uniforms.em.value.set(g, g * lerp(.94, .05, r), g * lerp(.82, .02, r))
   }
 }
 void Kit; void clamp;
