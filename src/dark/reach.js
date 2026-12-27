@@ -1,10 +1,12 @@
 // Something small that you do with your own hands in the middle of a mission: a bulb, a plug, a valve, a light against a pane. Your eyes go to it, your hands follow, and when it is done you stand
 // where you stood. What happens is a routine (a generator); what it yields is handed the time that has passed. Everything is in the frame of the thing: x to your right, y up, z toward you.
-import * as T from 'three'; import { S } from '../state.js'; import { inp } from '../input.js'; import * as IN from '../input.js'; import { stuff, MATS, SKIN } from '../home/stuff.js'; import { pbr, cloth } from '../assets.js'; import { Hands, hold, ease } from '../home/hands.js'; import { uncast } from '../gl.js'; import { clamp, lerp, angd } from '../util.js';
+import * as T from 'three'; import { S } from '../state.js'; import { inp } from '../input.js'; import * as IN from '../input.js'; import { stuff, tint, MATS, SKIN } from '../home/stuff.js'; import { pbr, cloth } from '../assets.js'; import { Hands, hold, ease } from '../home/hands.js'; import { uncast } from '../gl.js'; import { clamp, lerp, angd } from '../util.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), _q = new T.Quaternion(), _m = new T.Matrix4(), UP = V(0, 1, 0), e1 = new T.Euler(0, 0, 0, 'YXZ');
 export { hold, ease };
-/** the skin and the sleeves, before anybody needs them. side: whose uniform it is */
-export const fetched = (tone, side = 1) => stuff(tone, true).then(() => { if (!MATS.dyed) { MATS.dyed = 1; const c = cloth(side); MATS.sleeve = () => pbr({ n: MATS.t.linen_n, uvs: 1, r: 1, still: 1, side: T.DoubleSide, ...SKIN, fpars: c.fpars, surf: c.surf, u: { uB: { value: null }, ...c.u } }) } });
+const KIT = {}, kit = (t, s) => t + '_' + s; /** the skin and the sleeves, before anybody needs them. side: whose uniform it is */
+export const fetched = (tone, side = 1) => stuff(tone, true).then(() => tint(tone)).then(skin => { const c = cloth(side); KIT[kit(tone, side)] ||= { skin, sleeve: () => pbr({ n: MATS.t.linen_n, uvs: 1, r: 1, still: 1, side: T.DoubleSide, ...SKIN, fpars: c.fpars, surf: c.surf, u: { uB: { value: null }, ...c.u } }) }; if (!MATS.worn) wear(tone, side) });
+/** and from now on these are the arms you have: two missions of one chapter are two people */
+export const wear = (tone, side = 1) => { const k = KIT[kit(tone, side)]; if (k) { MATS.worn = kit(tone, side); MATS.skin = k.skin; MATS.sleeve = k.sleeve } else fetched(tone, side).then(() => wear(tone, side)).catch(() => { }) };
 export class Reach {
   constructor() { this.g = new T.Group(); this.g.userData.moves = 1; S.scene.add(this.g); this.on = false; this.lean = V(); this.k = 0 }
   /** hands only exist once they have been fetched; without them it all still happens */
