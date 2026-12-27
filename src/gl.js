@@ -10,7 +10,7 @@ export const G = {                                                   // uniforms
   uHgt: { value: null }, uGrd: { value: null }, uPat: { value: null }, uWind: { value: new T.Vector2(0.9, 0.42) }, uGust: { value: new T.Vector4(0, 1, -999, 0) }, uCam: { value: new T.Vector3() }, uShOn: { value: 1 }, uVm: { value: 0 }, uVmM: { value: new T.Matrix4() }, uVmT: { value: null }, uDesk: { value: new T.Vector4() }, uDeskC: { value: new T.Vector3() }, uDeskD: { value: new T.Vector4(0, -1, 0, .3) }, uYd: { value: Array.from({ length: 7 }, () => new T.Vector4(0, 0, 1, 1)) },
   uGI: { value: null }, uGIo: { value: new T.Vector4(0, 0, 0, 0) }, uGIl: { value: new T.Vector3() }, uGIs: { value: new T.Vector3(1, 1, 1) }, uGIn: { value: new T.Vector3(1, 1, 1) }, uGIr: { value: 1 },
   /* a building whose light was worked out beforehand (tools/bake.mjs): the sheet that lies on its walls, the eight kinds of light on it and what each is like now, whether the lamps still light things themselves (0: only their glint), and how much sky there is where there is nothing but sky */
-  uLm: { value: null }, uLc: { value: Array.from({ length: 8 }, () => new T.Vector3()) }, uLdk: { value: 1 }, uSkO: { value: 1 }, /* what an eye makes out where there is no light at all */ uFil: { value: new T.Vector3() }, /* torches: where and how far, which way and how wide, what colour */ uTo: { value: Array.from({ length: 8 }, () => new T.Vector4()) }, uToc: { value: Array.from({ length: 4 }, () => new T.Vector3()) },
+  uLm: { value: null }, uLc: { value: Array.from({ length: 8 }, () => new T.Vector3()) }, uLdk: { value: 1 }, uSkO: { value: 1 }, /* what an eye makes out where there is no light at all */ uFil: { value: new T.Vector3() }, /* torches: where and how far, which way and how wide, what colour */ uTo: { value: Array.from({ length: 8 }, () => new T.Vector4()) }, uToc: { value: Array.from({ length: 4 }, () => new T.Vector3()) }, /* what comes back off the spot your own lamp makes: where that is, and how much */ uTob: { value: new T.Vector4() },
   /* one storey of a tower, open to the sky on four sides (lv/boston/upstairs.js): where its floor is and whether it is there, its turn and half its size, the sky at each side and straight up, the ground, the sun from in there, and what lamps still burn */
   uRm: { value: new T.Vector4(0, 0, 0, 0) }, uRn: { value: new T.Vector4(1, 0, 1, 1) }, uRs: { value: Array.from({ length: 5 }, () => new T.Vector3()) }, uRg: { value: new T.Vector3() }, uRl: { value: new T.Vector3() }, uRt: { value: Array.from({ length: 8 }, () => new T.Vector4()) },
   uFogP: { value: new T.Vector4(.0008, .018, .0008, 260) }, uFogC: { value: new T.Vector4(0, 0, 0, 0) }, uFogB: { value: 0 }, uFogH: { value: 0 }, /* standing in a cloud: how much of it is straight overhead */ uFogS: { value: 0 }, uVolP: { value: new T.Vector4(.0029, .10, 2.2, 0) },   // haze: density, how fast it thins with height, extra far away, from where; a colour of its own; its floor; shafts of light
@@ -91,7 +91,7 @@ vec3 envBRDF(vec3 f0,float r,float nv){ vec4 q=r*vec4(-1.,-.0275,-.572,.022)+vec
 vec3 brdf(vec3 f0,float a,vec3 n,vec3 v,vec3 l,float nl,float nv){ vec3 h=normalize(v+l); float nh=max(dot(n,h),0.),vh=max(dot(v,h),0.),a2=a*a,k=nh*nh*(a2-1.)+1.; return min(a2/(PI*k*k)*(.5/max(mix(2.*nl*nv,nl+nv,a),1e-3)),40.)*(f0+(1.-f0)*pow(1.-vh,5.)); }
 #ifdef TORCH
 /* what people carry: a hot spot, a ring round it, and a weak wide skirt */
-uniform vec4 uTo[8]; uniform vec3 uToc[4];
+uniform vec4 uTo[8],uTob; uniform vec3 uToc[4];
 float torch(int i,vec3 P,out vec3 L){ vec4 p=uTo[i*2], q=uTo[i*2+1]; L=vec3(0.); if(p.w<=0.) return 0.; L=p.xyz-P; float d2=dot(L,L), d=sqrt(d2); if(d>p.w) return 0.; L/=d; float x=(-dot(L,q.xyz)-q.w)/(1.-q.w); if(x<=0.) return 0.; return (smoothstep(0.,.25,x)*.10+smoothstep(.40,.86,x)*.42+smoothstep(.80,1.,x)*.85+.12*smoothstep(.36,.43,x)*smoothstep(.54,.46,x))*smoothstep(p.w,p.w*.82,d)/(d2*.72+1.4); }
 #endif
 #ifdef LM
@@ -141,6 +141,7 @@ vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nv=
   for(int i=0;i<8;i++){ vec4 p=uPL[i*2]; if(p.w<=0.) continue; vec3 L=p.xyz-P; float d2=dot(L,L), w=d2/(p.w*p.w); if(w>=1.) continue; w=1.-w*w; float l=dot(s.n,L)/sqrt(d2+1e-4); if(l>0.){ L/=sqrt(d2+1e-4); c+=uPL[i*2+1].rgb*(w*w/(d2+.35))*l*(dif+brdf(f0,max(a,.05),s.n,V,L,l,nv)); } }
 #ifdef TORCH
   for(int i=0;i<4;i++){ vec3 L; float w=torch(i,P,L); if(w<=0.) continue; float l=dot(s.n,L); if(l>0.) c+=uToc[i]*w*l*(dif+brdf(f0,max(a,.03),s.n,V,L,l,nv)); }
+  if(uTob.w>0.){ vec3 L=uTob.xyz-P; float d2=dot(L,L); c+=uToc[0]*uTob.w*dif*(.42+.58*dot(s.n,L)/sqrt(d2+1e-3))/(d2+.55); }
 #endif
 #ifdef LAMPS
   c+=lamps(s,P,V,dif,f0,a,nv,.06)*(1.-.86*ft)*(1.-uSeas.w);
