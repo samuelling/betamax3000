@@ -10,7 +10,7 @@ export default {
   stack: 'g2', plan: 'boston', beyond: 'boston_far', fall: 'boston.fall', gi: 'boston', sky: 'boston', sun: { el: 27, az: 131, col: [11.5, 9.6, 7.2] }, skyK: .80, wet: .40, tex: ['rock_boulder_dry', 'concrete_wall_008'], maples: true, turf: { tint: [.86, .98, .80], leaves: [[.46, .10, .035], [.52, .27, .05], [.42, .17, .05], [.26, .13, .055], [.55, .36, .08]] }, expo: 1, haze: { p: [.00016, .012, .00024, 420], v: [.0012, .035, .9, .0008], h: 1 }, wind: [.5, .35], tall: .10, leaves: { top: 52, k: .55, c: [[.46, .10, .02], [.55, .26, .03], [.56, .42, .06]], sp: .55, size: .042 },
   bounds: [-152, 142, -168, 152], area: [-160, 160, -176, 160], amb: [['battle_loop', -20], ['wind_loop', -24]], calm: 13, last: 24, late: 60, kin: m => m.rode && m.th < 26, dull: m => m.t0 < 1 && m.pos.x < -88 && m.pos.z > 70,
   land: {
-    h: GR.H, veg(x, z) { return GR.green(x, z) > .3 && GR.path(x, z) < 0 ? .8 : 0 },
+    flat: true, h: GR.H, veg(x, z) { return GR.green(x, z) > .3 && GR.path(x, z) < 0 ? .8 : 0 },
     pat(x, z, o) { const g = clamp(GR.green(x, z) / .5 + .5, 0, 1), p = clamp(GR.path(x, z) / .5 + .5, 0, 1); o[0] = Math.max(1 - g, g * p); o[1] = 0; o[2] = g * (1 - p) * .35; o[3] = g * (1 - p) },
     craters: () => [], woods: 0, edge: 1, tint: [[.62, .58, .50], [.72, .70, .68], [.62, .80, .42], [.8, .8, .78], [1, 1, 1], [1, 1, 1], [.86, .86, .88]]
   },
@@ -32,7 +32,7 @@ export default {
   at(t, dt = 0, rw = null) {
     const w = ex_.tower, h = ex_.heap; if (!w) return; w.fall.at(t); w.bones.visible = t > w.fall.first - .5; h.at(t); const dn = t > FALL.t0 + .6; if (dn !== ex_.dn) { ex_.dn = dn; for (const b of w.boxes) b.dead = dn }
     { const k = h.haze(t, S.cam.position), [p, c, v] = this.fog0; G.uFogP.value.set(lerp(p.x, .036, k), lerp(p.y, .002, Math.min(1, k * 3)), p.z, p.w); G.uFogC.value.set(.40, .365, .31, Math.min(1, k * 1.6) * .92); G.uVolP.value.copy(v).multiplyScalar(1 - k * .8); ex_.haze = k }
-    ex_.rides?.at(t, dt, rw); daylight(t < FALL.t0 + .05 ? 1 : 0, t);
+    ex_.t = t; ex_.rides?.at(t, dt, rw); daylight(t < FALL.t0 + .05 ? 1 : 0, t);
   },
   stay(rw) { return ex_.rides ? ex_.rides.stay(rw) : -1e9 },
   /** the last one down */ first(rw) { const l = rw.men.filter(m => m.dead > SY.TT.meet && m.doll).sort((a, b) => b.dead - a.dead), s = S.as ?? null, h = l.filter(m => where(m, SY.TT.fall - .3, OV).y > 100); return (s === null ? h[0] : h.find(m => m.team === s)) || h[0] || l[0] || firstIn(rw, 0, 40, 40, 80, 4, null, s) },
@@ -41,10 +41,12 @@ export default {
   roofs(scene, built, ex) {
     const g0 = built.find(q => q.b.n === 'SARGENT HALL'), g = g0.info, yard = g0.b.gap, n = [-.577, .817], yaw = Math.atan2(n[0], n[1]), y0 = Math.min(solidAt(yard[0] + n[0], yard[1] + n[1]), solidAt(yard[0] - 4, yard[1] - 3)) - .02, top = g.y + g.H + .08, N = 9; SY.LZ.a.y = g.ry + .04; ex.esc = { x: yard[0], z: yard[1], yaw, y0, n: N, fh: (top - y0 - 4.9) / (N - 1), top, ry: g.ry }; ST.escapes(scene, [[yard[0], yard[1], yaw, y0, N, ex.esc.fh]]);
     const m = new Mason(), M = stone(); m.at(yard[0], g.ry, yard[1], yaw, () => { const P = 1.27; for (let i = 0; i < 3; i++) m.b(M.ply, -1.4, .32 * (i + 1) / 2, -1.42 - .42 * (2 - i), 1.7, .32 * (i + 1), .42); m.b(M.ply, -1.4, P - .03, -.58, 1.7, .06, 1.26); for (const e of [-1, 1]) m.b(M.ply, -1.4 + e * .78, P / 2 - .03, -.80, .10, P - .06, .10, { s: false }) }); m.put(scene, 2); { const a = ex.esc, w = (x, z) => [a.x + x * Math.cos(yaw) + z * Math.sin(yaw), a.z - x * Math.sin(yaw) + z * Math.cos(yaw)]; ex.esc.head = w(-1.4, -.5); ex.esc.foot = w(-6.4, .9); ex.esc.way = ST.escWay(N).map(q => w(...q)) }
-    housetop(scene, g.ry);
+    ex.top = housetop(scene, g.ry); ex.ry = g.ry; look();
   },
-  menu(t, cam) { const x = -25.6 + Math.sin(t * .045) * .9, z = 124 + Math.sin(t * .031) * .7; cam.position.set(x, height(x, z) + 1.78 + Math.sin(t * .06) * .06, z); cam.lookAt(60, 58, -60); cam.fov = 60 }, tick(dt) { eyes(dt) }
+  menu(t, cam) { const x = -25.6 + Math.sin(t * .045) * .9, z = 124 + Math.sin(t * .031) * .7; cam.position.set(x, height(x, z) + 1.78 + Math.sin(t * .06) * .06, z); cam.lookAt(60, 58, -60); cam.fov = 60 }, tick(dt) { eyes(dt); look() }
 };
+/** chairs, sandbags and gravestones are only there for whoever is near enough to see them */
+function look() { const c = S.cam?.position, e = ex_, k = S.scope ? 2 : 1; if (!c || !e.tower) return; const T_ = MAP.TW; TWR.seen(e.tower.rooms.g, Math.hypot(c.x - T_.x, c.z - T_.z) < 125 * k && (c.y > T_.y + 96 || (e.t ?? 0) > FALL.t0 - .6)); TWR.seen(e.top, Math.hypot(c.x - 75, c.z - 57) < 130 * k && c.y > e.ry - 1.5); const g = Math.hypot(c.x - 30, c.z + 8) < 95 * k && c.y < 70; for (const m of LM.STONES) m.visible = g }
 /** how light it is at a place in the shade: the same numbers the picture is lit with */
 export function shade(x, y, z) { const t = G.uGI.value, im = t?.image; if (!im) return 0; const X = im.width, Y = im.height, lo = G.uGIl.value, st = G.uGIs.value, n = G.uGIn.value, a = im.data, i = clamp(Math.round((x - lo.x) / st.x), 0, X - 1), j = clamp(Math.round((z - lo.z) / st.z), 0, n.z - 1), at = (f, l) => ((f * n.z + j) * Y + l) * X + i, h = a[at(0, 0) * 4 + 3] / 8, l = clamp(Math.round(Math.log2(1 + Math.max(y - h - .6, 0) / 2.5)), 0, Y - 1); let s = 0; for (const [f, w] of [[2, .5], [0, .125], [1, .125], [4, .125], [5, .125]]) { const b = at(f, l) * 4; s += w * ((a[b] / 255) ** 2 * .3 + (a[b + 1] / 255) ** 2 * .55 + (a[b + 2] / 255) ** 2 * .15) } return s * G.uGIr.value }
 // the eye opens in the narrow streets and closes again on the Common
