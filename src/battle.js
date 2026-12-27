@@ -4,6 +4,9 @@ import * as T from 'three'; import { S, CAPE, TEXAS } from './state.js'; import 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), at = (x, z) => V(x, height(x, z), z), crest = (x, b = 0) => at(x, crestZ(x) + b), N = 'Sgt. Nickerson', DO = 'Cpl. Doane'; let scene;
 class Squad { constructor() { this.m = [] } may() { let n = 0; for (const s of this.m) if (s.moving) n++; return n < Math.max(1, Math.ceil(this.m.length * .55)) } }
 export const CHAPTERS = [[1, 'The crest'], [2, 'The west cut'], [3, 'Armor on the boardwalk'], [4, 'The lot'], [6, 'The white house'], [7, 'The ride out']], LZ = [-24, 127.4];
+/** nobody on the net talks over anybody else: a line waits until the one before it is out, and one that has waited too long is not worth saying any more */
+const VQ = []; let vEnd = 0; const aloud = q => { S.hud?.radio(q.who, q.text, q.d, true); if (q.who === 'Radio' || !has(q.k)) play('radio', -10, R.r(.95, 1.05)); play(q.k, q.who === 'Radio' ? 1 : 2.5); vEnd = S.clock + (has(q.k) ? dur(q.k) : 0) };
+export const net = () => { while (VQ.length && S.clock >= vEnd + .12) { const q = VQ.shift(); if (S.clock - q.t < 7) aloud(q) } }, hush = () => { VQ.length = 0; vEnd = 0 };
 export class Battle {
   constructor(sc) { scene = sc; S.battle = this; this.diff = [.6, 1, 1.45][S.set.diff ?? 1]; this.phase = 0; this.pt = 0; this.t = 0; this.over = false; this.v = []; this.q = []; this.obj = null; this.at4 = []; this.apc = null; this.stats = { kills: 0, hs: 0, bodies: 1, shots: 0, hits: 0 }; this.rf = 0; this.rs = 0; this.sh = 0; this.dr = 30; this.on = false; this.shots = []; const B = !S.lv || S.lv.id === 'beach' && !S.lv.range; this.charges = new Charges(sc, B); this.drones = new Flock(sc); CI.init(sc); SCO.load(); if (B) { this.guns(); this.defend() } }
   after(d, f) { this.q.push([this.t + d, f]) }
@@ -19,7 +22,7 @@ export class Battle {
   spent(at, yaw) { const g = this.tube(1, /^pin$|^safe$/), x = at.x + Math.cos(yaw) * .55 - Math.sin(yaw) * .3, z = at.z - Math.sin(yaw) * .55 - Math.cos(yaw) * .3; g.position.set(x, at.y + .055, z); g.rotation.set(R.r(-.05, .05), yaw + R.r(.4, 1.1), R.r(-2.4, -1.2)); scene.add(g); play('tube_drop', -5, R.r(.95, 1.05)) }
   place(x, z, y = height(x, z)) { const g = this.tube(1, /^[fr]s$/); g.position.set(x, y + .075, z); g.rotation.set(0, R() * TAU, Math.PI / 2 * (R() < .5 ? 1 : -1)); scene.add(g); this.at4.push(g) }
   take(g) { this.at4.splice(this.at4.indexOf(g), 1); scene.remove(g); g.traverse(o => { if (o.isMesh) uncast(o) }) }
-  say(who, text, d = 4.5) { const k = 'vo_' + text.toLowerCase().split(' ').map(w => w.replace(/[^a-z]/g, '')).filter(Boolean).slice(0, 3).join('_'); if (has(k)) d = Math.max(d, dur(k) + .8); if (M.H.rec) { M.H.rec.say(who, text, d, k); return } S.hud?.radio(who, text, d); if (who === 'Radio' || !has(k)) play('radio', -10, R.r(.95, 1.05)); play(k, who === 'Radio' ? 1 : 2.5) }
+  say(who, text, d = 4.5) { const k = 'vo_' + text.toLowerCase().split(' ').map(w => w.replace(/[^a-z]/g, '')).filter(Boolean).slice(0, 3).join('_'); if (has(k)) d = Math.max(d, dur(k) + .8); if (M.H.rec) { M.H.rec.say(who, text, d, k); return } const q = { who, text, d, k, t: S.clock }; if (has(k) && (VQ.length || S.clock < vEnd)) VQ.push(q); else aloud(q) }
   goal(text, pos, r = 12) { this.obj = text ? { text, pos, r } : null; S.hud?.goal(text) }
   lcac(x0, land, drops, d = 0, z0) { this.after(d, () => this.v.push(new VH.Lcac(x0, V(land[0], 0, land[1]), drops.map(([n, o]) => ({ n, o })), z0))) }
   mkApc(x0, dest, o, d = 0, n = 6, z0) { const f = () => { const v = new VH.Apc(x0, V(dest[0], 0, dest[1]), o, n, z0); this.v.push(v); return v }; if (d) this.after(d, f); else return f() }

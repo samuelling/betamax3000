@@ -3,7 +3,7 @@ import * as T from 'three'; import { MeshoptDecoder } from 'meshoptimizer'; impo
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), PARTS = new Map(), TEX = {}; let J = null, job = null, M = null;
 const pic = (n, srgb, o) => TEX[n] ||= load(n, srgb, o);
 /** bones as uniforms, thirty of them: the hand's twenty-five, four along the forearm, one upper arm */
-const SKIN = { vpars: 'attribute vec4 aJ,aW; uniform mat4 uB[30];', vmod: 'mat4 K=uB[int(aJ.x+.5)]*aW.x+uB[int(aJ.y+.5)]*aW.y+uB[int(aJ.z+.5)]*aW.z+uB[int(aJ.w+.5)]*aW.w; p=(K*vec4(p,1.)).xyz; n=normalize(mat3(K)*n);' };
+export const SKIN = { vpars: 'attribute vec4 aJ,aW; uniform mat4 uB[30];', vmod: 'mat4 K=uB[int(aJ.x+.5)]*aW.x+uB[int(aJ.y+.5)]*aW.y+uB[int(aJ.z+.5)]*aW.z+uB[int(aJ.w+.5)]*aW.w; p=(K*vec4(p,1.)).xyz; n=normalize(mat3(K)*n);' };
 function unpack(q, bin) {
   const n = q.n, st = q.st, raw = new Uint8Array(n * st), I = new Uint32Array(q.i); MeshoptDecoder.decodeVertexBuffer(raw, n, st, bin.subarray(q.v[0], q.v[0] + q.v[1])); MeshoptDecoder.decodeIndexBuffer(new Uint8Array(I.buffer), q.i, 4, bin.subarray(q.x[0], q.x[0] + q.x[1])); const d = new DataView(raw.buffer), P = new Float32Array(3 * n), N = new Float32Array(3 * n), U = new Float32Array(2 * n), S = st > 16;
   const a = S ? new Uint8Array(4 * n) : null, w = S ? new Uint8Array(4 * n) : null; for (let i = 0; i < n; i++) { const o = i * st; for (let k = 0; k < 3; k++) { P[3 * i + k] = q.lo[k] + d.getUint16(o + 2 * k, true) / 65535 * (q.hi[k] - q.lo[k]); N[3 * i + k] = d.getInt8(o + 8 + k) / 127 } for (let k = 0; k < 2; k++) { const u = q.ul[k] + d.getUint16(o + 12 + 2 * k, true) / 65535 * (q.uh[k] - q.ul[k]); U[2 * i + k] = k ? 1 - u : u } if (S) for (let k = 0; k < 4; k++) { a[4 * i + k] = d.getUint8(o + 16 + k); w[4 * i + k] = d.getUint8(o + 20 + k) } }
@@ -11,8 +11,8 @@ function unpack(q, bin) {
 }
 export const tones = 5; export const bones = () => J;
 /** everything, once. tone: 1 (light) .. 5 (dark) */
-export const stuff = (tone = 2) => job ||= (async () => {
-  const [j, b] = await Promise.all([grab('a/h/home.json', r => r.json()), grab('a/h/home.bin', r => r.arrayBuffer()), MeshoptDecoder.ready]), bin = new Uint8Array(b); J = j; const n = ['bread_n', 'crust_n', 'gingham_n', 'spread_n', 'linen_n', 'skin_n'], c = ['bread', 'crust', 'label_pb', 'label_jelly', 'gingham', 'plate', 'shirt', 'skin' + tone, 'label_bag'], t = {}; await Promise.all([...n.map(k => pic(k).then(x => t[k] = x)), ...c.map(k => pic(k, true).then(x => t[k] = x))]);
+/** few: just the two arms, for a mission in which nobody makes a sandwich */ export const stuff = (tone = 2, few = false) => job ||= (async () => {
+  const [j, b] = await Promise.all([grab('a/h/home.json', r => r.json()), grab('a/h/home.bin', r => r.arrayBuffer()), MeshoptDecoder.ready]), bin = new Uint8Array(b); J = j; const n = few ? ['linen_n', 'skin_n'] : ['bread_n', 'crust_n', 'gingham_n', 'spread_n', 'linen_n', 'skin_n'], c = few ? ['shirt', 'skin' + tone] : ['bread', 'crust', 'label_pb', 'label_jelly', 'gingham', 'plate', 'shirt', 'skin' + tone, 'label_bag'], t = {}; await Promise.all([...n.map(k => pic(k).then(x => t[k] = x)), ...c.map(k => pic(k, true).then(x => t[k] = x))]);
   const metal = (c, r) => pbr({ c, r, m: 1, spec: .9, still: 1, surf: 's.rough=clamp(s.rough+(fb3(vO*31.)-.5)*.16,.05,1.);' }), plain = (c, r, spec = .5) => pbr({ c, r, spec, still: 1 });
   M = {
     bread: pbr({ b: t.bread, n: t.bread_n, c: [1.05, 1, .95], nk: 1.1, still: 1, side: T.DoubleSide, u: eaten(), fpars: EATEN, surf: EAT + CRUMB }), crust: pbr({ b: t.crust, n: t.crust_n, nk: 1.1, still: 1, side: T.DoubleSide, u: eaten(), fpars: EATEN, surf: EAT + CRUMB }), label_pb: pbr({ b: t.label_pb, r: .34, still: 1 }), label_jelly: pbr({ b: t.label_jelly, r: .34, still: 1 }), gingham: pbr({ b: t.gingham, n: t.gingham_n, uvs: 1, still: 1, side: T.DoubleSide }), plate_glaze: pbr({ b: t.plate, r: .16, spec: .8, still: 1 }), bisque: plain([.46, .33, .22], .85),
@@ -21,7 +21,7 @@ export const stuff = (tone = 2) => job ||= (async () => {
   };
   M.jar_clear.userData.nocast = M.film.userData.nocast = true;
   const hand = { b: t['skin' + tone], n: t.skin_n, nk: 1, r: 1, spec: .42, still: 1, ...SKIN, surf: '{ float f=pow(1.-clamp(dot(s.n,normalize(cameraPosition-vW)),0.,1.),3.); s.alb=mix(s.alb,s.alb*vec3(1.22,.92,.82),.55); s.alb*=1.+.25*f; s.trans=.22; s.rough=clamp(s.rough*1.02,.28,.9); }' };
-  for (const q of j.parts) { const g = unpack(q, bin); if (q.part.startsWith('arm:')) { ARM[q.mat] = g; continue } g.computeBoundingSphere(); if (!PARTS.has(q.part)) PARTS.set(q.part, []); PARTS.get(q.part).push({ geo: g, mat: M[q.mat] }) } MATS.skin = () => pbr({ ...hand, u: { uB: { value: null } } }); MATS.sleeve = () => pbr({ b: t.shirt, n: t.linen_n, uvs: 1, c: [.78, .82, .90], r: 1, still: 1, side: T.DoubleSide, ...SKIN, u: { uB: { value: null } } }); MATS.t = t; return M;
+  for (const q of j.parts) { if (few && !q.part.startsWith('arm:')) continue; const g = unpack(q, bin); if (q.part.startsWith('arm:')) { ARM[q.mat] = g; continue } g.computeBoundingSphere(); if (!PARTS.has(q.part)) PARTS.set(q.part, []); PARTS.get(q.part).push({ geo: g, mat: M[q.mat] }) } MATS.skin = () => pbr({ ...hand, u: { uB: { value: null } } }); MATS.sleeve = () => pbr({ b: t.shirt, n: t.linen_n, uvs: 1, c: [.78, .82, .90], r: 1, still: 1, side: T.DoubleSide, ...SKIN, u: { uB: { value: null } } }); MATS.t = t; return M;
 })();
 export const ARM = {}, MATS = {};
 /** bites and a clean cut: uCut is a plane across the thing (x, z, how far, which side), uEat where teeth have been. What shows inside is crumb */

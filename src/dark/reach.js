@@ -1,0 +1,29 @@
+// Something small that you do with your own hands in the middle of a mission: a bulb, a plug, a valve, a light against a pane. Your eyes go to it, your hands follow, and when it is done you stand
+// where you stood. What happens is a routine (a generator); what it yields is handed the time that has passed. Everything is in the frame of the thing: x to your right, y up, z toward you.
+import * as T from 'three'; import { S } from '../state.js'; import { inp } from '../input.js'; import * as IN from '../input.js'; import { stuff, MATS, SKIN } from '../home/stuff.js'; import { pbr, cloth } from '../assets.js'; import { Hands, hold, ease } from '../home/hands.js'; import { uncast } from '../gl.js'; import { clamp, lerp, angd } from '../util.js';
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), _q = new T.Quaternion(), _m = new T.Matrix4(), UP = V(0, 1, 0), e1 = new T.Euler(0, 0, 0, 'YXZ');
+export { hold, ease };
+/** the skin and the sleeves, before anybody needs them. side: whose uniform it is */
+export const fetched = (tone, side = 1) => stuff(tone, true).then(() => { if (!MATS.dyed) { MATS.dyed = 1; const c = cloth(side); MATS.sleeve = () => pbr({ n: MATS.t.linen_n, uvs: 1, r: 1, still: 1, side: T.DoubleSide, ...SKIN, fpars: c.fpars, surf: c.surf, u: { uB: { value: null }, ...c.u } }) } });
+export class Reach {
+  constructor() { this.g = new T.Group(); this.g.userData.moves = 1; S.scene.add(this.g); this.on = false; this.lean = V(); this.k = 0 }
+  /** hands only exist once they have been fetched; without them it all still happens */
+  get h() { return this.h_ ||= MATS.skin ? new Hands(this.g) : null }
+  world(p, o = V()) { return o.copy(p).applyMatrix4(this.g.matrixWorld) }
+  /** o: at (world), yaw (which way you face), eye, look, fov, from (where your feet are: x, y, z), T (how long it takes to get there), low (do you crouch); run(r): the routine */
+  go(o, run, done) {
+    const c = S.cam, p = S.player; this.o = o; this.on = true; this.t = 0; this.k = 0; this.out = false; this.done = done; this.g.position.copy(o.at); this.g.rotation.y = o.yaw; this.g.updateMatrixWorld(true); this.c0 = { p: c.position.clone(), q: c.quaternion.clone(), f: c.fov }; this.p0 = p.pos.clone(); this.p1 = V(...o.from); this.y0 = p.yaw; this.x0 = p.pitch; p.vel.set(0, 0, 0); p.spd = 0; p.crouch = !!o.low; this.lean.set(0, 0, 0); this.eye = V(...o.eye); this.look = V(...o.look); this.fov = o.fov || 62;
+    const h = this.h; if (h) { h.off = false; h.floor = o.floor ?? -9; h.eye = V(...o.eye); h.lean?.set(0, 0, 0); h.reach = o.reach ?? .22; for (const a of [h.L, h.R]) { a.sh.set(-a.m * .19, o.eye[1] - .24, o.eye[2] + .06); a.w.set(-a.m * .30, o.eye[1] - .66, o.eye[2] + .10); a.b = 1; a.goal = null; a.hid = true } } p.view.hide(true); this.co = run(this); this.co.next()
+  }
+  *step(d, f, e = true) { let t = 0; while (t < d) { t += yield; const u = Math.min(1, t / d); f?.(e ? ease(u) : u, t) } } *wait(d) { yield* this.step(d) }
+  /** enough of it: let go, and back */ stop() { this.out = true }
+  tick(dt) {
+    const c = S.cam, p = S.player, o = this.o, h = this.h_; IN.keep(['pause', 'fire', 'use', 'jump', 'crouch']); this.t += dt; const T_ = o.T || .42; if (this.co && this.co.next(dt).done || this.out && this.co) { this.co = null; h?.L.goal && h.L.away(.28); h?.R.goal && h.R.away(.28) } this.k = clamp(this.k + (this.co ? dt / T_ : -dt / .40), 0, 1);
+    const e = ease(this.k); p.pos.lerpVectors(this.p0, this.p1, this.co ? e : 1); p.spd = 0; if (this.co) p.yaw = this.y0 + angd(this.y0, o.yaw) * e; p.eh = lerp(p.eh, o.low ? 1.08 : 1.66, 1 - Math.exp(-dt * 9)); h?.tick(dt); const ey = this.eye.clone(), lk = this.look.clone(); if (h?.lean) { ey.addScaledVector(h.lean, .7); lk.addScaledVector(h.lean, .25) } this.g.updateMatrixWorld(true); const E = this.world(ey), L = this.world(lk); _q.setFromRotationMatrix(_m.lookAt(E, L, UP));
+    if (this.co || this.k > 0) { const B = this.co ? this.c0 : this.b0 ||= (() => { const f = V().subVectors(L, E).normalize(); /* and you look where you looked before */ p.yaw = this.y0; p.pitch = clamp(this.x0, -.6, .6); void f; return { p: V(this.p1.x, this.p1.y + (o.low ? 1.08 : 1.66), this.p1.z), q: new T.Quaternion().setFromEuler(e1.set(p.pitch, p.yaw, 0)), f: this.c0.f } })(); const w = clamp(1.5 / c.aspect, 1, 1.5); c.position.lerpVectors(B.p, E, e); c.quaternion.copy(B.q).slerp(_q, e); c.fov = lerp(B.f, Math.min(84, this.fov * w), e); c.updateProjectionMatrix(); c.updateMatrixWorld() }
+    if (!this.co && this.k <= 0) { this.on = false; this.b0 = null; if (h) h.off = true; h?.tick(0); p.view.hide(false); p.vel.set(0, 0, 0); const f = this.done; this.done = null; f?.() }
+  }
+  /** never mind (the tape goes back) */ cut() { this.on = false; this.co = null; this.b0 = null; this.k = 0; if (this.h_) { this.h_.off = true; for (const a of [this.h_.L, this.h_.R]) { a.goal = null; for (const m of a.meshes) m.visible = false } } }
+  off() { this.cut(); S.scene.remove(this.g); this.g.traverse(m => { if (m.isMesh) uncast(m) }) }
+}
+void inp;

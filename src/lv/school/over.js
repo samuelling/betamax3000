@@ -20,7 +20,7 @@ export const BULBS = [
   { id: 'gym', at: [-10.90, 11.16, 1.35], n: [-1, 0], from: [-11.78, 10.0, 1.35], k: 'clamp', r: 17, c: [22, 15.5, 8.4], dir: [.42, -.90, 0], cos: .1, box: [-11.1, 13.1, -8.1, 15.2] },
   { id: 'yard', at: [-10.62, GY + 2.06, 6.62], n: [1, 0], from: [-10.0, GY, 6.62], k: 'wall', r: 9, c: [12, 8.3, 4.4], dir: [.30, -.95, 0], cos: -.1, box: [-11.1, 13.1, -8.1, 15.2] },
   { id: 'step', at: [12.60, 2.02, 3.86], n: [-1, 0], from: [12.05, 0, 3.72], k: 'wall', r: 9, c: [12, 8.3, 4.4], dir: [-.30, -.95, 0], cos: -.1, box: [-11.1, 13.1, -8.1, 15.2] },
-  { id: 'flood', at: [9.62, GY + 1.62, -4.92], n: [0, 1], from: [11.0, GY, -5.3], k: 'flood', r: 22, c: [92, 84, 68], dir: [-.34, -.20, .90], cos: .42, box: [-11.1, 13.1, -8.1, 15.2] }
+  { id: 'flood', glow: .035, at: [9.62, GY + 1.62, -4.92], n: [0, 1], from: [11.0, GY, -5.3], k: 'flood', r: 22, c: [92, 84, 68], dir: [-.34, -.20, .90], cos: .42, box: [-11.1, 13.1, -8.1, 15.2] }
 ];
 /** the cable of the floodlight, and where it is plugged in */
 export const PLUG = [11.62, GY + .10, -6.05];
@@ -31,8 +31,8 @@ export function bulb(on = true) { const g = new T.Group(), q = shapes(), m = pbr
 export function over(scene, ex, B, M) {
   const { lime, iron, galv } = M, enamel = pbr({ mic: 'metal', c: [.020, .055, .040], r: .32, spec: .6, still: 1, side: T.DoubleSide, surf: 'if(!gl_FrontFacing){ s.alb=vec3(.62,.60,.54); s.rough=.35; } s.alb*=.72+.45*fb3(vW*9.);' });
   // ------------------------------------------------------------------ pipes
-  for (const p of Object.values(PIPES)) {
-    way({ ...p, k: 'pipe', w: .06 }); const { x, z, y0, y1, nx, nz } = p, foot = p === PIPES.bayE || p === PIPES.bayW ? GY : y0; B.tube(galv, [x, foot, z], [x, y1 - .62, z], .055, 10);
+  ex.pipes = {}; for (const [id, p] of Object.entries(PIPES)) {
+    ex.pipes[id] = way({ ...p, k: 'pipe', w: .06 }); const { x, z, y0, y1, nx, nz } = p, foot = p === PIPES.bayE || p === PIPES.bayW ? GY : y0; B.tube(galv, [x, foot, z], [x, y1 - .62, z], .055, 10);
     for (let y = foot + 1.1; y < y1 - .8; y += 2.35) { B.tube(galv, [x, y - .05, z], [x, y + .05, z], .070, 10); B.b(iron, x - nx * .07, y + .16, z - nz * .07, nx ? .075 : .10, .018, nz ? .075 : .10, { solid: false }) }
     B.b(galv, x - nx * .01, y1 - .50, z - nz * .01, nx ? .12 : .16, .15, nz ? .12 : .16, { solid: false }); B.b(galv, x - nx * .01, y1 - .33, z - nz * .01, nx ? .145 : .19, .022, nz ? .145 : .19, { solid: false }); B.tube(galv, [x, foot + .02, z], [x + nx * .16, foot + .10, z + nz * .16], .055, 9)
   }
@@ -43,7 +43,7 @@ export function over(scene, ex, B, M) {
   for (const e of [-1, 1]) for (let i = 0; i < 12; i++) { const a = 5.42 * (1 - i / 12), b = 5.42 * (1 - (i + 1) / 12), y = pedi((a + b) / 2); addBox(e * (a + b) / 2, y - .35, -29.30, (a - b) / 2 + .005, .35, .34, 0, 'rock').stair = true }
   // ------------------------------------------------------------------ the lamps
   const K = new Kit(), Z = new T.Vector3(0, 1, 0); ex.bulbs = BULBS.map((q, i) => {
-    const [x, y, z] = q.at, [a, b] = q.n, o = { ...q, i, gone: !!q.out, k: -1 }; o.lamp = LP.lamp([x, y - .05, z], q.r, q.c, { dir: q.dir, cos: q.cos, y0: q.y0 ?? -9, y1: 20, box: q.box, glow: q.glow ?? .22, own: 1 });
+    const [x, y, z] = q.at, [a, b] = q.n, o = { ...q, i, gone: !!q.out, k: -1 }; o.lamp = LP.lamp([x, y - .05, z], q.r, q.c, { dir: q.dir, cos: q.cos, y0: q.y0 ?? -9, y1: 20, box: q.box, glow: q.glow ?? .15, own: 1 });
     if (q.k !== 'flood') { const g = o.g = bulb(); g.position.set(x, y, z); scene.add(g); K.turn(M.dark, [[.026, .021], [.080, .023], [.086, .012]], 14, new T.Matrix4().makeTranslation(x, y, z)); K.turn(enamel, [[.075, .024], [.066, .060], [.030, .135], [.004, .168], [.002, .174]], 26, new T.Matrix4().makeTranslation(x, y + .010, z)) }
     if (q.k === 'wall') { const w = q.id === 'front' ? .36 : .40, X = x - a * w, Q = z - b * w, c = new T.CatmullRomCurve3([V(X, y - .06, Q), V(X + a * w * .35, y + .14, Q + b * w * .35), V(x - a * .06, y + .24, z - b * .06), V(x, y + .19, z), V(x, y + .08, z)]); K.add(iron, new T.TubeGeometry(c, 22, .011, 7)); K.c(iron, X - (a ? .012 : .055), X + (a ? .012 : .055), y - .15, y + .03, Q - (b ? .012 : .055), Q + (b ? .012 : .055)) }
     else if (q.k === 'pole') { K.beam(galv, [x, RF, z + .10], [x, y + .22, z + .10], .034); for (let j = 0; j < 3; j++) { const u = j / 3 * PI * 2 + .3; K.beam(galv, [x, RF + .62, z + .10], [x + Math.cos(u) * .52, RF + .01, z + .10 + Math.sin(u) * .52], .024) } K.add(iron, new T.TubeGeometry(new T.CatmullRomCurve3([V(x, y + .14, z + .10), V(x, y + .22, z + .07), V(x, y + .19, z), V(x, y + .08, z)]), 14, .010, 7)); addBox(x, RF + .9, z + .10, .05, .9, .05, 0, 'hard') }

@@ -25,6 +25,10 @@ export const hold = {
   /** a knife, a spoon, a pencil: between thumb and forefinger, the hand behind it. u: toward its far end */
   bar: (m, p, u, thick = .016, n = null, lean = .72) => { n ||= V(-m * .30, .62, .72); return { vary: l => hold.bar_(m, p, u, thick, n, l), ways: [lean, .92, .55, .30, .08], way: lean } },
   bar_: (m, p, u, thick, n, lean) => { const g = V().crossVectors(u, n).normalize().multiplyScalar(m), a = V().copy(u).multiplyScalar(lean).addScaledVector(V().crossVectors(g, u).normalize(), 0); const d = V().crossVectors(u, g).normalize(); if (d.dot(n) > 0) d.negate(); a.addScaledVector(d, Math.sqrt(1 - lean * lean)).normalize(); return { ...align(m, shapeOf('pinch', 'open', pinchFor(thick + 2 * PAD)), 8, g, a, p), ax: u.clone(), at: p.clone(), lo: -90, hi: 130, k: .10 } },
+  /** something round that hangs above you, from below: fingertips and thumb round it, the palm under it. roll: how far it is turned; u: which way it hangs */
+  bulb: (m, p, r, roll = 0, u = V(0, .95, -.31)) => { const g = V(m * Math.cos(roll), 0, -m * Math.sin(roll)), a = V().copy(u).addScaledVector(g, -u.dot(g)).normalize(); return { ...align(m, shapeOf('pinch', 'span', spanFor(2 * r + 2 * PAD)), 12, g, a, p), ax: UP, at: p.clone(), lo: -50, hi: 50, k: .3 } },
+  /** a small wheel on something that stands in front of you: fingertips round its rim, turned by roll */
+  wheel: (m, p, r, roll = 0, a = V(0, -.10, -.995)) => { const g = V(m * Math.cos(roll), m * Math.sin(roll), 0); return { ...align(m, shapeOf('pinch', 'span', spanFor(2 * r + 2 * PAD)), 12, g, V().copy(a).addScaledVector(g, -a.dot(g)).normalize(), p), ax: V(0, 0, 1), at: p.clone(), lo: -70, hi: 70, k: .3 } },
   /** a knob on something that stands in front of you: thumb and finger across it, turned by roll */
   knob: (m, p, r, roll = 0) => align(m, shapeOf('pinch', 'open', pinchFor(2 * r + 2 * PAD)), 8, V(Math.sin(roll + .35), Math.cos(roll + .35), 0), V(0, 0, -1), p),
   /** a tool in the fist, its handle across the palm and out between thumb and forefinger: a trowel, a chisel. p: the middle of the handle, u: toward the working end, n: which side of it the back of the hand is on */
