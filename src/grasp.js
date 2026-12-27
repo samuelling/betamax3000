@@ -53,3 +53,9 @@ export function clasp(g, p, ix, off, px, py, pz, yaw, pitch, s = 1) {
   P_[0] = px; P_[1] = py; P_[2] = pz; qY[1] = Math.sin(yaw / 2); qY[3] = Math.cos(yaw / 2); qP[0] = Math.sin(pitch / 2); qP[3] = Math.cos(pitch / 2); mul(qG, qY, qP);
   for (let i = 0; i < 2; i++) { const h = SPADE[i]; rot(T, qG, h.t); for (let k = 0; k < 3; k++) T[k] = (P_[k] + T[k]) / s; mul(qH, qG, h.h); if (i) arm(g, p, off, ix.uaR, ix.faR, ix.twR, ix.hdR, T, qH, h.el); else arm(g, p, off, ix.uaL, ix.faL, ix.twL, ix.hdL, T, qH, h.el) }
 }
+/** One hand of his goes to a place of its own: he reaches for something, or for somebody. T_: where his wrist is to be, in his own space; k: how much of it; to: which way his elbow goes. The hand stays in the line of the forearm */
+const T2 = v_(), D0 = v_(), D1 = v_(), qK = q_(), qJ = q_();
+export function reachTo(g, p, ix, off, T_, k = 1, left = false, to = null) {
+  const u = left ? ix.uaL : ix.uaR, f = left ? ix.faL : ix.faR, t = left ? ix.twL : ix.twR, h = left ? ix.hdL : ix.hdR; getV(T2, p, h); getV(D0, p, f); add(D0, T2, D0, -1); for (let i = 0; i < 3; i++) T2[i] += (T_[i] - T2[i]) * k; getQ(qK, g, h); const w = Float64Array.from(T2);
+  arm(g, p, off, u, f, t, h, w, qK, to); getV(D1, p, f); add(D1, w, D1, -1); arc(qJ, unit(D0), unit(D1)); mul(qK, qJ, Float64Array.from(qK)); arm(g, p, off, u, f, t, h, w, norm(qK), to)
+}
