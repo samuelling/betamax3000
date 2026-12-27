@@ -2,8 +2,9 @@
 import * as T from 'three'; import { G, Q } from './gl.js'; import { clamp } from './util.js';
 const N = 64, D = new Float32Array(256 * 4 * 4), I = new Uint8Array(N * 2 * N * 2 * 4); export const list = []; let dT = null, gT = null, dirty = false;
 /** o: at [x,y,z], r reach, c colour x strength, dir and cos (half-angle) for a cone, y0/y1 floor and ceiling, glow in the air */
-export function lamp(at, r, c, o = {}) { const l = { at, r, c, dir: o.dir || [0, -1, 0], cos: o.cos ?? -2, y0: o.y0 ?? -1e4, y1: o.y1 ?? 1e4, glow: o.glow ?? 1, k: 1, id: list.length + 1, n: o.n }; list.push(l); return l }
-function row(l) { const o = l.id * 16, h = Math.hypot(...l.dir) || 1; D.set([...l.at, l.r, l.c[0] * l.k, l.c[1] * l.k, l.c[2] * l.k, l.cos, l.dir[0] / h, l.dir[1] / h, l.dir[2] / h, 0, l.y0, l.y1, 0, 0], o) }
+export function lamp(at, r, c, o = {}) { const l = { at, r, c, dir: o.dir || [0, -1, 0], cos: o.cos ?? -2, y0: o.y0 ?? -1e4, y1: o.y1 ?? 1e4, box: o.box || null, glow: o.glow ?? 1, k: 1, id: list.length + 1, n: o.n }; list.push(l); return l }
+function row(l) { const o = l.id * 16, h = Math.hypot(...l.dir) || 1; D.set([...l.at, l.r, l.c[0] * l.k, l.c[1] * l.k, l.c[2] * l.k, l.cos, l.dir[0] / h, l.dir[1] / h, l.dir[2] / h, 0, l.y0, l.y1, ...(l.box ? [pk(l.box[0], l.box[1]), pk(l.box[2], l.box[3])] : [0, 0])], o) }
+/** two places along a line in one number: sixteenths of a metre, 128 m either way */ const pk = (a, b) => { const q = v => clamp(Math.round((v + 128) * 16), 0, 4095); return q(a) * 4096 + q(b) }
 /** dim or brighten one: k 0 is out */
 export function dim(l, k) { if (Math.abs(l.k - k) < .004) return; l.k = k; row(l); dirty = true }
 export function move(l, x, y, z) { l.at[0] = x; l.at[1] = y; l.at[2] = z; row(l); dirty = true }

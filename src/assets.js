@@ -17,7 +17,7 @@ async function unpack(names, got, tell) { const F = [...new Set(names.map(k => T
 /** the fine grain of things (tools/grain.py): heights become slopes, four layers in one texture */
 async function grain(small) { const im = await bitmap('x/mic.webp'), n = small ? 256 : im.width, c = new OffscreenCanvas(n, n * 4), k = c.getContext('2d', { willReadFrequently: true }); k.imageSmoothingQuality = 'high'; k.drawImage(im, 0, 0, n, n * 4); im.close(); const a = k.getImageData(0, 0, n, n * 4).data, o = new Uint8Array(a.length), K = 6 / 127 / 2 * .55 * 127.5 * (small ? .6 : 1); for (let l = 0; l < 4; l++) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const q = (X, Y) => a[((l * n + (Y + n) % n) * n + (X + n) % n) * 4], i = ((l * n + y) * n + x) * 4; o[i] = Math.max(0, Math.min(255, 127.5 + (q(x + 1, y) - q(x - 1, y)) * K)); o[i + 1] = Math.max(0, Math.min(255, 127.5 + (q(x, y + 1) - q(x, y - 1)) * K)); o[i + 2] = a[i + 1]; o[i + 3] = a[i + 2] }
   const t = new T.DataArrayTexture(o, n, n, 4); t.format = T.RGBAFormat; t.colorSpace = T.NoColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = small ? 2 : 6; t.needsUpdate = true; G.uMic.value = t }
-const pixels = im => { const c = new OffscreenCanvas(im.width, im.height), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); return x.getImageData(0, 0, im.width, im.height).data };
+export { get, pixels }; const pixels = im => { const c = new OffscreenCanvas(im.width, im.height), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); return x.getImageData(0, 0, im.width, im.height).data };
 const tick = () => new Promise(r => setTimeout(r));
 export const FX = ['fireball', 'burst', 'dirt', 'splash', 'puff', 'flame', 'plume'];
 /** a level with two skies: 0 the first, 1 the other */
@@ -67,9 +67,9 @@ export const BUMP = 'vec3 bump(vec3 n,float h){ vec3 dx=dFdx(vW),dy=dFdy(vW),r1=
 export function pbr(o = {}) {
   const u = { cT: c3(...(o.c || [1, 1, 1])), uvs: { value: o.uvs || 1 }, rk: { value: o.r ?? 1 }, mk_: { value: o.m ?? 0 }, nk: { value: o.nk ?? 1 }, sandy: { value: o.sandy ?? 0 }, spc: { value: o.spec ?? .5 }, em: c3(...(o.e || [0, 0, 0])), burn: o.burn || { value: 0 }, ...(o.u || {}) }; if (o.b) u.tB = { value: o.b }; if (o.n) u.tN = { value: o.n };
   return mk({
-    uniforms: u, side: o.side, dry: o.dry, ever: o.ever, mic: o.mic, micp: o.micp || 'vO', vpars: 'varying vec3 vO;' + (o.vpars || ''), vmod: 'vO=p;' + (o.vmod || ''), alpha: o.cut || (o.alpha ? 'texture2D(tB,vUv*uvs).a+' + (.5 - o.alpha).toFixed(3) : null), a2c: o.a2c, defines: { ...(o.b ? { HB: 1 } : {}), ...(o.n ? { HN: 1 } : {}), ...(o.boxed ? { BOXED: 1 } : {}) },
-    fpars: 'varying vec3 vO; uniform vec3 cT,em; uniform float uvs,rk,mk_,nk,sandy,spc,burn;\n#ifdef HB\nuniform sampler2D tB;\n#endif\n#ifdef HN\nuniform sampler2D tN;\n#endif\n' + (o.fpars || ''),
-    surf: `s.alb=cT; s.rough=rk; s.metal=mk_; s.spec=spc; vec2 uv=vUv*uvs;
+    uniforms: u, side: o.side, dry: o.dry, ever: o.ever, mic: o.mic, micp: o.micp || 'vO', lm: o.lm, vpars: 'varying vec3 vO;' + (o.lm ? 'attribute vec2 aL; attribute vec4 aC; varying vec2 vL; varying vec3 vT;' : '') + (o.vpars || ''), vmod: 'vO=p;' + (o.lm ? 'vL=aL; vT=aC.rgb*1.9922;' : '') + (o.vmod || ''), alpha: o.cut || (o.alpha ? 'texture2D(tB,vUv*uvs).a+' + (.5 - o.alpha).toFixed(3) : null), a2c: o.a2c, defines: { ...(o.b ? { HB: 1 } : {}), ...(o.n ? { HN: 1 } : {}), ...(o.boxed ? { BOXED: 1 } : {}) },
+    fpars: (o.lm ? 'varying vec3 vT;' : '') + 'varying vec3 vO; uniform vec3 cT,em; uniform float uvs,rk,mk_,nk,sandy,spc,burn;\n#ifdef HB\nuniform sampler2D tB;\n#endif\n#ifdef HN\nuniform sampler2D tN;\n#endif\n' + (o.fpars || ''),
+    surf: `s.alb=cT${o.lm ? '*vT' : ''}; s.rough=rk; s.metal=mk_; s.spec=spc; vec2 uv=vUv*uvs;
 #ifdef BOXED
  vec3 bx_=dFdx(vO)*uvs, by_=dFdy(vO)*uvs, bn_=abs(normalize(cross(bx_,by_)))+(n3(vO*4.)-.5)*.22, bp_=vO*uvs; vec2 gx_,gy_; if(bn_.y>bn_.x&&bn_.y>bn_.z){ uv=bp_.xz; gx_=bx_.xz; gy_=by_.xz; } else if(bn_.x>bn_.z){ uv=bp_.zy+.37; gx_=bx_.zy; gy_=by_.zy; } else { uv=bp_.xy+.71; gx_=bx_.xy; gy_=by_.xy; }
  #define TX_(t) textureGrad(t,uv,gx_,gy_)
