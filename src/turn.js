@@ -9,6 +9,7 @@ export const long = t => AU.dur(key(t)) || .9 + t.length * .058;
 class Teller {
   constructor() { this.l = []; this.t = 0; this.at = 0; this.end = -9 }
   say(l) { this.l = (l || []).slice(); if (this.l.length) this.at = Math.max(this.t, this.end) + this.l[0][0] }
+  /** after whatever she is still saying */ add(l) { if (this.busy && this.l.length) this.l.push(...(l || [])); else this.say(l) }
   hush() { this.l.length = 0 }
   tick(dt) { this.t += dt; if (!this.l.length || this.t < this.at) return; const [, t, w] = this.l.shift(), d = long(t); S.battle.say(w || NELL, t, d + .7); this.end = this.t + d; if (this.l.length) this.at = this.end + this.l[0][0] }
   /** is she speaking, or about to? */ get busy() { return this.l.length > 0 || this.t < this.end + .2 }
@@ -32,7 +33,7 @@ export class Turn {
   // ---------------------------------------------------------------- the tape has reached it, and waits
   /** whoever is shooting at him gets a few seconds to finish */
   near(dt) {
-    const rw = this.rw, p = S.player, I = inp; if (!this.w) { AU.play('tape_stop', -6); rw.fast = rw.slowOn = false; rw.halt = true; rw.osd.say(null); rw.osd.clear(); if (p.hp > 30 && p.gnd && !p.mnt && !(rw.gasp > 0)) rw.save(); this.load() } this.w += dt; rw.warn.length = 0; if (this.bad) { this.pass(); return }
+    const rw = this.rw, p = S.player, I = inp; if (rw.gasp > 0) { /* the tape has stopped, and with it everybody he could go to. So nobody dies here */ rw.calm(); p.hp = Math.max(p.hp, 40); p.inv = S.clock + 2 } if (!this.w) { AU.play('tape_stop', -6); rw.fast = rw.slowOn = false; rw.halt = true; rw.osd.say(null); rw.osd.clear(); if (p.hp > 30 && p.gnd && !p.mnt && !(rw.gasp > 0)) rw.save(); this.load() } this.w += dt; rw.warn.length = 0; if (this.bad) { this.pass(); return }
     const hot = rw.gasp > 0 || !p.gnd || p.mnt || p.clb || p.nt >= 0 || this.w < 6 && (rw.live.some(s => s.alive && s.los) || S.clock - p.lastHit < 1.4); if (this.w < .5 || hot && this.w < 16) return; if (rw.gasp > 0 || !p.alive) return;
     // somebody who has been through it once may let the tape run on
     if (!(S.set.side || {})[this.key]) { this.call(); return } p.inv = S.clock + .5; if (!this.asked) { this.asked = true; for (const q of rw.live.slice()) rw.sleep(q.tm); AU.play('reward', -12, .9); rw.osd.choose(this.choose[0], [['use', 'E', this.choose[1] + '.', 'You have been ' + this.who + ' before.'], ['fast', 'T', 'Let the tape run on.', '']]) } if (I.hit('use')) { rw.osd.choose(null); this.call() } else if (I.hit('fast') || I.hit('c_mortar')) this.pass()
@@ -71,11 +72,11 @@ export class Turn {
   // ---------------------------------------------------------------- a hole in the tape: it cannot go on before somebody has been somewhere else
   get been() { return !!(S.set.side || {})[this.key] }
   /** whoever has been through it once has her there from the start */
-  known() { if (this.hole && this.been) this.there(!!S.set.ray) }
-  there(ray) { const rw = this.rw; if (!rw.extras.length) rw.extras.push(this.nell = new Nell(rw, this.spot0, this.tau, ray)); return this.nell }
+  known() { if (this.hole && this.been) this.there(!!S.set.ray, 202) }
+  there(ray, t = this.tau) { const rw = this.rw; if (!rw.extras.length) rw.extras.push(this.nell = new Nell(rw, this.spot0, t, ray)); return this.nell }
   /** seconds before it, the picture knows */
   fray(dt) {
-    const rw = this.rw, u = 1 - clamp((rw.tau - this.tau) / this.lead, 0, 1), fx = S.pipe.fx; if (u <= 0) return; this.fr = true; if (!this.wn) { this.wn = true; TELL.say(this.warn); this.nx = 0 } if ((this.nx -= dt) <= 0) { this.nx = lerp(1.9, .45, u) * (.6 + Math.random() * .8); this.jolt = .35 + .6 * u; AU.play('static', -20 + 9 * u, .9 + Math.random() * .3); rw.osd.state(Math.random() < .5 ? '◀◀ REW' : 'TRACKING') } this.jolt = Math.max(0, (this.jolt || 0) - dt * 2.6); fx.tear = Math.max(this.jolt, u * u * .10)
+    const rw = this.rw, fx = S.pipe.fx; if (this.float && !this.placed) { /* not at anybody's way out, not in his first half minute, not in a fight */ const [hi, lo] = this.float, m = rw.me, t = rw.tau; if (this.who_ !== m) { this.who_ = m; this.since = rw.real } if (t > hi) return; if (t > lo && (t - m.th < this.lead + 24 || rw.real - this.since < 28 || rw.live.length || rw.gasp > 0 || rw.goal.stop)) return; this.placed = true; this.tau = Math.max(8, t - this.lead) } const u = 1 - clamp((rw.tau - this.tau) / this.lead, 0, 1); if (u <= 0) return; this.fr = true; if (!this.wn) { this.wn = true; TELL.say(this.warn); this.nx = 0 } if ((this.nx -= dt) <= 0) { this.nx = lerp(1.9, .45, u) * (.6 + Math.random() * .8); this.jolt = .35 + .6 * u; AU.play('static', -20 + 9 * u, .9 + Math.random() * .3); rw.osd.state(Math.random() < .5 ? '◀◀ REW' : 'TRACKING') } this.jolt = Math.max(0, (this.jolt || 0) - dt * 2.6); fx.tear = Math.max(this.jolt, u * u * .10)
   }
   clean() { if (!this.fr) return; this.fr = false; S.pipe.fx.tear = 0; this.rw.osd.state('◀◀ REW') }
   /** it breaks. Everything the tape was is written down, and then there is nothing but blue */
@@ -89,7 +90,7 @@ export class Turn {
   stay() { const o = this.o0, rw = this.rw; S.sub = null; AU.muffle(20000); rw.hold(rw.men[o.me], { pos: V(...o.pos), yaw: o.yaw, name: S.player.name, team: S.player.team }); S.player.view.hide(false); rw.go('run'); rw.want = -1; rw.osd.state('◀◀ REW'); this.pass() }
   /** and back again, with somebody on the dune who was not there before */
   resume(o) {
-    const rw = this.rw, p = S.player, c = S.cam, m = rw.men[o.me]; S.sub = this; this.o = o.o || null; this.me = m; Object.assign(S.battle.stats, o.shots); if (this.o) this.there(!!o.o.ray); this.into = { pos: V(...o.pos), yaw: o.yaw, crouch: !!o.crouch, name: m.name, team: m.team }; for (const [i, [id, a, r]] of (o.arms || []).entries()) { if (p.w[i].id !== id) p.give(id, a, r); else { p.w[i].ammo = a; p.w[i].res = r } } this.was = { ...this.into, hp: o.hp, w: p.w.slice(), am: p.w.map(w => [w.ammo, w.res]), n: o.nades, cur: Math.min(o.cur || 0, 2) }; p.alive = false; p.view.hide(true); rw.go('sub'); rw.want = rw.v = 0; this.husk(m, this.into); const e = this.nell ? this.nell.eye(V()) : V(...o.pos).add(V(0, 9, 0)), w = this.spot0[2], f = V(-Math.sin(w), 0, -Math.cos(w)), s = V(Math.cos(w), 0, -Math.sin(w)); this.e = e;
+    const rw = this.rw, p = S.player, c = S.cam, m = rw.men[o.me]; S.sub = this; this.o = o.o || null; if (this.float) { this.placed = true; this.tau = o.tau } this.me = m; Object.assign(S.battle.stats, o.shots); if (this.o) this.there(!!o.o.ray); this.into = { pos: V(...o.pos), yaw: o.yaw, crouch: !!o.crouch, name: m.name, team: m.team }; for (const [i, [id, a, r]] of (o.arms || []).entries()) { if (p.w[i].id !== id) p.give(id, a, r); else { p.w[i].ammo = a; p.w[i].res = r } } this.was = { ...this.into, hp: o.hp, w: p.w.slice(), am: p.w.map(w => [w.ammo, w.res]), n: o.nades, cur: Math.min(o.cur || 0, 2) }; p.alive = false; p.view.hide(true); rw.go('sub'); rw.want = rw.v = 0; this.husk(m, this.into); const e = this.nell ? this.nell.eye(V()) : V(...o.pos).add(V(0, 9, 0)), w = this.spot0[2], f = V(-Math.sin(w), 0, -Math.cos(w)), s = V(Math.cos(w), 0, -Math.sin(w)); this.e = e;
     if (this.nell) { this.a = e.clone().addScaledVector(f, -2.7).addScaledVector(s, -1.75); this.b = e.clone().addScaledVector(f, 1.4).addScaledVector(s, .42); this.a.y = Math.max(e.y + .10, 0 + 1.2); this.b.y -= .16 } else { this.a = e.clone(); this.b = V(...o.pos) } c.position.copy(this.a); lookQ(this.a, this.b, c.quaternion); c.fov = 46; rw.osd.state('▶ PLAY'); S.pipe.fx.fade = 0; AU.play('static', -8); AU.play('tape_go', -6); AU.muffle(20000); $('#ui').classList.add('reel'); if (this.nell) TELL.say([...this.back, ...(o.o.ray ? this.ray : [])]); this.go('seen')
   }
   s_seen() {

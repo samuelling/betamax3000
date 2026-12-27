@@ -5,7 +5,7 @@ import * as T from 'three'; import { S, CAPE, TEXAS } from '../state.js'; import
 const PI = Math.PI, CQ = 'Cricket', HL = 'Lt. Harlan', a1 = V(), a2 = V(), a3 = V(), L0 = V(), L1 = V(), e1 = new T.Euler(0, 0, 0, 'YXZ'), q1 = new T.Quaternion(), key = t => 'vo_' + t.toLowerCase().split(' ').map(w => w.replace(/[^a-z]/g, '')).filter(Boolean).slice(0, 3).join('_'), yawTo = (x, z, u, v) => Math.atan2(x - u, z - v), long = t => AU.dur(key(t)) || .9 + t.length * .058;
 const MOONV = (() => { const a = MOON.az * PI / 180, e = MOON.el * PI / 180; return V(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)) })();
 /** where she starts again: x, y, z, which way she looks */
-const CPS = [[50.0, GY, -21.9, yawTo(50.0, -21.9, 42.5, -23.9)], [41.0, RF, -24.6, PI / 2], [12.72, 4.30, -28.3, 0], [-4.7, pedi(4.7), -29.32, PI / 2], [-13.4, 10.0, -6.7, PI], [-16.4, 10.0, 3.0, -PI / 2], [-10.2, GY, -4.0, -PI / 2]];
+const CPS = [[50.0, GY, -21.9, yawTo(50.0, -21.9, 42.5, -23.9)], [41.0, RF, -24.6, PI / 2], [12.72, 4.30, -28.3, 0], [-4.7, pedi(4.7), -29.32, PI / 2], [-13.4, 10.0, -6.7, PI], [-16.4, 10.0, 3.0, -PI / 2], [-10.2, GY, -4.0, -PI / 2], [-8.6, GY, -2.9, -PI / 2]];
 /** the pane she looks through, and the board behind it: x, y at the top, z at the left, how wide, how high */ const PANE = [-3.90, 6.36, -28.85], BOARD = [-11.975, 6.825, -21.3, 4.6, 1.15];
 /** what there is to be read: where on the board (0 to 1 across and down), what it says, and what she says */ const READ = [[.112, .50, '0900  THE COMMON', "Nine o'clock. The Common."], [.585, .70, '4 GUNS', 'Four guns. Somebody called Doane has them.'], [.905, .17, 'THE TOWER', 'And a tower. They want to be up there first.']];
 /** where she lies over the skylight; whoever hums has his back to it */ const SKY = [-18.0, 10.62, 3.2], SEAT = [-25.4, 10.44, 9.6], WH = [5.2 + WHEEL[0], GY + WHEEL[1], 1.2 + WHEEL[2]];
@@ -62,7 +62,7 @@ export default class Lights extends live(School) {
     // you
     const c = CPS[k]; this.stand(c[0], c[1], c[2], c[3], { name: 'Inez Quintana', team: TEXAS, crouch: k !== 3 && k !== 2, pitch: k === 4 ? -.05 : 0 }); p.w = p.w.map(w => ({ ...w, own: false })); p.nades = this.keep_.n; p.view.gun.visible = false; S.hud.fresh?.(); this.sn.sa = 0;
     /* wherever you begin again, whoever could see you there has just turned his back */ if (k === 1) this.post(this.gB, 19.5, -15.4, 1, 9, PI); if (k === 2) this.post(this.gA, -4, -33.6, 0); if (k === 3) this.post(this.gA, 6, -33.6, 2); if (k === 4) { this.gC.hum = true; this.gC.hT = 9 } if (k > 4) this.post(this.gD, 8.9, 3.9, 3, 3.5, PI);
-    this.go(['hedge', 'roof', 'ledge', 'west', 'gym', 'down', 'yard'][k]); if (!k && !this.said_.ttl) { this.said_.ttl = 1; S.hud.title('LIGHTS OUT', 'Inez Quintana, 26. She does not do cellars.') }
+    this.go(['hedge', 'roof', 'ledge', 'west', 'gym', 'down', 'yard', 'run'][k]); if (!k && !this.said_.ttl) { this.said_.ttl = 1; S.hud.title('LIGHTS OUT', 'Inez Quintana, 26. She does not do cellars.') }
   }
   /** by now he is down there with the others */ cellar(s, i) { const c = CEL[i]; this.after(.05, () => { s.rd = null; s.moving = false; s.crouch = true; s.order = 'hold'; s.pos.set(c[0], BF, c[1]); s.home.copy(s.pos) }) }
   /** up one row and down the next, and at some of them he stops */ rounds() { if (this.rows) return; this.rows = true; const b = BEDS[SON], d = this.doane; d.pos.set(-27.0, GY, .5); d.rd = new Beat([[-27.0, .5, 2.4, .2], [b.x + .9, b.z - .6, 5.5, .9], [-33.0, 5.9, 2.6, PI], [-25.6, 6.0, 3.2, .1], [-22.0, 3.2, 3.6, -1.2], [-19.6, .5, 3.0, .1]], .95); d.rd.i = 1 }
@@ -119,9 +119,29 @@ export default class Lights extends live(School) {
   /** it is shut. It runs a little longer on what is left in the line, and then there is nothing any more that anybody could do */
   e_off() {
     this.sn.over = true; this.b.goal(''); this.b.obj = null; for (const o of this.ex.bulbs) if (o.id === 'chute') o.gone = true; const d = this.doane; d.rd = null; d.pos.set(-9.3, 4.4, -24.3); d.home.copy(d.pos); d.yaw = PI / 2; this.leap(TT.dark - 3.4); this.run_(1e9); const g = this.g_, w = this.gD; w.on = false; w.line2 = null; g.nick = 'Watch'; g.moving = false; g.path = null;
-    this.after(3.4, () => { this.dark_ = true }); this.after(4.6, () => { g.rd = new Walk([[2.6, 4.6], [3.2, 3.4]], 1.8, q => { q.rd = null; q.moving = false; q.order = 'hold'; q.home.copy(q.pos); q.yaw = -.6 }) }); this.after(5.2, () => this.aim('Walk away', [.4, GY, 16.5], 3)); this.after(6.4, () => this.lines('o1', [[HL, 'That is it. Everybody up the stairs.', .3]]))
+    this.after(3.4, () => { this.dark_ = true }); this.after(4.6, () => { g.rd = new Walk([[2.6, 4.6], [3.2, 3.4]], 1.8, q => { q.rd = null; q.moving = false; q.order = 'hold'; q.home.copy(q.pos); q.yaw = -.6 }) }); this.after(5.2, () => this.aim('Back to the pipe. Walk', [PIPES.gym.x + 1.7, GY, PIPES.gym.z + .6], 1.4)); this.after(6.4, () => this.lines('o1', [[HL, 'That is it. Everybody up the stairs.', .3]]))
   }
-  s_off() { if (this.t > TT.open + .35 && !this.off_) { this.off_ = 1; this.last() } }
+  s_off() { if (this.t > TT.open + .35 && !this.off_) { this.off_ = 1; this.go('run') } }
+  // ---------------------------------------------------------------- the way back
+  /** The first shots fall inside, and three of them out here are wide awake. She has nothing to shoot with. Up the pipe, over the gymnasium, and down behind the wall of the roof */
+  e_run() {
+    const p = S.player, ex = this.ex, d = this.doane, again = this.t < TT.dark; if (this.k < 7) this.save(7); this.sn.over = true; this.rs = 0; for (const o of ex.bulbs) if (o.id === 'chute') o.gone = true; if (again) { d.rd = null; d.pos.set(-9.3, 4.4, -24.3); d.home.copy(d.pos); d.yaw = PI / 2; this.leap(TT.open + .4) } this.dark_ = true; this.run_(1e9);
+    { const m = this.gD.m; m.rd = null; if (again || m.pos.distanceTo(p.pos) < 7) m.pos.set(4.6, GY, 4.4); this.gD.torch = this.gD.on = true; this.post(this.gB, 19.5, -15.4, 1, 9, PI); this.gC.go('look') } this.hu_ = [[this.gD, 1.15], [this.gB, 2.6], [this.gC, 3.4]].map(([w, n]) => { const m = w.m; m.rd = null; m.moving = m.sling = false; m.path = null; m.b.nogun = false; w.on = true; w.st = 'seen'; w.sus = 1; return { w, m, n, see: 0, ck: 0, b: 0 } });
+    this.talk('Watch', 'Hey! Stay right there!', this.gD.m.pos, 7, 70); AU.play('notice', -4, .8); FX.trauma.v = Math.max(FX.trauma.v, .35); this.lines('u1', [[CQ, 'One of them can see me.', .15], [HL, 'Then run. The way you came.', .3]], .7); this.aim('Up the pipe', [PIPES.gym.x + .5, GY, PIPES.gym.z], 1); if (S.touch) this.tell('go1', 'Run. <em>Straight into the pipe,</em> and she climbs it', 5); else this.tell('go1', 'Run. <em>Straight into the pipe,</em> and she climbs it', 5)
+  }
+  s_run(dt) {
+    const p = S.player, q = p.pos; this.flash_(dt); for (const h of this.hu_) {
+      const m = h.m; if (!m.alive) continue; m.moving = false; m.crouch = false; h.w.st = 'seen'; if (m.b.clip !== 'aim') m.play?.('aim', .25); if ((h.ck -= dt) <= 0) { h.ck = .12; const o = m.eye(V()), c = p.chest(V()).sub(o), l = c.length(); h.los = l < 64 && !ray(o, c.divideScalar(l), l - .4) } h.see = h.los ? Math.min(2, h.see + dt) : Math.max(0, h.see - dt * 2); if ((h.n -= dt) > 0 || h.see < .4 || Math.abs(angd(m.yaw, yawTo(m.pos.x, m.pos.z, q.x, q.z))) > .3) continue; this.fire_(h); h.n = ++h.b % 3 ? .12 : R.r(.75, 1.5) / S.battle.diff
+    }
+    if (!this.rs && q.y > 9.7 && p.gnd && !p.clb) { this.rs = 1; this.aim('Over the wall, onto the school', [-12.6, RF, -9.6], 1.8) } if (this.rs < 2 && q.y > 8.4 && q.y < 9.6 && q.z < -8.3 && p.gnd && !p.clb) { this.rs = 2; this.aim('Down behind the wall', [-4.4, RF, -9.4], 1.5) } if (this.rs === 2 && q.x > -7.2 && p.gnd) { this.rs = 3; this.hu_ = []; this.sn.l.length = 0; AU.play('step_gravel', -4, .8); AU.play('gear', -6, .9); this.last() }
+  }
+  /** he has seen a shape, it is running, and it is dark: most of it goes into the wall beside her */
+  fire_(h) {
+    const p = S.player, m = h.m, o = m.eye(V()); o.y -= .15; const c = p.chest(V()), d = o.distanceTo(c), v = Math.hypot(p.vel.x, p.vel.z), yes = R() < (d < 10 ? .30 : .17) * (v > 3.5 ? .5 : 1) * (p.clb ? .7 : 1) * S.battle.diff, r = yes ? .04 : R.r(.35, 1.2) * (.6 + d / 26), dir = c.clone().add(V(R.r(-r, r), R.r(-r * .6, r * .8), R.r(-r, r))).sub(o).normalize(); FX.muzzle(o.clone().addScaledVector(dir, .72), dir); AU.playD('shot_m4', o, 4, R.r(.96, 1.04), 900, 60); m.b.kick = 1;
+    const w = yes ? d : ray(a1.copy(o).addScaledVector(dir, .8), dir, 90) ? hit.t + .8 : 90, n = hit.n?.clone(), sf = hit.surf, e = o.clone().addScaledVector(dir, w); FX.tracer(o.clone().addScaledVector(dir, 1.4), e, 0); if (yes) { p.damage(R.r(10, 16), o, null); return } if (w < 89 && n) FX.impact(e, n, sf); AU.play3('whiz', c.add(V(R.r(-1, 1), .3, R.r(-1, 1))), -2, R.r(.9, 1.2), 30, 3); p.sup = Math.min(1, p.sup + .16)
+  }
+  /** the tall windows of the gymnasium, from outside, while it is going on in there */
+  flash_(dt) { if ((this.fn = (this.fn || 0) - dt) <= 0) { this.fn = R.r(.04, .26) * (R() < .25 ? 2.4 : 1); const i = R.i(0, 5), m = this.fw.children[i]; m.userData.u.value = R.r(1.2, 3.4); if (R() < .5) this.fw.children[clamp(i + (R() < .5 ? 1 : -1), 0, 5)].userData.u.value = R.r(.4, 1.3); FX.light(-9.4, 5.2, m.position.z, [1, .62, .30], R.r(16, 40), 15, .07) } for (const m of this.fw.children) { const u = m.userData.u; u.value *= Math.exp(-dt * 19); m.visible = u.value > .02 } }
   // ---------------------------------------------------------------- hands
   offer(p) {
     if (this.cine || this.over || this.back > 0 || this.sn.over || p.nt >= 0) return null; const q = p.pos;
@@ -203,13 +223,13 @@ export default class Lights extends live(School) {
   caught(w) { const m = w.m; this.b.goal(''); this.b.obj = null; S.ts = .55; m.crouch = false; this.talk(m.nick || 'Watch', 'Hey! Stay right there!', m.pos, 6, 60); FX.trauma.v = Math.max(FX.trauma.v, .3); this.sn.mercy = Math.max(.5, this.sn.mercy * .86); this.fs = this.st; this.after(.62, () => { S.ts = 1; this.fail('Somebody saw you') }) }
   fail(why) { this.r.cut(); this.cine = null; this.gl = this.cn = null; this.ex.torch.own = null; document.body.classList.remove('pane'); $('#tip').innerHTML = ''; super.fail(why) }
   // ---------------------------------------------------------------- how it ends
-  /** she stands in the yard and looks up at the windows she never went in at */
+  /** she lies behind the wall of the roof and looks down at the windows she never went in at */
   last() {
-    const c = S.cam, p = S.player, p0 = c.position.clone(), q0 = c.quaternion.clone(), f0 = c.fov, W_ = V(-11.2, 5.6, 3.6), near = p.pos.z < 15 && p.pos.x > -10 && p.pos.x < 13, p1 = near ? p.pos.z < 2.4 && p.pos.x > 1.6 ? V(1.4, GY + 1.62, -2.6) : V(clamp(p.pos.x, -1, 3.0), GY + 1.62, clamp(p.pos.z, -3, 12)) : p0.clone(); let t = 0, n = 0, said = 0, st = 0; p.view.hide(true); this.b.goal(''); this.b.obj = null; $('#tip').innerHTML = '';
+    const c = S.cam, p = S.player, p0 = c.position.clone(), q0 = c.quaternion.clone(), f0 = c.fov, W_ = V(-11.2, 5.6, 3.6), up = p.pos.y > 7, near = p.pos.z < 15 && p.pos.x > -10 && p.pos.x < 13, p1 = up ? V(clamp(p.pos.x, -5, 2), RF + 1.12, -8.55) : near ? p.pos.z < 2.4 && p.pos.x > 1.6 ? V(1.4, GY + 1.62, -2.6) : V(clamp(p.pos.x, -1, 3.0), GY + 1.62, clamp(p.pos.z, -3, 12)) : p0.clone(); let t = 0, n = 0, said = 0, st = 0; p.view.hide(true); this.b.goal(''); this.b.obj = null; $('#tip').innerHTML = '';
     /* she takes a few steps away from it, backwards, and cannot stop looking */ const D = p0.distanceTo(p1), T_ = clamp(D / 2.1, .6, 3.2);
     this.cine = dt => {
       t += dt; const e = ease(clamp(t / T_, 0, 1)), k = ease(clamp(t / 1.3, 0, 1)); c.position.lerpVectors(p0, p1, e); c.position.y += Math.sin(t * 1.3) * .012 + Math.abs(Math.sin(e * D * 2.1)) * .03 * (e < 1 ? 1 : 0); if (e < 1 && (st += dt) > .52) { st = 0; AU.play('step_hard', -12, R.r(.9, 1.1)) } q1.setFromRotationMatrix(new T.Matrix4().lookAt(c.position, W_, V(0, 1, 0))); c.quaternion.copy(q0).slerp(q1, k); c.fov = lerp(f0, f0 * .82, ease(clamp(t / 6, 0, 1))); c.updateProjectionMatrix(); c.updateMatrixWorld();
-      if ((n -= dt) <= 0 && t < 8.4) { n = R.r(.04, .26) * (R() < .25 ? 2.4 : 1); const i = R.i(0, 5), m = this.fw.children[i]; m.userData.u.value = R.r(1.2, 3.4); if (R() < .5) this.fw.children[clamp(i + (R() < .5 ? 1 : -1), 0, 5)].userData.u.value = R.r(.4, 1.3); FX.light(-9.4, 5.2, m.position.z, [1, .62, .30], R.r(16, 40), 15, .07) } for (const m of this.fw.children) { const u = m.userData.u; u.value *= Math.exp(-dt * 19); m.visible = u.value > .02 }
+      this.flash_(dt); void n;
       if (t > 4.6 && !said) { said = 1; this.b.say(CQ, 'Forty-six.', 2.2) } if (t > 7.6) this.finish()
     }
   }

@@ -155,6 +155,6 @@ export function gun(p, o, r) { const s = sstep(0, 1, p.stow); if (!s) return; o.
 /** something in front of you that you could climb: for the small arrows over the crosshair */
 export function hint(p, dt) { if ((p.hiT = (p.hiT || 0) - dt) > 0) return p.hi; p.hiT = .14; const c = p.clb; return p.hi = !c && p.alive && p.gnd && !p.aim && p.ads < .1 && free(p) ? (ledge(p.pos, ...look(p), { hi: RUN, to: NEAR }) ? 1 : 0) : c?.k === 'hang' ? 2 : 0 }
 export function lesson(p) {
-  if (p.mnt || !p.alive || (S.set.climbed || 0) > 5 || p.clS > 1) return; const say = t => S.rw ? S.rw.osd.teach(t, 7) : S.hud.feed(t.replace(/<[^>]+>/g, '')), j = S.touch && !PAD.on ? 'the jump button' : cap('Space'), busy = S.rw && (S.rw.osd.tcT || S.rw.real < 20); if (busy) return;
+  if (p.mnt || !p.alive || (S.set.climbed || 0) > 5 || p.clS > 1) return; const say = t => S.rw ? S.rw.osd.teach(t, 7) : S.hud.feed(t.replace(/<[^>]+>/g, '')), j = S.touch && !PAD.on ? 'the jump button' : cap('Space'), busy = S.rw && !S.ms && (!S.rw.osd.free || S.rw.real < 90 || S.rw.lives.length < 2) || S.rw && S.rw.osd.tcT; if (busy) return;
   if (!p.clS && p.hi === 1 && !S.ms?.only && (p.hiN = (p.hiN || 0) + 1) > 40) { p.clS = 1; say(`Two arrows over the crosshair: press ${j} and you <em>climb</em> it. Hold it in the air and your hands find the edge.`) } else if (p.clS === 1 && p.clb?.k === 'hang') { p.clS = 2; say(`Hanging on: ${PAD.on ? 'the stick' : S.touch ? 'the left thumb' : cap('A') + ' ' + cap('D')} along the edge, forward to pull up. <em>Aim</em> to look over it and shoot.`) }
 }
