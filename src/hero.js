@@ -32,11 +32,11 @@ const ID = Object.keys(STUFF);
 /** ROWS: men in the texture of bones; the rows after them hold what hands do */
 export function skinOf(bones, ROWS, hd) {
   const H = A.hero, t = A.tex, pa = [], pb = []; for (let s = 0; s < 2; s++) { pa.push(new T.Vector4()); for (const m of ID) { const q = STUFF[m]; pa.push(new T.Vector4(...hex(q[s]), q[2])) } } pb.push(new T.Vector4()); for (const m of ID) { const q = STUFF[m]; pb.push(new T.Vector4(q[3], q[4], q[5], q[6])) } if (H.mats.slice(1).some((m, i) => m !== ID[i])) throw Error('stuffs out of order'); const N = ID.length + 1;
-  return mk({
+  return mk({ defines: { NOFL: 1 },
     uniforms: { uBones: { value: bones }, uPa: { value: pa }, uPb: { value: pb }, uTon: { value: TONES.flat().map(c => new T.Vector3(...c)) }, tM: { value: t.man_n }, tFc: { value: t.face_b }, tFn: { value: t.face_n }, tC: { value: t.camo }, tP: { value: patches() }, kM: { value: H.cloth } },
     vpars: `uniform highp sampler2D uBones; uniform vec4 uPa[${N * 2}], uPb[${N}]; attribute vec4 aJ,aW,aM,iA,iB; flat varying vec4 vC,vD,vK; varying vec4 vI; varying vec2 vA; varying vec3 vR;`,
     world: `int r=int(iA.x+.5), mt=int(aM.x+.5), tm=int(iB.x)&1; vC=uPa[mt+tm*${N}]; vD=uPb[mt]; vK=vec4(aM.x,float(tm),floor(iB.x*.5),aM.y); vI=vec4(iA.yzw,aM.w/255.); vA=vec2(aM.z/255.,p.y); vR=p;
- if(((int(iB.y+.5)>>int(aM.y+.5))&1)==0){ w=vec4(0.,-9999.,0.,1.); wn=n; } else { /* cloth pulled up over his nose: the face draws in under it, and the strap of the helmet goes round it */
+ if(((int(iB.y+.5)>>int(aM.y+.5))&1)==0||(mt==${ID.indexOf('STITCH')+1}&&int(aM.y+.5)==${H.g.helmet})){ /* what he does not wear, and the seam over the helmet: from two metres it was a chalk line */ w=vec4(0.,-9999.,0.,1.); wn=n; } else { /* cloth pulled up over his nose: the face draws in under it, and the strap of the helmet goes round it */
   if(((int(iB.y+.5)>>${H.g.gaiter_up})&1)==1){ int gr=int(aM.y+.5); vec2 q=p.xz+vec2(0.,.045); q/=max(length(q),.01); if(gr>=${H.g.head0}) p.xz-=q*.016*smoothstep(0.,.020,mix(1.636,1.700,clamp((-p.z-.03)/.125,0.,1.))-p.y); else if(gr==1&&(mt==3||(mt==6&&p.y<1.65))) p.xz+=q*.0075*smoothstep(1.712,1.680,p.y); }
   vec4 v=vec4(p,1.); w=vec4(0.,0.,0.,1.); wn=vec3(0.);
   for(int k=0;k<4;k++){ float q=aW[k]; if(q<=0.) continue; int j=int(aJ[k]+.5); vec4 x=v; vec3 m=n;

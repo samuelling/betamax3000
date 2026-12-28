@@ -1,10 +1,10 @@
 // Points, chains of kills, and what they earn you. Everything that can kill for you reports here once, from the man who fell.
-import { S } from './state.js'; import { play } from './audio.js'; import { clamp, R } from './util.js';
+import { S } from './state.js'; import { play } from './audio.js'; import { clamp, R } from './util.js'; import * as KP from './keep.js';
 const KEY = 'betamax-best-1', NAME = { fifty: 'Fifty', charge: 'Beach charge', nade: 'Grenade', back: 'Return to sender', melee: 'Rifle butt', rocket: 'AT4', mortar: 'Mortars', drone: 'Drone', gunship: 'Gunship', door: 'Door gun', barrel: 'Fuel drum', car: 'Car fire', forty: '40 mm', c4: 'C4', reel: 'Blew up again', fifty2: 'Through and through' }, PTS = { fifty: 60, charge: 100, nade: 120, back: 250, melee: 200, rocket: 120, mortar: 50, drone: 120, gunship: 40, door: 50, barrel: 150, car: 150, forty: 90, c4: 130, reel: 200 };
 export const EARN = [['mortar', 7, 'Mortars'], ['drone', 15, 'Attack drone'], ['gunship', 27, 'Gunship']], CAP = 2;
 export const SC = { pts: 0, chain: 0, best: 0, t: 0, run: 0, stock: { mortar: 0, drone: 0, gunship: 0 }, pops: [], burst: 0, bt: 0, long: 0, chainBest: 0, by: {} };
 export const mult = () => Math.min(5, 1 + (SC.chain / 4 | 0));
-export function load() { try { SC.best = +localStorage.getItem(KEY) || 0 } catch (e) { } return SC.best } export function store() { const n = SC.pts > SC.best; if (n) { SC.best = SC.pts; try { localStorage.setItem(KEY, SC.pts) } catch (e) { } } return n }
+export function load() { try { SC.best = +localStorage.getItem(KEY) || 0 } catch (e) { } return SC.best } export function store() { const n = SC.pts > SC.best; if (n) { SC.best = SC.pts; KP.put(KEY, SC.pts); } return n }
 export function add(pts, label, big) { const p = Math.round(pts * mult()); SC.pts += p; SC.pops.unshift({ p, label, t: 0, big }); if (SC.pops.length > 6) SC.pops.pop(); return p }
 /** for getting through a part of the battle: no multiplier */
 export function bonus(p, label) { SC.pts += p; SC.pops.unshift({ p, label, t: -.05, big: true }); if (SC.pops.length > 6) SC.pops.pop() }

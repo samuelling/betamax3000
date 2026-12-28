@@ -133,7 +133,7 @@ if 'bake' in WHAT or 'join' in WHAT:
         col = (c[..., :3]**2.2)*(o[..., :1]**.75*.8+.2); half = lambda v: v.reshape(h, 2, w, 2, -1).mean((1, 3)); al = half(a); C = half(col*a)/np.maximum(al, 1e-4); nn = half(n[..., :3]*a)/np.maximum(al, 1e-4)*2-1
         # seen from its side the picture's right is along the branch and its depth is across: turn the bend into the card's own directions
         nn = np.stack([nn[..., 1], nn[..., 2], nn[..., 0]], -1) if name.endswith('_s') else nn; nn /= np.maximum(np.linalg.norm(nn, axis=2, keepdims=True), 1e-3); nn[..., :2] *= np.sign(nn[..., 2:3])
-        k = 1.75 if big else 1.35; al = np.clip(al*k, 0, 1)                                                        # a needle thinner than a pixel must not vanish when it is cut out
+        # (how much of a pixel is really covered, and no more than that: whoever cuts it out makes it stronger, src/plants.js. A needle thinner than a pixel lets the rest of the sky through)
         for _ in range(24):                                                                                        # colour runs out past the edge, so nothing dark bleeds in when it is made small
             m = al[..., 0] > .02 if _ == 0 else m2; K = np.ones((3, 3), np.float32); wsum = cv2.filter2D(m.astype(np.float32), -1, K); g = lambda v: cv2.filter2D(v*m[..., None], -1, K)/np.maximum(wsum, 1e-3)[..., None]; e = (~m) & (wsum > 0); C[e] = g(C)[e]; nn[e] = g(nn)[e]; m2 = m | e
         C[~m2] = C[m2].mean(0) if m2.any() else 0; green = np.clip((C[..., 1]-C[..., 0]*.82)/np.maximum(C[..., 1], 1e-3)*4, 0, 1)

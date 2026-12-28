@@ -10,6 +10,8 @@ const SHOTS = {
   church: { tape: 'sandwich', t: [92.2, 86.6], a: [[-26, 1.7, 14], [-42, 13, -26]], b: [[-27, 1.8, 12], [-42, 14, -26]], fov: [62, 60], n: 40 },
   port: { tape: 'port', t: [100.8, 97.8], a: [[-10, 1.9, 46], [16, 7, 27]], b: [[-9, 2.0, 45], [17, 7, 27]], fov: [60, 56], n: 44 },                         // parachutes go up, a tank car is whole again
   bomb: { tape: 'bomb', t: [17.2, 13.3], a: [[-34, 1.8, -3.0], [20, 14, -8]], b: [[-33, 1.8, -3.0], [20, 14, -8]], fov: [62, 60], n: 44 },                    // the flash goes out, and it is a quiet afternoon
+  boston: { tape: 'boston', abs: 1, t: [307.4, 301.2], a: [[-62, 46, 58], [58, 58, -126]], b: [[-60, 47, 55], [60, 60, -126]], fov: [55, 53], n: 48 },                    // a tower of thirty-four floors stands up again
+  school: { tape: 'school', t: [294.4, 290.6], a: [[2, 1.6, 34], [-14, 3.2, 53]], b: [[1, 1.7, 35], [-14, 2.8, 53]], fov: [58, 54], n: 40 },                    // a school bus stops burning
   ash: { tape: 'ash', t: [14, 9], a: [[-37.5, 1.25, -24.0], [-41.5, 1.0, -30]], b: [[-38.0, 1.25, -24.7], [-41.5, 1.0, -30]], fov: [56, 54], n: 40 },          // a fire, a few hours before the first shot
   home: { tape: 'home', still: 1, t: [0, 1], a: [[2.6, 1.5, 131.0], [1.6, 3.6, 150]], b: [[2.2, 1.5, 132.0], [1.6, 3.6, 150]], fov: [56, 54], n: 60 }
 };

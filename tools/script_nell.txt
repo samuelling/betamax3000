@@ -134,6 +134,8 @@ one_charge_on: [thoughtful] One charge, on one gate. [suspicious] They knew whic
 first_came_the: [haunted] [quietly] First came the light. And then the wind. [pause] You're going to meet that wind on its way home.
 find_a_brick: [urgent] Find a BRICK wall, and get behind it! [tense] It's coming back.
 there_not_one: [in awe] [softly] There. [pause] Not one broken window.
+on_the_end: [quietly] On the end wall of the town hall there's a man on a ladder. [pause] It's only his shadow. [exhales] The light left it there.
+and_there_he: [softly] [warm] And there he is. Painting the window frames. [long pause] [quietly] He had his back to it.
 he_came_late: [softly] He came late. [pause] THAT one was here before him.
 further_back_nearer: [quietly] Further back. [pause] Nearer to where it started.
 almost_there_go: [tense] [softly] Almost there. Go with that one.

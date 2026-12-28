@@ -3,7 +3,7 @@ import sys, os, subprocess, numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
 OUT = sys.argv[1]; SR = 48000; SND = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../sounds/'); FPS = 24; F0 = 108; SN = 7; rnd = np.random.RandomState(3)
-ORDER = ['beach', 'ship', 'church', 'barn', 'port', 'bomb', 'ash', 'home']; N = {k: len(os.listdir(f'{OUT}/clips/{k}')) for k in ORDER}; END = F0+SN+sum(N.values())+SN; L = int(END/FPS*SR); room = np.zeros((L, 2)); tv = np.zeros((L, 2)); db = lambda v: 10**(v/20)
+ORDER = ['beach', 'ship', 'church', 'barn', 'port', 'bomb', 'boston', 'school', 'ash', 'home']; N = {k: len(os.listdir(f'{OUT}/clips/{k}')) for k in ORDER}; END = F0+SN+sum(N.values())+SN; L = int(END/FPS*SR); room = np.zeros((L, 2)); tv = np.zeros((L, 2)); db = lambda v: 10**(v/20)
 def load(n, rate=1., rev=False, cut=None, fade=.02):
     a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{SND}{n}.mp3', '-f', 'f32le', '-ac', '2', '-ar', str(int(SR/rate)), '-'], capture_output=True).stdout, np.float32).reshape(-1, 2).astype(float)
     if cut: a = a[:int(cut*SR)].copy(); k = int(.25*SR); a[-k:] *= np.linspace(1, 0, k)[:, None]
@@ -28,6 +28,8 @@ for k in ORDER:
     if k == 'barn': put(tv, load('explosion_big_1', 1., True, 2.4), e(39), 1, True); put(tv, load('collapse_0', 1.2, True, 2.0), e(38), -4, True)
     if k == 'port': put(tv, load('explosion_big_3', .9, True, 2.6), e(41), 2, True); put(tv, load('flak_1', 1., True), e(12), -7); put(tv, load('chute', 1., True), e(26), -5, True)
     if k == 'bomb': put(tv, load('nuke', 1.1, True, 3.0), e(36), 8, True); put(tv, load('chickadee'), e(37), -7)
+    if k == 'boston': put(tv, load('collapse_1', .72, True, 3.2), e(43), 3, True); put(tv, load('explosion_big_2', .8, True, 2.4), e(45), -2, True); put(tv, load('collapse_0', .9, True, 2.0), e(28), -4, True)
+    if k == 'school': put(tv, load('explosion_big_0', 1., True, 2.4), e(36), 1, True); put(tv, load('fire_loop', 1., False, 1.3), e(0), -7)
     if k == 'ash': put(tv, load('fire_loop', 1., False, 2.0), e(0), -3); put(tv, load('loon'), e(4), -5)
     if k == 'home': put(tv, load('mu_home', 1., False, 2.9), e(1), -5); put(tv, load('surf_loop', 1., False, 2.7), e(0), -12); put(room, load('tape_stop'), e(16), -9)
     j += N[k]
