@@ -1,0 +1,87 @@
+# The acting script, part seven: All OK, the parachute jump over Galveston. See script_nell.txt for how to read it.
+
+@ nell | OtHu0lbpdNTqJVqaxDtR Maven | near .03
+= nell counts the parachutes
+a_hundred_and: [flatly] [slowly] A hundred and twenty-five of them jumped out over that yard.
+i_count_a: [uneasy] [quietly] I count a hundred and twenty-four parachutes.
+= nell about eddie
+edward_perry_of: [sadly] [softly] Edward Perry, of Wellfleet. [pause] He was the one right in front of you.
+= nell and the check
+everybody_checks_the: [quietly] [firmly] Everybody checks the man in front of him. Then you slap his leg... and you shout OK.
+you_shouted_ok: [very quietly] [flatly] You shouted OK.
+so_look_again: [quietly] [urgently] So look again.
+follow_it_with: [quietly] [patiently] Follow it with your hand. [pause] All the way down.
+= nell counts again
+that_makes_a: [relieved] [voice breaking slightly] That makes a hundred and twenty-five.
+
+@ eddie perry, nineteen, of wellfleet | DGqQmo441r9TwJq0migX Lip | near .03
+= eddie on the bench
+this_is_my: [nervous] [friendly] This is my first time on an airplane.
+dont_know_yet: [nervous laugh] Don't know yet. [pause] Ask me when we land.
+hey_youre_behind: [quietly] [leaning in] Hey. [pause] You're behind me, right? [pause] You'd see it, if something was wrong.
+= eddie is checked
+what_what_is: [alarmed] [over his shoulder] What? [pause] What is it?
+it_was_under: [stunned] [quietly] It was under my ARM?
+oh_god_thank: [breathing out] Oh, God. [pause] Thank you.
+@ eddie perry, in the air | DGqQmo441r9TwJq0migX Lip | shout .30
+= eddie goes
+see_you_down: [excited] [shouting] SEE you down there!
+= eddie in the air
+it_opened_hey: [ecstatic] [shouting] It OPENED! [laughs] HEY! It OPENED!
+thats_three_oh: [shocked] [shouting] That's THREE! [pause] [quieter] Oh, no. That's Three.
+feet_together_she: [muttering] [anxious] Feet together. She said feet together. [louder] Feet TOGETHER!
+@ eddie perry, on the ground | DGqQmo441r9TwJq0migX Lip | shout .10
+= eddie has landed
+hey_hey_we: [out of breath] [amazed] Hey. [pause] [laughing softly] Hey! We LANDED.
+
+@ cpl. sears, opposite | 1sDiiDl7HEMvI0T00P5z Cobalt | near .03
+= sears wants to know
+how_do_you: [dryly] [amused] How do you like it?
+
+@ sgt. kimball, jumpmaster | wa4sQVgbDDzUDEzJwch3 Eryn | near .05
+= kimball about landing
+nobody_in_here: [dryly] [calling over the engines] Nobody in here is landing in this airplane, Perry.
+= kimball gives the commands
+two_minutes: [shouting] TWO MINUTES!
+get_ready: [shouting] GET READY!
+stand_up: [shouting] STAND UP!
+hook_up: [shouting] HOOK UP!
+check_static_lines: [shouting] CHECK STATIC LINES!
+= kimball means it
+check_equipment_look: [shouting] CHECK EQUIPMENT! [pause] Look at the man in front of you like you MEAN it!
+sound_off_for: [shouting] SOUND OFF for equipment check!
+= kimball at the edge
+stand_by: [shouting] [tense] STAND BY!
+go_go_go: [shouting] GO! GO! GO! GO!
+
+@ the pilot of the first aeroplane | lZtucxLlxRTm0qWZ3pI2 Corey | radio
+= the pilot has a look
+flak_over_the: [calm] [grim] Flak over the yard. [pause] I am not going around twice.
+
+@ the first man at the ramp | GLSWsaquVBsIPLPPRi2s Admiral | near .05
+= the first man
+all_ok_jumpmaster: [shouting] ALL OK, JUMPMASTER!
+
+@ you | WAYsiv3Yudejrr5Di4lf Jake | near .02
+= you
+sh_ok_you: [shouting] OK!
+
+@ one of them | SOYHLrjzK2X1ezoPC6cr Harry | near .05
+= the next one
+sh_ok_a: [shouting] OK!
+
+@ another | nUEpF21E0nXsKMw4L4CS Shaun | near .05
+= the one after that
+sh_ok_b: [shouting] OK!
+
+@ a woman farther back | dmWfLQZJq7wNPv9WmtiM Emma | near .05
+= and one more
+sh_ok_c: [shouting] OK!
+
+@ the last of them | UZvBfqEdvCFLqsBOo9Zr Jerry | near .05
+= the last one
+sh_ok_d: [shouting] OK!
+
+@ eddie perry | DGqQmo441r9TwJq0migX Lip | near .03
+= eddie passes it on
+sh_ok_e: [shouting] [relieved] OK!

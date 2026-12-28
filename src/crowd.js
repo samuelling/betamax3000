@@ -195,7 +195,9 @@ const POSES = {
   /* thrown out of a door: both arms after the hand that had him, the head back, and the legs wherever the wind puts them */
   flung: { d: 1.3, r: [0, .95, 0], tilt: -.16, b: { uaR: [.20, .93, -.30], faR: [.02, .98, -.20], uaL: [-.66, .52, -.54], faL: [-.34, .70, -.62], thL: [-.20, -.90, .38], shL: [-.12, -.62, .78], ftL: [-.10, -.90, .42], thR: [.16, -.84, -.52], shR: [.10, -.92, .38], ftR: [.12, -.86, -.50], neck: [0, .88, .47] }, sway: .075 },
   /* in the door of something that flies: on the edge of the floor, both hands on it, and the legs outside */
-  sill: { d: 4.8, r: [0, .52, .03], tilt: .16, b: { ...mir({ ua: [.26, -.96, .02], fa: [.02, -.97, -.24], th: [.15, -.06, -.98], sh: [.05, -.96, -.26], ft: [.06, -.34, -.93] }), neck: [0, .97, -.24] }, sway: .014 }
+  sill: { d: 4.8, r: [0, .52, .03], tilt: .16, b: { ...mir({ ua: [.26, -.96, .02], fa: [.02, -.97, -.24], th: [.15, -.06, -.98], sh: [.05, -.96, -.26], ft: [.06, -.34, -.93] }), neck: [0, .97, -.24] }, sway: .014 },
+  /* one step out of an aeroplane: feet and knees together, chin down, both hands on the pack in front of him */
+  tuck: { d: 1.4, r: [0, .95, .02], tilt: .30, b: { ...mir({ ua: [.10, -.84, -.53], fa: [-.46, -.10, -.88], th: [.05, -.90, -.43], sh: [.02, -.93, .36], ft: [.02, -.74, -.67] }), neck: [0, .74, -.67] }, sway: .03 }
 };
 /** Nobody was ever filmed walking without a rifle. So whoever has none lets his arms hang from the shoulders, and each of them swings with the leg on the other side: how far, how much the elbow is bent, and how much more in front */
 const FREE = { walk: [.62, .24, .30], run: [.85, 1.15, .30], sprint: [1.0, 1.42, .25], stand: [.3, .10, .2], idle: [.3, .12, .2], idle2: [.3, .12, .2] }; let hang = null, ARMS = null;
@@ -281,6 +283,8 @@ export function puppet(b, px, py, pz, Q, loc) {
 }
 /** where one of his joints is, by the skeleton's own name for it */
 export function joint(b, n, p) { b.solve(); const j = ix[n], s = b.scale; p.set(_p[j * 3], _p[j * 3 + 1], _p[j * 3 + 2]).multiplyScalar(s); return p.applyQuaternion(b.rot || q1.setFromAxisAngle(t1.set(0, 1, 0), b.yaw)).add(b.pos) }
+/** several of his joints with one go at the skeleton: names, and a vector for each */
+export function joints(b, names, out) { b.solve(); const s = b.scale; if (b.rot) q1.copy(b.rot); else q1.setFromAxisAngle(t1.set(0, 1, 0), b.yaw); names.forEach((n, i) => { const j = ix[n] * 3; out[i].set(_p[j], _p[j + 1], _p[j + 2]).multiplyScalar(s).applyQuaternion(q1).add(b.pos) }); return out }
 /** where his eyes are and which way his head is turned, standing or falling */
 export function head(b, p, q) { if (b.doll) { const h = b.doll.bs[2]; p.copy(h.p); q?.copy(h.q); return p } b.solve(); const j = ix.head, s = b.scale; p.set(_p[j * 3], _p[j * 3 + 1] + .09, _p[j * 3 + 2]).multiplyScalar(s); if (b.rot) q1.copy(b.rot); else q1.setFromAxisAngle(t1.set(0, 1, 0), b.yaw); p.applyQuaternion(q1).add(b.pos); q?.copy(q1); return p }
 export const parts = () => RD; export const dollsNow = dolls; export const peek = () => ({ data, rest: rig.rest, HA });
