@@ -5,7 +5,9 @@ const L = { school: [
   /* the two who cover the others from the loading dock: both knelt in the air in front of it, one inside the other */
   { key: 'dock', man: 43, t: [243.7, 244.9, 255.2, 256.5], d: [-.80, .27, -.72] }, { key: 'dock', man: 48, t: [246.2, 247.0, 255.2, 256.5], d: [.86, .27, -.86] },
   /* two who sit on chairs, in the pose of somebody who sits on the ground with his knees drawn up: their boots stood in the air at the height of the seat. chair: the floor under it */
-  { key: 'chairs', man: 4, chair: -1.2 }, { key: 'chairs', man: 9, chair: 10.0 }] };
+  { key: 'chairs', man: 4, chair: -1.2 }, { key: 'chairs', man: 9, chair: 10.0 }],
+  /* the last bus stands behind the shops now. Four of them ran through the place where it is: one passes on the open side of it, one waits between it and the wall, one behind it, and one goes round its tail */
+  bomb: [{ key: 'bus', man: 65, t: [103.2, 104.3, 105.2, 106.9], d: [-2.6, 0, 0] }, { key: 'bus', man: 67, t: [104.4, 106.3, 108.0, 109.5], d: [2.0, 0, 0] }, { key: 'bus', man: 215, t: [182.4, 183.9, 188.9, 190.6], d: [-2.5, 0, 0] }, { key: 'bus', man: 215, t: [187.5, 188.8, 189.0, 190.6], d: [-1.7, 0, 0] }, { key: 'bus', man: 217, t: [178.0, 178.9, 179.4, 180.2], d: [0, 0, -.7] }] };
 const smooth = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u) }, TY = { u8: 1, i8: 1, i16: 2, u16: 2, i8d: 1, i16d: 2, u16d: 2, q16: 2, q16d: 2, q8: 1, ms: 4 };
 for (const [id, list] of Object.entries(L)) {
   const f = `public/a/${id}.tape`, raw = new Uint8Array(zlib.gunzipSync(fs.readFileSync(f))), dv = new DataView(raw.buffer, raw.byteOffset), n = dv.getUint32(0, true), M = JSON.parse(new TextDecoder().decode(raw.subarray(4, 4 + n))), at = 4 + n, done = M.nudged || [], todo = list.filter(q => !done.includes(q.key)); if (!todo.length) { console.log(id, 'has been done'); continue }

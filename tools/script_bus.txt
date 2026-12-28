@@ -1,0 +1,150 @@
+# The Last Bus (src/ms/bus.js)
+@ cole on the bus | TxWZERZ5Hc6h9dGxVmXa Jerry | near .05
+= cole gets on
+you_the_driver: [curious] [friendly] You the driver?
+that_explains_the: [deadpan] That explains the brakes.
+eleven_years_i: [easygoing] [warmly] Eleven years I drove one of these. [pause] Conroe, Texas. Route NINE.
+with_this_arm: [chuckles] With this arm? No, sir. YOU drive. [pause] I'll talk.
+= cole coaches
+left_at_the: [calm] [firmly] Left at the barrier. Swing it WIDE.
+the_back_wheels: [patiently] The back wheels cut the corner. [pause] You have to GIVE them one.
+folks_on_the: [attentive] Folks on the right. Easy on the brake.
+nobody_passes_a: [quietly proud] Nobody passes a school bus.
+all_aboard_close: [cheerfully] All aboard. Close her up.
+you_got_a: [dry] You got a mailbox.
+there_goes_another: [amused] There goes another one.
+the_tree_was: [deadpan] The tree was here first.
+sir_you_drove: [surprised] Sir. You drove right PAST them.
+sir_that_roads: [warning] Sir. That road's CLOSED.
+= cole sees for him
+i_can_listen: [urgent] [firmly] I can. Listen to ME.
+left: [shouting] LEFT!
+more_left: [shouting] [urgent] MORE left!
+right: [shouting] RIGHT!
+more_right: [shouting] [urgent] MORE right!
+straight_hold_it: [loudly] [steady] Straight. HOLD it.
+good_just_like: [breathing out] [encouraging] Good. Just like that.
+= cole on the way home
+towns_behind_us: [tense] [urgent] Town's BEHIND us. Turn her around, sir.
+then_what_are: [after a beat] [determined] Then what are you WAITING for?
+take_her_around: [loudly] Take her around the tree. RIGHT side to the stand.
+on_the_right: [shouting] On the right! They're RUNNING!
+more_of_them: [shouting] More of them! By the WALL!
+there_at_the: [shouting] THERE, at the corner!
+its_at_the: [low] [dread] It's at the railroad.
+its_taking_the: [awed] [frightened] It's taking the TREES.
+dont_look_in: [sharply] Don't look in the mirror. DRIVE.
+behind_the_shops: [shouting] Behind the shops! LEFT! Go LEFT!
+tuck_her_in: [urgent] Tuck her in. ALL of her.
+= cole, afterwards
+and_me_thats: [exhausted] [relieved] And me. [exhales] That's all of us.
+you_got_everybody: [gently] You got everybody you COULD get.
+you_never_lost: [quietly] [moved] You never lost one. [pause] That's the whole job.
+terrible: [deadpan] Terrible.
+
+@ doane at the wheel | n534w4THNGoXM5mLDi4g Gary | near .02
+= doane sets out
+i_teach_chemistry: [apologetic] [dry] I teach chemistry.
+do_you_want: [hopeful] Do YOU want the wheel?
+theyve_been_walking: [worried] [quietly] They've been walking since last night. BOTH sides. [pause] My boy's at the end of the road, with the water.
+either_side_feet: [teacherly] [dry] Either side. Feet out of the aisle.
+= doane in the white
+im_blind_i: [panicking] [gasping] I'm BLIND. I can't see the ROAD.
+i_can_see: [shaky] [relieved] I can see the wheel again.
+nobody_look_at: [commanding] [shaken] NOBODY look at it. Eyes on the floor.
+first_the_light: [controlled] [rapidly] First the light. Then the WIND. Twenty-five miles, that's two minutes. Somebody COUNT.
+my_son_is: [quietly] [intense] My SON is at the end of this road.
+= doane at the stand
+get_on_all: [shouting] Get ON! ALL of you! LEAVE the water!
+caleb_now: [shouting] [desperate] CALEB! NOW!
+did_you_look: [urgent] [afraid] Did you LOOK at it?
+she_was_built: [tense] [dry] She was built in ninety-one. There's nothing IN her to burn out.
+i_know_caleb: [heavy] [voice breaking] I know, Caleb.
+everybody_down_heads: [shouting] Everybody DOWN! Heads DOWN!
+= doane, afterwards
+count_off_from: [hoarse] [quietly] Count off. From the back.
+no_son: [softly] No, son.
+no_thats_not: [gravely] No. That's not SNOW. [pause] Don't touch it.
+how_were_the: [tired] [wry] How were the brakes?
+somebody_has_to: [quietly] Somebody has to walk to the back and look.
+theres_always_one: [tenderly] [amused] There's ALWAYS one.
+last_stop_watch: [gently] Last stop. Watch your step.
+
+@ ives | YUV6QMQkHFvJu0y8DX2t Dale | near .07
+= ives on the bus
+which_side_do: [uncertain] Which side do WE sit on?
+every_car_on: [baffled] Every car on this road just DIED. How come WE didn't?
+four: [hoarse] Four.
+and_those_are: [quietly] And those are ours. Up there.
+thank_you_mr: [sincerely] Thank you, Mr. Doane.
+= ives counts
+ninety_seconds: [shouting] Ninety seconds!
+sixty_seconds: [shouting] SIXTY seconds!
+forty_seconds: [shouting] [urgent] FORTY seconds!
+twenty_seconds: [shouting] [frightened] TWENTY seconds!
+ten: [screaming] TEN!
+
+@ hallett | hiprxSq58Ak2ya40kHTN Micah | near .08
+= hallett on the bus
+theres_nobody_in: [tired] [bitter] There's NOBODY in Kenmore Square.
+is_that_boston: [stunned] [whispers] Is that Boston?
+one: [hoarse] One.
+thats_ours_out: [listening] [quietly] That's ours. Out on the road.
+thanks_mister: [shyly] Thanks, mister.
+
+@ quintana on the bus | DCJ53Jyl6Yue4JEOi4o9 Sugarling | near .07
+= quintana on the bus
+we_were_there: [numb] We were THERE this morning.
+two: [quietly] Two.
+its_snowing: [wondering] [softly] It's snowing.
+
+@ caleb at the stand | 9DBpq4d3I5VhJDVjADwk Dillan | shout .15
+= caleb at the stand
+dad_over_here: [shouting] DAD! Over HERE!
+one_more_he: [shouting] [out of breath] ONE more! He can't SEE!
+everybodys_on_go: [shouting] Everybody's ON! GO!
+@ caleb on the bus | 9DBpq4d3I5VhJDVjADwk Dillan | near .06
+= caleb on the bus
+no_hold_on: [gently] No. [pause] Hold on to me.
+i_was_pouring: [breathless] I was pouring. I had my BACK to it.
+dad_dad_there: [upset] Dad. DAD, there were PEOPLE.
+five: [quietly] Five.
+do_we_have: [quietly] [afraid] Do we have to go OUT there?
+dad_are_you: [softly] Dad? Are you coming?
+
+@ ames | Zg15Et3nnFl0MqqzwK3w Hayden | near .06
+= ames cannot see
+is_it_night: [confused] [softly] Is it night?
+three: [softly] Three.
+whoever_you_are: [sincerely] Whoever you are, thank you.
+
+@ mayo gets off | 4m3xt3xfssayzO1e9shv Mr. Pete | near .06
+= mayo gets off
+thanks_for_the: [warmly] Thanks for the ride.
+thanks_for_the: [warmly] Thanks for the ride.
+@ teague gets off | x9G2ivoqdzPgvaOC8XUa Ricky | near .06
+= teague gets off
+thank_you_driver: [politely] Thank you, driver.
+thank_you_driver: [politely] Thank you, driver.
+@ the last bench | 3XOBzXhnDY98yeWQ3GdM Brayden | near .08
+= the last bench
+is_this_my: [sleepy] [yawns] Is this my stop?
+is_this_my: [sleepy] [confused] Is this my stop?
+
+@ m. feng | PyMZFI2sitc2HbXqPlKW Yung-Lung Chen | shout .12
+= feng at the hatch
+you_there_on: [calling out] You there! On the BUS! There's a CELLAR!
+@ m. feng, down there | PyMZFI2sitc2HbXqPlKW Yung-Lung Chen | near .12
+= feng in the cellar
+mind_the_third: [kindly] Mind the third step. Come in, come in. ALL of you.
+you_have_to: [quietly] [tenderly] You have to WIND them. [pause] They don't know yet.
+
+@ nell | OtHu0lbpdNTqJVqaxDtR Maven | near .03
+= nell and the bus
+stop_that_bus: [suddenly] Stop. [pause] That bus.
+watertown_public_schools: [puzzled] Watertown Public Schools. [pause] That's twenty MILES from here.
+it_wasnt_there: [intrigued] It wasn't there a minute ago. Somebody drove it in just ahead of the wind.
+his_name_was: [quietly] [firmly] His name was Nathan Doane. [pause] Remember it.
+all_that_time: [softly] All that time they were under your FEET. [pause] Both sides, in ONE cellar.
+= nell, the bus behind the shops
+theres_a_school: [noticing something] [quietly] There's a school bus behind the shops, with ALL its windows gone. [pause] Keep it in mind.

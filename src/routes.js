@@ -5,7 +5,7 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), up = []; export const
 const SET = {
   beach: { up: [['lean', -15.3, 91, 0], ['lean', 3.2, 162, 0], ['lean', 86.6, 161, 0]], top: [['m107', -22, 83.4, 180]] },
   sandwich: { up: [['lean', 44, -31, 180], ['ladder', -51.5, -34.9, -90], ['lean', -78, 36, 0]], top: [['m32', 44, -14.4, 90]] },
-  bomb: { up: [['ladder', -50, 19, -90], ['pipe', 28.4, 19, 90], ['ladder', -19, -72.6, -90]], top: [['m107', -30.5, 13.4, 180], ['at4', 12, 21.6, 30]] },
+  bomb: { up: [['ladder', -34.2, 26, 0], ['pipe', 28.4, 19, 90], ['ladder', -19, -72.6, -90]], top: [['m107', -30.5, 13.4, 180], ['at4', 12, 21.6, 30]] },
   port: {
     up: [['pipe', -69, -29, 90]], top: [['m107', -25.3, -24.1, 90], ['m32', 6.6, 2.2, 90], ['mk22', -34.4, -19.4, 90]],
     /** the crane that stays up: a ladder on its leg, the beams between the legs, and the walk along the boom */
