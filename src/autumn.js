@@ -1,6 +1,6 @@
 // The leaves of the trees that turn in October, drawn in code: sprays of sugar maple with five toothed lobes, of elm with small sawn ovals along a crooked twig, of red oak with bristled lobes. They are drawn
 // green, because which colour a tree goes is settled where it stands (plants.js); what is already brown on a leaf stays brown.
-import * as T from 'three'; import { rng, clamp } from './util.js';
+import * as T from 'three'; import { sent } from './weld.js'; import { rng, clamp } from './util.js';
 /* half of each outline, from the stalk to the tip: across, along */
 const MAPLE = [[.10, -.05], [.20, -.06], [.40, .02], [.29, .10], [.21, .19], [.34, .19], [.50, .26], [.70, .43], [.53, .44], [.50, .55], [.38, .50], [.22, .46], [.20, .60], [.32, .74], [.19, .75], [.13, .88], [0, 1.08]], RED_OAK = [[.045, .06], [.10, .16], [.17, .20], [.10, .27], [.24, .35], [.34, .36], [.23, .43], [.12, .47], [.28, .60], [.38, .63], [.25, .68], [.12, .70], [.23, .82], [.24, .88], [.11, .87], [0, 1.02]];
 const VEINS = { m: [[.38, .03], [.68, .43], [0, 1.04]], o: [[.32, .36], [.36, .62], [.23, .87], [0, .98]], e: [[.20, .30], [.27, .48], [.24, .66], [.15, .82], [0, .98]] };
@@ -23,7 +23,7 @@ export function leafsheet(small) {
         if (lev < 2 && i < n && r() < (lev ? kind === 'e' ? .34 : .30 : .92)) tw(x, y, q + (i & 1 ? 1 : -1) * r.r(.60, 1.05), len * r.r(.40, .62) * (1 - .30 * i / n), w * .6, lev + 1) } for (const e of kind === 'e' ? [0] : [-.5, 0, .5]) leaf(x, y, q + e + r.r(-.15, .15), r.r(.8, 1.1) * (kind === 'e' ? 62 : 112)); stem(P, w) };
     for (const g of [B, N]) { g.save(); g.beginPath(); g.rect(ox + 4, oy + 4, 504, 504); g.clip() } tw(ox + 256, oy + 508, r.r(-.08, .08), 372, 7, 0); L.sort((p, q) => p[4] - q[4]); for (const [x, y, a, l, h] of L) one(x, y, a, l, h, kind); for (const g of [B, N]) g.restore()
   }
-  const out = (g, bg, sp) => { const d = g.getImageData(0, 0, S * 4, S * 2), a = d.data; for (let i = 0; i < a.length; i += 4) if (a[i + 3] < 40) { a[i] = bg[0]; a[i + 1] = bg[1]; a[i + 2] = bg[2] } const t = new T.DataTexture(new Uint8Array(a.buffer), S * 4, S * 2, T.RGBAFormat); t.colorSpace = sp; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t }; return { b: out(B, [70, 82, 40], T.SRGBColorSpace), n: out(N, [128, 128, 110], T.NoColorSpace) };
+  const out = (g, bg, sp) => { const d = g.getImageData(0, 0, S * 4, S * 2), a = d.data; for (let i = 0; i < a.length; i += 4) if (a[i + 3] < 40) { a[i] = bg[0]; a[i + 1] = bg[1]; a[i + 2] = bg[2] } const t = new T.DataTexture(new Uint8Array(a.buffer), S * 4, S * 2, T.RGBAFormat); t.colorSpace = sp; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; return sent(t) }; return { b: out(B, [70, 82, 40], T.SRGBColorSpace), n: out(N, [128, 128, 110], T.NoColorSpace) };
 }
 
 let lit_ = null;
@@ -38,5 +38,5 @@ export function litter() {
     for (let j = 0; j < 4; j++) { g.fillStyle = `rgba(60,60,60,${r.r(.4, .8)})`; g.beginPath(); g.arc(r.r(-.34, .34) * l, -r.r(.2, .9) * l, l * r.r(.012, .035), 0, 7); g.fill() }
     g.strokeStyle = 'rgba(236,236,236,.8)'; for (const [u, v] of VEINS[k]) for (const e of u ? [-1, 1] : [1]) { const v0 = k === 'm' ? 0 : Math.max(0, v - .16); g.lineWidth = u ? 1.3 : 1.9; g.beginPath(); g.moveTo(0, -v0 * l); g.quadraticCurveTo(e * u * .45 * l, -(v0 + (v - v0) * .62) * l, e * u * l, -v * l); g.stroke() } g.restore(); g.restore()
   }
-  const d = g.getImageData(0, 0, S * 4, S * 2), a = d.data; for (let i = 0; i < a.length; i += 4) if (a[i + 3] < 40) a[i] = a[i + 1] = a[i + 2] = 150; const t = new T.DataTexture(new Uint8Array(a.buffer), S * 4, S * 2, T.RGBAFormat); t.colorSpace = T.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.needsUpdate = true; return lit_ = t
+  const d = g.getImageData(0, 0, S * 4, S * 2), a = d.data; for (let i = 0; i < a.length; i += 4) if (a[i + 3] < 40) a[i] = a[i + 1] = a[i + 2] = 150; const t = new T.DataTexture(new Uint8Array(a.buffer), S * 4, S * 2, T.RGBAFormat); t.colorSpace = T.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.needsUpdate = true; return lit_ = sent(t)
 }

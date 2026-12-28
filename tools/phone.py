@@ -2,7 +2,8 @@
 unpacking, and come with their small copies ready-made. Everything goes into a few bundles, public/a/m/*.bin, with a table of contents, index.json:
 name: [bundle, first byte, width, height, copies, block, layers].
 usage: tools/phone.py            (pip install astc-encoder-py; about ten minutes)
-       tools/phone.py sky arms   (only the bundles whose names begin so; the others stay as they are)"""
+       tools/phone.py sky arms   (only the bundles whose names begin so; the others stay as they are)
+       tools/phone.py =plants_b  (that picture alone, written over its old self where it lies)"""
 import json, os, re, sys, numpy as np, cv2
 from multiprocessing import Pool
 from PIL import Image
@@ -59,7 +60,12 @@ def jobs():
     for s in 'la': add('fx', 'fx'+s.upper()+'_', ('fx', s), 768, 5)
     return o
 if __name__ == '__main__':
-    os.makedirs(OUT, exist_ok=True); ix = OUT+'/index.json'; T = json.load(open(ix)) if os.path.exists(ix) else {}; J = jobs(); want = sys.argv[1:]
+    os.makedirs(OUT, exist_ok=True); ix = OUT+'/index.json'; T = json.load(open(ix)) if os.path.exists(ix) else {}; J = jobs(); want = [a for a in sys.argv[1:] if a[0] != '=']; single = [a[1:] for a in sys.argv[1:] if a[0] == '=']
+    if single:
+        with Pool(int(os.environ.get('P', 2))) as pool:
+            for k, w, h, m, b, l, d in pool.imap(one, [j for js in J.values() for j in js if j[0] in single], 1):
+                g, at, *was = T[k]; assert was == [w, h, m, b, l], (k, was, [w, h, m, b, l]); fd = open(f'{OUT}/{g}.bin', 'r+b'); fd.seek(at); fd.write(d); fd.close(); print(k, 'in', g, len(d)//1024, 'KB', flush=True)
+        if not want: sys.exit()
     with Pool(int(os.environ.get('P', 2))) as pool:
         for g, js in J.items():
             if want and not any(g.startswith(w) for w in want): continue

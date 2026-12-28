@@ -14,7 +14,7 @@ const CALLS = ['Come in, Steeple. This is Ryder.', 'That was their sniper you go
 export class Voice {
   constructor(unit = 3, max = 99) { const st = this.st = AU.stage(unit, max); if (!st) return; const c = st.ctx, n = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = n.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { l += ((Math.random() * 2 - 1) - l) * .55; d[i] = l } const s = this.s = c.createBufferSource(), f = c.createBiquadFilter(), g = this.gn = c.createGain(), v = this.gv = c.createGain(); s.buffer = n; s.loop = true; f.type = 'bandpass'; f.frequency.value = 1700; f.Q.value = .55; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(st.in); v.connect(st.in); s.start() }
   /** at: where it stands, if it is not on his own shoulder */ tick(on, sig, at) { if (!this.st) return; const t = this.st.ctx.currentTime; if (at) a1.copy(at); else { a1.copy(S.cam.position); a1.y -= .2 } this.st.at(a1, 1); this.gn.gain.setTargetAtTime(on ? lerp(.25, .020, sig) : 0, t, .10); this.gv.gain.setTargetAtTime(on ? lerp(.09, 1.2, sig) : 0, t, .10) }
-  say(t) { const b = this.st?.buf(key(t)); if (b) { const s = this.st.ctx.createBufferSource(); s.buffer = b; s.connect(this.gv); s.start(); this.v = s } } hush() { try { this.v?.stop() } catch (e) { } this.v = null }
+  say(t) { if (this.st) this.v = AU.into(key(t), this.gv) || this.v } hush() { try { this.v?.stop() } catch (e) { } this.v = null }
   off() { this.hush(); try { this.s?.stop() } catch (e) { } this.st?.in.disconnect() }
 }
 /** somebody who does what this file tells him and nothing else: walks from point to point, stands, turns his head */

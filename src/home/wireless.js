@@ -61,7 +61,7 @@ export class Wireless {
   /** one after the other, through the same aerial */
   talk(l, then) { this.q = [...l]; this.then = then; this.st2 = 1 }
   speak(dt, near) {
-    if (this.vs > 0) { this.vs -= dt; return true } const t = this.q.shift(); if (t === undefined) { if (this.then) { const f = this.then; this.then = null; f() } return false } if (typeof t === 'number') { this.vs = t; return true } const b = this.sp.buf(key(t)); if (near) this.home.said('Radio', t, b ? b.duration + .6 : 0); if (b) { const s = this.sp.ctx.createBufferSource(); s.buffer = b; s.connect(this.vox); s.start(); this.vs = b.duration + .35 } else this.vs = .1; return true;
+    if (this.vs > 0) { this.vs -= dt; return true } const t = this.q.shift(); if (t === undefined) { if (this.then) { const f = this.then; this.then = null; f() } return false } if (typeof t === 'number') { this.vs = t; return true } const d = AU.dur(key(t)); if (near) this.home.said('Radio', t, d ? d + .6 : 0); if (d) { AU.into(key(t), this.vox); this.vs = d + .35 } else this.vs = .1; return true;
   }
   /** quiet: how far to turn it down for something else (0..1). fast: years go by, so there is more news */
   tick(dt, { off = false, quiet = 1, fast = false, busy = false } = {}) {

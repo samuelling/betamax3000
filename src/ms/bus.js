@@ -72,7 +72,7 @@ export default class Bus extends told(live(Bomb)) {
   fill_() { for (const o of this.kept.on || []) { const r = this.man_({ ...o }).sit(o.seat); r.asleep = o.asleep; if (o.asleep) r.clip = 'doze'; if (o.who === CO) this.cole = r; if (o.who === BOY) this.boy = r } }
   /** whoever is in here with you is heard where he sits, wherever she drives */
   voice(w, t) {
-    const m = this.who_.get(w); if (!m || !m.b.ride) { if (w === DO) { this.vh_ = AU.play(key(t), 0); const d = long(t); S.hud.radio(w, t, d + .7, true); return d } return super.voice(w, t) } const d = long(t); S.hud.radio(w, t, d + .7, true); m.talk?.(d); const q = this.mouths.find(q => q.t <= 0) || (() => { const s = AU.stage(2.6, 40); if (!s) return null; const e = { s, t: 0 }; this.mouths.push(e); return e })(), b = q && q.s.buf(key(t)); if (!b) return d; const n = q.s.ctx.createBufferSource(); n.buffer = b; n.connect(q.s.in); n.start(); q.t = b.duration + .3; q.m = m; this.vh_ = n; return d
+    const m = this.who_.get(w); if (!m || !m.b.ride) { if (w === DO) { this.vh_ = AU.play(key(t), 0); const d = long(t); S.hud.radio(w, t, d + .7, true); return d } return super.voice(w, t) } const d = long(t); S.hud.radio(w, t, d + .7, true); m.talk?.(d); const q = this.mouths.find(q => q.t <= 0) || (() => { const s = AU.stage(2.6, 40); if (!s) return null; const e = { s, t: 0 }; this.mouths.push(e); return e })(), n = q && AU.into(key(t), q.s.in); if (!n) return d; q.t = AU.dur(key(t)) + .3; q.m = m; this.vh_ = n; return d
   }
   hear_(dt) { for (const q of this.mouths) { if (q.t <= 0) continue; q.t -= dt; q.s.at(a1.set(q.m.pos.x, q.m.pos.y + 1.15, q.m.pos.z), .30, 2e4, dt) } }
 

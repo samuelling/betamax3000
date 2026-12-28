@@ -1,6 +1,6 @@
 // What hangs on the walls of a warship: stiffeners, cable trays, hose stations, switchboards, doors with dogs, lashings on the vehicles, hawsers, stencils.
 // None of it is in anybody's way. It is drawn once into a few big meshes, a stretch of the ship at a time.
-import * as T from 'three'; import { cast } from '../gl.js'; import { pbr, BUMP } from '../assets.js'; import { S } from '../state.js'; import { rng, clamp, lerp, TAU } from '../util.js';
+import * as T from 'three'; import { forget } from '../weld.js'; import { cast } from '../gl.js'; import { pbr, BUMP } from '../assets.js'; import { S } from '../state.js'; import { rng, clamp, lerp, TAU } from '../util.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), PI = Math.PI;
 export class Fit {
   constructor(scene, len = 26) { this.scene = scene; this.len = len; this.m = new Map(); this.M = new T.Matrix4(); this.fine = S.set.q > 1 }
@@ -17,7 +17,7 @@ export class Fit {
   lathe(mat, x, y, z, pr, n = 12) { const o0 = V(x, y, z).applyMatrix4(this.M), b = this.buf(mat, o0), o = b.P.length / 3; pr.forEach(([h, r], j) => { const q = pr[Math.min(j + 1, pr.length - 1)], p = pr[Math.max(j - 1, 0)], sl = p[1] - q[1], rs = q[0] - p[0], l = Math.hypot(sl, rs) || 1; for (let i = 0; i <= n; i++) { const a = i / n * TAU, c = Math.cos(a), s = Math.sin(a), v = V(x + c * r, y + h, z + s * r).applyMatrix4(this.M), m = V(c * rs / l, sl / l, s * rs / l).transformDirection(this.M); b.P.push(v.x, v.y, v.z); b.N.push(m.x, m.y, m.z); b.U.push(i / n, h); if (j && i < n) { const e = o + j * (n + 1) + i, d = e - n - 1; b.I.push(d, e, e + 1, d, e + 1, d + 1) } } }) }
   /** a ring in the xy plane of the frame */
   ring(mat, x, y, z, R, r, n = 18, m = 6, a0 = 0, a1 = TAU) { const p = []; for (let i = 0; i <= n; i++) { const a = lerp(a0, a1, i / n); p.push(V(x + Math.cos(a) * R, y + Math.sin(a) * R, z)) } this.tube(mat, p, r, m) }
-  done(casc = 1) { let n = 0; for (const [mat, k] of this.m) for (const b of k.values()) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(b.P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(b.N, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(b.U, 2)); g.setIndex(b.I); g.computeBoundingSphere(); const m = new T.Mesh(g, mat); this.scene.add(m); n += b.I.length / 3; if (casc >= 0 && !mat.userData.nocast) cast(m, casc) } this.tris = n; return n }
+  done(casc = 1) { let n = 0; for (const [mat, k] of this.m) for (const b of k.values()) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(b.P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(b.N, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(b.U, 2)); g.setIndex(b.I); g.computeBoundingSphere(); const m = new T.Mesh(forget(g), mat); this.scene.add(m); n += b.I.length / 3; if (casc >= 0 && !mat.userData.nocast) cast(m, casc) } this.tris = n; return n }
 }
 
 // ---- stencils and plates: one picture for all of them

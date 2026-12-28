@@ -1,5 +1,5 @@
 // What stands about a port at night: cranes, containers, goods wagons, a ship, school buses, searchlights and guns; and the transports overhead, and what the men under them hang from.
-import * as T from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'; import { G, cast, mk } from '../gl.js'; import { A, pbr, BUMP } from '../assets.js'; import { boxGeo } from '../world.js'; import { HG } from '../terrain.js'; import { V } from './kit.js'; import { rng, lerp, clamp, TAU, rad, sstep } from '../util.js';
+import * as T from 'three'; import { forget } from '../weld.js'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'; import { G, cast, mk } from '../gl.js'; import { A, pbr, BUMP } from '../assets.js'; import { boxGeo } from '../world.js'; import { HG } from '../terrain.js'; import { V } from './kit.js'; import { rng, lerp, clamp, TAU, rad, sstep } from '../util.js';
 const PI = Math.PI, ZP = V(0, 0, 1), ONE = V(1, 1, 1);
 const norm = g => { const q = g.index ? g.toNonIndexed() : g, o = new T.BufferGeometry(); for (const [k, n] of [['position', 3], ['normal', 3], ['uv', 2]]) o.setAttribute(k, q.attributes[k] || new T.Float32BufferAttribute(new Float32Array(q.attributes.position.count * n), n)); return o };
 export const merge = l => { const g = l.length > 1 ? mergeGeometries(l.map(norm)) : norm(l[0]); g.computeBoundingBox(); g.computeBoundingSphere(); return g };
@@ -16,7 +16,7 @@ export class Kit {
   loft(mat, R, o = {}) { const n = R[0].length, P = [], U = [], I = []; R.forEach((r, i) => r.forEach((p, k) => { P.push(...p); U.push(k / n * (o.u || 4), i * (o.v || 1)) })); for (let i = 1; i < R.length; i++) for (let k = 0; k < (o.open ? n - 1 : n); k++) { const a = (i - 1) * n + k, b = (i - 1) * n + (k + 1) % n, c = a + n, d = b + n; o.flip ? I.push(a, c, b, b, c, d) : I.push(a, b, c, b, d, c) } let g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); if (o.flat) { g = g.toNonIndexed() } g.computeVertexNormals(); return this.add(mat, g) }
   parts() { const out = []; for (const [mat, l] of this.l) { const b = l.filter(q => q.s), all = l.filter(q => !q.s); if (b.length) all.unshift(boxGeo(b)); out.push({ geo: merge(all), mat }) } return out }
   group(casc = 2) { const g = new T.Group(); for (const { geo, mat } of this.parts()) { const m = new T.Mesh(geo, mat); g.add(m); if (casc >= 0 && !mat.userData.nocast) cast(m, casc) } return g }
-  put(scene, casc = 3) { const g = this.group(casc); for (const m of g.children) m.updateMatrixWorld(); scene.add(g); return g }
+  /** (it stays there: nobody may ask for its corners afterwards) */ put(scene, casc = 3) { const g = this.group(casc); for (const m of g.children) { m.updateMatrixWorld(); forget(m.geometry) } scene.add(g); return g }
 }
 /** a height in metres, from derivatives, as a bend of the surface */
 export { BUMP };
