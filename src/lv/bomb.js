@@ -35,9 +35,9 @@ function kiosk(K, D) { K.at(0, .15, 0, 0, () => body(K, { w: 9, d: 6, H: 3.0, p:
 
 /** the flash takes a picture of the town: everything as it stood in that second, people too. From then on whatever they covered is lighter than the rest */
 function sear(rw) {
-  ex.sear = false; const P = S.hud.pipe, keep = rw.tau, c = new T.PerspectiveCamera(62, 1.7, 1, 900); c.position.set(168, 46, -12); c.lookAt(-30, 0, -14); c.updateMatrixWorld(); rw.tau = TT.flash + .02; rw.world(.001); rw.world(.001); CRD.draw(MEN.bodies(), c, .001);
+  ex.sear = false; const P = S.hud.pipe, keep = rw.tau, white = P.fx.flash, c = new T.PerspectiveCamera(62, 1.7, 1, 900); c.position.set(168, 46, -12); c.lookAt(-30, 0, -14); c.updateMatrixWorld(); rw.tau = TT.flash + .02; rw.world(.001); rw.world(.001); CRD.draw(MEN.bodies(), c, .001);
   const near = (x, y, z) => () => { c.position.set(x + 26, y + 3, z); c.lookAt(x, y + 3, z); c.updateMatrixWorld(); CRD.draw(MEN.bodies(), c, .001) }, end = (x, [cx, cz], d, h) => { const y = height(cx, cz); return { lo: V(x - .3, y - .8, cz - d), hi: V(x + .3, y + h, cz + d), first: near(x, y, cz) } };
-  WD.every(p => Math.abs(p.x) < 150 && p.z > -150 && p.z < 130, () => { ex.sear = P.sear(V(.985, .145, -.07), V(-122, 1, -134), V(122, 24, 60), S.light ? 2048 : 4096, S.light ? 512 : 1536, [end(HALL[0] + 10.4, HALL, 7.4, 9.6), end(CH[0] + 5.6, CH, 9.6, 8.6)], S.light ? 512 : 1024) }); rw.tau = keep; rw.world(.001); CRD.draw(MEN.bodies(), S.cam, .001);
+  WD.every(p => Math.abs(p.x) < 150 && p.z > -150 && p.z < 130, () => { ex.sear = P.sear(V(.985, .145, -.07), V(-122, 1, -134), V(122, 24, 60), S.light ? 2048 : 4096, S.light ? 512 : 1536, [end(HALL[0] + 10.4, HALL, 7.4, 9.6), end(CH[0] + 5.6, CH, 9.6, 8.6)], S.light ? 512 : 1024) }); rw.tau = keep; rw.world(.001); CRD.draw(MEN.bodies(), S.cam, .001); P.fx.flash = white; /* (nobody was meant to see that) */
 }
 export default {
   id: 'bomb', get ex() { return ex }, fuel: [[24.3,-39.5],[24.6,-38.9],[-2.2,-12.8],[7.8,-95],[8.4,-95],[10.5,-41],[48.6,-44.9],[49.2,-44.9],[-27.5,-16.1],[0.1,-60.9]], no: '4', title: 'The Bomb', ghost: 1, where: 'Ashland, on Route 135', tape: 'a/bomb.tape', clock: 16 * 3600 + 19 * 60 + 46, date: 'OCT 28 2026', build1: 'winding the town clock', next: { 0: 'boston', 1: 'boston' },
