@@ -12,7 +12,7 @@ export function bonus(p, label) { SC.pts += p; SC.pops.unshift({ p, label, t: -.
 export const drop = () => { SC.chain = 0; SC.t = 0 };
 /** one enemy down by your hand. how: which hand */
 export function kill(man, how, hs, dist) {
-  const st = S.battle.stats, own = PTS[how] === undefined, call = how === 'mortar' || how === 'gunship' || how === 'drone'; st.kills++; if (hs) st.hs++; SC.by[how] = (SC.by[how] || 0) + 1; SC.chain++; SC.t = 5; SC.chainBest = Math.max(SC.chainBest, SC.chain); SC.burst++; SC.bt = .9; let p = own ? 100 : PTS[how], l = own ? '' : NAME[how]; if (hs) { p += 50; l = 'Head' } if (dist > 110 && own) { p += 50; l = l ? l + ', long shot' : 'Long shot'; l += ` ${dist | 0} m` } if (dist > SC.long && own) SC.long = dist; add(p, l, hs || dist > 110);
+  const st = S.battle.stats, own = PTS[how] === undefined, call = how === 'mortar' || how === 'gunship' || how === 'drone'; st.kills++; if (hs) st.hs++; SC.by[how] = (SC.by[how] || 0) + 1; SC.chain++; SC.t = 5; SC.chainBest = Math.max(SC.chainBest, SC.chain); SC.burst++; SC.bt = .9; let p = own ? 100 : PTS[how], l = own ? '' : how === 'melee' && S.player.arm?.how === 'pistol' ? 'Pistol butt' : NAME[how]; if (hs) { p += 50; l = 'Head' } if (dist > 110 && own) { p += 50; l = l ? l + ', long shot' : 'Long shot'; l += ` ${dist | 0} m` } if (dist > SC.long && own) SC.long = dist; add(p, l, hs || dist > 110);
   if (hs) play('helmet', -5, R.r(.95, 1.08)); S.hud.marker(true, hs); earn(call ? .2 : 1);
 }
 export function earn(n) { if (S.ms) return; const a = SC.run; SC.run += n; for (const [k, at, name] of EARN) if (a < at && SC.run >= at) { if (SC.stock[k] < CAP) { SC.stock[k]++; S.hud.award(k, name) } } const top = EARN[EARN.length - 1][1]; if (SC.run >= top) SC.run -= top }

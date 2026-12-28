@@ -295,6 +295,7 @@ were_pulling_back: [firmly] [quietly] We're pulling back to the meadow. Two minu
 = constance, on the net
 ryder_this_is: [breathless] [hoarse] Ryder. [pause] This is Steeple. [pause] [relieved] I'm all right.
 ryder: [softly] [worried] Ryder?
+# The same take a second time, as she hears herself (near .02): vo_ryder_near and vo_ryder_ask, for the end of The Steeple
 
 @ baptiste | JC5CBXLZbkEMt52L9Raa Mark | near .015
 = baptiste, in the grass
