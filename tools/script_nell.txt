@@ -126,6 +126,8 @@ and_that_is: [tired] So that's who started it. [long pause] Nobody did.
 i_never_knew: [thoughtful] I never knew a single one of them. [gently] You're going home with one.
 ask_any_of: [smiling] [sad] Ask any of them what they were doing out there. They all tell you about the same afternoon.
 august_this_one: [warmly] August. [amused] This one runs the RIGHT way round.
+wait_that_is: [quietly] [confused] Wait. [pause] That is not the WAR.
+there_is_ray: [tenderly] There is Ray. [pause] [quietly] I needed a tape, in October. [exhales] His was in the camera.
 june_the_wedding: [tenderly] June. The wedding was on the Saturday. [whispers] This is the Sunday.
 
 = nell, the last tape, what was missing
