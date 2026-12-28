@@ -1,0 +1,592 @@
+# The acting script, part six: what they shout. Five voices to a side; a man keeps his. sh_<side><voice>_<cry>_<which>. See script_nell.txt for how to read it.
+
+
+@ manny, a cape sergeant | 8zgEE2zyMxa8MjbTroUh Jacob Boston | shout .06
+= ca calling out
+sh_ca_see_a: [shouting] Contact! I've got EYES on him!
+sh_ca_see_b: [shouting] There! By the wall... THERE!
+sh_ca_front_a: [shouting] Contact FRONT!
+sh_ca_left_a: [shouting] Left side! LEFT side!
+sh_ca_right_a: [shouting] On the right! They're on the RIGHT!
+sh_ca_rear_a: [alarmed] [shouting] Behind us! Turn AROUND!
+sh_ca_high_a: [shouting] Up top! He's up TOP!
+sh_ca_close_a: [panicked] [shouting] He's right HERE!
+sh_ca_wake_a: [stunned] [shouting] Where the hell did HE come from?
+sh_ca_wake_b: [confused] [shouting] That's not one of ours!
+sh_ca_lost_a: [tense] [shouting] Where'd he GO? Anybody see him?
+sh_ca_lost_b: [shouting] LOST him! Keep your eyes open!
+sh_ca_flank_a: [shouting] He's coming AROUND! Watch the side!
+= ca fighting
+sh_ca_dry_a: [shouting] RELOADING!
+sh_ca_dry_b: [shouting] I'm out! COVER me!
+sh_ca_dry_c: [shouting] Changing MAGS!
+sh_ca_frag_a: [shouting] Frag OUT!
+sh_ca_nade_a: [screaming] GRENADE! Get DOWN!
+sh_ca_nade_b: [screaming] Grenade! MOVE, move!
+sh_ca_rocket_a: [screaming] ROCKET!
+sh_ca_got_a: [shouting] GOT him!
+sh_ca_got_b: [breathless] [loudly] That's one down.
+sh_ca_pin_a: [shouting] I can't MOVE! They've got me PINNED!
+sh_ca_pin_b: [shouting] Where is that COMING from?
+sh_ca_snipe_a: [shouting] SNIPER! Get behind something!
+sh_ca_move_a: [shouting] MOVING!
+sh_ca_move_b: [shouting] Go, go, GO!
+sh_ca_cover_a: [shouting] I've GOT you! Go!
+sh_ca_push_a: [shouting] Come ON! Push up! With ME!
+sh_ca_hold_a: [commanding] [shouting] Hold HERE! Nobody goes past this!
+sh_ca_back_a: [shouting] Fall back! Fall BACK!
+sh_ca_gun_a: [shouting] Keep that gun GOING!
+= ca hurt
+sh_ca_down_a: [shouting] Man DOWN! Man DOWN!
+sh_ca_down_b: [voice breaking] [shouting] He's gone. He's GONE! Keep moving!
+sh_ca_hit_a: [in pain] [shouting] I'm hit! I'm HIT!
+sh_ca_hit_b: [in pain] I'm all right. I'm all right! Keep SHOOTING!
+sh_ca_pain_a: [screams in pain] AAH!
+sh_ca_pain_b: [grunts in pain] Agh!
+sh_ca_armor_a: [alarmed] [shouting] Armor! They've got ARMOR!
+sh_ca_bird_a: [shouting] Bird coming IN!
+sh_ca_drone_a: [shouting] DRONE! Get under something!
+sh_ca_ours_a: [furious] [shouting] Hey! HEY! That's US you're shooting at!
+sh_ca_nice_a: [breathless] [warmly] Nice shot.
+sh_ca_nice_b: [breathless] Good. GOOD! Keep that up.
+sh_ca_you_a: [urgent] [shouting] You're BLEEDING! Get your head down!
+sh_ca_falls_a: [screaming] It's coming DOWN! Get out from UNDER it!
+sh_ca_fuel_a: [screaming] That's FUEL! Get AWAY from it!
+sh_ca_alone_a: [terrified] [shouting] Is anybody LEFT?
+@ manny, a cape sergeant, when it is quiet | 8zgEE2zyMxa8MjbTroUh Jacob Boston | near .02
+= ca quiet
+sh_ca_calm_a: [quietly] [tired] Anybody got any water?
+sh_ca_calm_b: [quietly] You hear that? [pause] Me neither. [uneasy] I don't like it.
+sh_ca_calm_c: [quietly] [wry] I taught shop for twenty years. [pause] Shop.
+sh_ca_calm_d: [whispers] Breathe. [exhales] Just breathe.
+
+@ sully, who drove a plow | UZvBfqEdvCFLqsBOo9Zr Jerry Boston | shout .06
+= cb calling out
+sh_cb_see_a: [shouting] I SEE you, pal!
+sh_cb_see_b: [shouting] Right there! Right THERE, look!
+sh_cb_front_a: [shouting] Straight AHEAD!
+sh_cb_left_a: [shouting] LEFT! Over on the LEFT side!
+sh_cb_right_a: [shouting] RIGHT side, right side!
+sh_cb_rear_a: [alarmed] [shouting] They're BEHIND us! How are they behind us?
+sh_cb_high_a: [shouting] On the ROOF! Look UP!
+sh_cb_close_a: [screaming] Get him OFF me!
+sh_cb_wake_a: [confused] [shouting] Why's he MOVING like that?
+sh_cb_wake_b: [stunned] [shouting] Who the hell is THAT?
+sh_cb_lost_a: [shouting] He was right THERE!
+sh_cb_lost_b: [tense] He's gone. [loudly] He just... he's GONE.
+sh_cb_flank_a: [shouting] He's going AROUND us!
+= cb fighting
+sh_cb_dry_a: [shouting] I'm EMPTY!
+sh_cb_dry_b: [shouting] Hang on, hang ON! Loading!
+sh_cb_dry_c: [shouting] Last MAG!
+sh_cb_frag_a: [shouting] Fire in the HOLE!
+sh_cb_nade_a: [screaming] Grenade! GRENADE!
+sh_cb_nade_b: [screaming] Oh, you're KIDDING me! Get DOWN!
+sh_cb_rocket_a: [screaming] RPG! R-P-G!
+sh_cb_got_a: [shouting] He's DOWN!
+sh_cb_got_b: [shouting] That's for my TRUCK!
+sh_cb_pin_a: [shouting] I'm not going out THERE!
+sh_cb_pin_b: [shouting] They won't let UP!
+sh_cb_snipe_a: [shouting] That's a long gun! Get DOWN!
+sh_cb_move_a: [shouting] On your LEFT, coming through!
+sh_cb_move_b: [shouting] MOVE your feet!
+sh_cb_cover_a: [shouting] Go! I'm right BEHIND you!
+sh_cb_push_a: [shouting] Let's go, let's GO! They're running!
+sh_cb_hold_a: [shouting] We stay HERE! You hear me? HERE!
+sh_cb_back_a: [shouting] Back it up! BACK it up!
+sh_cb_gun_a: [shouting] More ammo on that GUN!
+= cb hurt
+sh_cb_down_a: [shouting] They got Eddie! They got EDDIE!
+sh_cb_down_b: [angry] [shouting] We lost another one!
+sh_cb_hit_a: [in pain] [shouting] Son of a... I'm HIT!
+sh_cb_hit_b: [through gritted teeth] It's just the arm. It's just the ARM!
+sh_cb_pain_a: [screams in pain] OW! AAH!
+sh_cb_pain_b: [grunts] Ugh!
+sh_cb_armor_a: [shouting] That's a TANK! That's an actual TANK!
+sh_cb_bird_a: [shouting] Chopper! CHOPPER!
+sh_cb_drone_a: [shouting] One of those little buzzing things! Get INSIDE!
+sh_cb_ours_a: [furious] [shouting] Watch where you POINT that thing!
+sh_cb_nice_a: [breathless] Wicked nice.
+sh_cb_nice_b: [laughs] [breathless] Remind me not to owe you money.
+sh_cb_you_a: [shouting] You're leaking, bud! Get BEHIND something!
+sh_cb_falls_a: [screaming] The whole thing's GOING! RUN!
+sh_cb_fuel_a: [screaming] Gas! That's GAS! Go, GO!
+sh_cb_alone_a: [voice breaking] [shouting] Sarge? [pause] SARGE?
+@ sully, who drove a plow, when it is quiet | UZvBfqEdvCFLqsBOo9Zr Jerry Boston | near .02
+= cb quiet
+sh_cb_calm_a: [quietly] [wry] I still owe four payments on that plow.
+sh_cb_calm_b: [quietly] What day is it?
+sh_cb_calm_c: [quietly] My feet are soaked. [sighs] My feet have been soaked since Tuesday.
+sh_cb_calm_d: [quietly] [warmly] If I get home I'm eating a whole lobster. [pause] By myself.
+
+@ bobby, who talks | Gf1KYedBUv2F4rCJhVFJ Boston Bob | shout .06
+= cc calling out
+sh_cc_see_a: [shouting] Oh, there he IS! There he IS!
+sh_cc_see_b: [shouting] Got one! Got one MOVING!
+sh_cc_front_a: [shouting] Dead ahead! Dead AHEAD!
+sh_cc_left_a: [shouting] LEFT, left, left!
+sh_cc_right_a: [shouting] Your other left! RIGHT side!
+sh_cc_rear_a: [panicked] [shouting] Guys? GUYS! Behind us!
+sh_cc_high_a: [shouting] He's got the high GROUND! Up THERE!
+sh_cc_close_a: [screaming] Too close! Too CLOSE!
+sh_cc_wake_a: [baffled] [shouting] He wasn't THERE a second ago!
+sh_cc_wake_b: [shouting] Hey! HEY! Where'd YOU come from?
+sh_cc_lost_a: [shouting] Anybody got him? ANYBODY?
+sh_cc_lost_b: [nervous] I don't see him. [loudly] Why don't I SEE him?
+sh_cc_flank_a: [shouting] They're trying to get AROUND us, guys!
+= cc fighting
+sh_cc_dry_a: [shouting] Reloading! Don't go ANYWHERE!
+sh_cc_dry_b: [shouting] Out! I'm OUT!
+sh_cc_dry_c: [shouting] Gimme a second, gimme a SECOND!
+sh_cc_frag_a: [shouting] Heads up! This one's THEIRS!
+sh_cc_nade_a: [screaming] That's a GRENADE!
+sh_cc_nade_b: [screaming] Nope! NOPE! Get away from it!
+sh_cc_rocket_a: [screaming] INCOMING!
+sh_cc_got_a: [shouting] YES! Got him!
+sh_cc_got_b: [breathless] [smug] Tell your friends!
+sh_cc_pin_a: [shouting] I'd LOVE to help, but I'm BUSY!
+sh_cc_pin_b: [shouting] Can somebody please SHOOT that guy?
+sh_cc_snipe_a: [shouting] Somebody's got a SCOPE! Keep low!
+sh_cc_move_a: [shouting] I'm going! I'm GOING!
+sh_cc_move_b: [breathless] [shouting] Why is it always UPHILL?
+sh_cc_cover_a: [shouting] Run! I'll make some NOISE!
+sh_cc_push_a: [shouting] What are we WAITING for? Come ON!
+sh_cc_hold_a: [shouting] Nobody's moving me OFF this!
+sh_cc_back_a: [shouting] Time to GO! Time to GO!
+sh_cc_gun_a: [shouting] Oh, that's a LOT of bullets! Keep it up!
+= cc hurt
+sh_cc_down_a: [shocked] [shouting] Oh, man. He's DOWN!
+sh_cc_down_b: [voice breaking] He was just TALKING to me!
+sh_cc_hit_a: [in pain] [shouting] Ow! He SHOT me!
+sh_cc_hit_b: [in pain] [laughs weakly] That's gonna leave a mark.
+sh_cc_pain_a: [screams in pain] AAAH!
+sh_cc_pain_b: [yelps] Ah!
+sh_cc_armor_a: [alarmed] [shouting] Um. TANK? Tank!
+sh_cc_bird_a: [shouting] Look UP! Helicopter!
+sh_cc_drone_a: [shouting] Drone! I HATE those things!
+sh_cc_ours_a: [shouting] I'm on YOUR side! YOUR SIDE!
+sh_cc_nice_a: [breathless] Okay, THAT was cool.
+sh_cc_nice_b: [impressed] Where'd you learn THAT?
+sh_cc_you_a: [shouting] Whoa, whoa, you don't look good! Get DOWN!
+sh_cc_falls_a: [screaming] Timber! TIMBER!
+sh_cc_fuel_a: [screaming] It's gonna BLOW! Move, MOVE!
+sh_cc_alone_a: [scared] [shouting] Okay, seriously. Is it just ME now?
+@ bobby, who talks, when it is quiet | Gf1KYedBUv2F4rCJhVFJ Boston Bob | near .02
+= cc quiet
+sh_cc_calm_a: [quietly] [amused] You think the ferry's still running?
+sh_cc_calm_b: [quietly] I had a guy who could fix that. [pause] He moved to Texas.
+sh_cc_calm_c: [quietly] If this is off-season, I'd hate to see July.
+sh_cc_calm_d: [whispers] Nobody tell my mother about any of this.
+
+@ the kid | SOYHLrjzK2X1ezoPC6cr Harry | shout .06
+= cd calling out
+sh_cd_see_a: [shouting] I see him! I SEE him!
+sh_cd_see_b: [panicked] [shouting] There's one! There's ONE!
+sh_cd_front_a: [shouting] In FRONT! In front of us!
+sh_cd_left_a: [shouting] They're on the LEFT!
+sh_cd_right_a: [shouting] RIGHT! On the right!
+sh_cd_rear_a: [terrified] [shouting] They're behind us! They're BEHIND us!
+sh_cd_high_a: [shouting] Up THERE! In the window!
+sh_cd_close_a: [screaming] He's on TOP of me!
+sh_cd_wake_a: [terrified] [shouting] He came out of NOWHERE!
+sh_cd_wake_b: [shouting] What IS that? What is he DOING?
+sh_cd_lost_a: [scared] [shouting] Where is he? Where IS he?
+sh_cd_lost_b: [shouting] I can't FIND him!
+sh_cd_flank_a: [shouting] He's going around the SIDE!
+= cd fighting
+sh_cd_dry_a: [panicked] [shouting] Reloading! RELOADING!
+sh_cd_dry_b: [shouting] I'm empty! Somebody COVER me!
+sh_cd_dry_c: [panicked] Come on, come on, get IN there...
+sh_cd_frag_a: [shouting] Throwing one! THROWING one!
+sh_cd_nade_a: [screaming] GRENADE!
+sh_cd_nade_b: [screaming] Get away! Get AWAY from it!
+sh_cd_rocket_a: [screaming] ROCKET! Get DOWN!
+sh_cd_got_a: [shocked] [shouting] I got him! I GOT him!
+sh_cd_got_b: [quietly] [shaken] I got one. [pause] I got one.
+sh_cd_pin_a: [terrified] [shouting] I can't get UP!
+sh_cd_pin_b: [shouting] Make it STOP!
+sh_cd_snipe_a: [shouting] SNIPER! There's a SNIPER!
+sh_cd_move_a: [shouting] I'm moving! I'm MOVING!
+sh_cd_move_b: [breathless] [shouting] Wait for me! WAIT!
+sh_cd_cover_a: [shouting] I'm covering! GO!
+sh_cd_push_a: [shouting] We can do this! Come ON!
+sh_cd_hold_a: [shouting] I'm staying! I'm STAYING right here!
+sh_cd_back_a: [shouting] We have to GO! We have to GO!
+sh_cd_gun_a: [shouting] Don't stop SHOOTING!
+= cd hurt
+sh_cd_down_a: [crying out] [shouting] No! No, no, NO! He's hit!
+sh_cd_down_b: [shouting] We need a MEDIC! Where's the MEDIC?
+sh_cd_hit_a: [in pain] [screaming] I'm hit! I'm HIT!
+sh_cd_hit_b: [crying] I'm okay... I think I'm okay...
+sh_cd_pain_a: [screams in pain] AAAH!
+sh_cd_pain_b: [gasps in pain] Ah... ah!
+sh_cd_armor_a: [terrified] [shouting] Tank! It's a TANK!
+sh_cd_bird_a: [shouting] Helicopter! Is it OURS?
+sh_cd_drone_a: [shouting] Drone! DRONE! It sees us!
+sh_cd_ours_a: [scared] [shouting] Stop! STOP! It's ME!
+sh_cd_nice_a: [breathless] [amazed] Whoa.
+sh_cd_nice_b: [breathless] You just saved my life. [pause] You just saved my life!
+sh_cd_you_a: [shouting] You're hurt! You're HURT! Sit down!
+sh_cd_falls_a: [screaming] It's FALLING! RUN!
+sh_cd_fuel_a: [screaming] Get back! It's gonna EXPLODE!
+sh_cd_alone_a: [crying] [shouting] Hello? Is anybody THERE?
+@ the kid, when it is quiet | SOYHLrjzK2X1ezoPC6cr Harry | near .02
+= cd quiet
+sh_cd_calm_a: [whispers] I'm not scared. I'm not scared.
+sh_cd_calm_b: [quietly] My sister thinks I'm in Worcester.
+sh_cd_calm_c: [quietly] How do you know when it's over?
+sh_cd_calm_d: [quietly] I should be in chemistry right now.
+
+@ reardon, who ran the harbor | dmWfLQZJq7wNPv9WmtiM Emma | shout .06
+= ce calling out
+sh_ce_see_a: [shouting] Eyes UP! I've got movement!
+sh_ce_see_b: [shouting] There you are. RIGHT there, everybody!
+sh_ce_front_a: [shouting] Front! They're in FRONT of us!
+sh_ce_left_a: [shouting] Left! Coming in on the LEFT!
+sh_ce_right_a: [shouting] Right side! Watch the RIGHT!
+sh_ce_rear_a: [alarmed] [shouting] They got BEHIND us! Turn it around!
+sh_ce_high_a: [shouting] High! He's up HIGH!
+sh_ce_close_a: [shouting] He's INSIDE! He's in here WITH us!
+sh_ce_wake_a: [stunned] [shouting] He did NOT just walk out of the smoke!
+sh_ce_wake_b: [shouting] Who let HIM in?
+sh_ce_lost_a: [tense] I had him. [loudly] I HAD him!
+sh_ce_lost_b: [shouting] He's moving! Don't lose him!
+sh_ce_flank_a: [shouting] He wants our FLANK! Don't give it to him!
+= ce fighting
+sh_ce_dry_a: [shouting] RELOADING!
+sh_ce_dry_b: [shouting] Dry! I'm DRY!
+sh_ce_dry_c: [shouting] Swapping! Two seconds!
+sh_ce_frag_a: [shouting] Frag! Going OUT!
+sh_ce_nade_a: [screaming] GRENADE! Down, DOWN!
+sh_ce_nade_b: [screaming] Get it out of here! MOVE!
+sh_ce_rocket_a: [screaming] Rocket! ROCKET!
+sh_ce_got_a: [shouting] He's done!
+sh_ce_got_b: [breathless] [dry] One less.
+sh_ce_pin_a: [shouting] I'm stuck! I can't get my HEAD up!
+sh_ce_pin_b: [shouting] Somebody shut that gun UP!
+sh_ce_snipe_a: [shouting] Sniper! Nobody MOVE!
+sh_ce_move_a: [shouting] Crossing! CROSSING!
+sh_ce_move_b: [shouting] On me! Stay LOW!
+sh_ce_cover_a: [shouting] You go, I shoot! GO!
+sh_ce_push_a: [shouting] They're breaking! PUSH them!
+sh_ce_hold_a: [commanding] [shouting] This is it! We hold it HERE!
+sh_ce_back_a: [shouting] Everybody back! In TWOS!
+sh_ce_gun_a: [shouting] Feed that gun! FEED it!
+= ce hurt
+sh_ce_down_a: [shouting] We've got one DOWN!
+sh_ce_down_b: [grim] [shouting] Leave him! He's gone! Leave him!
+sh_ce_hit_a: [in pain] [shouting] I'm hit! Keep GOING!
+sh_ce_hit_b: [in pain] Oh, that's just perfect.
+sh_ce_pain_a: [screams in pain] AAH!
+sh_ce_pain_b: [grunts in pain] Hngh!
+sh_ce_armor_a: [shouting] Armor! Get off the STREET!
+sh_ce_bird_a: [shouting] Bird! Bird INBOUND!
+sh_ce_drone_a: [shouting] Drone overhead! FREEZE!
+sh_ce_ours_a: [furious] [shouting] Cease fire! That's OUR side!
+sh_ce_nice_a: [breathless] [dry] Not bad.
+sh_ce_nice_b: [breathless] I'll buy you a beer for that one.
+sh_ce_you_a: [urgent] [shouting] You're hit! Get over HERE!
+sh_ce_falls_a: [screaming] Wall's GOING! Get CLEAR!
+sh_ce_fuel_a: [screaming] Fuel tank! Away from the FUEL TANK!
+sh_ce_alone_a: [voice breaking] [shouting] Anybody? [pause] ANYBODY on this side?
+@ reardon, who ran the harbor, when it is quiet | dmWfLQZJq7wNPv9WmtiM Emma | near .02
+= ce quiet
+sh_ce_calm_a: [quietly] [dry] And I left the desk job for this.
+sh_ce_calm_b: [quietly] Tide's turning. You can smell it.
+sh_ce_calm_c: [quietly] [tired] Count again. [pause] We were nine.
+sh_ce_calm_d: [quietly] When this is over I'm sleeping till April.
+
+@ ames, polite | Zg15Et3nnFl0MqqzwK3w Hayden | shout .06
+= ta calling out
+sh_ta_see_a: [shouting] I got one! I got one RIGHT there!
+sh_ta_see_b: [shouting] There's somebody MOVING over there!
+sh_ta_front_a: [shouting] Dead AHEAD, y'all!
+sh_ta_left_a: [shouting] On the LEFT! Left side!
+sh_ta_right_a: [shouting] They're over on the RIGHT!
+sh_ta_rear_a: [alarmed] [shouting] Y'all, they're BEHIND us!
+sh_ta_high_a: [shouting] He's up on TOP! Look up!
+sh_ta_close_a: [screaming] He's right on TOP of me!
+sh_ta_wake_a: [stunned] [shouting] Where'd HE come from?
+sh_ta_wake_b: [baffled] [shouting] He's coming the wrong WAY!
+sh_ta_lost_a: [shouting] Anybody SEE him?
+sh_ta_lost_b: [nervous] He was right there. [loudly] I SWEAR he was right there!
+sh_ta_flank_a: [shouting] He's fixing to come AROUND us!
+= ta fighting
+sh_ta_dry_a: [shouting] RELOADING!
+sh_ta_dry_b: [shouting] I'm out! Cover me, I'm OUT!
+sh_ta_dry_c: [shouting] New mag! Hold on!
+sh_ta_frag_a: [shouting] Frag OUT!
+sh_ta_nade_a: [screaming] Grenade! GRENADE!
+sh_ta_nade_b: [screaming] Get back! Get BACK!
+sh_ta_rocket_a: [screaming] ROCKET!
+sh_ta_got_a: [shouting] GOT him!
+sh_ta_got_b: [breathless] Sorry, buddy.
+sh_ta_pin_a: [shouting] They got me PINNED down here!
+sh_ta_pin_b: [shouting] It's coming from EVERYWHERE!
+sh_ta_snipe_a: [shouting] SNIPER! Y'all get DOWN!
+sh_ta_move_a: [shouting] I'm MOVING!
+sh_ta_move_b: [shouting] Coming through! Coming THROUGH!
+sh_ta_cover_a: [shouting] Go on! I GOT you!
+sh_ta_push_a: [shouting] Come on, y'all! Let's GO!
+sh_ta_hold_a: [shouting] We're holding right HERE!
+sh_ta_back_a: [shouting] Back up! Everybody back UP!
+sh_ta_gun_a: [shouting] Keep it going! Keep it GOING!
+= ta hurt
+sh_ta_down_a: [shouting] Man DOWN! We got a man DOWN!
+sh_ta_down_b: [voice breaking] [shouting] Aw, no. No! They got him!
+sh_ta_hit_a: [in pain] [shouting] I'm hit! Oh Lord, I'm HIT!
+sh_ta_hit_b: [in pain] I'm good. I'm good! I'm still GOOD!
+sh_ta_pain_a: [screams in pain] AAAH!
+sh_ta_pain_b: [grunts in pain] Agh!
+sh_ta_armor_a: [alarmed] [shouting] That's ARMOR! They got ARMOR!
+sh_ta_bird_a: [shouting] Bird coming in LOW!
+sh_ta_drone_a: [shouting] Drone! Y'all get under COVER!
+sh_ta_ours_a: [shouting] Hey! HEY! Don't shoot! It's US!
+sh_ta_nice_a: [breathless] [warmly] Good shot, sir.
+sh_ta_nice_b: [amazed] [breathless] Well, I'll be.
+sh_ta_you_a: [shouting] You're hurt! Get DOWN, get down!
+sh_ta_falls_a: [screaming] It's coming DOWN! Run! RUN!
+sh_ta_fuel_a: [screaming] That's gonna BLOW! Get AWAY from it!
+sh_ta_alone_a: [scared] [shouting] Hello? Is anybody still OUT here?
+@ ames, polite, when it is quiet | Zg15Et3nnFl0MqqzwK3w Hayden | near .02
+= ta quiet
+sh_ta_calm_a: [quietly] Is it always this cold up here?
+sh_ta_calm_b: [quietly] My mama packed me a sweater. [pause] I laughed at her.
+sh_ta_calm_c: [quietly] I never saw an ocean before this week.
+sh_ta_calm_d: [whispers] Our Father, who art in heaven...
+
+@ womack, in no hurry | YUV6QMQkHFvJu0y8DX2t Dale | shout .06
+= tb calling out
+sh_tb_see_a: [shouting] Well, there he IS!
+sh_tb_see_b: [shouting] Got somebody! Got SOMEBODY over here!
+sh_tb_front_a: [shouting] Right in FRONT of you!
+sh_tb_left_a: [shouting] LEFT! Other side of the wall! LEFT!
+sh_tb_right_a: [shouting] They're comin' in on the RIGHT!
+sh_tb_rear_a: [shouting] Turn AROUND! They're behind us!
+sh_tb_high_a: [shouting] Up on the ROOF, dang it! Look UP!
+sh_tb_close_a: [shouting] Get OFF me!
+sh_tb_wake_a: [baffled] [shouting] Now where in the hell did HE come from?
+sh_tb_wake_b: [suspicious] [shouting] That ain't RIGHT. Did you SEE that?
+sh_tb_lost_a: [shouting] Where'd he get OFF to?
+sh_tb_lost_b: [grumbling] [loudly] Slippery son of a gun.
+sh_tb_flank_a: [shouting] He's tryin' to get around BACK!
+= tb fighting
+sh_tb_dry_a: [shouting] I'm LOADIN'!
+sh_tb_dry_b: [shouting] She's empty! Hang ON!
+sh_tb_dry_c: [shouting] That's my last one! Make it COUNT!
+sh_tb_frag_a: [shouting] Fire in the HOLE!
+sh_tb_nade_a: [screaming] GRENADE!
+sh_tb_nade_b: [shouting] Aw, hell. Get DOWN!
+sh_tb_rocket_a: [screaming] ROCKET! Eat dirt!
+sh_tb_got_a: [shouting] That's one!
+sh_tb_got_b: [breathless] [deadpan] Stay down, now.
+sh_tb_pin_a: [shouting] I ain't goin' ANYWHERE! They got me stuck!
+sh_tb_pin_b: [shouting] Who IS that? Somebody SHOOT that fella!
+sh_tb_snipe_a: [shouting] That's a rifle, way OFF! Heads DOWN!
+sh_tb_move_a: [shouting] I'm comin'! I'm COMIN'!
+sh_tb_move_b: [breathless] [shouting] Too old for this. Too OLD for this!
+sh_tb_cover_a: [shouting] Get goin'! I'll keep 'em BUSY!
+sh_tb_push_a: [shouting] They're runnin'! Get AFTER 'em!
+sh_tb_hold_a: [shouting] This here's far ENOUGH! Dig IN!
+sh_tb_back_a: [shouting] Pull back! PULL BACK!
+sh_tb_gun_a: [shouting] Don't let that gun go QUIET!
+= tb hurt
+sh_tb_down_a: [shouting] They got Tommy!
+sh_tb_down_b: [grim] [shouting] He's gone. Leave him be! KEEP MOVIN'!
+sh_tb_hit_a: [in pain] [shouting] Dang it! I'm HIT!
+sh_tb_hit_b: [in pain] [annoyed] That was my good leg.
+sh_tb_pain_a: [screams in pain] AAGH!
+sh_tb_pain_b: [grunts in pain] Unh!
+sh_tb_armor_a: [shouting] That is a TANK! Somebody tell me that's OURS!
+sh_tb_bird_a: [shouting] Helicopter! Hold on to your HAT!
+sh_tb_drone_a: [shouting] Got a drone up there! Get UNDER somethin'!
+sh_tb_ours_a: [furious] [shouting] I'm wearin' the same SHIRT as you!
+sh_tb_nice_a: [breathless] [deadpan] That'll do.
+sh_tb_nice_b: [breathless] Remind me to stay on your good side.
+sh_tb_you_a: [shouting] You got a hole in you! Sit DOWN!
+sh_tb_falls_a: [screaming] There she GOES! Get out from UNDER!
+sh_tb_fuel_a: [screaming] Fuel! That's FUEL! Git!
+sh_tb_alone_a: [shouting] Anybody? [pause] Well, shoot.
+@ womack, in no hurry, when it is quiet | YUV6QMQkHFvJu0y8DX2t Dale | near .02
+= tb quiet
+sh_tb_calm_a: [quietly] [deadpan] I've had better Tuesdays.
+sh_tb_calm_b: [quietly] Smells like bait. Everything up here smells like bait.
+sh_tb_calm_c: [quietly] Lady back there had tomatoes in the window. [pause] In October.
+sh_tb_calm_d: [quietly] You ever notice they say sorry when they shoot you?
+
+@ a gruff texan | 0GKwxxcRYcg0OlQ1l822 David Texan | shout .06
+= tc calling out
+sh_tc_see_a: [shouting] CONTACT!
+sh_tc_see_b: [shouting] Movement! Got MOVEMENT!
+sh_tc_front_a: [shouting] To the FRONT! Front!
+sh_tc_left_a: [shouting] LEFT flank! Left FLANK!
+sh_tc_right_a: [shouting] RIGHT flank! They're on the right!
+sh_tc_rear_a: [shouting] Six o'clock! They're BEHIND us!
+sh_tc_high_a: [shouting] Second floor! UP there!
+sh_tc_close_a: [shouting] He's in with us! He's IN HERE!
+sh_tc_wake_a: [alarmed] [shouting] That man was not THERE!
+sh_tc_wake_b: [shouting] Who is that? Who IS that?
+sh_tc_lost_a: [shouting] Who's got eyes ON him?
+sh_tc_lost_b: [tense] He's still here. [pause] He's still here somewhere.
+sh_tc_flank_a: [shouting] Watch that flank! He's going WIDE!
+= tc fighting
+sh_tc_dry_a: [shouting] RELOADING!
+sh_tc_dry_b: [shouting] I'm DRY!
+sh_tc_dry_c: [shouting] Mag! Changing MAG!
+sh_tc_frag_a: [shouting] Frag going OUT!
+sh_tc_nade_a: [screaming] GRENADE! Take COVER!
+sh_tc_nade_b: [screaming] Get off it! GET OFF IT!
+sh_tc_rocket_a: [screaming] RPG!
+sh_tc_got_a: [shouting] Target DOWN!
+sh_tc_got_b: [cold] [loudly] Next.
+sh_tc_pin_a: [shouting] We're PINNED!
+sh_tc_pin_b: [shouting] Find that shooter! FIND him!
+sh_tc_snipe_a: [shouting] Sniper! Off the STREET!
+sh_tc_move_a: [shouting] MOVE up!
+sh_tc_move_b: [shouting] On your FEET! Go!
+sh_tc_cover_a: [shouting] Covering! GO, son!
+sh_tc_push_a: [shouting] They're falling back! Stay ON them!
+sh_tc_hold_a: [commanding] [shouting] We hold this ground! WE HOLD IT!
+sh_tc_back_a: [shouting] Fall BACK! By twos!
+sh_tc_gun_a: [shouting] Keep that gun TALKING!
+= tc hurt
+sh_tc_down_a: [shouting] Man down! Get him OUT of there!
+sh_tc_down_b: [angry] [shouting] They'll PAY for that one!
+sh_tc_hit_a: [in pain] [shouting] I'm hit!
+sh_tc_hit_b: [in pain] [growling] I've had worse.
+sh_tc_pain_a: [screams in pain] AARGH!
+sh_tc_pain_b: [grunts in pain] Hrgh!
+sh_tc_armor_a: [shouting] Armor! Get me a ROCKET up here!
+sh_tc_bird_a: [shouting] Aircraft! Get SMALL!
+sh_tc_drone_a: [shouting] Drone overhead! Nobody MOVE!
+sh_tc_ours_a: [furious] [shouting] Check your FIRE! Check your DAMN FIRE!
+sh_tc_nice_a: [breathless] Good work, son.
+sh_tc_nice_b: [breathless] That's how it's done.
+sh_tc_you_a: [shouting] You're hit! Stay LOW! Stay with me!
+sh_tc_falls_a: [screaming] She's coming down! CLEAR OUT!
+sh_tc_fuel_a: [screaming] Fuel! Get AWAY from that fuel!
+sh_tc_alone_a: [hoarse] [shouting] Sound off! [pause] Somebody sound OFF!
+@ a gruff texan, when it is quiet | 0GKwxxcRYcg0OlQ1l822 David Texan | near .02
+= tc quiet
+sh_tc_calm_a: [quietly] They told us two weeks.
+sh_tc_calm_b: [quietly] My boy's their age. [pause] The ones over there.
+sh_tc_calm_c: [quietly] Check your water. Check your feet.
+sh_tc_calm_d: [quietly] [tired] Nobody ever says what comes after.
+
+@ a sergeant who likes it | GLSWsaquVBsIPLPPRi2s Admiral Action | shout .06
+= td calling out
+sh_td_see_a: [shouting] CONTACT! Light him UP!
+sh_td_see_b: [shouting] There's one! Put him DOWN!
+sh_td_front_a: [shouting] TWELVE o'clock! Twelve o'clock!
+sh_td_left_a: [shouting] LEFT side! Swing LEFT!
+sh_td_right_a: [shouting] RIGHT side! Move, move!
+sh_td_rear_a: [shouting] REAR! They're in the REAR!
+sh_td_high_a: [shouting] High ground! He's got the HIGH ground!
+sh_td_close_a: [shouting] CLOSE! He's CLOSE!
+sh_td_wake_a: [furious] [shouting] How did he get IN here?
+sh_td_wake_b: [shouting] I want to know where he CAME from!
+sh_td_lost_a: [shouting] Find him! FIND HIM!
+sh_td_lost_b: [cold] [loudly] He can't have gone far.
+sh_td_flank_a: [shouting] He's flanking! Don't let him get AROUND!
+= td fighting
+sh_td_dry_a: [shouting] RELOADING!
+sh_td_dry_b: [shouting] I'm out! Cover ME!
+sh_td_dry_c: [shouting] MAG!
+sh_td_frag_a: [shouting] Frag OUT! Heads DOWN!
+sh_td_nade_a: [screaming] GRENADE! MOVE!
+sh_td_nade_b: [screaming] LIVE GRENADE!
+sh_td_rocket_a: [screaming] INCOMING! ROCKET!
+sh_td_got_a: [shouting] Scratch ONE!
+sh_td_got_b: [laughs] [shouting] Come on! Who's NEXT?
+sh_td_pin_a: [shouting] We're taking heavy FIRE!
+sh_td_pin_b: [shouting] Get that gun OFF us!
+sh_td_snipe_a: [shouting] SNIPER! Smoke! I want SMOKE!
+sh_td_move_a: [shouting] Moving! MOVING!
+sh_td_move_b: [shouting] MOVE, move, move!
+sh_td_cover_a: [shouting] Covering FIRE! Go!
+sh_td_push_a: [shouting] PUSH! PUSH! They're DONE!
+sh_td_hold_a: [commanding] [shouting] Not one step BACK! You hear me?
+sh_td_back_a: [bitter] [shouting] Pull back! That's an ORDER!
+sh_td_gun_a: [shouting] Pour it ON! Pour it ON!
+= td hurt
+sh_td_down_a: [shouting] Man DOWN!
+sh_td_down_b: [shouting] Step over him and KEEP GOING!
+sh_td_hit_a: [in pain] [shouting] I'm hit! I can still SHOOT!
+sh_td_hit_b: [through gritted teeth] Is that all you GOT?
+sh_td_pain_a: [screams in pain] AARGH!
+sh_td_pain_b: [grunts in pain] Urgh!
+sh_td_armor_a: [shouting] ENEMY ARMOR! Anti-tank, UP!
+sh_td_bird_a: [shouting] Birds overhead! HEADS UP!
+sh_td_drone_a: [shouting] DRONE! Shoot that thing DOWN!
+sh_td_ours_a: [furious] [shouting] Friendly! FRIENDLY, you idiot!
+sh_td_nice_a: [breathless] Outstanding.
+sh_td_nice_b: [breathless] Now THAT is a soldier.
+sh_td_you_a: [shouting] You're hit! Get BACK! Let somebody else have some!
+sh_td_falls_a: [screaming] Building's coming DOWN! GO!
+sh_td_fuel_a: [screaming] She's gonna BLOW! CLEAR!
+sh_td_alone_a: [shouting] Squad! [pause] Where is my SQUAD?
+@ a sergeant who likes it, when it is quiet | GLSWsaquVBsIPLPPRi2s Admiral Action | near .02
+= td quiet
+sh_td_calm_a: [quietly] Quiet. [pause] I hate quiet.
+sh_td_calm_b: [quietly] Schoolteachers and fishermen. [pause] They are good, though.
+sh_td_calm_c: [quietly] Nobody sleeps till I say so.
+sh_td_calm_d: [quietly] First one to see the ocean owes me a beer.
+
+@ odom, quick | Ou96MaMLWxIDqzG2RCH8 Caroline | shout .06
+= te calling out
+sh_te_see_a: [shouting] I see him! Right THERE!
+sh_te_see_b: [shouting] Got a live one over HERE!
+sh_te_front_a: [shouting] In front! In FRONT of us!
+sh_te_left_a: [shouting] Left! Y'all, LEFT!
+sh_te_right_a: [shouting] RIGHT side! Right side!
+sh_te_rear_a: [alarmed] [shouting] Behind you! BEHIND you!
+sh_te_high_a: [shouting] He's up on the ROOF!
+sh_te_close_a: [screaming] Get AWAY from me!
+sh_te_wake_a: [stunned] [shouting] Okay, where did HE come from?
+sh_te_wake_b: [baffled] [shouting] He's moving all WRONG!
+sh_te_lost_a: [shouting] I lost him! I LOST him!
+sh_te_lost_b: [tense] Come on. [loudly] Come on, where ARE you?
+sh_te_flank_a: [shouting] He's coming around the SIDE, y'all!
+= te fighting
+sh_te_dry_a: [shouting] RELOADING!
+sh_te_dry_b: [shouting] I'm out! I'm OUT!
+sh_te_dry_c: [shouting] Changing! Watch my SIDE!
+sh_te_frag_a: [shouting] Frag OUT, y'all!
+sh_te_nade_a: [screaming] Grenade! Get DOWN, get down!
+sh_te_nade_b: [screaming] Move it, MOVE it!
+sh_te_rocket_a: [screaming] ROCKET! Get DOWN!
+sh_te_got_a: [shouting] Got you!
+sh_te_got_b: [breathless] [cocky] Bless your heart.
+sh_te_pin_a: [shouting] I can't get OUT of here!
+sh_te_pin_b: [shouting] Somebody get that guy off my BACK!
+sh_te_snipe_a: [shouting] Sniper! SNIPER! Get low!
+sh_te_move_a: [shouting] Moving! Don't SHOOT me!
+sh_te_move_b: [shouting] Run! RUN!
+sh_te_cover_a: [shouting] Go, go! I'm COVERING!
+sh_te_push_a: [shouting] Come on! We GOT 'em!
+sh_te_hold_a: [shouting] Stay put! Nobody MOVES off this!
+sh_te_back_a: [shouting] Get back! Everybody BACK!
+sh_te_gun_a: [shouting] Keep 'em coming! Keep 'em COMING!
+= te hurt
+sh_te_down_a: [shouting] We got one DOWN over here!
+sh_te_down_b: [voice breaking] [shouting] No, no, no. Come on, get UP!
+sh_te_hit_a: [in pain] [shouting] Oh God, I'm hit! I'm HIT!
+sh_te_hit_b: [in pain] I'm fine. [angry] I said I'm FINE!
+sh_te_pain_a: [screams in pain] AAAH!
+sh_te_pain_b: [gasps in pain] Ah!
+sh_te_armor_a: [alarmed] [shouting] Tank! Big old TANK!
+sh_te_bird_a: [shouting] Chopper! Is that one OURS?
+sh_te_drone_a: [shouting] Drone! Get INSIDE!
+sh_te_ours_a: [furious] [shouting] Are you BLIND? It's ME!
+sh_te_nice_a: [breathless] Well, look at you.
+sh_te_nice_b: [impressed] [breathless] Do that again.
+sh_te_you_a: [shouting] Honey, you are BLEEDING! Get down!
+sh_te_falls_a: [screaming] It's falling! It's FALLING!
+sh_te_fuel_a: [screaming] It's gonna blow! Get CLEAR!
+sh_te_alone_a: [scared] [shouting] Hey! [pause] HEY! Who's still with me?
+@ odom, quick, when it is quiet | Ou96MaMLWxIDqzG2RCH8 Caroline | near .02
+= te quiet
+sh_te_calm_a: [quietly] I drove a school bus. [pause] This is about the same.
+sh_te_calm_b: [quietly] Anybody else hear music?
+sh_te_calm_c: [quietly] They got real pretty houses up here. [pause] Had.
+sh_te_calm_d: [whispers] Stay awake, Odom. Stay awake.

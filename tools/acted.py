@@ -68,7 +68,7 @@ def place(x, fx):
     n, a = (fx.split(' ')+['0'])[:2]; a = float(a)
     return {'near': lambda: (near(x, a), .185), 'radio': lambda: (radio(x), .178), 'far': lambda: (bp(radio(x), 520, 3400, 2), .15), 'shout': lambda: (shout(x, a), .205), 'call': lambda: (shout(x, a), .188), 'camcorder': lambda: (camcorder(x), .175), 'news': lambda: (news(x), .134), 'phone': lambda: (phone(x), .185), 'wireless': lambda: (wireless(x), .172), 'asleep': lambda: (asleep(x), .19), 'door': lambda: (door(x), .20)}[n]()
 def save(name, x, rms):
-    x = x*(rms/(level(x)+1e-9)); a = np.abs(x); x = np.where(a < .6, x, np.sign(x)*(.6+.37*np.tanh((a-.6)/.37))); f = int(.02*SR); x[-f:] *= np.linspace(1, 0, f); p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-q:a', '5', f'sounds/{name}.mp3'], stdin=subprocess.PIPE); p.communicate((np.clip(x, -1, 1)*32767).astype('<i2').tobytes())
+    x = x*(rms/(level(x)+1e-9)); a = np.abs(x); x = np.where(a < .6, x, np.sign(x)*(.6+.37*np.tanh((a-.6)/.37))); f = int(.02*SR); x[-f:] *= np.linspace(1, 0, f); p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', *(['-ar', '24000', '-b:a', '40k'] if re.match(r'sh_[ct][a-e]_', name) else ['-q:a', '5']), f'sounds/{name}.mp3'], stdin=subprocess.PIPE); p.communicate((np.clip(x, -1, 1)*32767).astype('<i2').tobytes())
 if __name__ == '__main__':
     T = script(); cmd = sys.argv[1]
     if cmd == 'prompts':
