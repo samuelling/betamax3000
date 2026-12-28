@@ -129,7 +129,7 @@ def build():
     for i in range(15): box(.236, .342, y+.0035, y+.009, .104+i*.0112, .1105+i*.0112, M['matte'], .0012); box(.238, .340, y+.0062, y+.0075, .1105+i*.0112, .1152+i*.0112, M['hole'], 0)
     M['pwr'] = glow('pwr', (1, .06, .03), 0); cyl((.250, y+.004, .084), .0024, .004, M['pwr']); box(.300, .336, y, y+.010, .0775, .0905, M['alu'], .0015); frame(ox0-.0055, ox1+.0055, oz0-.0055, oz1+.0055, ox0-.0035, ox1+.0035, oz0-.0035, oz1+.0035, y+.0030, y+.008, M['chrome'], .0006)
     # the other tapes, a photograph, a cup
-    for i, (a, b_, dx, yaw) in enumerate([('AUGUST', 'HOME', .006, .05), ('ASHLAND', 'OCT 28', -.004, -.04), ('BOSTON', 'OCT 28', .003, .03), ('GALVESTON', 'OCT 29', -.006, -.02), ('THE BOWIE', 'OCT 31', .004, .06), ('E. SANDWICH', 'OCT 30', -.002, -.035)]): c = cassette(M, picmat('sp%d' % i, pic(spine(a, b_, i), 'spine_%d.png' % i), r=.75), None); c.location = (.470+dx, .10, zt+.0128+i*.0254); c.rotation_euler = (0, 0, yaw)
+    for i, (a, b_, dx, yaw) in enumerate([('AUGUST', 'HOME', .006, .05), ('ASHLAND', 'OCT 26', -.004, -.04), ('BOSTON', 'OCT 27', .003, .03), ('GALVESTON', 'OCT 29', -.006, -.02), ('SAN JACINTO', 'OCT 31', .004, .06), ('E. SANDWICH', 'OCT 30', -.002, -.035)]): c = cassette(M, picmat('sp%d' % i, pic(spine(a, b_, i), 'spine_%d.png' % i), r=.75), None); c.location = (.470+dx, .10, zt+.0128+i*.0254); c.rotation_euler = (0, 0, yaw)
     box(-.352, -.206, .19, .205, zt, zt+.196, M['wood'], .003).rotation_euler = (-.16, 0, .22)
     p = SRC+'/assets/house/tex/print_1.jpg'; photo = pic(Image.open('/home/claude/betamax3000/public/a/x/ph_ash.jpg').convert('RGB'), 'photo.png') if os.path.exists('/home/claude/betamax3000/public/a/x/ph_ash.jpg') else p; q = quad(-.336, -.222, zt+.030, zt+.168, .1885, picmat('photo', photo, r=.25, k=(.8, .8, .8))); q.rotation_euler = (0, 0, 0); q.location = (0, 0, 0); q.parent = None; piv = Matrix.Translation(V((-.279, .1975, zt+.098)))@Euler((-.16, 0, .22)).to_matrix().to_4x4()@Matrix.Translation(-V((-.279, .1975, zt+.098))); q.matrix_world = piv
     cup = [(0, .033), (.004, .036), (.05, .0395), (.090, .0405), (.0925, .0395), (.090, .0375), (.02, .034), (.012, 0)]; P, F, n = [], [], 48
@@ -184,15 +184,15 @@ def state(f, M, crt=None):
     if not os.path.exists(p): vfd(v).save(p)
     n = [q for q in M['vfd'].node_tree.nodes if q.type == 'TEX_IMAGE'][0]; n.image = load(p); M['led'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 26 if f >= 47 else 0; M['pwr'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 22 if f >= F_ON-3 else 0
 def shoot(p): C.scene.render.filepath = p; bpy.ops.render.render(write_still=True)
-def plates(M):
+def plates(M, to=''):
     """the last view, taken apart: what the lamps light, what a white screen would light, and where on the screen (and on the deck's display) every pixel looks. film.py puts them back together with something on"""
     s = C.scene; c = s.cycles; os.makedirs(OUT+'/plates', exist_ok=True); setup(spp=128, blur=False); c.adaptive_threshold = .015; s.render.image_settings.file_format = 'OPEN_EXR'; s.render.image_settings.color_depth = '32'; state(F_END, M, np.zeros((360, 480, 3))); P = lambda m: M[m].node_tree.nodes['Principled BSDF']; lamps = [o for o in s.objects if o.type == 'LIGHT']; bg = s.world.node_tree.nodes['Background']
-    only = os.environ.get('ONLY'); vfd('none').save(OUT+'/vfd_none.png'); q = [n for n in M['vfd'].node_tree.nodes if n.type == 'TEX_IMAGE'][0]; q.image = load(OUT+'/vfd_none.png'); only or (shoot(OUT+'/plates/room.exr'), print('room', flush=True))
+    only = os.environ.get('ONLY'); vfd('none').save(OUT+'/vfd_none.png'); q = [n for n in M['vfd'].node_tree.nodes if n.type == 'TEX_IMAGE'][0]; q.image = load(OUT+'/vfd_none.png'); only or (shoot(OUT+'/plates/'+to+'room.exr'), print('room', flush=True))
     white = pic(np.ones((8, 8, 3)), 'white.png'); M['crt'].node_tree.nodes['pic'].image = load(white, 1); P('crt').inputs['Emission Strength'].default_value = 40; bg.inputs[1].default_value = 0; tube = bpy.data.objects['crt']; tube.visible_camera = False          # forty times as bright as it is taken for, or there would be nothing but noise; and not in the picture itself
     for o in lamps: o.hide_render = True
     for k in ('vfd', 'led', 'pwr'): P(k).inputs['Emission Strength'].default_value = 0
-    c.sample_clamp_indirect = 0; c.samples = 192; c.adaptive_threshold = .03; shoot(OUT+'/plates/tv.exr'); print('tv', flush=True); tube.visible_camera = True
-    if only: return
+    c.sample_clamp_indirect = 0; c.samples = 192; c.adaptive_threshold = .03; shoot(OUT+'/plates/'+to+'tv.exr'); print('tv', flush=True); tube.visible_camera = True
+    if only or to: return
     c.max_bounces = 0; c.use_denoising = False; c.samples = 96; c.use_adaptive_sampling = False; 
     P('crt').inputs['Emission Strength'].default_value = 0; q.image = load(white); P('vfd').inputs['Emission Strength'].default_value = 1; shoot(OUT+'/plates/maskv.exr'); s.camera.data.dof.use_dof = False; c.samples = 1; c.pixel_filter_type = 'BOX'; c.filter_width = .01
     for k, n in (('vfd', 'uvv'), ('crt', 'uv')):
@@ -204,6 +204,22 @@ if __name__ == '__main__':
         setup(W//2, H//2, 24, False)
         for f in ARG or [0, 14, 26, 40, 60, 107]: t = time.time(); state(f, M); shoot(f'{OUT}/look_{f:03d}.png'); print('frame', f, round(time.time()-t, 1), 's', flush=True)
     if DO == 'plates': plates(M)
+    if DO == 'pile':                                                         # something changed on the pile of tapes and nowhere else: only that corner of every picture again, laid over what is there
+        from bpy_extras.object_utils import world_to_camera_view as wc; setup(); s = C.scene; s.render.use_border = True; s.render.use_crop_to_border = False; X = [V((x, y, z)) for x in (.385, .555) for y in (-.005, .205) for z in (.0, .165)]
+        def corner(f):
+            s.frame_set(f); q = [wc(s, s.camera, p) for p in X]; q = [p for p in q if p.z > 0]; x0, x1, y0, y1 = min(p.x for p in q)-.012, max(p.x for p in q)+.012, min(p.y for p in q)-.012, max(p.y for p in q)+.012; x0, y0, x1, y1 = max(0, x0), max(0, y0), min(1, x1), min(1, y1)
+            if x1-x0 < .004 or y1-y0 < .004: return None
+            s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = x0, x1, y0, y1; return [math.ceil(x0*W)+3, math.floor(x1*W)-3, H-math.floor(y1*H)+3, H-math.ceil(y0*H)-3]
+        def over(old, new, b): a, n = np.asarray(Image.open(old).convert('RGB')).copy(), np.asarray(Image.open(new).convert('RGB')); x0, x1, y0, y1 = b; x1 = W if x1 > W-6 else x1; y1 = H if y1 > H-6 else y1; a[y0:y1, x0:x1] = n[y0:y1, x0:x1]; Image.fromarray(a).save(old)
+        a, b = ARG or (0, F_END)
+        for f in range(a, b+1):
+            q = corner(f)
+            if not q: print('frame', f, 'not in the picture', flush=True); continue
+            t = time.time(); state(f, M); corner(f); shoot(OUT+'/corner.png'); over(f'{OUT}/film/{f:04d}.png', OUT+'/corner.png', q); print('frame', f, q, round(time.time()-t, 1), 's', flush=True)
+        x0, x1, y0, y1 = corner(F_END); plates(M, 'c_')                          # and the two halves of the last view
+        def exr(p): im = bpy.data.images.load(p); a = np.empty(W*H*4, np.float32); im.pixels.foreach_get(a); return a.reshape(H, W, 4)[::-1].copy()
+        for n in ('room', 'tv'):
+            a, c = exr(f'{OUT}/plates/{n}.exr'), exr(f'{OUT}/plates/c_{n}.exr'); a[y0:y1, x0:x1] = c[y0:y1, x0:x1]; im = bpy.data.images.new(n, W, H, alpha=True, float_buffer=True); im.pixels.foreach_set(a[::-1].ravel()); im.filepath_raw = f'{OUT}/plates/{n}.exr'; im.file_format = 'OPEN_EXR'; im.save(); print(n, flush=True)
     if DO == 'film':
         setup(); a, b = ARG or (0, F_END); os.makedirs(OUT+'/film', exist_ok=True)
         for f in range(a, b+1):

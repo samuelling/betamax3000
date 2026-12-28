@@ -146,3 +146,12 @@ and_now_you: [sad] [quietly] And now you know why he never answered.
 rolling_sagamore_bridge: [tired] [loudly] Rolling. [pause] Sagamore Bridge, twenty to six. Everybody who wanted to leave has left.
 no_no_no: [horrified] No. [crying out] No, no, NO! [stunned] That was the only way home.
 it_is_all: [numb] It's all gone. [whispers] The whole middle of it.
+
+= nell, the gate
+stop_there_at: [softly] [suddenly] Stop. [pause] THERE, at the gate.
+gil_medeiros_from: [quietly] [warmly] Gil Medeiros, from New Bedford. He's sixty-one.
+he_spent_two: [thoughtful] He spent two years in a yard in Mississippi, and he WELDED that gate himself.
+they_came_out: [moved] [slowly] They came out of that door one after another. [pause] And he never asked them WHOSE they were.
+in_the_morning: [sad] [softly] In the morning, all of them were on the same beach.
+one_blast_on: [flat] One blast, on one gate. [pause] [bitter] They knew WHICH gate, too.
+somewhere_over_there: [tenderly] Somewhere over there is a Sergeant Cole, and his boots are still wet. [pause] Somebody held a door for him.

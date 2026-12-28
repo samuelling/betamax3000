@@ -31,11 +31,13 @@ export function build(id) {
   const sc = S.scene, E = SET[id]; up.length = 0; if (!E) return;
   for (const [k, x, z, deg, o = {}] of E.up) { const yaw = rad(deg), base = o.y !== undefined ? height(x, z) + o.y : undefined, q = snap(x, z, yaw, base); if (!q) { if (__DEV__) console.warn('no wall for the ladder at', id, x, z); continue } const y0 = k === 'pipe' && o.y !== undefined ? q.g : Math.min(q.g, floorAt(q.x + Math.sin(yaw) * .5, q.z + Math.cos(yaw) * .5, q.g + .8)); let w; if (k === 'lean') { const H = q.y1 - y0, e = .27, fx = q.x + Math.sin(yaw) * H * e, fz = q.z + Math.cos(yaw) * H * e, f = floorAt(fx, fz, q.g + 1); w = RG.leaning(sc, q.x, q.z, f, q.y1, yaw, o) } else w = RG[k](sc, q.x, q.z, y0, q.y1, yaw, o); stand(w, q.x - Math.sin(yaw) * .45, q.z - Math.cos(yaw) * .45) } E.more?.()
 }
-/** the weapons up there */
+/** the weapons up there. They are there as long as there is something under them */
+const guns = [];
 function tops(id) {
-  for (const [w, x, z, deg, top] of SET[id === 'forward' ? 'beach' : id]?.top || []) { const y = floorAt(x, z, top ?? 90, 1), n = floorAt.tilt; RK.place(w, x, z, { y, yaw: n ? Math.atan2(n[0], n[2]) * 180 / Math.PI : deg, tilt: n ? Math.acos(clamp(n[1], -1, 1)) : 0, box: true }) }
+  guns.length = 0; for (const [w, x, z, deg, top] of SET[id === 'forward' ? 'beach' : id]?.top || []) { const y = floorAt(x, z, top ?? 90, 1), n = floorAt.tilt; guns.push(RK.place(w, x, z, { y, yaw: n ? Math.atan2(n[0], n[2]) * 180 / Math.PI : deg, tilt: n ? Math.acos(clamp(n[1], -1, 1)) : 0, box: true })) }
 }
 /** A ladder stands as long as what it leans on does. Then it goes over backwards, and on a tape that runs backwards it gets up again */
 export function tick(dt) {
+  for (const e of guns) if ((e.ft = (e.ft || 0) - dt) <= 0) { e.ft = .25; e.off = floorAt(e.p.x, e.p.z, e.p.y + .3, .3) < e.p.y - .4; if (e.g) e.g.visible = !e.off }
   for (const u of up) { const w = u.w; if (w.stay) continue; if ((u.t -= dt) <= 0) { u.t = .25; u.on = floorAt(u.hx, u.hz, w.y1 + .7, .8) > w.y1 - .9; w.gone = !u.on } if (u.on && u.k === 0) continue; if (!u.on && u.k >= 1) continue; if (!u.on) { u.v += dt * (1.1 + 5.5 * Math.sin(u.k * Math.PI / 2)); u.k += u.v * dt; if (u.k >= 1) { u.k = 1; if (u.v > .8) { play3('step_metal', w.mesh.position, 4, .55, 120, 16); FX.puff('puff', w.mesh.position.x + w.nx * 2, w.y0 + .3, w.mesh.position.z + w.nz * 2, { life: 1.4, size: [.5, 2.4], col: [.5, .46, .4], alpha: .3, vel: [0, .5, 0], drag: 2, wind: .5, rot: 1, f0: 8 }) } u.v = 0 } } else { u.v = 0; u.k = Math.max(0, u.k - dt * 1.3) } const e = u.k, a = e * (Math.PI / 2 - .02); w.mesh.quaternion.setFromAxisAngle(u.ax, a).multiply(u.q0); w.mesh.updateMatrixWorld(true) }
 }

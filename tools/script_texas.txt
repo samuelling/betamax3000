@@ -395,3 +395,20 @@ run_ruthie_down: [shouting] [desperate] RUN, Ruthie! Down to the BOATS!
 @ kessler, aloud | BAa4mkwD2kJCAJebRztV Modern Alpha Texan | shout .25
 = kessler, after the first shot
 there_goes_one: [shouting] There goes one! On the PATH!
+
+@ behind the door | x9G2ivoqdzPgvaOC8XUa Ricky | door
+= the men behind the door
+hey_hey_it: [panicking] [screaming] Hey! HEY! It won't OPEN! There's WATER on it!
+there_are_eleven: [shouting] [desperate] There's ELEVEN of us in here!
+which_side_are: [shouting] [suspicious] [scared] Which SIDE are you on?
+
+= the first man out
+thank_you_thank: [gasping] [crying with relief] Thank you. THANK you, sir.
+
+@ sergeant cole | TxWZERZ5Hc6h9dGxVmXa Jerry | shout .15
+= sergeant cole
+two_more_back: [shouting] [gasping] Two more! Back by the racks! I'm going BACK for them!
+i_have_got: [straining] I've got you. [gently] I've GOT you, old man.
+hold_your_fire: [shouting] Hold your fire! HOLD YOUR FIRE! This one's with ME!
+he_held_the: [quietly] [firmly] He held the door.
+now_get_off: [gruff] [almost smiling] Now get off my boat.

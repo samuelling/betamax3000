@@ -369,3 +369,41 @@ he_is_behind: [shouting] He's behind the sandbags! Get him, before he gets me AG
 did_you_film: [incredulous] [chuckles] Did you FILM that?
 our_ride_went: [breathless] Our ride went down right there. [hopeful] Can you do a helicopter?
 all_of_it: [amazed] ALL of it? [teasing] You'll run out of tape.
+
+@ gil medeiros | XHRRg1odihmrQ3xbCGa4 Rory | near .02
+= gil medeiros, on the way down
+see_the_big: [raising his voice over the noise] [dry] See the big door in the back of her? [pause] That one's MINE.
+i_was_walking: [gruff] [amused] I was walking this ship before you could WALK.
+through_the_island: [out of breath] [loudly] Through the island. Down the stairs, and then ALL the way aft.
+one_on_each: [quietly] [matter of fact] One on each side, and one in the middle. She'll open like a can.
+there_g_m: [softly] [surprised] There. [pause] G M, June of oh nine. [tenderly] That's my bead.
+it_was_the: [wistful] [sighs] It was the best seam I ever ran.
+the_last_one: [grim] [firmly] The LAST one.
+thirty_seconds_everybody: [shouting] Thirty seconds! Everybody! EVERYBODY OUT!
+
+= gil medeiros, the door
+the_berthing_door: [breathless] [frightened] The berthing door. It STICKS. [anguished] I TOLD them it sticks.
+there_are_people: [breathless] [firmly] There are PEOPLE down there.
+stand_back_from: [shouting] Stand back from it! I've got the wheel!
+the_outside: [loudly] [dry] The OUTSIDE.
+go_left_up: [urgent] [loudly] Go. LEFT. Up the ladder. GO.
+watch_the_sill: [straining] [loudly] Watch the sill! [kindly] Give me your hand.
+is_that_all: [gasping] Is that ALL?
+then_go_and: [through gritted teeth] Then go and GET them. [pause] [firmly] I'm not going anywhere.
+gladly: [loudly] [dry] Gladly.
+forty_years_i: [tired] [warmly] Forty years I welded things shut. [pause] Tonight I opened TWO.
+
+@ tavares | qQ6yw8h6WDUGtFoZPHRq Jacob | shout .2
+= sergeant tavares
+medeiros_when_we: [loudly] [stern] Medeiros. When we're down, you stay BEHIND me.
+which_way_medeiros: [shouting] Which way, Medeiros?
+hold_them_off: [shouting] [urgent] Hold them off him! He needs a MINUTE!
+how_much_longer: [shouting] [tense] How much LONGER?
+the_third_one: [shouting] The third one! CORREIA has the third one!
+medeiros_the_ramp: [shouting] [alarmed] Medeiros! The ramp is THAT way!
+i_thought_you: [breathless] [laughing in disbelief] I thought you were DEAD, old man.
+
+@ osprey, the pilot | 87sr5H2kTKYCAx3ML9aR John | radio
+= osprey, over the ship
+there_she_is: [low] [awed] There she is. [dry] Lit up like a ferry.
+fantail_ropes_out: [calm] [commanding] Fantail. Ropes out. [warmly] Good luck down there.

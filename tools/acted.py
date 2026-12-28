@@ -62,9 +62,11 @@ def news(x): x = one(comp(bp(one(x), 190, 4600, 2), .14, 4)); x = one(np.tanh(x*
 def phone(x): x = one(comp(bp(one(x), 330, 3300, 4), .12, 5)); return one(np.tanh(x*1.8))+bp(rs.normal(0, 1, len(x)), 400, 3000)*.012
 def wireless(x): return echo(one(comp(bp(one(x), 80, 8000, 1), .12, 4)), .03)          # clean: the aerial comes on top while it plays
 def asleep(x): return echo(one(comp(lp(hp(one(x), 90), 2600), .14, 3)), .04)
+def door(x):                                                                  # somebody shouting behind a steel door: the low of it comes through, and the door rings
+    y = one(comp(one(x), .12, 4)); y = lp(hp(y, 140), 950, 3)+.34*bp(y, 380, 760, 2)+.05*bp(y, 1200, 2600, 2); return echo(one(np.tanh(one(y)*1.5)), .26)
 def place(x, fx):
     n, a = (fx.split(' ')+['0'])[:2]; a = float(a)
-    return {'near': lambda: (near(x, a), .185), 'radio': lambda: (radio(x), .178), 'far': lambda: (bp(radio(x), 520, 3400, 2), .15), 'shout': lambda: (shout(x, a), .205), 'call': lambda: (shout(x, a), .188), 'camcorder': lambda: (camcorder(x), .175), 'news': lambda: (news(x), .134), 'phone': lambda: (phone(x), .185), 'wireless': lambda: (wireless(x), .172), 'asleep': lambda: (asleep(x), .19)}[n]()
+    return {'near': lambda: (near(x, a), .185), 'radio': lambda: (radio(x), .178), 'far': lambda: (bp(radio(x), 520, 3400, 2), .15), 'shout': lambda: (shout(x, a), .205), 'call': lambda: (shout(x, a), .188), 'camcorder': lambda: (camcorder(x), .175), 'news': lambda: (news(x), .134), 'phone': lambda: (phone(x), .185), 'wireless': lambda: (wireless(x), .172), 'asleep': lambda: (asleep(x), .19), 'door': lambda: (door(x), .20)}[n]()
 def save(name, x, rms):
     x = x*(rms/(level(x)+1e-9)); a = np.abs(x); x = np.where(a < .6, x, np.sign(x)*(.6+.37*np.tanh((a-.6)/.37))); f = int(.02*SR); x[-f:] *= np.linspace(1, 0, f); p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-q:a', '5', f'sounds/{name}.mp3'], stdin=subprocess.PIPE); p.communicate((np.clip(x, -1, 1)*32767).astype('<i2').tobytes())
 if __name__ == '__main__':

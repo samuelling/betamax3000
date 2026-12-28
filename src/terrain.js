@@ -150,10 +150,11 @@ export function water(scene) {
  float sw=sin(d*16.+uTime*1.05+vnoise(uv*.09)*7.), fc=max(smoothstep(.66,.98,sw)*smoothstep(.55,.04,d)*smoothstep(-120.,-150.,uv.y)*.62,(1.-smoothstep(0.,.05+.02*sw,d))*.55); vec2 fu=uv;
  { float ph=(uv.y*.16-uTime*.9+vnoise(uv*.03)*5.)/6.2832, b=fract(-ph), kk=floor(-ph), sh=smoothstep(.25,.75,d)*smoothstep(2.9,1.3,d)*smoothstep(.34,.62,vnoise(vec2(uv.x*.045+kk*3.7,kk*1.9))); fc=max(fc,sh*smoothstep(0.,.010,b)*(.92*exp(-b*30.)+.44*exp(-b*6.5)))*sea.y; }
  if(sea.w>.8){ vec2 wd=vec2(uv.x*.56+uv.y*.83,uv.y*.56-uv.x*.83); float h=(vW.y-sea.z-uTilt.z-uv.x*uTilt.x-uv.y*uTilt.y)/sea.w, g=vnoise(uv*.055+uTime*.06)*.7+vnoise(uv*.19-uTime*.11)*.3; fc=max(fc,smoothstep(.12,1.05,h*.75+(g-.5)*1.9)*.86); fc=max(fc,.34*smoothstep(.52,.86,vnoise(vec2(wd.x*.035-uTime*.10,wd.y*.30))*.7+vnoise(uv*.05+9.)*.3)); fu=vec2(wd.x*.34,wd.y*.86); }
+ if(uHull.x>0.){ float bz=clamp((-uv.y-60.)/39.,0.,1.), hw=15.2*pow(1.-bz*bz,.75)+.2, e=max(abs(uv.x)-hw,uv.y-74.2); if(e<3.6&&uv.y>-101.){ float g=vnoise(uv*.33-uTime*.21)*.65+vnoise(uv*1.1+uTime*.4)*.35; fc=max(fc,smoothstep(3.4,.1,e+(g-.5)*2.6)*.92); } }
  float foam=0.,fl=1.; if(fc>.004){ float l=texture2D(nt,fu*.225+n*.05+uTime*.004).a*.50+texture2D(nt,mat2(.6,.8,-.8,.6)*fu*.62-n*.03).a*.30+texture2D(nt,mat2(-.8,.6,-.6,-.8)*fu*1.9+n*.04).a*.20; l=smoothstep(.19,.81,l); fl=l; foam=max(smoothstep(1.02-fc,1.30-fc,l),.34*smoothstep(.74-fc,1.24-fc,l))*clamp(fc*5.,0.,1.); }
  float t=1.-exp(-d*1.35); Surf s; s.alb=mix(mix(vec3(.115,.120,.095),seaC,smoothstep(0.,2.2,d))+vec3(.050,.078,.074)*clamp(fc*1.3,0.,1.)*smoothstep(0.,.5,d)*(sea.w>.8?.35:1.),mix(vec3(.52,.55,.55),vec3(.84,.86,.86),smoothstep(.25,.95,foam))*(sea.w>.8?.10+.20*fl:1.),foam); s.n=N; s.em=vec3(0.); s.rough=mix(clamp(.045+dist*.00035,.045,.17),.6,foam); s.metal=0.; s.ao=1.; s.spec=.5; s.trans=0.; s.wet=1.-foam; vec3 V=normalize(cameraPosition-vW); float fr=.02+.98*pow(1.-max(dot(V,N),0.),5.);
  vec3 c=shade(s,vW,vec3(0.,1.,0.)); float al=clamp(mix(.06,.97,t)+foam*.9,0.,1.); al=max(al,fr)*smoothstep(0.,.018,d); gl_FragColor=vec4(c,al); }` });
-  const me = new T.Mesh(g, m); me.frustumCulled = false; me.renderOrder = 5; scene.add(me); return me;
+  /* out at sea nobody sees the ground: then haze goes by how far off the water is, not what lies behind it */ if (sea.value.w > .8) m.depthWrite = true; const me = new T.Mesh(g, m); me.frustumCulled = false; me.renderOrder = 5; scene.add(me); return me;
 }
 export function sky(scene) {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(6), 2));
@@ -166,7 +167,7 @@ vec3 lap_(vec3 d){ float h=max(d.y,0.), mu=max(dot(d,uSunDir),0.); vec3 c=mix(uL
  if(h>.008){ vec2 p=d.xz/(h+.11)*1.05+vec2(uLap.y*1.3,uLap.y*.5); float n=cl_(p), m=cl_(p*2.4+9.), k=smoothstep(.70-uLap.z*.46,.86-uLap.z*.36,n*.78+m*.26), e=cl_(p+uSunDir.xz*.11), lit=clamp(.55+(n-e)*4.,0.,1.); vec3 C=mix(uLapH*.62+uLapZ*.35,uLapH*.92+uLapS*1.25,lit); c=mix(c,C,k*smoothstep(.008,.10,h)*.95); }
  return c; }
 #endif
-`, raw: `uniform float uFogS; void main(){ vec3 d=normalize(vR); vec3 c=skyAt(vec3(d.x,max(d.y,.0015),d.z),0.);
+`, raw: `uniform float uFogS; void main(){ vec3 d=normalize(vR); /* the sea may lean (a ship that goes down): the sky comes down where it does */ d.y-=d.x*uTilt.x+d.z*uTilt.y; d=normalize(d); vec3 c=skyAt(vec3(d.x,max(d.y,.0015),d.z),0.);
 #ifdef SEAS
  if(uLap.x>0.) c=mix(c,lap_(d),uLap.x);
 #endif

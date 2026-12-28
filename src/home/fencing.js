@@ -74,7 +74,7 @@ class Nailing extends Bench {
   started() { this.g.add(this.M); this.w = .12; this.s = 'ready'; this.tr = 0; this.spk(); this.nl.visible = true; this.set = this.d > .015; this.come(.5) }
   come(t) { this.hands.R.to(() => this.hg(), t); this.hands.L.to(() => this.lh(), t) }
   /** thumb and finger on the spike until it stands by itself; then that hand holds the rail */
-  lh() { if (!this.set) { const z = Math.max(.020, (TK.SPK - this.d) * .40); return hold.edge(1, V(0, 0, z), V(.30, .95, 0).normalize(), V(-.93, .30, .22).normalize(), .015, .006) } return hold.flat(1, V(-.235, .050, -.012), V(.52, 0, -.85), 'flat', .05) }
+  lh() { if (!this.set) { const z = Math.max(.020, (TK.SPK - this.d) * .40); /* from the front, not round behind the post */ return hold.edge(1, V(0, 0, z), V(-.788, .616, 0), V(-.85, .20, .50).normalize(), .015, .006) } return hold.flat(1, V(-.235, .050, -.012), V(.52, 0, -.85), 'flat', .05) }
   hg() { const q = this.M.quaternion; return hold.grip(-1, V(0, -.262, .049).applyQuaternion(q).add(this.M.position), V(0, 1, 0).applyQuaternion(q), V(-.45, -.25, -.86), .026) }
   hint() { return this.co ? '' : !this.set ? 'A tap first, so it stands' : this.w < .2 && this.d < .05 ? 'Hold to swing back, let go to hit' : '' }
   work(dt, press) {
