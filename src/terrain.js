@@ -44,6 +44,8 @@ export const forget = () => { was = null };
 function soil(a, b, c, d) { dirty.push([a, b, c, d]); if (was && b >= a && d >= c) for (let z = c >> 5; z <= d >> 5; z++) for (let x = a >> 5; x <= b >> 5; x++) was.r.add(z * 64 + x) }
 /** put it back, k of the way there; 1 is all of it */
 export function mend(k = 1) { if (!was?.r.size) return; for (const q of was.r) { const a = (q & 63) << 5, c = (q >> 6) << 5, b = Math.min(NX - 1, a + 31), d = Math.min(NZ - 1, c + 31); for (let z = c; z <= d; z++) for (let x = a; x <= b; x++) { const i = z * NX + x, e = i * 4; hm[i] += (was.h[i] - hm[i]) * k; solid[i] += (was.s[i] - solid[i]) * k; for (let j = e; j < e + 4; j++) grd[j] = was.g[j] + (grd[j] - was.g[j]) * (1 - k) } dirty.push([a, b, c, d]) } if (k >= 1) was.r.clear() }
+/** the same for one round spot of it */
+export function heal(x, z, r, k = 1) { if (!was?.r.size) return; const a = Math.max(0, Math.floor((x - r - X0) / ST)), b = Math.min(NX - 1, Math.ceil((x + r - X0) / ST)), c = Math.max(0, Math.floor((z - r - Z0) / ST)), d = Math.min(NZ - 1, Math.ceil((z + r - Z0) / ST)); if (a > b || c > d) return; for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) { if ((X0 + i * ST - x) ** 2 + (Z0 + j * ST - z) ** 2 > r * r) continue; const q = j * NX + i, e = q * 4; hm[q] += (was.h[q] - hm[q]) * k; solid[q] += (was.s[q] - solid[q]) * k; for (let n = e; n < e + 4; n++) grd[n] = was.g[n] + (grd[n] - was.g[n]) * (1 - k) } dirty.push([a, b, c, d]) }
 /** the map of what is green was changed all over */
 export const greens = () => { gT.needsUpdate = true };
 export function flush() {                                                 // push only the changed patch of each map to the graphics card

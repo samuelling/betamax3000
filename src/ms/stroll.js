@@ -1,0 +1,79 @@
+// Explore. The war is off: nobody is here, nobody is coming, and nothing can happen to you. Everything there is to shoot with is on your back, all of it breaks, and for as long as you hold one key the tape
+// runs back and it is whole again. What you break runs on the clock of ruin.js (D.t). Smoke, dirt, fire and noise are written down while they happen (fxtape.js plays them), so that they can go home as well.
+import * as T from 'three'; import { S, CAPE } from '../state.js'; import * as FX from '../fx.js'; import * as RU from '../ruin.js'; import * as TR from '../terrain.js'; import * as CARS from '../cars.js'; import * as SHT from '../shots.js'; import * as C4 from '../c4.js'; import * as SH from '../shatter.js'; import * as AU from '../audio.js'; import * as CI from '../callins.js'; import * as IN from '../input.js'; import { SC } from '../score.js'; import { Stage } from '../tapes/stage.js'; import { live, V } from './live.js'; import { Timeline, encodeFX, decodeFX } from '../fxtape.js'; import { W, floorAt } from '../world.js'; import { height, crestZ } from '../terrain.js'; import { A } from '../assets.js'; import { cap } from '../pad.js'; import { clamp, lerp, sstep } from '../util.js';
+const inp = IN.inp, D = RU.D, BC = '"Barlow Condensed",sans-serif';
+/** where one sets out: at: x, z, which way one looks (and how high, if it is a floor); t: between which two seconds of the tape the place goes to and fro, all of them before anything has happened to it */
+export const FROM = {
+  beach: { at: () => [24, crestZ(24) + 5, .30], t: [0, 0] }, sandwich: { at: () => [34, 9, 1.18], t: [0, 5] }, ship: { at: () => [-6, 47, -.36, 40], t: [3, 16] }, port: { at: () => [-22, 43, -.86], t: [24, 38] }, bomb: { at: () => [-38, -4.4, -Math.PI / 2], t: [0, 8] }, boston: { at: () => [-25.6, 124, -.44], t: [0, 0] }, school: { at: () => [-38.5, 12.6, -.95, 5], t: [60, 100] }, ash: { at: () => [28.5, -7, -1.9], t: [4, 40] }, bridge: { at: () => [-168, 3, -1.37, 60], t: [0, 0] }
+};
+/** what the third place on your back can be, one after the other */
+const HEAVY = ['mk22', 'm107', 'm32', 'at4'], FILM = 14000;
+export default class Stroll extends live(Stage) {
+  constructor(def) {
+    super(def); Object.assign(this, { walk: true, free: true, rate: 0, from: FROM[S.lv.id] || FROM.sandwich, log: [], booms: [], r_: 0, held: 0, rr: 1, act: -99, gun: 0, zn: '', zt: 0, zs: -9, seen: 0, undone: 0, bk: 0, ck: 0 }); document.getElementById('ui').classList.add('rg', 'wk'); { const e = document.querySelector('.tb.rwf'); if (e) e.textContent = 'REW' }
+    // the film in the camera: nothing on it yet
+    this.TL = new Timeline({ D: { 'shots.0': new Float32Array(0) }, fx: {}, names: [] }); this.TL.more = []; FX.setTape(this.TL); FX.H.also = (n, a) => this.note_(n, a); AU.H.also = (...a) => { if (!FX.H.in && !this.r_ && a[1]) this.put_({ t: D.t, s: [a[0], a[1].x, a[1].y, a[1].z, a[2] ?? 0, a[3] ?? 1, a[4] ?? 400, a[5] ?? 12, /^shot/.test(a[0]) ? 1 : 0] }) };
+    { const f = W.blast; W.blast = (p, k, o) => { f(p, k, o); this.bang(p, k) } } D.hold = false;
+  }
+  put_(e) { if (this.log.length >= FILM) { let n = 0; this.log = this.log.filter(q => q.n === 'explosion' || ++n > FILM / 5) } this.log.push(e) }
+  /** something is being shown. Fires are ours: they burn on the tape, so they can be lit backwards */
+  note_(n, a) {
+    if (this.r_) return false; if (n === 'fire') { const [q, s = 1, o = {}] = a; if (o.far) return false; this.TL.burn(D.t, D.t + Math.min(o.life ?? 1e9, 9999), V(q.x ?? q[0], q.y ?? q[1], q.z ?? q[2]), s, o.flame ?? 1, false, !!o.ns); this.TL.em[this.TL.em.length - 1].sp = 1; return true }
+    if (n === 'collapse' || n === 'shell') return false; const e = encodeFX(n, a); if (e) this.put_({ t: D.t, n, a: e }); return false
+  }
+  // ---------------------------------------------------------------- setting out
+  start() { for (const [n, v] of S.lv.amb || []) if (n !== 'battle_loop') this.air(n, v + 3); if (!(S.lv.amb || []).some(([n, v]) => n !== 'battle_loop' && v > -21)) this.air('wind_loop', -17); this.open(this.from.t[0]) }
+  balance() { return null } want() { return [0, 0] } think() { }
+  script() {
+    const [x, z, yaw, top] = this.from.at(), y = top ? floorAt(x, z, top) : W.floors ? floorAt(x, z, height(x, z) + 1.5) : height(x, z), p = S.player; this.stand(x, y, z, yaw, { name: S.set.me?.first ? `${S.set.me.first} ${S.set.me.last || ''}`.trim() : 'You', team: S.as ?? S.set.me?.team ?? CAPE }); p.w[2] = { ...p.w[2], own: false }; p.trade(HEAVY[0]); p.cur = p.nx = 0; p.sw = 0; p.view.show(p.w[0].id); p.kit = 'c4'; p.c4 = C4.FULL; this.home = [x, y, z, yaw];
+    this.at(-1, () => S.hud.title(String(S.lv.title).toUpperCase(), 'Nobody is here but you')); if (!this.told) { this.told = 1; this.b.after(4.6, () => this.hint()) }
+  }
+  hint() { const k = (c, t) => `<kbd>${c}</kbd>${t}`; if (S.touch) this.tell('w', 'Tap the rounds you have left for the next weapon', 7); else this.tell('w', [k('3', 'Next big gun'), k('G', 'Charge'), k('X', 'Set them off'), k('4', 'Mortars'), k('5', 'Drone')].join(' &nbsp; '), 11) }
+  // ---------------------------------------------------------------- what is on his back
+  heavy(d) { const p = S.player, w = p.w[2]; if (p.cur !== 2 && p.nx !== 2 && w.own) { p.swap(2); return } this.gun = (this.gun + d + HEAVY.length) % HEAVY.length; p.trade(HEAVY[this.gun]) }
+  wheel(d) { const p = S.player, i = p.sw > 0 ? p.nx : p.cur, n = 2 + HEAVY.length, at = i < 2 ? i : 2 + this.gun, to = (at + d + n) % n; if (to < 2) { p.swap(to); return } this.gun = to - 2; p.trade(HEAVY[this.gun]) }
+  arms(dt) {
+    const p = S.player; if (!S.scope && !CI.fpv && !CI.mark && !p.mnt) { if (inp.hit('w3')) this.heavy(1); else if (inp.hit('wn') || inp.hit('wd')) this.wheel(1); else if (inp.hit('wu')) this.wheel(-1); IN.drop(['w3', 'wn', 'wd', 'wu']) }
+    for (const w of p.w) if (w.res < w.mag * 3 && !w.once) w.res = w.mag * 3; p.nades = 3; if (p.c4 < C4.FULL && !C4.list.length && p.nt < 0) p.c4 = C4.FULL; /* the tube is thrown away, and there is another one */ if (HEAVY[this.gun] === 'at4' && !p.w[2].own && !p.toss && p.sw <= 0 && p.cur === 0) p.trade('at4');
+    SC.stock.mortar = SC.stock.drone = 1; SC.stock.gunship = A.models.uh60 ? 1 : 0; CI.tick(dt); p.hp = 100; p.inv = S.clock + 9
+  }
+  // ---------------------------------------------------------------- what he does to the place
+  bang(p, s) { this.act = S.clock; this.booms.push({ t: D.t, p: p.clone(), s, m: false }); if (this.booms.length > 400) this.booms.shift() }
+  /** the big things come down in their own time, which starts when somebody brings them down */
+  broke(t) { SH.at(t) }
+  get broken() { return this.booms.length > 0 || RU.awake.some(u => u.log.length) || CARS.hulls.some(h => h.t0 > this.ru0 || !h.dead && h.hp < h.hp0) }
+  // ---------------------------------------------------------------- and all of it back again
+  roll() {
+    this.r_ = 1; this.held = 0; this.rr = .5; const p = S.player; p.trg = false; CI.cancel(); for (const h of CARS.hulls) if (!h.dead && h.fuse >= 0) h.whole(); CARS.later.length = 0; SHT.clear(); p.fly.length = 0; p.rockets.splice(0).forEach(r => S.scene.remove(r.o)); FX.douse(FX.keep()); this.TL.more = this.log.map(e => e.s ? e : { t: e.t, n: e.n, a: decodeFX(e.n, e.a), id: 7 }); this.TL.ch.clear(); this.TL.jump(); AU.play('tape_stop', -7); this.lp2 = AU.loop2('rush_loop', -13); S.slow?.(0); S.pipe.fx.tear = Math.max(S.pipe.fx.tear || 0, .30)
+  }
+  /** the key is up: whatever is still in the air falls once more */
+  halt() { this.r_ = 0; D.back = 0; this.lp2?.stop(); this.lp2 = null; AU.play('tape_go', -7); const k = e => e.t <= D.t; this.log = this.log.filter(k); this.booms = this.booms.filter(k); this.TL.more = this.TL.more.filter(k); this.TL.em = this.TL.em.filter(e => e.t0 <= D.t); this.TL.ch.clear(); this.undone++ }
+  /** backwards: slowly at first, faster the longer he holds it; over the parts in which nothing happened it skips */
+  run(dt) {
+    this.held += dt; const t = D.t, near = this.booms.filter(b => b.t <= t && b.t > t - 1.1).length, busy = near || RU.awake.some(u => u.mv.length || u.blk?.length) || this.booms.some(b => t > b.t && t < b.t + 4.6); let r = lerp(1.0, 3.4, sstep(.8, 5, this.held)); if (near) r = Math.min(r, 1.7); if (!busy) { r = 30; S.pipe.fx.tear = Math.max(S.pipe.fx.tear || 0, .16) } this.rr = lerp(this.rr, r, 1 - Math.exp(-dt * (r > this.rr ? 5 : 16)));
+    const left = t - this.ru0; let R_ = this.rr; if (left <= dt * R_ + .02) { this.whole(); return } /* never past an explosion in one step */ const nx = this.booms.reduce((m, b) => b.t < t && b.t > m ? b.t : m, -1); if (R_ > 4 && nx > 0 && t - dt * R_ < nx + 4.6 && t > nx + 4.6) R_ = Math.max(.5, (t - nx - 4.6) / dt + .5); D.back = R_; this.TL.at(t, clamp(R_, .1, 3.9), dt);
+    for (const b of this.booms) { if (b.m || t > b.t + .75) continue; const u = t - b.t; TR.heal(b.p.x, b.p.z, 4.4 * b.s + 1.5, u <= .05 ? 1 : clamp(dt * R_ / u, 0, 1)); if (u <= .05) b.m = true }
+  }
+  /** nothing left to undo */
+  whole() { RU.mend(this.ru0); D.t = this.ru0 + .01; D.back = 0; TR.mend(); for (const h of CARS.hulls) h.whole(); this.log.length = this.booms.length = 0; this.TL.more = []; this.TL.em = this.TL.em.filter(e => e.t0 < this.ru0); this.TL.ch.clear(); this.r_ = 0; this.stuck = true; this.lp2?.stop(); this.lp2 = null; AU.play('tape_go', -7); this.undone++; C4.clear() }
+  // ---------------------------------------------------------------- each frame
+  play(dt) {
+    const p = S.player, [a, b] = this.from.t; this.ck += dt; this.t = b > a ? a + (b - a) * (.5 - .5 * Math.cos(this.ck / (b - a) * 2)) : a; const key = inp.down('fast'); if (!key) this.stuck = false; const want = key && !this.stuck && this.broken && D.t > this.ru0 + .05; if (want && !this.r_) this.roll(); else if (!want && this.r_) this.halt(); if (this.r_) { inp.fire = false; IN.drop(['fire', 'nade', 'charge', 'c_mortar', 'c_drone', 'c_gunship']); this.run(dt) } else this.TL.at(D.t, -1, dt); this.arms(dt); { const fx = S.pipe.fx; if (fx.tear > 0) fx.tear = Math.max(0, fx.tear - dt * 1.7) } if (p.trg || SHT.live.length || p.fly.length || p.rockets.length) this.act = S.clock; this.edge(p, dt); this.place(p, dt)
+  }
+  /** where he is, for whoever wants to know */
+  place(p, dt) { if ((this.zt -= dt) > 0) return; this.zt = .3; const z = S.lv.zone?.(p.pos.x, p.pos.y, p.pos.z) || ''; if (z !== this.zq) { this.zq = z; this.zc = 0; return } if (++this.zc === 2 && z && z !== this.zn) { this.zn = z; this.zs = S.clock } }
+  /** the end of the tape: nobody filmed any further than this */
+  edge(p, dt) { const [x0, x1, z0, z1] = this.from.in || [-292, 292, -400, 176], x = clamp(p.pos.x, x0, x1), z = clamp(p.pos.z, z0, z1), d = Math.min(p.pos.x - x0, x1 - p.pos.x, p.pos.z - z0, z1 - p.pos.z); p.pos.x = x; p.pos.z = z; const k = 1 - sstep(0, 16, d); if (k > 0) { S.pipe.fx.tear = Math.max(S.pipe.fx.tear || 0, k * .42); this.far_ = Math.min(1, (this.far_ || 0) + dt * 2) } else this.far_ = Math.max(0, (this.far_ || 0) - dt * 2); if (p.pos.y < -30 || !(p.pos.y === p.pos.y)) { const [X, Y, Z, yaw] = this.home; this.stand(X, Y, Z, yaw, { name: p.name, team: p.team }) } }
+  /** nobody goes down here */
+  fail() { const [x, y, z, yaw] = this.home; this.stand(x, y, z, yaw, { name: S.player.name, team: S.player.team }); S.pipe.fx.fade = 1 }
+  // ---------------------------------------------------------------- on the picture
+  face(x, W_, H, k) {
+    x.shadowBlur = 5; if (this.r_ > 0) { x.textAlign = 'left'; x.font = `${Math.round(40 * k)}px VT323,monospace`; x.fillStyle = '#fff'; const X = S.touch ? 84 : 40 * k; x.fillText('◀◀ REW', X, 76 * k); const s = Math.max(0, D.t - this.ru0), q = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`; x.font = `${Math.round(27 * k)}px VT323,monospace`; x.fillStyle = 'rgba(255,255,255,.8)'; x.fillText(q, X, 104 * k); return }
+    const f = S.clock - this.zs, u = clamp(f / .35, 0, 1) * clamp((3.4 - f) / .8, 0, 1); x.textAlign = 'center'; if (this.far_ > 0) { x.globalAlpha = this.far_; x.font = `${Math.round(30 * k)}px VT323,monospace`; x.fillStyle = '#fff'; x.fillText('Nobody filmed any further than this', W_ / 2, H * .30); x.globalAlpha = 1 } else if (u > 0 && S.clock - this.b0_ > 5.2) { x.globalAlpha = u; x.font = `600 ${Math.round(27 * k)}px ${BC}`; x.fillStyle = '#fff'; x.fillText(this.zn, W_ / 2, H * .20); x.globalAlpha = 1 }
+    // the one key one has to know about, until he has used it twice
+    if (this.undone < 2 && !S.touch && this.broken && S.clock - this.act > 1.3) { const a = clamp((S.clock - this.act - 1.3) / .5, 0, 1), y = H - 70 * k, c = cap('T'); x.globalAlpha = a * .95; x.font = `600 ${Math.round(25 * k)}px ${BC}`; x.fillStyle = '#ffcf5e'; const t = `Hold ${c}`, v = ' and it all goes back together', w1 = x.measureText(t).width; x.font = `500 ${Math.round(25 * k)}px ${BC}`; const w2 = x.measureText(v).width; x.textAlign = 'left'; x.fillStyle = '#fff'; x.fillText(v, W_ / 2 - (w1 + w2) / 2 + w1, y); x.font = `600 ${Math.round(25 * k)}px ${BC}`; x.fillStyle = '#ffcf5e'; x.fillText(t, W_ / 2 - (w1 + w2) / 2, y); x.globalAlpha = 1 }
+  }
+  get b0_() { return this.t0_ ??= S.clock }
+  tidy() { FX.H.also = AU.H.also = null; FX.setTape(null) }
+}
+void T;

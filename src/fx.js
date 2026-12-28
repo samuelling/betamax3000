@@ -147,5 +147,5 @@ export function tick(dt) {
 }
 export const stats = () => [P.length, beams.length, cloths.length, order.length];
 // ------------------------------------------------------------------ the outer forms: while a battle is being recorded they are written down, not drawn
-export const H = { log: null }; const tap = n => (...a) => H.log ? H.log(n, a) : inner[n](...a);
+/* also: somebody who writes down what is shown while it is being shown (ms/stroll.js); true from him, and he shows it himself */ export const H = { log: null, also: null, in: false }; const tap = n => (...a) => { if (H.log) return H.log(n, a); if (!H.also || H.in) return inner[n](...a); if (H.also(n, a)) return {}; H.in = true; try { return inner[n](...a) } finally { H.in = false } };
 export const puff = tap('puff'), beam = tap('beam'), light = tap('light'), tracer = tap('tracer'), muzzle = tap('muzzle'), impact = tap('impact'), shake = tap('shake'), explosion = tap('explosion'), collapse = tap('collapse'), debris = tap('debris'), water = tap('water'), spray = tap('spray'), dust = tap('dust'), trail = tap('trail'); inner.fire = fire_; inner.smokeScreen = smokeScreen_; inner.shell = shell_; export const fire = tap('fire'), smokeScreen = tap('smokeScreen'), shell = tap('shell');
