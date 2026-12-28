@@ -120,7 +120,7 @@ export default class Steeple extends live(Sandwich) {
     if (hit_(7.2)) music(null, 0, 6); if (hit_(8.9)) { this.cloud() } if (hit_(10.4)) this.b.say(DO, 'Sir. There was somebody up there.', 4.5); if (hit_(11.0)) { S.hud.goal(''); this.cloud(c.position) } const fx = S.pipe.fx; if (e > 13.2) fx.fade = sstep(13.2, 14.3, e); if (e > 14.3) fx.tear = .8 * sstep(14.3, 14.5, e); if (hit_(14.4)) play('static', -8); if (hit_(14.9)) this.low();
   }
   /** the line goes back over her, and two minutes later she is still there (down.js) */
-  low() { this.kept = [this.crew.filter(m => m.alive).length, this.sc.filter(m => m.alive).length]; S.pipe.fx.tear = 0; this.cine = null; this.sg = -1; this.dn = new Down(this); this.open(HOUR) }
+  low() { this.kept = [this.crew.filter(m => m.alive).length, this.sc.filter(m => m.alive).length]; S.pipe.fx.tear = 0; this.cine = null; this.sg = -1; this.dn = new Down(this); this.keys = 'ground'; this.open(HOUR) }
   /** what is left of it, seen from behind the church: dust coming over the roof. at: and round her as well */
   cloud(at) { for (let i = 0; i < 22; i++) { const x = at ? at.x + R.r(-9, 14) : R.r(-40, -28), z = at ? at.z + R.r(-4, 16) : R.r(-18, 2); FX.puff('puff', x, height(x, z) + R.r(1, 6), z, { life: R.r(6, 11), size: [3, R.r(10, 17)], col: [.58, .54, .47], alpha: .5, vel: [R.r(-2, 2), R.r(1.5, 5), R.r(-3, .5)], drag: .7, wind: 1, rot: R() * TAU, fin: .1, fout: .6 }) } }
   // ---------------------------------------------------------------- each frame

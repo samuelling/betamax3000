@@ -347,7 +347,7 @@ void main(){ vec2 q=vUv-.5; float r2=dot(q*vec2(asp,1.),q*vec2(asp,1.)); vec3 co
  if(sunv>.01){ vec2 e=(vUv-sun)*vec2(asp,1.); float l=length(e); col+=sunc*sunv*(.10/(1.+l*l*38.)+.045*exp(-abs(e.y)*90.)*exp(-abs(e.x)*3.2)); }
  vec3 raw=col;
  col*=exp_; col=aces(col*1.0); float L=dot(col,vec3(.2126,.7152,.0722)); 
- if(pk>.004){ float n=dot(col,vec3(.05,.52,.43)); col=mix(col,vec3(.80,1.,1.14)*n*1.42,pk*.74*(1.-smoothstep(.10,.42,max(col.r,max(col.g,col.b))))); L=dot(col,vec3(.2126,.7152,.0722)); }
+ if(pk>.004){ float n=dot(col,vec3(.05,.52,.43)); col=mix(col,vec3(.80,1.,1.14)*n*1.42,pk*.76*(1.-smoothstep(.11,.40,n*1.35))); /* judged by what an eye sees in the dark, to which red is nearly black: or red leaves glow like embers */ L=dot(col,vec3(.2126,.7152,.0722)); }
  col=mix(col,col*vec3(.90,1.0,1.10),(1.-smoothstep(0.,.42,L))*.55); col=mix(col,col*vec3(1.06,1.0,.92),smoothstep(.35,.95,L)*.55); L=dot(col,vec3(.2126,.7152,.0722)); col=mix(vec3(L),col,1.10*sat); col=mix(col,col*col*(3.-2.*col),.30);
  if(scp.w>0.&&!gun){ vec2 e=(vUv-scp.xy)*vec2(asp,1.)/scp.z, g=e-scq.xy; float in_=1.-smoothstep(.93,.995,sr), pu=1.-smoothstep(.80,1.02,length(g)); col*=mix(1.,mix(in_*pu*scq.w,.26-.12*min(sr-scr,1.),so),scp.w); if(so<.5) col=mix(col,col*vec3(.95,1.,.97),scp.w); } else if(scp.w>0.) col*=mix(1.,smoothstep(1.005,1.07,sr)*smoothstep(scr-.012,scr-.07,sr),scp.w); else col*=1.-r2*.42; col=mix(col,vec3(L*.75,L*.06,L*.04),hurt*smoothstep(.06,.62,r2)*.85);
  /* night vision. nv: how much of it there is (it takes a moment to come up), how far it is turned up, how hard a light is shining into it, and what colour it is: 0 the tube's own, 1 plain grey, which is a camera's */

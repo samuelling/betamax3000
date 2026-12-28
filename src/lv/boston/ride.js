@@ -33,12 +33,12 @@ export class Rides {
   }
   /** as far as the tape can run without leaving you behind */
   stay(rw) {
-    const m = rw.me, t = rw.tau; if (!m || !S.player.alive) return -1e9; const w = this.way(m), K = (name, lim, ok, far) => { if (t > lim + 9 || t < lim - .4) return -1e9; if (ok) { this.wt = 0; return -1e9 } if (t < lim + .5) { this.wt = (this.wt || 0) + (this.dt || 0); if (this.wt > 75) this.fetch = name } return lim + (far || 0) };
+    const m = rw.me, t = rw.tau; if (!m || !S.player.alive) return -1e9; const w = this.way(m), K = (name, lim, ok, far) => { if (t > lim + 9 || t < lim - .4) return -1e9; if (ok) { this.wt = 0; return -1e9 } if (t < lim + .5) { this.wt = (this.wt || 0) + (this.dt || 0); if (this.wt > 45) this.fetch = name } return lim + (far || 0) };
     let l = -1e9; if (w.sl) l = Math.max(l, K('slab', TT.still, this.on === 'slab' || this.near(rw, 5.5))); if (w.hb) l = Math.max(l, K('bird', TT.roof, this.on === 'bird')); if (w.trip >= 0) l = Math.max(l, K('cradle', w.top, this.on === 'cradle')); return l
   }
   near(rw, r) { const p = S.player.pos; where(rw.me, rw.tau, q1); return Math.hypot(q1.x - p.x, q1.z - p.z) < r && Math.abs(q1.y - p.y) < 3.5 }
   you(t, was, rw) {
-    const p = S.player, run = rw.st === 'run' && p.alive && rw.me, w = run ? this.way(rw.me) : null; if (!w && rw.first && !rw.me) this.way(rw.first); this.dt = Math.min(.1, S.hud ? .016 : 0); rw.gates = []; rw.imm = false; if (!run) { if (this.on && rw.st !== 'run') this.off(rw); return }
+    const p = S.player, run = rw.st === 'run' && p.alive && rw.me, w = run ? this.way(rw.me) : null; if (!w && rw.first && !rw.me) this.way(rw.first); this.dt = S.hud ? Math.min(.1, rw.dtr || .016) : 0; rw.gates = []; rw.imm = false; if (!run) { if (this.on && rw.st !== 'run') this.off(rw); return }
     // ---- up, on the piece of the roof he came down on
     const T0 = TT.fall, f = this.ex.tower.fall; if (w.sl && t <= TT.still + .3 && t > T0 + .02) {
       if (this.on !== 'slab' && this.near(rw, 9)) { where(rw.me, T0 - .12, q0); inn(q0.x, q0.y, q0.z, q0); const top = q0.y > PL.TOP - 1, i = PL.under(top ? PL.N : PL.F0, q0.x, q0.z); f.of(i, t, o_); q1.set(f.C[i * 3], f.C[i * 3 + 1], f.C[i * 3 + 2]); const r = p.pos.clone().sub(o_.d).sub(q1).applyQuaternion(Q0.clone().invert()), P = PL.pieces()[i]; r.x = clamp(r.x, -7, 7); r.z = clamp(r.z, -4, 4); this.on = 'slab'; this.sl = { i, r, P, t0: t, ty: .19 }; FX.trauma.v = Math.max(FX.trauma.v, .4); AU.play('groan', -4, .8); if (!this.told_sl) { this.told_sl = true; rw.osd.teach('It is going back up. <em>So are you.</em>', 5) } }

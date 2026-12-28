@@ -25,7 +25,7 @@ export class Boats {
   }
   // ---------------------------------------------------------------- and away
   run(again) {
-    const ms = this.ms, p = S.player; this.on = true; this.t = 0; this.st = 0; this.trap = 0; this.cut = 0; this.tr = []; for (const c of this.ch) if (c.m.alive) M.remove(c.m); this.ch = []; ms.ex.mine[0].m.visible = false; if (again) { this.back(); ms.fade_ = .7; ms.after(.5, () => ms.b.say(WK, 'Run, Ruthie! Down to the boats!', 3)) } p.inv = S.clock + 2.2; p.hp = 100; ms.gog.flip(false, true); p.crouch = false; p.view.hide(false); ms.probe.drop(); S.film = null; ms.lost = true; AU.muffle(4200); ms.after(2.5, () => AU.muffle(20000));
+    const ms = this.ms, p = S.player; ms.keys = 'boats'; this.on = true; this.t = 0; this.st = 0; this.trap = 0; this.cut = 0; this.tr = []; for (const c of this.ch) if (c.m.alive) M.remove(c.m); this.ch = []; ms.ex.mine[0].m.visible = false; if (again) { this.back(); ms.fade_ = .7; ms.after(.5, () => ms.b.say(WK, 'Run, Ruthie! Down to the boats!', 3)) } p.inv = S.clock + 2.2; p.hp = 100; ms.gog.flip(false, true); p.crouch = false; p.view.hide(false); ms.probe.drop(); S.film = null; ms.lost = true; AU.muffle(4200); ms.after(2.5, () => AU.muffle(20000));
     ms.aim('Down to the boats', BOATS, 2.2); ms.after(again ? .6 : 1.0, () => { this.ch = FROM.map((q, i) => this.man(i, ...q)); if (this.ch[0]) ms.talk('Kessler', 'There goes one! On the path!', this.ch[0].m.pos, 6, 70) });
     ms.after(2.2, () => ms.tell('run', S.touch ? 'Run. <em>And keep clear of your own lights.</em>' : `<kbd>${inp.pad ? cap('L3') : 'Shift'}</kbd>Run. <em>And keep clear of your own lights.</em>`, 6));
   }
