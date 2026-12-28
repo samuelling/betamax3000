@@ -1,0 +1,25 @@
+# The acting script, part five: Osprey Six, from the inside. See script_nell.txt for how to read it.
+
+@ nell | OtHu0lbpdNTqJVqaxDtR Maven | near .03
+= nell and the thirteen
+ten_of_them: [quietly] Ten of them got out of here. [pause] I have counted them a hundred times.
+wait_who_is: [startled] Wait. [pause] Who is THAT?
+thirteen_there_were: [stunned] [slowly] Thirteen. [pause] There were THIRTEEN of you.
+they_are_not: [softly] They are not on any list. [pause] [hurt] And none of you ever told me.
+nobody_flies_to: [thoughtful] Nobody flies to Texas for nothing. [pause] Two days before, somebody had given them a reason.
+
+@ teddy souza, nineteen | Pb8RZcHs3ga4StE7wiPM Ethan | near .03
+= teddy in the door
+thats_my_street: [excited] [shouting over the wind] That's my STREET! Right there, behind the church!
+my_mothers_making: [happily] [loudly] My mother's making CHOWDER. [laughs] You're ALL coming.
+dont_let_go: [terrified] [screaming] Don't let GO! Don't let GO!
+
+@ russ baker, twenty-two | Gf1KYedBUv2F4rCJhVFJ Boston Bob | near .03
+= russ in the door
+thats_sandwich_teddy: [amused] [loudly] That's SANDWICH, Teddy. [pause] You live in Dennis.
+im_slipping_im: [panicked] [shouting] I'm SLIPPING! I'm slipping!
+
+@ joe frates, thirty-four | nUEpF21E0nXsKMw4L4CS Shaun | near .03
+= joe behind them
+let_him_have: [fondly] [loudly] Let him have it. [tired] It's been a long week.
+let_go_of: [strained] [firmly] Let go of me, son. [pause] [gently] Let me go.

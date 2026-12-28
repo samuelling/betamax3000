@@ -79,7 +79,7 @@ export function init() {
 }
 
 // ------------------------------------------------------------------ what the buttons are called on the screen
-const PS = { E: '□', R: '□', T: '▶', X: 'L1', G: 'R1', C: '○', V: 'R3', Q: '△', F: '□', 4: '▲', 5: '◀', 6: '▶', TAP: '□', Space: '✕', Shift: 'L3', Use: '□' }, XB = { E: 'X', R: 'X', T: '▶', X: 'LB', G: 'RB', C: 'B', V: 'RS', Q: 'Y', F: 'X', 4: '▲', 5: '◀', 6: '▶', TAP: 'X', Space: 'A', Shift: 'LS', Use: 'X' };
+const PS = { E: '□', R: '□', T: '▶', X: 'L1', G: 'R1', C: '○', V: 'R3', Q: '△', F: '□', 4: '▲', 5: '◀', 6: '▶', TAP: '□', Space: '✕', Shift: 'L3', Use: '□', Fire: 'R2' }, XB = { E: 'X', R: 'X', T: '▶', X: 'LB', G: 'RB', C: 'B', V: 'RS', Q: 'Y', F: 'X', 4: '▲', 5: '◀', 6: '▶', TAP: 'X', Space: 'A', Shift: 'LS', Use: 'X', Fire: 'RT' };
 export const cap = k => PAD.on ? (PAD.xb ? XB : PS)[k] ?? k : k;
 /** put the right names on every key that is on the screen; called again whenever somebody picks up the other thing */
 export function relabel(root = document) { document.body.classList.toggle('pad', PAD.on); for (const e of root.querySelectorAll('#ui kbd')) { const k = e.dataset.k ||= e.textContent, c = cap(k); if (e.textContent !== c) e.textContent = c; e.classList.toggle('pk', PAD.on && c !== k); e.dataset.g = PAD.on && !PAD.xb ? { '□': 's', '○': 'o', '△': 't', '✕': 'x' }[c] || '' : '' } }

@@ -24,7 +24,7 @@ export class Osd {
   /** how far that key has been held down */
   held(k) { const e = $('#o-ex .hd'); if (e) e.style.setProperty('--k', Math.round(clamp(k, 0, 1) * 100) + '%') }
   /** there is something here one may cut short */
-  skip(on) { if (this.sk === on) return; this.sk = on; const e = $('#o-sk'); e.innerHTML = S.touch ? 'Tap to go on' : `<kbd>${cap('E')}</kbd> Go on`; e.classList.toggle('on', on) }
+  skip(on) { if (this.sk === on) return; this.sk = on; const e = $('#o-sk'); e.dataset.tap = 'skip'; e.innerHTML = S.touch ? 'Tap to go on' : `<kbd>${cap('E')}</kbd> Go on`; e.classList.toggle('on', on) }
   /** a question with a few answers: [[which button, its key, what it does, a word about it], ...]. null: put it away */
   choose(h, l) { const e = $('#o-ex'), on = !!h; if (!on && !this.asked) return; this.asked = on; e.classList.toggle('on', on); if (!on) return; this.tcT = this.cdT = 0; $('#o-tc').classList.remove('on'); $('#o-cd').classList.remove('on'); e.innerHTML = `<h3>${esc(h)}</h3>${l.map(([b, k, t, w]) => `<p data-tap="${b}">${S.touch ? '' : `<kbd>${k}</kbd>`}<span><b>${esc(t)}</b> ${esc(w)}</span></p>`).join('')}` }
   /** the card for a new life */
