@@ -128,6 +128,17 @@ ask_any_of: [smiling] [sad] Ask any of them what they were doing out there. They
 august_this_one: [warmly] August. [amused] This one runs the RIGHT way round.
 june_the_wedding: [tenderly] June. The wedding was on the Saturday. [whispers] This is the Sunday.
 
+= nell, the last tape, what was missing
+she_is_getting: [urgent] She's getting UP. [pause] Hold on to something!
+one_charge_on: [thoughtful] One charge, on one gate. [suspicious] They knew which GATE, too.
+first_came_the: [haunted] [quietly] First came the light. And then the wind. [pause] You're going to meet that wind on its way home.
+find_a_brick: [urgent] Find a BRICK wall, and get behind it! [tense] It's coming back.
+there_not_one: [in awe] [softly] There. [pause] Not one broken window.
+he_came_late: [softly] He came late. [pause] THAT one was here before him.
+further_back_nearer: [quietly] Further back. [pause] Nearer to where it started.
+almost_there_go: [tense] [softly] Almost there. Go with that one.
+and_now_you: [sad] [quietly] And now you know why he never answered.
+
 @ nell on her own tape | OtHu0lbpdNTqJVqaxDtR Maven | camcorder
 = nell, on her own tape
 rolling_sagamore_bridge: [tired] [loudly] Rolling. [pause] Sagamore Bridge, twenty to six. Everybody who wanted to leave has left.

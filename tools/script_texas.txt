@@ -35,6 +35,9 @@ count_him: [cold] [whispers] Count him.
 we_have_the: [very quietly] We have the corridor. [pause] One of them turned round.
 we_are_all: [whispers] We're all in place. Any time, Cricket.
 that_is_it: [quickly] That's it. Everybody up the stairs.
+
+= lieutenant harlan, in cricket's ear, once more
+then_run_the: [urgent] [whispers] Then RUN! The way you came!
 @ harlan on the net | 0GKwxxcRYcg0OlQ1l822 David Texan | far
 = harlan, on somebody's radio
 then_put_it: [irritated] Then put it IN.
@@ -58,6 +61,9 @@ there_is_an: [touched] [whispers] There's an old man going round, with blankets.
 fortysix: [reluctant] [whispers] Forty six.
 you_said_nobody: [angry] [whispers] You said NOBODY.
 one_man_and: [amused] [whispers] One man, and he's TALKING to it.
+
+= cricket, seen
+one_of_them: [alarmed] [whispers] One of them can SEE me.
 
 @ kessler | BAa4mkwD2kJCAJebRztV Modern Alpha Texan | near .07
 = kessler, on watch in the woods
@@ -361,3 +367,31 @@ sh_t_theyre_in_the: THEY'RE IN THE HOUSE!
 sh_t_reloading: RELOADING!
 sh_t_clear_that_room: CLEAR THAT ROOM!
 sh_t_get_away_from: GET AWAY FROM THAT DRUM!
+
+# Behind the church, two minutes after the steeple: three of them, looking for whoever was up there
+@ scout one | TxWZERZ5Hc6h9dGxVmXa Jerry Commander | near .06
+= scout one, behind the church
+look_at_that: [suspicious] Look at that rope. [pause] Somebody got OUT of there.
+somebody_did_spread: [grimly] Somebody did. [firmly] Spread out.
+let_him_talk: [cold] Let him talk. [pause] Nobody's going to answer him.
+
+@ scout two | YUV6QMQkHFvJu0y8DX2t Dale | near .06
+= scout two, behind the church
+nobody_gets_out: [deadpan] Nobody gets out of THAT.
+that_is_only: [relieved] That's only a radio. One of theirs.
+who_is_steeple: [puzzled] Who's STEEPLE?
+
+@ scout three | Zg15Et3nnFl0MqqzwK3w Hayden | near .06
+= scout three, behind the church
+you_hear_that: [alert] [quietly] You hear that?
+there_behind_the: [shouting] There! Behind the STONES!
+over_here_she: [shouting] Over HERE! She's over here!
+
+# The end of The Hour Before
+@ weeks, aloud | 8zgEE2zyMxa8MjbTroUh Jacob Boston | shout .25
+= sergeant weeks, in the woods
+run_ruthie_down: [shouting] [desperate] RUN, Ruthie! Down to the BOATS!
+
+@ kessler, aloud | BAa4mkwD2kJCAJebRztV Modern Alpha Texan | shout .25
+= kessler, after the first shot
+there_goes_one: [shouting] There goes one! On the PATH!
