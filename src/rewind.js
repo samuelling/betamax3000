@@ -115,6 +115,10 @@ export class Rewind {
     const L = this.L; this.begun = true; this.lay_(); const w = this.turns.find(q => q.hole); for (const q of this.turns) if (q.cold || q.tau >= o.tau - 1) q.done = true; this.turn = this.turns.find(q => !q.done) || null; this.cues = (line(L.id, 'at') || []).filter(c => c[0] < o.tau).sort((a, b) => b[0] - a[0]); Object.assign(this, { tau: o.tau, trk: o.trk, slow: o.slow, fell: o.fell || 0, lives: o.lives, stats: { ...this.stats, ...o.stats }, judged: new Set(o.judged), done: new Set(o.done), res: new Map(o.res), taught: o.taught || {}, brought: o.brought || [] }); this.spare(o.spared); this.world(.001); for (const q of o.slain || []) this.lain(q); this.world(.001);
     this.amb = (L.amb || []).map(([n, v]) => AU.loop2(n, v, true)); AU.score(L.id); this.TL.jump(); w.resume(o)
   }
+  /** somebody's way out by itself, for whoever wants to see that again (ms/index.js) */
+  outro(w) {
+    const L = this.L; this.begun = true; this.lay_(); for (const q of [...this.turns, this.coda]) if (q) q.done = true; this.turn = null; this.cues = []; this.tau = w.t; this.world(.001); this.world(.001); const m = this.men.find(q => w.who(q, this)); m.body(); this.amb = (L.amb || []).map(([n, v]) => AU.loop2(n, v, true)); AU.score(L.id); this.TL.jump(); S.hud.pipe.fx.fade = 1; this.hold(m, { pos: m.pos.clone(), yaw: m.yaw, crouch: false, name: m.name, team: m.team }); this.goHome()
+  }
   /** one of those who had fallen before that, as he lay */
   lain(q) { const m = this.men[q.i], b = m?.body(); if (!b) return; m.held = m.skipGun = true; m.alive = m.hunt = false; m.hp = m.note = 0; this.gone.add(m.i); Object.assign(b, { gun: false, nogun: true, fx: 0, mount: null, pitch: 0, twist: 0, live: !q.q, hide: !q.q, doll: null }); if (q.q) C.puppet(b, ...q.p, Float32Array.from(q.q), Float32Array.from(q.l)); this.slain.push({ m, got: true, w: undefined, d: 0 }) }
   /** the vehicles near the ground at a moment on the tape, each with a place seen from its middle: [x, z, cos, sin, half width, half length] */
