@@ -1,6 +1,6 @@
 // Looking through glass. The eye comes up behind the scope, the picture opens, and then there is only breath: hold it and the cross stands still, for as long as you have air.
 // The reticle is marked in thousandths of the distance (mils) and true at every magnification: a round that falls 40 cm at 200 metres is two marks low.
-import * as T from 'three'; import { S } from './state.js'; import * as M from './men.js'; import { ray, hit, topAt } from './world.js'; import { height } from './terrain.js'; import { play } from './audio.js'; import { PAD, cap } from './pad.js'; import { clamp, lerp, move, sstep, rad, R, TAU } from './util.js'; import { fall } from './shots.js';
+import * as T from 'three'; import { S } from './state.js'; import * as M from './men.js'; import { ray, hit, topAt } from './world.js'; import { height } from './terrain.js'; import { play } from './audio.js'; import { PAD, cap, buzz } from './pad.js'; import { clamp, lerp, move, sstep, rad, R, TAU } from './util.js'; import { fall } from './shots.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), OPEN = .72, RING = .0196, EZ = .1516, AIR = 5.2, o = V(), d = V(), c = V();
 export const init = p => Object.assign(p, { zi: 1, zm: 8, air: AIR, puff: 0, hold: 0, gasp: false, rest: false, restK: 0, rng: 0, rngOn: false, D: 150, swx: 0, swy: 0, thump: 0, rt_: 0 });
 export const on = (p, w) => !!w.scope && p.ads > OPEN && p.alive && !p.mnt;
@@ -12,8 +12,13 @@ export const zoom = (p, w, e) => !w.scope ? lerp(1, w.zoom, e) : e > OPEN ? 1 / 
 function lean(p) { const ey = p.pos.y + p.eh, fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw); for (const s of [.45, .65, .85, 1.05]) { const x = p.pos.x + fx * s, z = p.pos.z + fz * s, t = topAt(x, z, p.pos.y + .25, ey + .02); if (t === -1) return false; if (t !== null && t > ey - .62) return true; if (height(x, z) > ey - .55 && height(x, z) < ey - .04) return true } return false }
 /** said once or twice, the first times you look through one */
 function lesson(p, dt) { const n = S.set.glass || 0; if (p.taught || n > 2 || S.ms?.bare || S.ms?.own) return; p.lookT = (p.lookT || 0) + dt; if (p.lookT < .5) return; p.taught = true; S.set.glass = n + 1; const t = S.touch ? 'Keep still and your breath steadies by itself. The amber mark is where the round will land' : PAD.on ? `Press the left stick in and keep it there to hold your breath. The amber mark is where the round will land. <em>${cap('Q')}</em> changes the magnification` : 'Hold <em>Shift</em> to hold your breath. The amber mark is where the round will land. The wheel changes the magnification'; S.rw ? S.rw.osd.teach(t, 9) : S.hud.feed(t.replace(/<[^>]+>/g, '')) }
+/** Any other rifle: aim over a sill, a wall, a bonnet or a sandbag, stand still, and it lies down on it by itself. It climbs half as much from there */
+function prop(p, dt, w) {
+  if (!w.long || p.ads < .5 || !p.alive || p.mnt || p.prone || p.lie || p.flat || p.slide || !p.gnd || S.ms?.bare) { p.rest = false; return } if ((p.rt_ -= dt) > 0) return; p.rt_ = .1; const was = p.rest; p.rest = p.spd < (was ? .9 : .5) && lean(p); if (!p.rest || was || S.clock - (p.restT ?? -9) < .7) return; p.restT = S.clock; p.kr.v += .30; p.kz.v += .16; play('gear', -11, R.r(.74, .80)); play('bipod', -17, R.r(.70, .76)); buzz('switch', .7);
+  const n = S.set.prop || 0; if (n < 2 && !p.propd && !S.ms && S.rw?.osd.free && !S.rw.osd.tcT) { p.propd = true; S.set.prop = n + 1; S.rw.osd.teach('<em>The rifle is resting on that.</em> It climbs half as much, as long as you stand still.', 5) }
+}
 export function tick(p, dt, I, w, e) {
-  const sc = w.scope, open = sc && e > OPEN; if (!sc || p.ads < .05) { p.hold = 0; p.swx = p.swy = 0; p.rest = false } p.zm = open ? lerp(p.zm, sc.z[Math.min(p.zi, sc.z.length - 1)], clamp(dt * 16, 0, 1)) : sc ? sc.z[Math.min(p.zi, sc.z.length - 1)] : 1;
+  const sc = w.scope, open = sc && e > OPEN; if (!sc) prop(p, dt, w); if (!sc || p.ads < .05) { p.hold = 0; p.swx = p.swy = 0; if (sc) p.rest = false } p.zm = open ? lerp(p.zm, sc.z[Math.min(p.zi, sc.z.length - 1)], clamp(dt * 16, 0, 1)) : sc ? sc.z[Math.min(p.zi, sc.z.length - 1)] : 1;
   if (open) lesson(p, dt); if (sc && p.ads > .3) {
     if ((p.rt_ -= dt) <= 0) { p.rt_ = .12; const was = p.rest; p.rest = p.spd < .4 && (p.prone || p.lie || p.flat || lean(p)); if (p.rest && !was) play('bipod', -10, R.r(.96, 1.04)) }
     // breath: held while the run key is down, five seconds of it; run dry and you are the worse for it for a while

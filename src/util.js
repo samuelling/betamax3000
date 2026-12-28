@@ -20,7 +20,8 @@ const MARKS = typeof __H__ === 'object' ? __H__ : {}; let shop = null; const at 
 /** read one of the game's files: grab('a/models.json', r => r.json()). Whatever the store cannot give, or gives broken, comes over the net. */
 export async function grab(p, f) {
   const h = MARKS[p], u = h ? at(p, h) : p + V; let c = null; if (h) try { c = await (shop ||= caches.open('betamax3000')) } catch (e) { } if (c) try { const r = await c.match(u); if (r) return await f(r) } catch (e) { c.delete(u).catch(() => { }) }
-  const r = await fetch(u); if (!r.ok) throw new Error(p + ' ' + r.status); if (c) c.put(u, r.clone()).catch(() => { }); return f(r);
+/* a train goes into a tunnel, a server hiccups: ask again before giving up */
+  let e = null; for (const w of [0, 400, 1300, 3500]) { if (w) await new Promise(q => setTimeout(q, w)); try { const r = await fetch(u); if (r.ok) { if (c) c.put(u, r.clone()).catch(() => { }); return await f(r) } e = new Error(p + ' ' + r.status); if (r.status === 404 && w > 1000) break } catch (q) { e = q } } throw e;
 }
 /** letters back into bytes (base64). The browser does this itself, two hundred times faster, where it knows how */
 export function bytes(s) { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s); const b = atob(s), n = b.length, u = new Uint8Array(n); for (let i = 0; i < n; i++) u[i] = b.charCodeAt(i); return u }
