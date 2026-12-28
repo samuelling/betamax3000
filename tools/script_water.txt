@@ -1,0 +1,48 @@
+# The acting script, part six: Anything on the Water, behind the gun on the ramp. See script_nell.txt for how to read it.
+
+@ nell | OtHu0lbpdNTqJVqaxDtR Maven | near .03
+= nell counts the rounds
+the_gun_on: [flatly] [slowly] The gun on that ramp fired a hundred rounds... before anybody fired at it.
+thirtyseven_of_them: [quietly] Thirty-seven of them were for the beach.
+where_did_the: [uneasy] [pause] Where did the others go?
+= nell sees the boat
+oh_no: [shocked] [whispers] Oh, no.
+its_the_carol: [stricken] [quietly] It's the Carol Ann.
+the_tape_cant: [firmly] [quietly] The tape can't do this part. [pause] Those are yours.
+all_right_leave: [resigned] [softly] All right. [pause] Leave it the way it was.
+= nell about harold
+harold_howes_he: [warmly] [sadly] Harold Howes. [pause] He had his traps out here for fifty years.
+we_thought_it: [hollow] [very quietly] We thought it was the weather.
+you_didnt_have: [hurt] [quietly] You didn't have to do that twice.
+
+@ ochoa, nineteen, feeds the gun | OEKZrBDE5XGtBZ6zUVVa Santi | near .03
+= ochoa on the beach
+he_was_waving: [stunned] [quietly] He was waving.
+you_saw_him: [upset] [louder] You SAW him, man. [pause] [voice breaking] He was waving.
+= ochoa sees him
+somebodys_out_there: [curious] Somebody's out there. [pause] [puzzled] Is he waving at us?
+oh_god_oh: [horrified] Oh, God. [pause] Oh, GOD.
+= ochoa and the ocean
+id_never_seen: [wondering] [quietly] I'd never seen the ocean before Tuesday.
+its_a_lot: [laughs softly] It's a lot of water.
+= ochoa and the chief
+anything_chief: [uneasy] Anything, Chief?
+whod_even_be: [nervous] [under his breath] Who'd even be out here?
+
+@ odom, private, infantry | Ou96MaMLWxIDqzG2RCH8 Caroline | near .03
+= odom behind them
+what_do_you: [friendly] [dryly] What do you think of it?
+
+@ chief lyle, on the gun net | jCj7JUP0daRIatUBw9fw Robert | radio
+= lyle wants to know
+gun_one_what: [impatient] Gun one. [pause] What are you waiting for?
+= lyle gives the order
+two_minutes_guns: [calling out] Two minutes. Guns, listen up.
+you_all_know: [grim] You all know what came aboard the other ship last night.
+so_anything_on: [coldly] So. [pause] Anything on the water that isn't ours, you take it.
+anything_that_floats: [flatly] Anything that floats.
+
+@ harold howes, sixty-eight, lobsterman | PerZoH0r6nxBZXCoIPpv Michael | shout .25
+= harold says good morning
+morning_you_fellas: [cheerfully] [shouting across the water] MORNING! [pause] You fellas LOST?
+channels_over_that: [helpful] [shouting across the water] CHANNEL'S over THAT way!
