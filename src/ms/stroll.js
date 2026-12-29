@@ -64,7 +64,7 @@ export default class Stroll extends live(Stage) {
   /** through a hole in the bridge and into the canal: there is no way up from there, so the tape takes him back to where he stood */
   deck(p) {
     if (p.gnd && p.pos.y > 34) { if (p.pos.y < 42.4) { const x = p.pos.x; if (Math.abs(x) > 96 && (x > 0 || x > -130 || x < -152)) this.dk1 = p.pos.clone() } if (S.clock - (this.dk?.t ?? -9) > .6) { this.dk0 = this.dk; this.dk = { t: S.clock, p: p.pos.clone(), yaw: p.yaw } } return } const q = this.dk0 || this.dk; if (p.pos.y > 7 || !q) return;
-    /* (if that has gone as well, to where he last stood on something that cannot) */ const to = floorAt(q.p.x, q.p.z, q.p.y + .3) > q.p.y - .6 ? q.p : this.dk1 || V(...this.home); p.pos.copy(to); p.vel.set(0, 0, 0); p.yaw = q.yaw; p.pitch = 0; p.gnd = true; if (p.slide || p.lie || p.prone) p.crouch = false; S.pipe.fx.tear = 1; AU.play('tape_stop', -6); AU.play('tape_go', -7)
+    /* (if that has gone as well, to where he last stood on something that cannot) */ const to = floorAt(q.p.x, q.p.z, q.p.y + .3) > q.p.y - .6 ? q.p : this.dk1 || V(...this.home); p.pos.copy(to); p.vel.set(0, 0, 0); p.yaw = to === q.p ? q.yaw : /* and there is something to see */ (to.x > 0 ? 1 : -1) * Math.PI / 2; p.pitch = 0; p.gnd = true; if (p.slide || p.lie || p.prone) p.crouch = false; S.pipe.fx.tear = 1; AU.play('tape_stop', -6); AU.play('tape_go', -7)
   }
   /** where he is, for whoever wants to know */
   place(p, dt) { if ((this.zt -= dt) > 0) return; this.zt = .3; const z = S.lv.zone?.(p.pos.x, p.pos.y, p.pos.z) || ''; if (z !== this.zq) { this.zq = z; this.zc = 0; return } if (++this.zc === 2 && z && z !== this.zn) { this.zn = z; this.zs = S.clock } }
