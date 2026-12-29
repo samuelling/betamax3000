@@ -40,9 +40,9 @@ export function embers(l, hot) {
  float gl=pow(ht,1.35)*(.25+1.15*br); s.em+=(vec3(7.2,1.45,.10)*(1.-lu)+vec3(2.7,.33,.02)*lu*smoothstep(.30,.95,gl+.55*(k.y-.5)))*gl; }` }); m.userData.nocast = true; return new T.Mesh(forget(g), m);
 }
 /** fires: [x, y, z] on the ground; seats: [a, b, r] logs to sit on; poles: the same, thin. Returns how hot it is (1), to be changed as you like */
-export function camp(scene, fires, seats, poles = []) {
-  const hot = { value: 1 }, R = rng(17), m = bark(fires.map(f => [f[0], f[2]]), hot), near = p => fires.reduce((a, f, i) => Math.hypot(f[0] - p[0], f[2] - p[2]) < Math.hypot(fires[a][0] - p[0], fires[a][2] - p[2]) ? i : a, 0), L = fires.map(() => []);
+export function camp(scene, fires, seats, poles = [], seed = 17) {
+  const hot = { value: 1, /* what one sees of it */ m: [] }, R = rng(seed), m = bark(fires.map(f => [f[0], f[2]]), hot), near = p => fires.reduce((a, f, i) => Math.hypot(f[0] - p[0], f[2] - p[2]) < Math.hypot(fires[a][0] - p[0], fires[a][2] - p[2]) ? i : a, 0), L = fires.map(() => []);
   for (const [i, [x, y, z]] of fires.entries()) { for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + .25 + R() * .35, r0 = .58 + R() * .16, r1 = .02 + R() * .10, r = .044 + R() * .026; L[i].push({ a: [x + Math.cos(a) * r0, y + r * .9 + .03, z + Math.sin(a) * r0], b: [x - Math.cos(a) * r1, y + .20 + (k % 3) * .055, z - Math.sin(a) * r1], r, n: 12, bend: .012 }) } const a = R() * TAU; L[i].push({ a: [x + Math.cos(a) * .46, y + .17, z + Math.sin(a) * .46], b: [x - Math.cos(a) * .40, y + .33, z - Math.sin(a) * .40], r: .055, n: 12, bend: .02 }) }
   for (const [a, b, r] of seats) L[near(a)].push({ a, b, r, n: 22 }); for (const [a, b, r] of poles) L[near(a)].push({ a, b, r, n: 9, taper: .8, bend: .02 });
-  for (const [i, l] of L.entries()) { const e = new T.Mesh(forget(logs(l, 5 + i)), m); scene.add(e); cast(e, 3) } scene.add(embers(fires, hot), ring(fires, fires.map(f => [f[0], f[2]]))); return hot;
+  for (const [i, l] of L.entries()) { const e = new T.Mesh(forget(logs(l, 5 + i)), m); scene.add(e); cast(e, 3); hot.m.push(e) } hot.m.push(embers(fires, hot), ring(fires, fires.map(f => [f[0], f[2]]))); scene.add(...hot.m.slice(-2)); return hot;
 }
