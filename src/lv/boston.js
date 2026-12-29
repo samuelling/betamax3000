@@ -50,6 +50,7 @@ export default {
     const m = new Mason(), M = stone(); m.at(yard[0], g.ry, yard[1], yaw, () => { const P = 1.27; for (let i = 0; i < 3; i++) m.b(M.ply, -1.4, .32 * (i + 1) / 2, -1.42 - .42 * (2 - i), 1.7, .32 * (i + 1), .42); m.b(M.ply, -1.4, P - .03, -.58, 1.7, .06, 1.26); for (const e of [-1, 1]) m.b(M.ply, -1.4 + e * .78, P / 2 - .03, -.80, .10, P - .06, .10, { s: false }) }); m.put(scene, 2); { const a = ex.esc, w = (x, z) => [a.x + x * Math.cos(yaw) + z * Math.sin(yaw), a.z - x * Math.sin(yaw) + z * Math.cos(yaw)]; ex.esc.head = w(-1.4, -.5); ex.esc.foot = w(-6.4, .9); ex.esc.way = ST.escWay(N).map(q => w(...q)) }
     ex.top = housetop(scene, g.ry); ex.ry = g.ry; look();
   },
+  /* and it comes down while she says so */ wide: { p: [-60, 46, 130], at: [70, 55, -90], fov: 52, mv: [.6, .35, -.9], t: [294.2, 306.4], abs: 1, past: 4.3 },
   menu(t, cam) { const x = -25.6 + Math.sin(t * .045) * .9, z = 124 + Math.sin(t * .031) * .7; cam.position.set(x, height(x, z) + 1.78 + Math.sin(t * .06) * .06, z); cam.lookAt(60, 58, -60); cam.fov = 60 }, tick(dt) { eyes(dt); look(); BK.look(dt) }
 };
 /** chairs, sandbags and gravestones are only there for whoever is near enough to see them */

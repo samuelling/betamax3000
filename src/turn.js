@@ -12,6 +12,7 @@ class Teller {
   /** after whatever she is still saying */ add(l) { if (this.busy && this.l.length) this.l.push(...(l || [])); else this.say(l) }
   hush() { this.l.length = 0 }
   tick(dt) { this.t += dt; if (!this.l.length || this.t < this.at) return; const [, t, w] = this.l.shift(), d = long(t); S.battle.say(w || NELL, t, d + .7); this.end = this.t + d; if (this.l.length) this.at = this.end + this.l[0][0] }
+  /** how long she still needs for what she has to say */ get left() { return Math.max(0, this.end - this.t) + this.l.reduce((a, [g, t]) => a + g + long(t), 0) }
   /** is she speaking, or about to? */ get busy() { return this.l.length > 0 || this.t < this.end + .2 }
 }
 export const TELL = new Teller();

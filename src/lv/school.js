@@ -38,6 +38,7 @@ export default {
   murk(m, p) { const v = Math.max(0, ex.sh.at(p.pos.x, p.pos.y + 1.2, p.pos.z)), l = p.team === 0 && ex.torch?.you ? 1 : clamp(.30 + Math.sqrt(v) * 1.5, .30, 1); return m.nvg ? Math.max(l, .8) : l },
   /** is that place in a room one can see into from here */ seen: p => !ex.seen || ex.seen.one(p),
   hush: t => t < TT.dark, /* every way in here crosses every other: nobody has skipped anything because he walks down a corridor he will walk down again */ knot: 26,
+  wide: { p: [-4, 3.4, 86], at: [-15, 6, 30], fov: 48, mv: [-.4, .06, -.3], t: [287.6, 296] },
   menu(t, cam) { this.at(60 + t % 40, 0, null); cam.position.set(-38.5, 3.7, 12.6); cam.lookAt(-16, .4, -4); cam.fov = 62 }, tick() { if (S.cam && ex.seen) ex.seen.tick(S.cam.position) }
 };
 /** under a roof */
