@@ -166,7 +166,13 @@ Two pieces of work were stopped in the middle on December 29. The chat that buil
   - A limit: a short length of tape that one can see, a little of it back with every step done. When one goes down it is the same key; with no tape left it slips back by itself, as today (`ms/slip.js`).
   - One key everywhere, T, like in Explore mode, and a button on a phone. T is free in these missions except The Hour Before, where it shows the plan: that needs another key. Nell says once, at the start, that this part runs forwards and what the key does.
   - What is there: `src/again.js` (from the camcorder: men on their feet, men who have fallen, grenades, each written down and played back), `ms/slip.js` (`trace`, `mem`: where he and everybody else has been), `RU.mend` and `RU.D.back` (what is broken). To write: his own way back, his own rounds, what the guards know (`Sneak`), lamps, doors, mines, the bus.
-- **Order:** the two small things from the beach first, then this tool together with the stealth missions, then the phone check of all missions (these six change, so they are looked at once, afterwards), then the looks.
+- **The Rounds in Watertown High: cut most of it.** The owner: "a little bit sappy and weird", "the animations are bizarre", "downright bizarre when we're playing piano in it"; the sleepers "look like mannequins laying there; having to interact with mannequins is awkward". "Prune and edit that significantly. It's OK to have some of it."
+  - Goes: covering feet and the socks, the piano and the duet, taking Caleb to bed, lying down oneself, the soup and the gas. No close-up of hands on another person.
+  - Stays, about two minutes, all of it with people who are awake and on their feet: the board with Major Alden and Weeks, shorter; the front door and the watch (The Dome needs it: "You have my watch"); Mayo at the generator that coughs every night, "nobody even gets up for it any more"; the walk through the dark school, past the open doors of the gymnasium.
+  - New end: Caleb stands awake at the top of the boiler room stairs instead of at the piano. They talk about the tower ("Weeks has put me down for the tower" to "That is a long way back"), then the draft, and the tape stops on "Nobody fits down a coal chute". An hour later that is the way in. All of these lines are recorded already.
+  - Afterwards change the blurb in `SIDES`, the help in `now.js` ("At the piano"), the end card (cold feet, woken up), the scene marks (`SCENES`, `from`), and the calls in `story.js`. The `pn_` sounds stay: the start screen plays them.
+- **Sleepers anywhere** (the same gymnasium during the raid, the camps in The Hour Before): one never has to touch one. They breathe, lie on their sides, blanket up to the ears, now and then one turns over; faces in the dark or turned away.
+- **Order:** the two small things from the beach first, then this tool together with the stealth missions, then The Rounds, then the phone check of all missions (these six change, so they are looked at once, afterwards), then the looks.
 
 **3. Looks.** What two inspections found and nobody has looked at since. Look first, some of it may be done; pictures from the real chip decide.
 - Climbing by day (The Port: ledge, ladder, pipe): the right upper arm filled a quarter of the picture like a barrel. Shoulder further back, elbow in sight.
@@ -175,7 +181,7 @@ Two pieces of work were stopped in the middle on December 29. The chat that buil
 - Thin lines that turn into dashes: power lines at the beach from (10, -60) towards (104, -72), white trim at Ashland's bathhouse, tape 227. Never thinner than a pixel, less cover instead.
 - The Dome, on the lantern after the collapse: broken columns end in square golden sticks. Pine: grey-yellow, torn fibres, white paint only outside.
 - Ashland, tape 161 from (-71, 14) and 125 from (-64, -36): the dry walls were the brightest thing in the wood.
-- The Rounds: the pianist's hands on the keys, wrists level (`rounds.js`, clip `keys`); the handle of the mug through the thumb (`dark/flash.js`); the torch lights itself up (`dark/flash.js`, `lv/school/torch.js`); hands and socks when the feet are covered (`lv/school/feet.js`).
+- The Rounds: the torch lights itself up (`dark/flash.js`, `lv/school/torch.js`). The pianist's hands, the mug and the socks need no work, they go (see 2).
 - Lights Out: the hand at the bulb has a glove and a sleeve like the rest of her (`lights.js`, `dark/reach.js`).
 - The Dome, the end: the arm that writes the last name comes from the lower right (`dome.js`, `dark/book.js`).
 - Ashland before sunrise: leaves in noon colours in the dark (`lv/ash.js` `dawn()`). Little light, little colour.
