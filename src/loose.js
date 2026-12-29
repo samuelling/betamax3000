@@ -1,6 +1,6 @@
 // Explore: whatever nobody has given a way of its own to break gets a simple one here: a sign on two posts, a flagpole, a stone for the fallen, a searchlight. It is there or it is not, and what it was made of flies about.
 // What a building, a timed fall or somebody else looks after already is found out by asking: everybody is told to put his things away for a moment, and what disappears is his.
-import * as T from 'three'; import { S } from './state.js'; import { W, boxes, placed, vanish, touch } from './world.js'; import * as MT from './mount.js'; import * as RU from './ruin.js'; import * as SH from './shatter.js'; import * as FR from './frail.js'; import { height } from './terrain.js'; import { clamp } from './util.js';
+import * as T from 'three'; import { S } from './state.js'; import { W, boxes, placed, vanish, touch } from './world.js'; import * as MT from './mount.js'; import * as RU from './ruin.js'; import * as SH from './shatter.js'; import * as FR from './frail.js'; import { height } from './terrain.js'; import { playD } from './audio.js'; import { R, clamp } from './util.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), R1 = new T.Matrix4();
 /** the colour something is painted in, as far as one can tell */
 const tone = m => { const u = m.uniforms, c = u?.cT?.value; return c && !(u.tB && Math.min(c.x, c.y, c.z) > .7) ? [c.x, c.y, c.z] : [.30, .28, .25] };
@@ -26,7 +26,14 @@ export function adopt() {
     const { os, l, c, D, lo, hi } = q, sz = z.copy(hi).sub(lo).clone(), s0 = os.map(o => o.scale.clone()), r = .25, w = [Math.max(0, sz.x / 2 - .25), Math.max(0, sz.z / 2 - .25)], in_ = b => !b.site && !b.ref && !b.heap && b.x > lo.x - .15 && b.x < hi.x + .15 && b.z > lo.z - .15 && b.z < hi.z + .15 && b.y > lo.y - .3 && b.y < hi.y + .3 && Math.max(b.hx, b.hz) < Math.max(sz.x, sz.z) * .5 + .6, k = clamp(D * 1.5, 3, 12), bits = []; const m = l.slice().sort((a, b) => b.geometry.attributes.position.count - a.geometry.attributes.position.count).slice(0, 3); for (const e of m) { const t = e.material, metal = (t.uniforms?.mk_?.value ?? 0) > .15, col = tone(t); bits.push([metal ? 'metal' : D > 3 ? 'board' : 'stick', col, Math.ceil(k / m.length), metal ? [.5, 1, .4] : [1.1, 1, 1.1]], ['lump', col, Math.ceil(k / m.length / 2), .14]) }
     /* it can go by itself, or with what it stands on */ let hit = false, held = false; const show = () => { const on = hit || held; if (on === q.gone) return; q.gone = on; os.forEach((o, i) => { o.scale.copy(s0[i]); if (on) o.scale.multiplyScalar(1e-4); o.updateMatrix(); o.updateMatrixWorld(true); /* a lamp, a beam: what goes with it */ o.userData.broke?.(on) }) }; q.gone = false;
     q.f = FR.add({ p: [c.x, lo.y, c.z], h: sz.y, r, w, need: clamp(.40 + D * .045, .45, 1.0), snd: m.some(e => (e.material.uniforms?.mk_?.value ?? 0) > .15) ? 'impact_metal' : 'impact_wood', bits, b: boxes.filter(in_), set: u => { hit = u >= 0; show() } }); if (lo.y > height(c.x, c.z) + .8) for (const y of [lo.y + .05, c.y]) RU.hang(V(c.x, y, c.z), on => { held = on; show() }, Math.max(1.4, Math.max(sz.x, sz.z) * .5 + .7))
-  } rests(); return L;
+  } rests(); falls(); return L;
+}
+/** What falls once on the tape, at its own second, and stands by itself: the roof over the pumps, a piece of a field wall, a pine. Here it falls when somebody brings it down */
+function falls() {
+  const bb = new T.Box3(), z = V(), c = V(); for (const s of SH.made) {
+    if (s.site || s.clock || !s.whole.visible) continue; bb.setFromObject(s.whole); if (bb.isEmpty()) continue; bb.getSize(z); bb.getCenter(c); const p = c.clone(), t0 = s.t0, hard = /hard|rock|metal|brick/.test(s.kind), big = z.y > 3 || z.length() > 8;
+    const o = FR.add({ p: [p.x, bb.min.y, p.z], h: Math.min(z.y, 5.5), r: .4, w: [Math.max(0, Math.min(z.x / 2, 6) - .3), Math.max(0, Math.min(z.z / 2, 6) - .3)], need: hard ? .9 : .8, snd: hard ? 'impact_metal' : 'impact_wood', bits: [], m: s.whole.children, run: s.dur + 2, set: u => { if (u < 0) { o.sg = 0; return } if (!o.sg && !RU.D.back) { o.sg = 1; if (big) playD('collapse', p, 4, hard ? R.r(.95, 1.05) : R.r(1.15, 1.3), 900, 50) } } }); s.clock = t => o.t0 === undefined ? Math.min(t, t0 - 1) : t0 + RU.D.t - o.t0
+  }
 }
 /** What one can still use, and what was put down in rows: a gun on its mount, launchers, a till, a hose. It stands on a building or hangs on it, so it goes with it. And the flags, which come down with their poles */
 function rests() {
