@@ -23,7 +23,7 @@ export class Guide {
       case 'pass': this.np++; if (!g || r.les) return true; if (this.np === 1) { this.q.length = 0; this.add(W.first, { gap: .05 }) } else if (this.np === 2 && !this.did.duel) this.add(W.leave, { gap: .1, by: 3 }); else if (this.did.rule && this.did.held && this.once('going')) { this.add(W.going, { by: 3 }); this.add('Take it back. All the way, to before anybody picked up a phone.', { gap: 1.2, by: 9 }) } return true;
       case 'duel': if (g && this.once('duel')) { this.q.length = 0; const p = S.player, q = b.pos; this.add(Math.abs(angd(p.yaw, Math.atan2(p.pos.x - q.x, p.pos.z - q.z))) < 1.1 ? W.duel : W.back, { gap: 0, by: 4 }) } return true;
       case 'hit': if (g) { this.q.length = 0; this.add(W.hit, { gap: 0, by: 4 }); return true } return false;
-      case 'low': return this.word('low', 25, { gap: 0 });
+      case 'low': return r.les ? false : this.word('low', 25, { gap: 0 });
       case 'moved': { this.once('moved'); this.q.length = 0; const t = a.team; if (g && this.once('new')) { this.add(W.new, { gap: .1 }); if (b) { this.add(t ? W.texas : W.cape, { gap: .1, then: () => { G.fly = 1; G.ping = 1 } }); this.add(W.wrist, { gap: 2.4, by: 14 }) } return true } return this.word(b ? t ? 'texas' : 'cape' : 'same', b ? 4 : 30, { gap: .2, by: 4 }) }
       case 'part': if (a.exit) { if (g && this.once('exit')) { this.q.length = 0; this.add(W.exit, { gap: .2, by: 8, then: () => { if (this.did.moved) this.first = false } }); return true } return this.word('exit', 30) } return false;
       case 'hold': this.nh++; if (g && this.once('held')) { this.q.length = 0; this.add(W.hold, { gap: 0, by: 4 }) } else if (this.nh % 2 || a.waves?.length > 1) this.word('hold', 16, { gap: 0 }); return true;
