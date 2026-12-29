@@ -18,7 +18,7 @@ export const G = {                                                   // uniforms
 };
 /** what this tape's world needs from every surface: lamps (fixed lights on a grid), wet (rain on whatever has no roof) */
 /** fell: what is made while this is on hangs on houses, and comes down with them (lv/boston/block.js, zones) */
-export const Q = { fell: false, dock: false, torch: false, ssr: true, taps: 10, lamps: false, desk: false, wet: false, ash: false, seas: false, taa: false, mic: 2 };
+export const Q = { /* the light in the air: 0 none of its own, 1 in a house, 2 a town's (rooms: and those of a tower), 3 a big building's */ gi: undefined, rooms: false, fell: false, dock: false, torch: false, ssr: true, taps: 10, lamps: false, desk: false, wet: false, ash: false, seas: false, taa: false, mic: 2 };
 export const COMMON = /* glsl */`
 #define PI 3.14159265
 uniform float uTime, uSkyK, uPuffK, uEnvO, uEnvR, uPrevOn, uShOn, uVm, uFr; uniform vec3 uSunDir, uSunCol, uSH[9], uCam, uEye; uniform vec4 uCsmC[4]; uniform mat4 uCsm[4], uPrevVP, uPrevV, uVmM; uniform vec4 uCsmFar, uCsmTex, uSkyP, uPL[16], uLie; uniform vec2 uRes, uWind; uniform vec4 uGust;
@@ -27,6 +27,7 @@ uniform vec4 uFogP, uFogC, uVolP, uRoofP, uLampP, uGlow[24]; uniform vec4 uTilt,
 /* how far inside the house a point is (0 outdoors, 1 in a room) */
 float gin(vec3 e){ float d=min(5.72-abs(e.x),4.24-abs(e.z)), rf=2.62+(4.3-abs(e.z))*.9325, dm=min(abs(e.x),min(abs(e.x-3.6),abs(e.x+3.6))); if(dm<.80&&e.z<0.&&e.z>-3.34) rf=max(rf,4.82); return smoothstep(0.,.06,d)*smoothstep(-.03,.08,rf-e.y)*smoothstep(-.35,-.15,e.y); }
 /* the light in the streets of a town: a grid that lies on the ground (how high that is comes in its fourth channel), its floors further apart the higher they are (tools/city_gi.mjs) */
+#if !defined(GI) || defined(ROOMS)
 vec4 giR(vec3 P,vec3 n){ vec3 d=P-uRm.xyz; if(d.y<-.35||d.y>10.2) return vec4(0.); vec2 q=vec2(d.x*uRn.x-d.z*uRn.y,d.x*uRn.y+d.z*uRn.x), m=vec2(n.x*uRn.x-n.z*uRn.y,n.x*uRn.y+n.z*uRn.x), a=uRn.zw-abs(q); vec3 up=uRs[4], nl=vec3(m.x,n.y,m.y); if(min(a.x,a.y)<.25) return vec4(0.);
  if(d.y>3.96){ vec2 h=vec2(13.,7.)-abs(q-vec2(-5.,-8.5)); vec2 k=vec2(3.2,1.6)-abs(q-vec2(9.75,4.)); bool A=min(h.x,h.y)>0.&&d.y<10.12; if(!A&&(min(k.x,k.y)<0.||d.y>6.75)) return vec4(0.);   /* the lift house, and the hut over the other stair */
   vec3 L=(A?vec3(-6.6,5.3,-1.3):vec3(6.4,5.2,4.))-vec3(q.x,d.y,q.y); float r2=dot(L,L), ar=A?6.5:5.; L/=sqrt(r2); vec3 E=uRs[A?0:3]*1.3*ar*max(dot(nl,L),0.)*max(A?L.z:-L.x,0.)/(3.1416*r2+ar)+up*(.040+.14*exp(-r2*.03)); if(A){ L=vec3(1.5,8.9,-9.)-vec3(q.x,d.y,q.y); r2=dot(L,L); E+=vec3(1.,.72,.40)*uRt[7].w*(max(dot(nl,L)/sqrt(r2),0.)+.14)*22./(r2+1.); } return vec4(E,1.); }
@@ -36,11 +37,20 @@ vec4 giR(vec3 P,vec3 n){ vec3 d=P-uRm.xyz; if(d.y<-.35||d.y>10.2) return vec4(0.
   E+=v*2.2*(uRs[k]*fs*1.35+uRg*fg)+uRs[k]*e*.12; nr+=e; float su=max(dot(o,uRl.xy),0.); E+=uSunCol*v*su*uRl.z*exp(-D/4.2)*.26*(.62-.38*n.y); }
  E+=up*.11*nr; for(int i=0;i<10;i++){ vec4 L=uRt[i]; if(L.z<=0.) continue; bool em=i>7; vec3 l=vec3(L.x-q.x,(em?2.62:2.93)-y,L.y-q.y); float r2=dot(l,l); if(r2>150.) continue; bool li=abs(L.x)<13.&&abs(L.y)<6.5; if(li!=in_) continue; float f=1.-r2/150.; l/=sqrt(r2+.01); E+=(em?vec3(1.,.80,.52):vec3(.92,1.,.98))*L.z*2.8*f*f*(max(dot(nl,l),0.)*(em?.30+.70*max(l.y,0.):max(l.y,0.))+(em?.13:.09))/(r2+.8); }
  return vec4(E,w); }
-vec4 giC(vec3 P,vec3 n){ if(uRm.w>0.){ vec4 r=giR(P,n); if(r.a>0.) return r; } vec3 q=P+n*1.7; vec2 g=(q.xz-uGIl.xz)/uGIs.xz, b=g/(uGIn.xz-1.); float w=smoothstep(0.,.04,min(min(b.x,1.-b.x),min(b.y,1.-b.y))); if(w<=0.) return vec4(0.); float K=uGIn.z*6., u=(g.x+.5)/uGIn.x, z=clamp(g.y,0.,uGIn.z-1.)+.5, l=log2(1.+max(q.y-texture(uGI,vec3(u,.5/uGIn.y,z/K)).a*31.875-.6,0.)/2.5), v=(min(l,uGIn.y-1.)+.5)/uGIn.y; w*=1.-smoothstep(uGIn.y-1.2,uGIn.y-.3,l); if(w<=0.) return vec4(0.); vec3 m=n*n, x=texture(uGI,vec3(u,v,(z+(n.x>0.?0.:uGIn.z))/K)).rgb, y=texture(uGI,vec3(u,v,(z+(n.y>0.?2.:3.)*uGIn.z)/K)).rgb, c=texture(uGI,vec3(u,v,(z+(n.z>0.?4.:5.)*uGIn.z)/K)).rgb; return vec4((x*x*m.x+y*y*m.y+c*c*m.z)*uGIr,w); }
+#endif
+#if !defined(GI) || GI == 2
+vec4 giC(vec3 P,vec3 n){
+#if !defined(GI) || defined(ROOMS)
+ if(uRm.w>0.){ vec4 r=giR(P,n); if(r.a>0.) return r; }
+#endif
+ vec3 q=P+n*1.7; vec2 g=(q.xz-uGIl.xz)/uGIs.xz, b=g/(uGIn.xz-1.); float w=smoothstep(0.,.04,min(min(b.x,1.-b.x),min(b.y,1.-b.y))); if(w<=0.) return vec4(0.); float K=uGIn.z*6., u=(g.x+.5)/uGIn.x, z=clamp(g.y,0.,uGIn.z-1.)+.5, l=log2(1.+max(q.y-texture(uGI,vec3(u,.5/uGIn.y,z/K)).a*31.875-.6,0.)/2.5), v=(min(l,uGIn.y-1.)+.5)/uGIn.y; w*=1.-smoothstep(uGIn.y-1.2,uGIn.y-.3,l); if(w<=0.) return vec4(0.); vec3 m=n*n, x=texture(uGI,vec3(u,v,(z+(n.x>0.?0.:uGIn.z))/K)).rgb, y=texture(uGI,vec3(u,v,(z+(n.y>0.?2.:3.)*uGIn.z)/K)).rgb, c=texture(uGI,vec3(u,v,(z+(n.z>0.?4.:5.)*uGIn.z)/K)).rgb; return vec4((x*x*m.x+y*y*m.y+c*c*m.z)*uGIr,w); }
+#endif
 /* the light in the air of a big building: a net of knots, at each of them what comes from six sides, eight kinds of light. gvN: all of it but the sky, gvS: how much sky */
 vec3 gvN=vec3(0.); float gvS=1.;
+#if !defined(GI) || GI == 3
 vec4 giV(vec3 P,vec3 n){ vec3 g=(P+n*.30-uGIl)/uGIs, e=min(g,uGIn-1.-g); float w=smoothstep(-.4,1.6,min(min(e.x,e.y),e.z)); gvN=vec3(0.); gvS=uSkO; if(w<=0.) return vec4(0.); g=clamp(g,vec3(0.),uGIn-1.)+.5; float K=uGIn.z*12.; vec2 u=g.xy/uGIn.xy; vec3 m=n*n, s=vec3(n.x>0.?0.:2.,n.y>0.?4.:6.,n.z>0.?8.:10.)*uGIn.z+g.z; vec4 a,b,t; t=texture(uGI,vec3(u,s.x/K)); a=t*t*m.x; t=texture(uGI,vec3(u,(s.x+uGIn.z)/K)); b=t*t*m.x; t=texture(uGI,vec3(u,s.y/K)); a+=t*t*m.y; t=texture(uGI,vec3(u,(s.y+uGIn.z)/K)); b+=t*t*m.y; t=texture(uGI,vec3(u,s.z/K)); a+=t*t*m.z; t=texture(uGI,vec3(u,(s.z+uGIn.z)/K)); b+=t*t*m.z;
  gvS=a.z; gvN=uLc[0]*a.x+uLc[1]*a.y+uLc[3]*a.w+uLc[4]*b.x+uLc[5]*b.y+uLc[6]*b.z+uLc[7]*b.w; return vec4(gvN+uLc[2]*a.z+uFil*(.75+.25*n.y),w); }
+#endif
 #ifdef DOCK
 #if DOCK == 2
 /* inside an aeroplane (lv/hold.js). uRm: where it is (w below nought: somebody is in it). uRn: which way it lies, the lower edge of the hole its ramp leaves, how red. uRs: what is out there, the lamps at the ramp */
@@ -62,7 +72,18 @@ vec4 giE(vec3 P,vec3 n){
 #ifdef DOCK
  if(uRm.w<0.){ vec4 k=dock(P,n); if(k.a>0.) return k; }
 #endif
- if(uGIo.w<=0.) return vec4(0.); if(uGIo.w>2.5) return giV(P,n); if(uGIo.w>1.5) return giC(P,n); vec3 q=P-uGIo.xyz, a=abs(q); if(a.x>6.||a.z>4.6||q.y<-.5||q.y>6.4) return vec4(0.); float w=gin(q+n*.10); if(w<=0.) return vec4(0.); vec3 g=clamp((q+n*.20-uGIl)/uGIs,vec3(0.),uGIn-1.)+.5, m=n*n; float K=uGIn.z*6.; vec2 u=g.xy/uGIn.xy; vec3 x=texture(uGI,vec3(u,(g.z+(n.x>0.?0.:uGIn.z))/K)).rgb, y=texture(uGI,vec3(u,(g.z+(n.y>0.?2.:3.)*uGIn.z)/K)).rgb, z=texture(uGI,vec3(u,(g.z+(n.z>0.?4.:5.)*uGIn.z)/K)).rgb; return vec4((x*x*m.x+y*y*m.y+z*z*m.z)*uGIr*2.7,w); }
+#if !defined(GI) || GI == 3
+ if(uGIo.w>2.5) return giV(P,n);
+#endif
+#if !defined(GI) || GI == 2
+ if(uGIo.w>1.5) return giC(P,n);
+#endif
+#if !defined(GI) || GI == 1
+ if(uGIo.w<=0.) return vec4(0.); vec3 q=P-uGIo.xyz, a=abs(q); if(a.x>6.||a.z>4.6||q.y<-.5||q.y>6.4) return vec4(0.); float w=gin(q+n*.10); if(w<=0.) return vec4(0.); vec3 g=clamp((q+n*.20-uGIl)/uGIs,vec3(0.),uGIn-1.)+.5, m=n*n; float K=uGIn.z*6.; vec2 u=g.xy/uGIn.xy; vec3 x=texture(uGI,vec3(u,(g.z+(n.x>0.?0.:uGIn.z))/K)).rgb, y=texture(uGI,vec3(u,(g.z+(n.y>0.?2.:3.)*uGIn.z)/K)).rgb, z=texture(uGI,vec3(u,(g.z+(n.z>0.?4.:5.)*uGIn.z)/K)).rgb; return vec4((x*x*m.x+y*y*m.y+z*z*m.z)*uGIr*2.7,w);
+#else
+ return vec4(0.);
+#endif
+ }
 float hash12(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 vec2 hash22(vec2 p){ vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33); return fract((q.xx+q.yz)*q.zy); }
 float vnoise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash12(i),hash12(i+vec2(1,0)),f.x),mix(hash12(i+vec2(0,1)),hash12(i+vec2(1,1)),f.x),f.y); }
@@ -144,8 +165,12 @@ vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nl=
 #ifdef TORCH
   for(int i=0;i<4;i++){ vec3 L; float w=torch(i,P,L); if(w<=0.) continue; float l=dot(s.n,L); c+=uToc[i]*w*(s.alb*clamp((l+.3)/1.3,0.,1.)+thru*th*clamp(.4-l,0.,1.)*.5)/PI; }
 #endif
+#if !defined(GI) || GI == 3
   if(uGIo.w>2.5){ vec4 gi=giV(P,s.n); sky=mix(sky,gi.rgb*s.alb+giV(P,-s.n).rgb*thru*th*.55,gi.a); so*=mix(1.,clamp(gvS/uSkO,.03,1.),gi.a); }
-  else if(uGIo.w>1.5){ vec4 gi=giC(P,vec3(0.,1.,0.)); if(gi.a>0.) so*=0.<gi.a?mix(1.,clamp(dot(gi.rgb,vec3(.4))/max(dot(irr(vec3(0.,1.,0.)),vec3(.4)),.02),.05,1.),gi.a):1.; sky*=gi.a>0.?mix(1.,clamp(dot(gi.rgb,vec3(.4))/max(dot(irr(vec3(0.,1.,0.)),vec3(.4)),.02),.25,1.15),gi.a):1.; }
+#endif
+#if !defined(GI) || GI == 2
+  if(uGIo.w>1.5&&uGIo.w<2.5){ vec4 gi=giC(P,vec3(0.,1.,0.)); if(gi.a>0.) so*=0.<gi.a?mix(1.,clamp(dot(gi.rgb,vec3(.4))/max(dot(irr(vec3(0.,1.,0.)),vec3(.4)),.02),.05,1.),gi.a):1.; sky*=gi.a>0.?mix(1.,clamp(dot(gi.rgb,vec3(.4))/max(dot(irr(vec3(0.,1.,0.)),vec3(.4)),.02),.25,1.15),gi.a):1.; }
+#endif
   return c+(sky*s.ao/PI*1.18+envAt(reflect(-V,s.n),s.rough)*envBRDF(f0,s.rough,nv)*so*.55)*uSkyK; }
 #else
 #ifdef CITY
@@ -179,6 +204,7 @@ vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nv=
   if(s.wet>.12&&s.rough<.5){ vec4 r=ssr(P+s.n*.03,normalize(R),s.rough); er=mix(er,r.rgb/max(uSkyK*1.25,.01),r.a*smoothstep(.5,.25,s.rough)); }
 #endif
   vec3 am=irr(s.n); vec4 gi=giE(P,s.n); float out_=1.;
+#if !defined(GI) || GI == 3
   if(uGIo.w>2.5){
 #ifdef LM
    { float sk_, k_=1.; am=lmE(sk_); if(gLw>0.){ vec3 d_=normalize(gLd+gn*gLw*.35); k_=clamp((dot(s.n,d_)+.22)/(max(dot(gn,d_),0.)+.22),.25,1.9); k_=mix(1.,k_,.85*clamp(gLw*max(dot(gn,d_),0.)/(dot(am,vec3(.3,.5,.2))+1e-4),0.,1.)); } am*=k_; }
@@ -186,15 +212,22 @@ vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nv=
    am=mix(am,gi.rgb,gi.a);
 #endif
    vec4 g_=giV(P,normalize(R)); out_=g_.a; er=er*mix(1.,clamp(gvS/uSkO,0.,1.),g_.a)+gvN*.33*g_.a;
-  } else if(gi.a>0.&&uGIo.w>1.5){ float k=clamp(dot(gi.rgb,vec3(.4))/max(dot(am,vec3(.4)),.02),.03,1.15); am=mix(am,gi.rgb,gi.a);
+  }
+#endif
+#if !defined(GI) || GI == 2
+  if(gi.a>0.&&uGIo.w>1.5&&uGIo.w<2.5){ float k=clamp(dot(gi.rgb,vec3(.4))/max(dot(am,vec3(.4)),.02),.03,1.15); am=mix(am,gi.rgb,gi.a);
 #ifdef CITY
  k=mix(1.,k,smoothstep(.10,.35,s.rough));
 #endif
- er=mix(er,mix(er*k,giE(P,normalize(R)).rgb*.33,smoothstep(.16,.5,s.rough)),gi.a); } else if(gi.a>0.){ float k=clamp(dot(gi.rgb,vec3(.4))/max(dot(am,vec3(.4)),.02),.015,1.); am=mix(am,gi.rgb,gi.a); vec3 rg=giE(P,normalize(R)).rgb*.36;
+ er=mix(er,mix(er*k,giE(P,normalize(R)).rgb*.33,smoothstep(.16,.5,s.rough)),gi.a); }
+#endif
+#if !defined(GI) || GI == 1 || defined(DOCK)
+  if(gi.a>0.&&uGIo.w<1.5){ float k=clamp(dot(gi.rgb,vec3(.4))/max(dot(am,vec3(.4)),.02),.015,1.); am=mix(am,gi.rgb,gi.a); vec3 rg=giE(P,normalize(R)).rgb*.36;
 #ifdef DESK
  { float y_=dot(er,vec3(.30,.55,.15)); er=mix(er,mix(vec3(y_),er,.18)*mix(vec3(1.),gi.rgb/max(dot(gi.rgb,vec3(.33)),.002),.55),gi.a); }   /* in a room at dusk what shines back is the room, not the sky */
 #endif
  er=mix(er,mix(er*k*.5,rg,smoothstep(.10,.38,s.rough)),gi.a); }
+#endif
 #ifdef TORCH
   dif=mix(rods(dif),dif,out_);
 #endif
@@ -279,6 +312,18 @@ void cut_(){ vec4 f=texture(tF,(vR.xzy-uF0)*uF1); float n=n3(vR*vec3(7.,9.,7.)),
 #endif`, RUINC = '\n#ifdef RUIN\ncut_();\n#endif\n', RUINS = '\n#ifdef RUIN\n#ifdef CRUMP\n { vec3 g_=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(g_,cameraPosition-vW)<0.) g_=-g_; s.n=normalize(mix(s.n,g_,smoothstep(.04,.30,rF_)*.85*uCr)); rE_=max(rE_,smoothstep(.10,.34,rF_)*smoothstep(.50,.60,fb3(vR*8.))*.8*uCr); if(!gl_FrontFacing&&uFt.z<.5){ s.alb=vec3(.035,.034,.033)*(.7+.6*n3(vR*9.)); s.metal=0.; s.rough=.9; s.spec=.3; } }\n#endif\n if(vB.y>0.){ /* it has lain in its own dust */ float gr=fb3(vR*2.1+7.); s.alb=mix(s.alb,s.alb*vec3(.50,.455,.40)+vec3(.030,.027,.023),smoothstep(.36,.68,gr)*.75*min(1.,vB.y*2.)); } if(rE_>.004) s.alb=mix(s.alb,under_(),rE_*.94); s.alb*=1.-.93*rS_; s.em*=1.-rS_; s.rough=mix(s.rough,.93,max(rE_,rS_)); s.spec*=1.-.6*max(rE_,rS_); s.ao*=.10+.90*rL_; s.em+=s.alb*uSunCol*(.045*rL_*uFt.z);\n#endif\n';
 /** Every wall that has gone is two rows: where it began and which way it ran; how long it was, how deep behind it, how high the pavement was, and for how many seconds it has been gone. What hung on it, or stuck out over the street, falls */
 const FELL = `\nuniform vec4 uFz[32]; uniform int uFn; vec3 fell(vec3 w){ for(int i=0;i<uFn;i++){ vec4 a=uFz[i*2], b=uFz[i*2+1]; if(b.w<0.) continue; vec2 d=w.xz-a.xy; float u=dot(d,a.zw), s=dot(d,vec2(-a.w,a.z)); if(u>-.4&&u<b.x+.4&&s>-b.y&&s<2.4&&w.y>b.z+2.) w.y-=min(3.6*b.w*b.w,w.y-b.z+.7); } return w; }`;
+const DEEPV = [0, 1].map(f => `${COMMON}
+#ifdef CHUNK
+attribute float aK; uniform highp sampler2D tK;
+#endif${RUINV}${f ? FELL : ''}\nvoid main(){ vec4 w; vec3 wn=vec3(0.); mat4 M=modelMatrix;
+#ifdef USE_INSTANCING
+ M=modelMatrix*instanceMatrix;
+#endif
+ w=M*vec4(position,1.);
+#ifdef CHUNK
+ { int k_=int(aK+.5); vec4 q_=texelFetch(tK,ivec2(0,k_),0), d_=texelFetch(tK,ivec2(1,k_),0), c_=texelFetch(tK,ivec2(2,k_),0); vec3 e_=w.xyz-c_.xyz; w.xyz=c_.xyz+d_.xyz+e_+2.*cross(q_.xyz,cross(q_.xyz,e_)+q_.w*e_); if(d_.w<.5) w.xyz=vec3(0.,-9999.,0.); }
+#endif${RUINM}${f ? '\n if(uFn>0) w.xyz=fell(w.xyz);' : ''}
+ gl_Position=projectionMatrix*viewMatrix*w; }`), DEEPF = `${COMMON}${RUINF}\nvoid main(){ ${RUINC} gl_FragColor=vec4(1.); }`;
 export function mk(o) {
   const V = `${COMMON}\nvarying vec3 vW, vN; varying vec2 vUv; ${o.vpars || ''}
 #ifdef CHUNK
@@ -292,11 +337,11 @@ attribute float aK; uniform highp sampler2D tK;
  { int k_=int(aK+.5); vec4 q_=texelFetch(tK,ivec2(0,k_),0), d_=texelFetch(tK,ivec2(1,k_),0), c_=texelFetch(tK,ivec2(2,k_),0); vec3 e_=w.xyz-c_.xyz; w.xyz=c_.xyz+d_.xyz+e_+2.*cross(q_.xyz,cross(q_.xyz,e_)+q_.w*e_); wn=wn+2.*cross(q_.xyz,cross(q_.xyz,wn)+q_.w*wn); if(d_.w<.5) w.xyz=vec3(0.,-9999.,0.); }
 #endif${RUINM}${Q.fell && !o.nofell && !o.defines?.LEAFY ? '\n if(uFn>0) w.xyz=fell(w.xyz);' : ''}
  vW=w.xyz; vN=wn; gl_Position=projectionMatrix*viewMatrix*w; ${o.vend || ''} }`;
-  const side = o.side ?? T.FrontSide, uni = { ...G, ...(o.uniforms || {}) }, defs = { TAPS: Q.taps, ...(o.defines || {}) }; if ((o.ssr || (Q.wet && o.puddles)) && Q.ssr) defs.SSR = 1; if (Q.lamps) defs.LAMPS = 1; if (Q.desk) defs.DESK = 1; if (Q.dock) defs.DOCK = +Q.dock; if (Q.torch) defs.TORCH = 1; if (o.lm) defs.LM = 1; if (Q.wet) defs.WET = 1; if (Q.ash) defs.ASH = 1; if (Q.seas) defs.SEAS = 1; const mic = o.mic && Q.mic ? (Array.isArray(o.mic) ? o.mic : MICS[o.mic]) : null; if (mic) defs.MIC = Q.mic;
+  const side = o.side ?? T.FrontSide, uni = { ...G, ...(o.uniforms || {}) }, defs = { TAPS: Q.taps, ...(Q.gi === undefined ? {} : { GI: Q.gi }), ...(Q.rooms ? { ROOMS: 1 } : {}), ...(o.defines || {}) }; if ((o.ssr || (Q.wet && o.puddles)) && Q.ssr) defs.SSR = 1; if (Q.lamps) defs.LAMPS = 1; if (Q.desk) defs.DESK = 1; if (Q.dock) defs.DOCK = +Q.dock; if (Q.torch) defs.TORCH = 1; if (o.lm) defs.LM = 1; if (Q.wet) defs.WET = 1; if (Q.ash) defs.ASH = 1; if (Q.seas) defs.SEAS = 1; const mic = o.mic && Q.mic ? (Array.isArray(o.mic) ? o.mic : MICS[o.mic]) : null; if (mic) defs.MIC = Q.mic;
   const F = `${COMMON}${LIGHT}\nvarying vec3 vW, vN; varying vec2 vUv; ${o.fpars || ''}${RUINF}\nvoid main(){ ${RUINC}${o.alpha ? (Q.taa ? `float A_=(${o.alpha}); A_=clamp((A_-.5)/clamp(fwidth(A_),.05,.45)+.5,0.,1.); ${o.cover ? `A_=mix(A_,clamp(${o.cover[1]},0.,1.),${o.cover[0]});` : ''} if(A_<=ign()*.98+.01) discard;` : o.a2c ? `float A_=(${o.alpha}); A_=clamp((A_-.5)/clamp(fwidth(A_),.05,.45)+.5,0.,1.); ${o.cover ? `A_=mix(A_,clamp(${o.cover[1]},0.,1.),${o.cover[0]});` : ''} if(A_<.04) discard;` : `if((${o.alpha})<.5) discard;`) : ''} vec3 N=normalize(vN); ${side === T.DoubleSide ? 'if(!gl_FrontFacing) N=-N;' : ''} Surf s; s.alb=vec3(.5); s.n=N; s.em=vec3(0.); s.rough=.8; s.metal=0.; s.ao=1.; s.spec=.5; s.trans=0.; s.wet=0.; ${o.surf || ''}\n${mic ? `micro(s,${o.micp || 'vW'},vW,vec4(${mic.map(v => v.toFixed(3)).join()}));` : ''}${Q.wet && !o.dry ? 'soak(s,vW,N);' : ''}${Q.ash && !o.dry ? 'seared(s,vW,N); ashen(s,vW,N);' : ''}${Q.seas && !o.dry ? `seas(s,vW,N,${o.defines?.LEAFY || o.ever ? '0.' : '1.'});` : ''} ${RUINS} s.n=normalize(s.n); gl_FragColor=vec4(shade(s,vW,N),${o.a2c && !Q.taa ? 'A_' : '1.'}); ${o.fend || ''} }`;
   const m = new T.ShaderMaterial({ uniforms: uni, vertexShader: V, fragmentShader: o.raw ? `${COMMON}${LIGHT}\nvarying vec3 vW, vN; varying vec2 vUv; ${o.fpars || ''}\n${o.raw}` : F, side, defines: defs, transparent: !!o.blend, depthWrite: o.depthWrite ?? !o.blend, blending: o.blend || T.NoBlending });
   m.toneMapped = false; if (o.a2c && !Q.taa) m.alphaToCoverage = true;
-  if (o.shadow !== false) { m.userData.depth = new T.ShaderMaterial({ uniforms: uni, vertexShader: V, fragmentShader: `${COMMON}\nvarying vec3 vW, vN; varying vec2 vUv; ${!o.alpha && /Surf /.test(o.fpars || '') ? '' : o.fpars || ''}${RUINF}\nfloat ign(){return .5;}\nvoid main(){ ${RUINC}${o.alpha ? `if((${o.alpha})<.5) discard;` : ''} gl_FragColor=vec4(1.); }`, side: o.shadowSide ?? side, defines: { ...(o.defines || {}), DEPTH: 1 }, blending: T.NoBlending, colorWrite: false }); }
+  if (o.shadow !== false) { const fl = Q.fell && !o.nofell && !o.defines?.LEAFY; m.userData.depth = !o.alpha && !o.world && !o.vend && !/\b(?:in)?out\b/.test(o.vpars || '') && !/\b[pw](?:\.\w+)?\s*[-+*\/]?=(?!=)/.test(o.vmod || '') ? new T.ShaderMaterial({ uniforms: uni, vertexShader: DEEPV[+fl], fragmentShader: DEEPF, side: o.shadowSide ?? side, defines: { DEPTH: 1 }, blending: T.NoBlending, colorWrite: false }) : new T.ShaderMaterial({ uniforms: uni, vertexShader: V, fragmentShader: `${COMMON}\nvarying vec3 vW, vN; varying vec2 vUv; ${!o.alpha && /Surf /.test(o.fpars || '') ? '' : o.fpars || ''}${RUINF}\nfloat ign(){return .5;}\nvoid main(){ ${RUINC}${o.alpha ? `if((${o.alpha})<.5) discard;` : ''} gl_FragColor=vec4(1.); }`, side: o.shadowSide ?? side, defines: { ...(o.defines || {}), DEPTH: 1 }, blending: T.NoBlending, colorWrite: false }); }
   mats.push(m); return m;
 }
 /** The same surface with some of its own settings (a burned hull, say). */
