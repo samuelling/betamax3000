@@ -38,6 +38,19 @@ export function wreck(scene, heap) {
   { const L = []; for (let k = 0; k < 7; k++) { const c = []; let p = V(r.r(-.05, .05), 0, 0); for (let i = 0; i < 6; i++) { c.push(p.clone()); p = p.add(V(r.r(-.25, .25) + .1, r.r(-.10, .22), r.r(.18, .5))) } L.push(new T.TubeGeometry(new T.CatmullRomCurve3(c), 16, r.r(.010, .022), 5)) } many(join(L), blk, 60, () => r.r(.8, 1.8), () => .05, .6) }
   { const L = [], w = 1.2; for (let i = 0; i < 4; i++) { L.push(box((i - 1.5) * w * .5, 0, 0, .03, .04, 2.4)); L.push(box(0, 0, (i - 1.5) * .8, 2.0, .04, .03)) } const g = join(L), Q = g.attributes.position; for (let i = 0; i < Q.count; i++) Q.setY(i, Q.getY(i) + .10 * Math.sin(Q.getX(i) * 2.1) * Math.cos(Q.getZ(i) * 1.7)); g.computeVertexNormals(); many(g, tin([.34, .335, .32]), 34, () => r.r(.7, 1.1), () => r.r(-.02, .12), .22) }
   { const g = new T.PlaneGeometry(.30, .42, 2, 2); g.rotateX(-PI / 2); const Q = g.attributes.position; for (let i = 0; i < Q.count; i++) Q.setY(i, .03 * Math.sin(Q.getX(i) * 14 + Q.getZ(i) * 9)); g.computeVertexNormals(); many(g, pap, 900, () => r.r(.8, 1.1), () => .05, .35, 74, -1) }
+  /** Where all this has buried the army's fence, the town is closed off by what lies on the fence: the lowest floors of the front went over outwards in one piece after the other, and stand there in the rubble like ribs. l: the buried panels, one after the other: [x, z, x, z]; on their left hand is the town */
+  heap.ribs = l => {
+    const r = rng(77031), runs = [], F = [], C = [], B = [], M = new T.Matrix4(), Q = new T.Quaternion(), put = (L, g, x, y, z, tx, yaw, tz) => { g.applyMatrix4(M.compose(V(x, y, z), Q.setFromEuler(e.set(tx, yaw, tz)), V(1, 1, 1))); L.push(g) };
+    for (const p of l) { const L = Math.hypot(p[2] - p[0], p[3] - p[1]), d = [(p[2] - p[0]) / L, (p[3] - p[1]) / L], o = runs[runs.length - 1]; if (o && Math.hypot(o.b[0] - p[0], o.b[1] - p[1]) < 13 && o.d[0] * d[0] + o.d[1] * d[1] > .96) o.b = [p[2], p[3]]; else runs.push({ a: [p[0], p[1]], b: [p[2], p[3]], d }) }
+    for (const { a, b, d } of runs) {
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-d[1], d[0]], yaw = Math.atan2(-d[1], d[0]), at = (u, o) => [a[0] + d[0] * u + n[0] * o, a[1] + d[1] * u + n[1] * o]; let u = -1.2, k = 0;
+      while (u < L + .6) { const nb = r.i(4, 7), w = nb * 1.625, nf = [3, 2, 4, 2, 3][k++ % 5], c = u + w / 2, o = r.r(-.35, .35), [x, z] = at(c, o); let lo = 1e9; for (const f of [-.42, 0, .42]) { const [X, Z] = at(c + w * f, o); lo = Math.min(lo, height(X, Z) + high(X, Z)) } put(F, front(r, nb, nf), x, lo + nf * 2 - r.r(.5, 1.3), z, -r.r(.05, .36) * (r() < .8 ? 1 : -.5), yaw + r.r(-.07, .07), r.r(-.07, .07)); u += w - r.r(.7, 1.3) }
+      /* floors that slid down against it on this side, and columns through it */
+      for (let u = r.r(1, 3); u < L; u += r.r(3.2, 6.5)) { const w = r.r(1.5, 2.9), h = r.r(1.1, 2.1), g = floorSlab(r, w, h, .36), U = g.attributes.uv; for (let i = 0; i < U.count; i++) U.setX(i, 1); const [x, z] = at(u, r.r(.5, 1.0)), y = height(x, z) + high(x, z); put(C, g, x, y + h * r.r(.45, .8), z, -PI / 2 + r.r(.25, .7), yaw + r.r(-.35, .35), r.r(-.3, .3)) }
+      for (let u = r.r(2, 6); u < L; u += r.r(6, 13)) { const [x, z] = at(u, r.r(.1, .8)); put(B, beam(r, r.r(5, 9)), x, height(x, z) + high(x, z) + r.r(1.2, 2.6), z, r.r(-1.3, -.5), yaw + r.r(-1.1, 1.1), r.r(-.5, .5)) }
+    }
+    const I = new T.Matrix4(), t0 = out.length; for (const [L, m] of [[F, alu], [C, conc], [B, steel]]) if (L.length) mesh(join(L), m, I); return out.slice(t0)
+  };
   void clamp; return out;
 }
 wreck.walked = walked;
