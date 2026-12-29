@@ -33,5 +33,5 @@ export function breakable(ex, M, boxes, fit) {
   });
   for (const b of fit) net.block(b); for (const l of ex.lamps) net.thing([l.at], on => { l.off = on }); let n0 = 0, k = 0, t = 0;
   /** every picture. The rooms are all drawn while there are holes between them, and the current fails when a fifth of a wing has come down */
-  return ex.goes = { sites, net, tick(dt) { const n = net.tick(dt); if (n !== n0) { n0 = n; ex.seen.all = n > 0; ex.seen.key = '' } let g = 0; for (const s of sites) if (s.r) g = Math.max(g, s.r.gone / s.r.s.n); k = clamp(k + (g > .2 ? dt : -dt * 1.6) / .9, 0, 1); t += dt; ex.fail = k === 0 || k === 1 ? k : Math.sin(t * 61) * Math.sin(t * 37) > (k - .5) * 1.2 ? .15 : 1 } };
+  return ex.goes = { sites, net, tick(dt) { const n = net.tick(dt); if (net.ch) for (const s of sites) if (s.r) { s.r.gn = -1; s.r.mound?.g?.fill(NaN) } if (n !== n0) { n0 = n; ex.seen.all = n > 0; ex.seen.key = '' } let g = 0; for (const s of sites) if (s.r) g = Math.max(g, s.r.gone / s.r.s.n); k = clamp(k + (g > .2 ? dt : -dt * 1.6) / .9, 0, 1); t += dt; ex.fail = k === 0 || k === 1 ? k : Math.sin(t * 61) * Math.sin(t * 37) > (k - .5) * 1.2 ? .15 : 1 } };
 }
