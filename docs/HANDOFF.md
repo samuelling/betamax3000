@@ -35,6 +35,7 @@ Pages take these after `?` (join with `&`):
 | `as=0` / `as=1` | begin on the Northern side / the Southern side |
 | `side=…` | a mission by itself (keys in `src/ms/index.js`), or `side=walk`: Explore mode |
 | `play=forward` | the battle on the beach, the right way round |
+| `keep` | with `peek` or `dev`: marks are written down after all, in a place of their own (`betamax-mark-try`). Without it such a page leaves nothing behind |
 | `quiet` | no sound, whatever the settings say. Always, when testing on somebody else's machine |
 | `peek` | the published game with `window.PEEK = {S,G,T,AU,IN,RU,FX,WD}` |
 | `dev` | the test build, with `window.D` (much more) and no menu film; `step`: it only moves when asked, `D.step(1/60)`; `seed=5` |
@@ -62,6 +63,7 @@ What to check before anything goes live: the thing itself, seen, from the player
 | places | `levels.js`, `lv/*.js`, `lv/boston/*`, `lv/school/*`; `terrain.js`; `world.js` (what is solid) |
 | breaking | `ruin.js` (a building in pieces), `raze.js` (makes one out of anything built by hand), `gone.js` (what goes with it), `dust.js`, `mound.js`, `rubble.js`, `shatter.js` (what falls on a tape at a fixed time), `cars.js`, `lv/boston/block.js`, `marks.js`, `wreck.js` |
 | missions | `ms/index.js` (list), `ms/live.js` (what they share), one file each; `ms/stroll.js` is Explore |
+| marks | `ms/slip.js` (getting up again a few seconds back), `rewind.js` `save` `restore` `goOn` (the marks of a chapter), `bookmark.js` (what is written down on the device), `open.js` (which chapter the plain address opens) |
 | drawing | `gl.js` (materials, light, passes), `quick.js` (draws most things without three.js), `assets.js`, `weld.js`, `lamps.js`, `fx.js` |
 
 Axes: x east, z south, y up, metres. A thing's front is −z; `yaw` turns to the left. Boxes in `world.js`: local x = dx·c − dz·s, local z = dx·s + dz·c.
@@ -81,6 +83,18 @@ Axes: x east, z south, y up, metres. A thing's front is −z; `yaw` turns to the
 - **What a wall leaves behind:** pieces that came to rest on a floor fall on when it goes (`slump`), details that touch nothing go with their neighbour (`host`), a hill of crushed stone grows with the heap (`mound.js`; what fell on a gallery or a container does not count, `onto`), and dust rolls out and stands (`dust.js`). All of it is a function of `D.t`, so it goes back as well. **Whatever is solid up there has to be among the `boxes` of its building** (a walkway, a ladder), or the pieces stay lying on it in the air.
 - **Cars and the big ones** (`cars.js`): `park(scene, list)` many cars drawn as one until hit; `Hull` one car that takes damage; `stand(scene, id, x, z, heading, {hp, name})` a carrier or a helicopter to shoot at; `BIG` says how each of those tears apart; `hulk(v)` the wreck; `jolt` shakes everything near.
 - **The fence** (`lv/cordon.js`): `cordon(scene, {…})`. There are no invisible walls in the city, and there must not be any: where a place ends, something stands there that stops you.
+
+- **In Explore everything else breaks as well** (`loose.js`): `adopt()` goes over the finished scene and gives whatever stands about and belongs to nothing (signs, benches, buses, searchlights) a place among the small things. `userData.keep = 1` leaves a thing alone, `userData.loose = 1` takes it even where a chapter has a way of its own, `userData.broke = on => …` says what goes with it. Furnished houses: `lived.js`. What hangs on a wall or stands on an upper floor goes with it through `RU.hang(…)`. A lamp goes out with `LP.out(lamp, on)`.
+
+## Marks: nobody plays the same minute twice
+
+Asked for on December 29. Three layers:
+
+1. **Going down costs a few seconds.** In a mission `slip.js` writes down where you were every .3 seconds, if the ground is firm, you were not about to be seen and had some life left. When you fall, the tape slips back to the best of those places: what you have done stays done, those of your own side who fell since then get up again, and the others lose you for two seconds. Falling again in the same place goes further back, and they shoot a little worse. A mission says no with `slips(why) { return false }`, and what counts as firm ground with `firm(q)`. The pause menu still has the hard way back to the last mark.
+2. **A chapter** marks when a circle is reached or cleared, and in every lull after 14 seconds (`rewind.js`, end of `run`).
+3. **Closing the page costs nothing.** Every mark is written into `localStorage` (`bookmark.js`): the chapter with everybody who lies on the ground, a mission with what `memo()` gives (`recall(o)` takes it back), a mission inside a chapter with the chapter around it. The start page then says "Go on where you stopped", and the plain address opens the chapter one was in last, or the one that comes next (`open.js`, before anything else is read).
+
+A new mission needs: `memo()` and `recall(o)` if there is more to it than the number of the mark, `noted()` wherever a mark is made (`save` in `live.js` does it), and a run through `tools/bench/body/slip.js` and `twice.mjs`.
 
 ## Materials, and why loading is short
 
@@ -111,6 +125,7 @@ Decided by the owner, still true:
 - Phones are held sideways, the screen stays uncluttered, full screen where the browser allows it.
 - Something happens within the first five seconds.
 - No invisible borders in the city.
+- Dying or leaving never costs more than a few seconds of what one has already done.
 - "Play it forward" on the beach stays as it is.
 - The start page says it is a MEGAzine production.
 
