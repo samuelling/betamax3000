@@ -6,6 +6,8 @@ const inp = IN.inp, D = RU.D, BC = '"Barlow Condensed",sans-serif';
 export const FROM = {
   beach: { at: () => [24, crestZ(24) + 5, .30], t: [0, 0] }, sandwich: { at: () => [34, 9, 1.18], t: [0, 5] }, ship: { at: () => [-6, 47, -.36, 40], t: [3, 16] }, port: { at: () => [-22, 43, -.86], t: [24, 38] }, bomb: { at: () => [-38, -4.4, -Math.PI / 2], t: [0, 8] }, boston: { at: () => [-25.6, 124, -.44], t: [0, 0] }, school: { at: () => [-38.5, 12.6, -.95, 5], t: [60, 100] }, ash: { at: () => [28.5, -7, -1.9], t: [188, 212] }, bridge: { at: () => [-168, 3, -1.37, 60], t: [0, 0] }
 };
+/** where there is water under one, and no way up out of it: standing above the first height one is on it, below the second one is in it; and where nothing can be taken away under one's feet */
+const WET = { bridge: [34, 7, q => q.y < 42.4 && Math.abs(q.x) > 96 && (q.x > -130 || q.x < -152)], ship: [.9, -.4, q => q.y > 13.8 && Math.abs(q.x) < 8] };
 /** what the third place on your back can be, one after the other */
 const HEAVY = ['mk22', 'm107', 'm32', 'at4'], FILM = 14000;
 export default class Stroll extends live(Stage) {
@@ -59,11 +61,11 @@ export default class Stroll extends live(Stage) {
   whole() { RU.mend(this.ru0); D.t = this.ru0 + .01; D.back = 0; TR.mend(); for (const h of CARS.hulls) h.whole(); this.log.length = this.booms.length = 0; this.TL.more = []; this.TL.em = this.TL.em.filter(e => e.t0 < this.ru0); this.TL.ch.clear(); this.r_ = 0; this.stuck = true; this.lp2?.stop(); this.lp2 = null; AU.play('tape_go', -7); this.undone++; C4.clear() }
   // ---------------------------------------------------------------- each frame
   play(dt) {
-    const p = S.player, [a, b] = this.from.t; this.ck += dt; this.t = b > a ? a + (b - a) * (.5 - .5 * Math.cos(this.ck / (b - a) * 2)) : a; const key = inp.down('fast'); if (!key) this.stuck = false; const want = key && !this.stuck && this.broken && D.t > this.ru0 + .05; if (want && !this.r_) this.roll(); else if (!want && this.r_) this.halt(); if (this.r_) { inp.fire = false; IN.drop(['fire', 'nade', 'charge', 'c_mortar', 'c_drone', 'c_gunship']); this.run(dt) } else this.TL.at(D.t, -1, dt); this.arms(dt); { const fx = S.pipe.fx; if (fx.tear > 0) fx.tear = Math.max(0, fx.tear - dt * 1.7) } if (p.trg || SHT.live.length || p.fly.length || p.rockets.length) this.act = S.clock; this.edge(p, dt); this.place(p, dt); if (S.lv.id === 'bridge') this.deck(p)
+    const p = S.player, [a, b] = this.from.t; this.ck += dt; this.t = b > a ? a + (b - a) * (.5 - .5 * Math.cos(this.ck / (b - a) * 2)) : a; const key = inp.down('fast'); if (!key) this.stuck = false; const want = key && !this.stuck && this.broken && D.t > this.ru0 + .05; if (want && !this.r_) this.roll(); else if (!want && this.r_) this.halt(); if (this.r_) { inp.fire = false; IN.drop(['fire', 'nade', 'charge', 'c_mortar', 'c_drone', 'c_gunship']); this.run(dt) } else this.TL.at(D.t, -1, dt); this.arms(dt); { const fx = S.pipe.fx; if (fx.tear > 0) fx.tear = Math.max(0, fx.tear - dt * 1.7) } if (p.trg || SHT.live.length || p.fly.length || p.rockets.length) this.act = S.clock; this.edge(p, dt); this.place(p, dt); if (WET[S.lv.id]) this.deck(p, ...WET[S.lv.id])
   }
-  /** through a hole in the bridge and into the canal: there is no way up from there, so the tape takes him back to where he stood */
-  deck(p) {
-    if (p.gnd && p.pos.y > 34) { if (p.pos.y < 42.4) { const x = p.pos.x; if (Math.abs(x) > 96 && (x > 0 || x > -130 || x < -152)) this.dk1 = p.pos.clone() } if (S.clock - (this.dk?.t ?? -9) > .6) { this.dk0 = this.dk; this.dk = { t: S.clock, p: p.pos.clone(), yaw: p.yaw } } return } const q = this.dk0 || this.dk; if (p.pos.y > 7 || !q) return;
+  /** through a hole in the bridge and into the canal, or over the side of the ship: there is no way up from there, so the tape takes him back to where he stood. up: on her, or on it; down: in the water; firm(p): what he stands on cannot go */
+  deck(p, up, down, firm) {
+    if (p.gnd && p.pos.y > up) { if (firm(p.pos)) this.dk1 = p.pos.clone(); if (S.clock - (this.dk?.t ?? -9) > .6) { this.dk0 = this.dk; this.dk = { t: S.clock, p: p.pos.clone(), yaw: p.yaw } } return } const q = this.dk0 || this.dk; if (p.pos.y > down || !q) return;
     /* (if that has gone as well, to where he last stood on something that cannot) */ const to = floorAt(q.p.x, q.p.z, q.p.y + .3) > q.p.y - .6 ? q.p : this.dk1 || V(...this.home); p.pos.copy(to); p.vel.set(0, 0, 0); p.yaw = to === q.p ? q.yaw : /* and there is something to see */ (to.x > 0 ? 1 : -1) * Math.PI / 2; p.pitch = 0; p.gnd = true; if (p.slide || p.lie || p.prone) p.crouch = false; S.pipe.fx.tear = 1; AU.play('tape_stop', -6); AU.play('tape_go', -7)
   }
   /** where he is, for whoever wants to know */
