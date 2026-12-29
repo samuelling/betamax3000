@@ -20,6 +20,26 @@ this_one_i: [softly] [moved] This one, I'm keeping.
 there_he_has: [whispers] There. He hasn't seen me yet.
 no_not_you: [cold] No. [pause] Not you.
 
+= nell, the camera, one
+the_camera_is: [out of breath] [quietly] The camera's still running. [pause] Let me get that hole in the picture.
+camera_up_nell: [to herself] [firmly] Camera up, Nell. Point it at the gap.
+as_long_as: [amazed] As long as the camera runs, it HOLDS. [pause] [nervously] Go on. Walk.
+without_the_camera: [alarmed] Without the camera it only holds a few SECONDS!
+all_right_again: [catching her breath] All right. Again. [firmly] First the camera, THEN the feet.
+and_the_next: [gaining confidence] And the next one. Keep the camera out in front.
+camera_in_the: [wry] Camera in the left hand, pistol in the right. [deadpan] I've done worse at receptions.
+see_that_burntout: [quickly] [conspiratorial] See that burnt-out carrier? If I film it whole and then STOP, it blows up all over again. [darkly] Right next to them.
+it_is_whole: [urgent] [whispers] It's whole. Now stop filming!
+
+= nell, the camera, two
+film_the_rocket: [shouting] Film the rocket! It goes back to whoever fired it!
+part_of_the: [breathless] Part of the arch is missing. [practical] Same as the road. Film it first.
+this_side_ends: [breathless] This side ends here. Film the walkway, and then over.
+one_at_a: [concentrating] One at a time. Stand on THIS one, film the NEXT one.
+get_up_ray: [tenderly] [trembling voice] Get up, Ray. I've got you in the picture.
+get_in_while: [urgent] Get in, while I still have it whole!
+got_it_in: [calm under pressure] Got it in the picture. [satisfied] It's going home.
+
 = nell, the last tape
 this_is_the: [tired] [softly] This is the last tape. [pause] This is how it ends.
 i_can_only: I can only watch it. [gently] YOU can go in.
