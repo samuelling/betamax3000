@@ -14,11 +14,11 @@ export function trail(ms, dt) {
 }
 /** which of them. Not the place where it has just happened; not one that somebody can see, if there is another; and otherwise the nearest */
 export function refuge(ms) {
-  const p = S.player, l = ms.trace, L = ms.mem, now = ms.real, sn = ms.unseen ? ms.sn : null, foes = sn ? sn.l.map(w => w.m).filter(m => m.alive) : M.teams[1 - p.team].filter(m => m.alive && m.b.clip !== 'lie'), /* (as far back as there is anything written down) */ min = Math.min(1.6 + Math.min(3, ms.falls) * 8, l.length ? now - l[0].t - .01 : 0); let best = null, v = 1e9;
+  const p = S.player, l = ms.trace, L = ms.mem, now = ms.real, sn = ms.unseen ? ms.sn : null, foes = sn ? sn.l.map(w => w.m).filter(m => m.alive) : M.teams[1 - p.team].filter(m => m.alive && m.b.clip !== 'lie'), /* (as far back as there is anything written down) */ min = Math.min(1.6 + Math.min(3, ms.falls) * (ms.steps?.() ?? 8), l.length ? now - l[0].t - .01 : 0); let best = null, v = 1e9;
   for (let i = l.length - 1; i >= 0; i--) {
     const q = l[i], age = now - q.t; if (age < min) continue; if (age > LONG && best || age * .1 > v) break; let j = L.length - 1; while (j > 0 && L[j].t > q.t) j--; const e = L[j]; if (!e || ms.fit && !ms.fit(q, e)) continue; const was = new Map(e.m.map(o => [o[0], o])); let see = 0, near = 0; a1.set(q.p.x, q.p.y + (q.low > 1 ? .5 : q.low ? 1.05 : 1.35), q.p.z);
     for (const m of foes) { const o = was.get(m), x = o ? o[1] : m.pos.x, y = o ? o[2] : m.pos.y, z = o ? o[3] : m.pos.z, d = Math.hypot(x - q.p.x, y - q.p.y, z - q.p.z); if (d < 9) near++; if (d > 80 || see > 3) continue; a2.set(x, y + 1.6, z); a3.copy(a1).sub(a2); const f = a3.length(); if (f > .5 && !ray(a2, a3.divideScalar(f), f - .45)) see++ }
-    const c = age * .1 + see * 1.3 + near * 2.6 + (q.p.distanceTo(p.pos) < 3 ? 1.6 : 0); if (c < v) { v = c; best = { ...q, j } }
+    /* who only stepped into a hole gets up beside it, whoever can see him there */ const h = ms.steps?.() < 8 ? .12 : 1, c = age * .1 + see * 1.3 * h + near * 2.6 * h + (q.p.distanceTo(p.pos) < 3 ? 1.6 * h : 0); if (c < v) { v = c; best = { ...q, j } }
   } /* hardly on his feet, and down again: where he got up */ if (!best && ms.slipOld && L.length && !(ms.fit && ms.few)) best = { ...ms.slipOld, j: 0, t: L[0].t, ru: Math.min(RU.D.t, ms.slipOld.ru) }; return best;
 }
 /** the tape is about to run back that far: those of his own who fell since then get up while it does */
