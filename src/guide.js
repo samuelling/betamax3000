@@ -7,7 +7,8 @@ export class Guide {
   get talks() { return S.set.nell !== false && !S.set.restless && !S.ms }
   /** all of it: on the beach, until he has once been through it */ get green() { return this.talks && S.lv.id === 'beach' && this.first }
   /** nobody comes loose of his own accord before the one from whom he learns what that is */ get mute() { return this.green && !this.did.duel && (this.rw.lsN || 0) < 3 && this.t < 100 }
-  /** somebody sets out after him already, while he runs to the second one */ get fetch() { return this.mute && this.np >= 1 } /** he knows how to run: now somebody may shoot at him */ get duel() { const G = this.rw.goal, g = G.cur; return G.hold && g.les && this.rw.real - g.S0 > .8 && !this.q.length && !TELL.busy || this.t > 70 } /** and until that has happened the tape does not leave the place behind */ get wait() { return this.mute && !!this.rw.goal.cur.les }
+  /** and until he has held his first place as somebody else only those come who come for it */ get calm() { return this.green && this.t < 170 && !(this.did.moved && this.did.clear) }
+  /** somebody sets out after him already, while he runs to the second one */ get fetch() { return this.mute && this.np >= 1 } /** he knows how to run: now somebody may shoot at him */ get duel() { const G = this.rw.goal, g = G.cur; return G.hold && !!g.les && this.rw.real - g.S0 > .3 || this.t > 70 } /** and until that has happened the tape does not leave the place behind */ get wait() { return this.mute && !!this.rw.goal.cur.les }
   /** the first times there are not so many of them */ many(n, g) { return this.green ? Math.min(n, this.nh < 2 ? 1 : 2) : n }
   /** the next thing she has to say. ok: whether it still makes sense when it is her turn; by: how long that can wait; then: what happens when she says it */
   add(t, o = {}) { this.q.push({ t, gap: .3, by: 7, at: this.t, ...o }); return true }
@@ -25,7 +26,7 @@ export class Guide {
       case 'low': return this.word('low', 25, { gap: 0 });
       case 'moved': { this.once('moved'); this.q.length = 0; const t = a.team; if (g && this.once('new')) { this.add(W.new, { gap: .1 }); if (b) { this.add(t ? W.texas : W.cape, { gap: .1, then: () => { G.fly = 1; G.ping = 1 } }); this.add(W.wrist, { gap: 2.4, by: 14 }) } return true } return this.word(b ? t ? 'texas' : 'cape' : 'same', b ? 4 : 30, { gap: .2, by: 4 }) }
       case 'part': if (a.exit) { if (g && this.once('exit')) { this.q.length = 0; this.add(W.exit, { gap: .2, by: 8, then: () => { if (this.did.moved) this.first = false } }); return true } return this.word('exit', 30) } return false;
-      case 'hold': this.nh++; if (g && this.once('held')) { this.q.length = 0; if (this.once('rule') || this.t - (this.rT ?? -99) > 9) this.add(W.hold, { gap: 0, by: 4 }) } else if (this.nh % 2 || a.waves?.length > 1) this.word('hold', 16, { gap: 0 }); return true;
+      case 'hold': this.nh++; if (g && this.once('held')) { this.q.length = 0; this.add(W.hold, { gap: 0, by: 4 }) } else if (this.nh % 2 || a.waves?.length > 1) this.word('hold', 16, { gap: 0 }); return true;
       case 'clear': if (g && a.sum && this.once('clear')) { this.add(W.clear, { gap: .1, by: 4 }); if (this.did.moved) { S.set.led = 1; S.save?.() } } else if (a.sum) this.word('clear', 10, { gap: .1 }); return true;
       case 'fell': if (g && this.once('fell')) this.add(W.fell, { gap: .4 }); else this.word('fell', 20, { gap: .4 }); return true;
       case 'ask': return this.word('ask', 1e9, { gap: .2 });
@@ -38,7 +39,7 @@ export class Guide {
     const r = this.rw, G = r.goal, p = S.player; if (this.talks && !this.got) { this.got = true; also('vo_guide') } if (r.st !== 'run' || !this.talks) { if (r.st !== 'run') this.still = this.off = 0; return } this.t += dt; const c = G.cur, quiet = !this.q.length && !TELL.busy && !r.les && !(r.gasp > 0);
     /* standing about, with nobody to fight and somewhere to go */ this.still = p.spd < .7 && !G.hold && !G.stop && !p.mnt && G.dist > 6 && !r.live.length && quiet && !G.ask ? this.still + dt : Math.min(0, this.still + dt * .2); if (this.still > (this.green ? 4.5 : 9)) { this.still = -20; if (this.green && this.once('idle')) this.add(W.idle, { gap: 0 }); else this.word('idle', 30) }
     /* off the way, and further off all the time */ this.off = G.stray > 24 && !G.stop && !G.onalt && quiet ? this.off + dt : 0; if (this.off > 1.6) { this.off = -8; if (this.green && this.once('far')) this.add(W.far, { gap: 0 }); else this.word('far', 22) }
-    /* the three circles, on the way to the first big one */ if (this.green && !this.did.rule && quiet && !G.hold && !G.stop && c.stand && G.dist < 42) { this.once('rule'); this.rT = this.t; this.rule() }
+    /* the three circles, on the way to the first big one */ if (this.green && this.did.moved && !this.did.rule && quiet && !G.hold && !G.stop && c.stand && G.dist < 75) { this.once('rule'); this.rule() } /* he is nearly in the first one */ if (this.green && c.les && !this.did.held && !TELL.busy && G.dist < 17) { this.once('held'); this.q.length = 0; this.add(W.hold, { gap: 0, by: 4 }) }
     const n = this.q[0]; if (!n || TELL.busy) return; if (this.t - n.at > n.by || n.ok && !n.ok()) { this.q.shift(); return } n.w = (n.w ?? n.gap) - dt; if (n.w > 0) return; this.q.shift(); for (const o of this.q) o.at = this.t; TELL.say([[0, n.t]]); n.then?.()
   }
 }
