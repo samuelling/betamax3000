@@ -34,7 +34,7 @@ export default {
     for (const { b, info, boxes } of [...built, ...big]) BK.site(b, info, boxes, { top: !!WALK[b.n], stay: () => !S.walk && !!WALK[b.n] }); W.up = BK.up; if (S.light < 2) BK.warm(scene);
     bake(scene); W.floors = true; W.nav = new Nav({ x0: -152, x1: 150, z0: -168, z1: 152, c: .9, low: -9, cost: (x, z, y) => y > height(x, z) + 1.2 && y < 60 ? 1.6 : GR.kerb(x, z) < 0 && GR.green(x, z) < 0 ? .25 : 0 }); return { far: [], smokes: dr.smokes, wrecks: dr.wrecks }
   },
-  puffs(o, cp, fw, wd) { ex_.heap?.puffs(o, cp, fw, wd); BK.puffs(o, cp, fw, wd) },
+  puffs(o, cp, fw, wd) { ex_.heap?.puffs(o, cp, fw, wd) },
   at(t, dt = 0, rw = null) {
     const w = ex_.tower, h = ex_.heap; if (!w) return; w.fall.at(t); w.fall.clear(S.cam?.position, t); w.bones.visible = t > w.fall.first - .5; h.at(t); const dn = t > FALL.t0 + .6; if (dn !== ex_.dn) { ex_.dn = dn; for (const b of w.boxes) b.dead = dn }
     { const k = Math.max(h.haze(t, S.cam.position), BK.haze(S.cam.position)), [p, c, v] = this.fog0; G.uFogP.value.set(lerp(p.x, .036, k), lerp(p.y, .002, Math.min(1, k * 3)), p.z, p.w); G.uFogC.value.set(.40, .365, .31, Math.min(1, k * 1.6) * .92); G.uVolP.value.copy(v).multiplyScalar(1 - k * .8); G.uFogS.value = k * .036 * Math.max(0, 74 - S.cam.position.y); /* and not much sun gets through it */ const s0 = this.sun0 ||= G.uSunCol.value.clone(), q = lerp(1, .26, k); G.uSunCol.value.setRGB(s0.r * q, s0.g * q * lerp(1, .94, k), s0.b * q * lerp(1, .80, k)); /* windows show the cloud, not the sky; and the dust hands the light round into every corner */ G.uSkyT.value.set(lerp(1, .60, k), lerp(1, .51, k), lerp(1, .39, k)); G.uGIr.value = (this.gi0 ||= G.uGIr.value) * lerp(1, 1.5, k); ex_.haze = k }
