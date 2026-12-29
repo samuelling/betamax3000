@@ -28,7 +28,7 @@ const bulfinch = (m, open) => { const M = mats();
 };
 export function statehouse(scene) {
   const y0 = SH.y, L_ = new Mason(); L_.at(SH.x, y0, SH.z, SH.yaw, () => lantern(L_)); const lan = L_.put(scene, 3);
-  mark(scene, 'bo_state', { x: SH.x, y: y0, z: SH.z, yaw: SH.yaw }, bulfinch, { brick: true, cs: 3.1, cy: 2.5, vx: .70, fine: 4.2, hard: .62, tough: .8, reach: 6, heap: 4.5, inn: ['oak', 'carpet', 'plaster', 'marble', 'gold'], bl: [{ z: -4.3 - 8.7, w: 54.8, d: 17.4, H: 14.6, top: 26, lv: [0, 6.1, 11.4] }], /* the guns get their address from up there (the dome): until that is over it may lose what it likes, but it does not fall */ stay: () => !S.walk && (S.rw?.tau ?? 999) > 196, hide: on => { for (const q of lan.children) q.visible = !on } });
+  mark(scene, 'bo_state', { x: SH.x, y: y0, z: SH.z, yaw: SH.yaw }, bulfinch, { brick: true, cs: 3.1, cy: 2.5, vx: .70, fine: 4.2, hard: .62, tough: .8, heap: 4.5, inn: ['oak', 'carpet', 'plaster', 'marble', 'gold'], bl: [{ z: -4.3 - 8.7, w: 54.8, d: 17.4, H: 14.6, top: 26, lv: [0, 6.1, 11.4] }], /* the guns get their address from up there (the dome): until that is over it may lose what it likes, but it does not fall */ stay: () => !S.walk && (S.rw?.tau ?? 999) > 196, hide: on => { for (const q of lan.children) q.visible = !on } });
   const m = new Mason(), M = mats();
   // the way up to it: a forecourt of granite that stands out from the hill, two flights with a landing between cheek walls, and two of the men from the lawn under their covers. They wrapped them up on Sunday
   { const W_ = 8.4, RI = .16, TR = .38, D0 = 9, D1 = D0 + 5 * TR + 3, tops = [], names = []; m.at(SH.x, y0, SH.z, SH.yaw, () => {
@@ -94,7 +94,7 @@ const steeple = (m, open) => {
 export function church(scene) {
   const y0 = cy0(), base = CB, f = { x: CH.x, z: CH.z, yaw: CH.yaw, y: base, abs: true }, h = y0 - base; let n = null;
   n = mark(scene, 'bo_nave', f, nave, { brick: true, inn: ['oak', 'carpet', 'plaster', 'tube'], bl: [{ z: -16.6, w: 22.8, d: 28.8, H: h + 13.4, top: h + 20, lv: [0, h + 5.3] }] });
-  mark(scene, 'bo_steeple', f, steeple, { brick: true, inn: ['oak', 'bronze'], cs: 2.2, bl: [{ z: .6, w: 7.1, d: 7.1, H: h + 21, top: h + 63, lv: [0, h + 7.1, h + 14.1] }], hits: (u, B, x, z, k) => { /* what comes down on the hall goes through its roof */ if (k < 2 || D.t < (B.hit || 0)) return; B.hit = D.t + .22; const y = floorAt(x, z, 60, 1); if (y > base + 9) W.blast?.(V(x, y, z), 1.15, { w: 1.2 }) } }); void n;
+  mark(scene, 'bo_steeple', f, steeple, { brick: true, inn: ['oak', 'bronze'], cs: 2.2, topple: true, bl: [{ z: .6, w: 7.1, d: 7.1, H: h + 21, top: h + 63, lv: [0, h + 7.1, h + 14.1] }], hits: (u, B, x, z, k) => { /* what comes down on the hall goes through its roof */ if (k < 2 || D.t < (B.hit || 0)) return; B.hit = D.t + .22; const y = floorAt(x, z, 60, 1); if (y > base + 9) W.blast?.(V(x, y, z), 1.15, { w: 1.2 }) } }); void n;
   const m = new Mason(), M = mats(), S1 = 3.55, zt = .6; m.at(CH.x, 0, CH.z, CH.yaw, () => {
     for (let i = 0; i < 9; i++) m.b(M.gran, 0, y0 + .20 - i * .165 - .9, zt + S1 + 1.5 + i * .19, 7.2 + i * .5, 1.8, 2.8 + i * .38); m.c(M.gran, -11.3, 11.3, base - 1.5, y0 + .2, -3.4, 5.1);
   }); m.put(scene, 3);
