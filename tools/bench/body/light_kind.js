@@ -1,0 +1,1 @@
+let u = null; D.S.scene.traverse(m => { if (!u && m.material?.uniforms?.uGIo) u = m.material.uniforms }); const n = D.S.pipe.r.info.programs.length; return ['GI kind ' + u.uGIo.value.w, 'room ' + u.uRm.value.w, 'programs ' + n].join(' ');

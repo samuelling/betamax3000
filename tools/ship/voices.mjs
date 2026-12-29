@@ -1,0 +1,7 @@
+// which spoken line is in which pack, file by file. The last line has to say "in no pack: 0". From the project folder: node tools/ship/voices.mjs
+import fs from 'fs';
+const F = new Set(fs.readdirSync('sounds').filter(f => f.endsWith('.mp3')).map(f => f.replace('.mp3', ''))), key = t => 'vo_' + t.toLowerCase().split(' ').map(w => w.replace(/[^a-z]/g, '')).filter(Boolean).slice(0, 3).join('_');
+const pk = {}; for (const f of fs.readdirSync('public/a').filter(f => /^vo_.*json$/.test(f))) pk[f.slice(3, -5)] = new Set(Object.keys(JSON.parse(fs.readFileSync('public/a/' + f, 'utf8'))));
+const walk = d => fs.readdirSync(d).flatMap(f => fs.statSync(d + '/' + f).isDirectory() ? walk(d + '/' + f) : f.endsWith('.js') ? [d + '/' + f] : []);
+for (const p of walk('src')) { const s = fs.readFileSync(p, 'utf8'), l = new Set(); for (const m of s.matchAll(/['"`](?=([A-Z][^\n]{2,70}))/g)) for (const k of [key(m[1]), key(m[1].split(m[0])[0])]) if (F.has(k)) l.add(k); for (const m of s.matchAll(/['"`](vo_[a-z_]+)['"`]/g)) if (F.has(m[1])) l.add(m[1]); if (l.size) { const where = {}; for (const k of l) { const w = Object.keys(pk).filter(i => pk[i].has(k)).join('+'); (where[w] ||= []).push(k) } console.log(p, Object.entries(where).map(([w, a]) => (w || 'NOWHERE') + ':' + a.length + (a.length < 3 ? ' ' + a.join(' ') : '')).join(' | ')) } }
+const all = new Set(Object.values(pk).flatMap(s => [...s])); console.log('in no pack:', [...F].filter(f => f.startsWith('vo_') && !all.has(f)).length);

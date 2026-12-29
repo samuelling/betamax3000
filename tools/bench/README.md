@@ -1,0 +1,45 @@
+# Test bench
+
+Everything here is for looking at the game from the outside: nothing in it is part of the game. Build first (`tools/ship/check.sh`), and test a copy of `dist/`, so that the next build does not pull it away from under a running test: `cp -r dist /tmp/betamax/a`. Logs and pictures go to `/tmp/betamax` (or `$BT`).
+
+## Without a graphics chip
+
+They draw in software, so they are slow, and only one may run at a time: `nohup tools/bench/lane.sh NAME GB command… &` waits for its turn and writes `/tmp/betamax/NAME.log`.
+
+| | |
+|---|---|
+| `ask.mjs <dist> "&tape=boston&as=0" "JS"` (or a file) | asks a loaded page one thing. `body/*.js` are such questions: `house.js` brings a house down and up again, `marks.js` the landmarks, `fence.js` tries to get through the fence, `families.js` and `light_kind.js` look at the programs |
+| `chapter.mjs <dist> "&tape=port&as=0&mark&hop=0&skill=.8" play 1500` | somebody plays the chapter. It says how it went, and how many errors there were |
+| `chapter.mjs <dist> "&tape=port&as=0" plans` | how everybody's way out is laid out |
+| `phone.mjs <dist> "&tape=beach&as=0" "#go"` | a phone with real taps and real turning |
+| `phone_walk.mjs <dist> "&tape=boston&side=walk" "#go"` | the same in Explore mode |
+| `phone_start.mjs <dist> "&tape=beach&as=0"` | the real way in, from the menu to standing on one's feet |
+| `memory.mjs <dist> boston phone astc` | how much memory a chapter takes on a phone, by kind. `snap` writes a heap snapshot for `heap_owners.mjs` and `heap_strings.mjs` |
+| `picture.mjs <dist> "&tape=ash" shots.json out.jpg` | stills. Boston is too large for it |
+| `offline.sh houses.mjs "[0,40,40,80]"` | the game's own modules without a browser |
+
+## In a browser with a graphics chip
+
+`tools/ship/preview.sh` uploads `page/*.js` along with the preview, to `next/try-<sha>/`. On a test page (`next-<sha>.html?dev&step&quiet&tape=boston&as=0`):
+
+```js
+window.TD = 'next/try-<sha>/'; (0, eval)(await (await fetch(TD + 'boot.js')).text())
+await BOOT(['look.js', 'bk.js']); await LOOK()          // a camera of one's own: AT(second of the tape); LK(x,y,z, tx,ty,tz, fov)
+```
+
+On the running game (`?peek&quiet&…`) load what is needed the same way: `(0, eval)(await (await fetch(TD + 'ex.js')).text())`.
+
+| | |
+|---|---|
+| `look.js` `cam.js` `top.js` | a camera anywhere; several views in one picture (`SHEETS`); the place from above with a grid |
+| `cmp.js` | the same views on two builds, one after the other in one tab, and what is different: `SAVE_`, `DIFF_`, `SHOWC`, `CLEAN_`. `WHO` says whose surface is at a spot of the picture |
+| `ex.js` | Explore: `EX()` goes in, `STAND(x,z,dx,dz)`, `BLOW(…)`, `SHOOT_(seconds,[moments])`, `PUT(SH_)` shows them, `GPUT` how much the chip has to do |
+| `bk.js` | brings houses and landmarks down step by step: `TICK`, `BOOMQ`, `BM`, `VM`, `STILLS`, `REEL` |
+| `start.js` | how long it takes from opening the page to playing: `GO3(seconds to wait before pressing)`, `GO5`, `GO6` |
+| `programs.js` | what the programs of the chip are and cost: `COMP()`, `CT3`, `CUTS3` |
+| `newb.js` `playrw.js` `all.js` | test players for the tapes; `peek.js` `play.js` `smooth.js` for the running game |
+| `drv.js` `wnt.js` `bus.js` `driver.js` | somebody who drives the school bus, and the bus from all sides |
+| `film.js` `frames.js` `levels.js` `opens.js` `wk.js` | whole chapters at once, in frames; whether everything still builds everywhere |
+| the rest | one mission each: the first line of each file says which |
+
+A call from outside may last 45 seconds at most, and what it returns is cut at 1,000 characters.

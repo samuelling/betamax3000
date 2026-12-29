@@ -1,0 +1,7 @@
+#!/bin/bash
+# puts the working folder as it is now at https://linglab.org/betamax3000/next-<sha>.html, beside the live version and without touching it (branch "next", which holds nothing else). The last line says "200 <sha>" when it is there. Takes two to four minutes; only the newest one works
+R="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; BT="${BT:-/tmp/betamax}"; mkdir -p "$BT"; export BT
+cd "$R"; tools/ship/check.sh; rm -rf tools/try; mkdir -p tools/try; cp tools/bench/page/*.js tools/try/; find tools -name __pycache__ -prune -exec rm -rf {} +
+export GIT_INDEX_FILE="$BT/next.idx"; rm -f "$GIT_INDEX_FILE"; git read-tree HEAD; git add -A; git add -f tools/try; T=$(git write-tree); unset GIT_INDEX_FILE; rm -rf tools/try; git fetch -q origin main || exit 1
+C=$(git commit-tree "$T" -p "$(git rev-parse FETCH_HEAD)" -m "next: $(date +%H:%M)"); git push -q -f origin "$C:refs/heads/next" || exit 1; H=${C:0:9}; gh workflow run site.yml -R samuelling/betamax3000 --ref main || exit 1; RR=0
+for i in $(seq 1 100); do sleep 5; c=$(curl -s -o /dev/null -w "%{http_code}" "https://linglab.org/betamax3000/next/try-$H/boot.js"); [ "$c" = 200 ] && break; if [ $((i % 7)) = 0 ] && [ $RR = 0 ]; then Q=$(gh run list -R samuelling/betamax3000 -L 1 --json databaseId,conclusion -q '.[0] | select(.conclusion=="failure") | .databaseId' 2>/dev/null); [ -n "$Q" ] && { gh run rerun "$Q" -R samuelling/betamax3000 > /dev/null 2>&1; RR=1; }; fi; done; echo "$c $H"

@@ -1,0 +1,137 @@
+# Working on Betamax3000
+
+For whoever goes on with this, with no memory of how it was made. The README tells what the game is; this tells how to change it without breaking it. State: Tuesday, December 29, 2026.
+
+- **Live:** https://linglab.org/betamax3000/ is the branch `main`. Every push to `main` is built by GitHub (`.github/workflows/site.yml`) and is there after one to two minutes. There is no other step, and nothing between a push and the players: so nothing goes on `main` that has not been looked at as a preview.
+- **Branches:** `main` (live), `next` (only the newest preview, overwritten each time). Work on a branch of your own.
+- The owner plays the live version while work goes on, and writes in between. He judges by what he sees, hears and feels: put things live piece by piece, and tell him in a few plain sentences what he can try and where.
+
+## The loop
+
+```
+npm ci                                      # once: three, esbuild, playwright come with it or are on the machine
+tools/ship/check.sh                         # builds dist/ for testing and looks for the usual mistakes
+tools/ship/preview.sh                       # puts the working folder at …/betamax3000/next-<sha>.html (3 to 4 minutes); last line: "200 <sha>"
+git commit …  &&  tools/ship/publish.sh     # puts the newest commit on main and waits until it is live
+```
+
+`check.sh` is clean when it says nothing but `built … KB` and `suspicious comments: 0`. Give `preview.sh` and `publish.sh` ten minutes before calling them stuck. `gh` has to be signed in. GitHub sometimes loses its own package ("No artifacts named github-pages"): both scripts run the build once more by themselves.
+
+What has bitten before:
+
+- The code is very dense, many statements to a line. **Never put a `//` comment in the middle of a line of code**: the rest of the line is gone, and it still builds. `check.sh` looks for that. Use `/* … */`.
+- `};` before `else if` builds and is wrong. Edit with small scripts that check how often the old text occurs.
+- No lookbehind in regular expressions, no canvas `filter`: older Safari cannot read them.
+- Files under `public/a` are packed: pictures, models and sounds go in through `tools/` (below), never by hand.
+- The repository is public. No private details in code, notes or commit messages, and never the raw recordings the sounds were cut from.
+
+## Looking at it
+
+Pages take these after `?` (join with `&`):
+
+| | |
+|---|---|
+| `tape=beach` `sandwich` `ship` `bomb` `port` `boston` `school` `ash` `home` `ranch` | which chapter |
+| `as=0` / `as=1` | begin on the Cape side / the Texan side |
+| `side=…` | a mission by itself (keys in `src/ms/index.js`), or `side=walk`: Explore mode |
+| `play=forward` | the battle on the beach, the right way round |
+| `quiet` | no sound, whatever the settings say. Always, when testing on somebody else's machine |
+| `peek` | the published game with `window.PEEK = {S,G,T,AU,IN,RU,FX,WD}` |
+| `dev` | the test build, with `window.D` (much more) and no menu film; `step`: it only moves when asked, `D.step(1/60)`; `seed=5` |
+| `phone&q=1` | what a phone gets |
+| `lo`, `px=.2` | few pixels, no waiting for programs: for machines without a graphics chip |
+| `salt=123` | with `peek` or `dev`: every program is one this machine has never seen, as on a first visit |
+| `mark&hop=0&skill=.8` | how the test player plays |
+
+**In a real browser with a graphics chip** (a preview or the live page) type helpers into the page: `tools/bench/README.md` lists them. They are uploaded with every preview at `next/try-<sha>/`. A page that is not in front does not go on; an automated Chrome cannot catch the mouse, and pauses the game: `PEEK.IN.inp.onPause = () => { }`.
+
+**Without one** the runners in `tools/bench/` draw in software. Slow, but they do everything: ask a page something, let a test player through a whole chapter, tap on a phone, measure memory. One at a time (`lane.sh`), or the picture is lost and looks like a fault of the game.
+
+What to check before anything goes live: the thing itself, seen, from the player's eye; that the chapter can still be finished from both sides (`chapter.mjs … play`); no errors; how long the pictures take when something big happens; a phone page if it costs memory (Boston stays under about 800 MB there). If only the drawing code changed, `cmp.js` compares the same views on the old and the new build: anything but smoke has to come out the same.
+
+## Where things are
+
+`src/main.js` starts everything and holds the loop. `src/state.js` has `S`, which everybody shares: `S.player`, `S.battle`, `S.rw` (the tape), `S.ms` (a mission), `S.sub` (a mission inside a chapter), `S.lv` (the chapter), `S.cam`, `S.clock`, `S.phone`, `S.touch`, `S.light` (2: an old phone, nothing breaks), `S.set` (settings).
+
+| | |
+|---|---|
+| the tape | `rewind.js` (you, loose on it), `tape.js`, `fxtape.js` (smoke and noise by the tape's clock), `turn.js` (missions inside a chapter), `tapes/*.js` (the director of each battle), `walked.json` (where people walk when something has fallen) |
+| story | `story.js`: `STORY` (what Nell says: `open`, `run`, `at`, `end`), `TURNS` (where a tape stops, for which mission), `GUIDE`; `goal.js` (the circle and the trail), `guide.js` (Nell shows the way), `osd.js` (what is written on the picture) |
+| you | `player.js`, `view.js` (weapons in the hand), `hands.js`, `limb.js` (one arm for every hand in the game, with the range of real joints), `climb.js`, `slide.js`, `prone.js`, `melee.js`, `input.js`, `pad.js` (PS5), `phone.js` |
+| others | `men.js`, `crowd.js` (bodies), `hero.js`, `battle.js`, `nav.js`, `talk.js` |
+| places | `levels.js`, `lv/*.js`, `lv/boston/*`, `lv/school/*`; `terrain.js`; `world.js` (what is solid) |
+| breaking | `ruin.js`, `cars.js`, `shatter.js`, `rubble.js`, `lv/boston/block.js`, `marks.js`, `wreck.js` |
+| missions | `ms/index.js` (list), `ms/live.js` (what they share), one file each; `ms/stroll.js` is Explore |
+| drawing | `gl.js` (materials, light, passes), `quick.js` (draws most things without three.js), `assets.js`, `weld.js`, `lamps.js`, `fx.js` |
+
+Axes: x east, z south, y up, metres. A thing's front is −z; `yaw` turns to the left. Boxes in `world.js`: local x = dx·c − dz·s, local z = dx·s + dz·c.
+
+`world.js`: `floorAt(x, z, y, step)` the ground under somebody at height y, `ceilAt`, `topAt`, `ray(from, dir, max)` with the answer in `hit`, `pushOut(p, radius, height)`, `addBox(x, y, z, hx, hy, hz, yaw, surf)`, `W.dyn` (things that move and are solid: every vehicle with `boxes`), `W.nav` (where one can walk; `lazy` and `work()` when something has fallen). The ground itself is a grid of half metres, `solid[]` in `terrain.js`. The player is kept inside `S.ms?.pen || S.lv.bounds`.
+
+## Everything that breaks runs on one clock
+
+`RU.D.t` in `ruin.js`. Whatever lets go has its whole way down worked out at once, and is then only a function of the time, so the tape can run back and it is whole again. `RU.D.back` runs it backwards, `RU.mend(t)` gives everything back. An explosion anywhere is `FX.explosion(p, size, {w, by, …})`, which calls `W.blast(p, strength, o)`; from there houses, landmarks, cars and people feel it. Strengths: C4 1.5 (w 1.45), rocket 1.25, mortar 1.2, drone 1.05, grenade about .85.
+
+- **Boston's houses** (`lv/boston/block.js`): 76 of them, painted sheets until something goes off against them, then some hundreds of pieces with rooms behind.
+- **Landmarks** (`marks.js`, `landmarks.js`): church, steeple, State House, St Paul's, King's Chapel, subway entrances. `mark(scene, id, frame, build, o)`: `build` is run a second time as a design that can be taken apart. `o.stay()` keeps it standing while somebody needs it.
+- **Cars and the big ones** (`cars.js`): `park(scene, list)` many cars drawn as one until hit; `Hull` one car that takes damage; `stand(scene, id, x, z, heading, {hp, name})` a carrier or a helicopter to shoot at; `BIG` says how each of those tears apart; `hulk(v)` the wreck; `jolt` shakes everything near.
+- **The fence** (`lv/cordon.js`): `cordon(scene, {…})`. There are no invisible walls in the city, and there must not be any: where a place ends, something stands there that stops you.
+
+## Materials, and why loading is short
+
+- `pbr({c, r, m, spec, surf, fpars, vpars, vmod, u, mic, still, …})` in `assets.js` and `mk(…)` in `gl.js`. `surf` is GLSL that writes into `s` (`s.alb s.rough s.metal s.spec s.ao s.em s.n`). Things that move need `still: 1`, or their pattern swims. A copy with other settings is `dup(m, {name: {value}})`, **never `material.clone()`**. `frustumCulled = false` for what is bent in the vertex shader. Numbers may not begin with `gl_`, `uFr`, `uMk`, `uMc` are taken.
+- After a chapter is built, surfaces that differ only in their own text are put into one program (`families()` in `gl.js`): 182 surfaces of Boston become 75. So **whatever belongs to a chapter from the start has to be in the scene before `families()` runs in `boot()`** (invisible is fine), and a surface's `surf` must not leave a variable behind that later code reads (such a surface is kept apart; in a dev page `LEAK` lists them).
+- The graphics chip needs a program for every kind of surface, and learning one takes it 50 to 300 milliseconds. Before the menu comes up only what fills its picture is made; the rest while it is up (`heatUp`), and what is still missing when somebody presses play is made behind the first picture of the tape, which stands still while Nell speaks (`behind`). Things made during play stay invisible until `S.pipe.prewarm(cam, vmc)` has run: call it before they are needed.
+- `Q.gi` in `main.js` says which kind of indirect light a chapter has (0 none, 1 around a house, 2 a town's, 3 a big building's). A new chapter needs its number there; without one everything is built in, which works and is slower. A dev page complains if the number is wrong.
+- Memory: geometry goes to the chip and its arrays are thrown away after the first picture (`weld.js`). `hold(g, true)` for what is still needed.
+
+## Story and missions
+
+Chapters are played backwards in time: beach, East Sandwich, The Night Before, The Bomb, The Port, Boston, Watertown High, Ashland, home. A mission inside a chapter is a `Turn`: an entry in `TURNS` with the moment the tape stops, a class made with `live(Stage)`, `told` for lines. Its last page (`card`) hands back to the tape. Missions have to move the story forward; that was asked for explicitly.
+
+Voices are ElevenLabs, acted from the scripts `tools/script_*.txt`. A recording is named after the first three words of its line (`tools/taken.py` says which are taken). New lines: script → `python3 tools/acted.py prompts` → generate → `tools/fetch.py` → `tools/acted.py cut` → `tools/listen.py … check` → `node tools/sounds.mjs`; then `node tools/ship/voices.mjs` has to say "in no pack: 0". The account's credits belong to the owner: a few lines are fine, tell him before it is a lot. Everything else (models, pictures, sounds, music) is made in code or from the free recordings named in the credits, not bought.
+
+## What the game has to be
+
+Decided by the owner, still true:
+
+- The latest Modern Warfare for how it looks and feels, with climbing like Dying Light. Studio quality. Smooth.
+- Hands, wrists and arms look right from the player's eye, always: a firm left hand on the front grip, the forearm straight behind it, elbows in, no wrist bent further than a real one. Every new thing a hand touches (a hatch, a lever, a wheel) goes through `limb.js` and `grasp.js` and gets looked at.
+- Clear at every moment where to go. Scene to scene, with momentum. Nell helps.
+- You change bodies only when you are nearly dead (constant swapping is a hidden setting).
+- Low steps never need a jump. Nobody floats. Buildings that fly back together end with whole roofs.
+- Buildings and vehicles break like in Battlefield; whole buildings come down.
+- Gunfire hits hard; the PS5 controller rumbles and its triggers push back (`pad.js`).
+- Phones are held sideways, the screen stays uncluttered, full screen where the browser allows it.
+- Something happens within the first five seconds.
+- No invisible borders in the city.
+- "Play it forward" on the beach stays as it is.
+- The start page says it is a MEGAzine production.
+
+## Next: vehicles you can drive, and tank scenes
+
+Asked for on December 28: vehicles to drive, "especially things like the tanks", with "some explicit tank set pieces in the game".
+
+What there is to build on:
+
+- **There is no tank yet.** Models (`A.models`, width × height × length in metres): `btr90` 3.1 × 2.9 × 7.6 (eight wheels, turret, automatic gun; parts `main`, `wheels`, `turret`), `uh60` (`main`, `rotor`), `lcac` (`main`, `ramp`, `propL`, `propR`), `pickup` 2.1 × 1.7 × 5.6, and `car_compact`, `car_coupe`, `car_hatch`, `car_van`, `car_jeep`, `car_truck`, `car_sedan`, `car_suv`, `car_wagon` (each `main` and `glass`, 1.6 to 2.1 wide, 3.3 to 5.2 long); the school bus (`lv/schoolbus.js`), the lobster boat and the howitzer (`lv/boston/howitzer.js`) are built in code with `Kit` (`lv/portkit.js`) and `Mason` (`lv/boston/stone.js`). A tank should be built the same way: a design of our own, with a hull, a turret and a barrel that move by themselves, road wheels and a track whose links run (`wheels.js` does that for the carrier's tyres: `loose(v)`, `roll(v)`).
+- **How something heavy drives:** `ms/coach.js`, class `Coach`: gas, brake, how far the wheels go over at which speed, four points on the ground (`ground_`), springs, gears and their noise (`Motor`), what it touches (`bump`, circles along its length), help from the road (`Way` in `way.js`). It is good for anything on wheels. A tank turns on the spot, climbs what is lower than about a metre, and does not mind cars and fences.
+- **Hands on a wheel:** `Driver` in the same file. **People who ride along:** `Rider`, and `ride.js` for hovercraft and helicopter.
+- **Manning a gun:** `mount.js` (range of movement, heat, both hands on it). **Looking through glass:** `scope.js`, `S.scope`.
+- **Being hit:** `Vehicle` in `vehicles.js` (`damage`, `armour`: rifles and hand grenades bounce off, `wounds`: smoke, then fire, `destroy`), the wreck from `cars.js` (`BIG` needs an entry for the tank).
+- **Breaking what is in the way:** cars `CARS.jolt` and `Hull.damage`; walls and houses a small `W.blast(p, .9, {w: …})` where the nose touches them; the fence must hold.
+- **Buttons:** `E` is use/get in (`inp.hit('use')`), on phones the round button that names what it does; prompts through `S.hud`. The stick is gas and turning on a phone, a second thumb turns the turret.
+
+Sensible order: 1. the tank, seen from outside and from its hatch; 2. driving it in Explore on the beach and in Boston, out and in with `E`, turret with the mouse, a main gun with weight (a long reload, a kick through the whole hull, `FX.trauma`), a machine gun beside it, a sight; crushing cars, going through walls; hold `T` and all of it comes back, the tank too; 3. the carrier, the pickup and a car the same way; 4. the first scene in the story: Tremont Street in Boston, played from inside, that says something about somebody; it needs its own mission file, an entry in `SIDES` and `TURNS`, a few lines of voice, circles that say what they want, and a way it can be lost and tried again; 5. phone and controller for all of it. Put 2 live as soon as it is good, and ask him how it feels before going on.
+
+How Explore works, for 2: `ms/stroll.js`, class `Stroll extends live(Stage)`. `FROM` says where one sets out in each chapter. Nothing can happen to you (`p.hp = 100`), every weapon is there (`arms`), what you break and its smoke and noise are written down (`note_`, `put_`) and run back while `T` is held (`r_`). Mission objects tick through `this.b.v` (vehicles) and `this.jobs`. The settings switch is `S.set.walk`; test with `side=walk` instead, so that nobody's settings change.
+
+## Open
+
+- Explore: One Beacon (the 36 floors) falls on the tape, but cannot be brought down on demand there. It could be: `FALL` (`lv/boston/tower.js`) is a function of the time, and would need a clock of its own in `stroll.js`.
+- Other chapters: which buildings still cannot be broken there, and whether there are borders one cannot see.
+- Arms where the body is not in the middle of the picture (`Hands.mid` not set): `ms/rounds.js`, `ms/gate.js`, `home/fencing.js`.
+- Looks: contact shadows, sandbags close by, faces in the last picture of the bus mission are very dark, the bus driver wears gloves from outside and bare hands from his own eye, a hard edge of asphalt in Winter Street near (48, 140), big grass blades on the Common close up.
+- The fall of One Beacon has no sound of its own.
+- The Bomb and The Port: about ten pictures a second for the first second or so on a slower machine.
+- Later: an iOS version with real rumble; playing together (the main character is built whole for that).
