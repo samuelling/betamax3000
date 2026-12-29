@@ -16,6 +16,8 @@ export function gather(l, I, big = 2.75) {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); g.setAttribute('uv', new T.BufferAttribute(U, 2)); if (I) g.applyMatrix4(I); g.userData.T = tag; out.push({ mat, geo: g })
   } return out;
 }
+/** the parts of a kit that stands at M, in the frame of the world */
+export const shifted = (k, M) => ({ l: new Map([...k.l].map(([m, l]) => [m, l.map(q => q.s ? { ...q, m: M.clone().multiply(q.m) } : q.clone().applyMatrix4(M))])) });
 /** how far some parts reach, in the frame I */
 export function reach(lists, I) {
   const bb = new T.Box3(), b = new T.Box3(), v = V(); for (const l of lists) for (const q of l) { if (q.s) for (let i = 0; i < 8; i++) bb.expandByPoint(v.set(i & 1 ? q.s[0] : -q.s[0], i & 2 ? q.s[1] : -q.s[1], i & 4 ? q.s[2] : -q.s[2]).applyMatrix4(q.m).applyMatrix4(I)); else if (q.tube) for (const p of [q.tube[0], q.tube[1]]) { v.set(...p).applyMatrix4(I); bb.union(b.set(v, v).expandByScalar(q.tube[2])) } else { const P = q.attributes.position; for (let i = 0; i < P.count; i++) bb.expandByPoint(v.fromBufferAttribute(P, i).applyMatrix4(I)) } } return bb
