@@ -6,7 +6,7 @@ const PI = Math.PI, NL = 'Nell', MF = 'Mayflower', RY = 'Ray', EAST = -PI / 2, a
 const CAMI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="12" height="9.500" rx="2"/><path d="M15 11.500l6-3v8l-6-3M10.500 11l-2.500 1.700 2.500 1.700M6 5.500h6"/></svg>';
 const DOWN = CAMI.replace(/<rect.*\/>/, '<path d="M6 6.500l6 6 6-6M6 12.500l6 6 6-6"/>');
 /** where he starts again: x, z, how high, which way he looks */
-const PLACE = { road: [-165.5, 1.4, DK, EAST], fight: [-128.6, -.6, DK, EAST], foot: [-97.2, -6.3, DK + .2, EAST + .35], arch: [-34.6, ZA, 0, EAST], deck: [12.4, -3.0, DK, EAST], east: [67.6, -.4, DK, EAST], bird: [104.5, -.5, DK, EAST] }, ORDER = Object.keys(PLACE);
+const PLACE = { road: [-165.5, 1.4, DK, EAST], fight: [-128.6, -.6, DK, EAST], foot: [-100.4, -6.9, DK, EAST], arch: [-34.6, ZA, 0, EAST], deck: [12.4, -3.0, DK, EAST], east: [67.6, -.4, DK, EAST], bird: [104.5, -.5, DK, EAST] }, ORDER = Object.keys(PLACE);
 /** who is there: x, z, height, what he is. r: he has rockets */
 const FOES = {
   fight: [[-109.4, -3.3], [-101.7, -1.3], [-102.6, 5.7], [-109.7, 5.6], [-97.3, -3.1, DK, { r: 3.5, skill: .6 }], [-101.6, 2.5], [-107.8, -.3]],
@@ -161,11 +161,12 @@ export default class Movie extends live(Stage) {
   e_a1() { this.idle = 0; this.way_(BR.S.a1, 'Film the missing road', 'Walk across'); this.say('n1', NL, 'The camera is still running. Let me get that hole in the picture.', 3.8); this.teach(`${this.hold}and point the camcorder at the gap`, 16) }
   b_a1(dt, p) { this.way_(BR.S.a1, 'Film the missing road', 'Walk across'); this.nag(dt, BR.S.a1); if (p.pos.x > -141.4) this.to('a2') } e_a2() { this.way_(BR.S.a2, 'Film the next piece', 'Keep going', V(-129.6, DK, 0)); this.say('n7', NL, 'And the next one. Keep the camera out in front.', 3) }
   b_a2(dt, p) { this.way_(BR.S.a2, 'Film the next piece', 'Keep going', V(-129.6, DK, 0)); this.nag(dt, BR.S.a2); if (p.pos.x > -139 && !this.foes.fight?.up) { this.foes.fight.up = true; this.wake('fight') } if (p.pos.x > -131 && p.gnd) { this.save('fight'); this.to('f1') } }
-  /* round the end of their barricade, not into it */ thru() { const on = S.player.pos.x > -100.8; if (on !== this.onT) { this.onT = on; this.aim('Get through to the arch', on ? V(-94.6, DK, -6.3) : V(-99.4, DK, -6.3), 1.6) } }
+  /* round the end of their barricade, not into it */ thru() { const on = S.player.pos.x > -100.8; if (on !== this.onT) { this.onT = on; this.aim('Get through to the arch', on ? V(-94.6, DK + 1.7, -7.2) : V(-100.2, DK, -6.7), 1.6) } }
   e_f1() { this.onT = null; this.thru(); if (!this.foes.fight?.up && this.foes.fight) { this.foes.fight.up = true; this.wake('fight') } this.say('f1', MF, 'Sylvia, on my map you are standing on nothing.', 3.6); this.say('n0', NL, 'Camera in the left hand, pistol in the right. I have done worse at receptions.', 4.6); this.after(8.4, () => { if (this.st === 'f1' && this.left('fight') > 1 && !this.said_.cr && this.car.r.u > 0 && this.say('n8', NL, 'See that burnt-out carrier? If I film it whole and then stop, it blows up all over again. Right next to them.', 5.6)) this.teach(`Film the burnt-out carrier until it is whole. Then ${this.off}: <em>it blows up</em>`, 10) }) }
-  b_f1(dt, p) { this.thru(); if (p.pos.x > -99 && (this.left('fight') < 2 || p.pos.x > -96)) { this.save('foot'); this.to('foot') } }
-  e_foot() { this.aim('Go over the top', V(-92.6, walk(-92.6), -ZA), 1); this.say('m1', NL, 'The middle is too big. I cannot get all of it in the picture from here. Over the top, then.', 5.4) }
-  b_foot(dt, p) { if (p.pos.y > DK + 3.5) this.to('up') }
+  b_f1(dt, p) { this.thru(); if (p.pos.x > -100.4 && (this.left('fight') < 2 || p.pos.x > -96)) { this.save('foot'); this.to('foot') } }
+  /* up the stair, and then up the arch */ stair_() { const on = S.player.pos.y > DK + 1.3; if (on === this.onT) return; this.onT = on; this.aim('Go over the top', on ? V(-88.6, walk(-88.6), -ZA) : V(-94.6, DK + 1.7, -7.2), .9) }
+  e_foot() { this.onT = null; this.stair_(); this.say('m1', NL, 'The middle is too big. I cannot get all of it in the picture from here. Over the top, then.', 5.4) }
+  b_foot(dt, p) { this.stair_(); if (p.pos.y > DK + 3.5) this.to('up') }
   /** how well a lot of them shoot from now on, against how well they can */
   eye(z, k) { for (const s of this.foes[z] || []) s.skill = (s.sk0 ??= s.skill) * k }
   e_up() { this.eye('fight', .3); this.wayU(); this.after(2, () => this.say('m2', NL, 'Forty-one weddings. Not one of them up here.', 3.4)) }
