@@ -30,6 +30,8 @@ It is on tape, and the tape runs backwards. The fallen get up, the rounds go hom
 
 **The houses of Boston come down.** Every house along its streets can be shot open, seventy-six of them. Behind the wall are the rooms: floors, partitions, desks, beds, shelves. Take enough out of a ground floor and that part of the front slides into the street. Take more and you hear the whole house creak, and a second later it comes down, fourteen storeys of it if you picked a tall one, dust rolling through the streets, and what is left is a hill of rubble you can walk over. Two or three charges along the ground floor do it for a small house, five or so for a big one. In Explore, hold T and it stands up again.
 
+**So do the buildings everybody knows.** Park Street Church, the State House, St Paul's, King's Chapel and the two subway houses on the Common are made of thousands of pieces as well. Two charges at the foot of Park Street's steeple and it goes over like a tree, across the intersection and into the houses on the other side. Open the hall behind it and there are the pews, the gallery and the organ. The State House takes six or seven, all round; then the gold dome comes down the front steps. In the battle it may lose what it likes, but it stands until the guns have had their address from up there.
+
 **The city ends at a fence.** Chain link with razor wire on it, concrete across the streets, and gates that open when the trucks come through.
 
 **Fuel barrels** leak where you shoot them. What runs out burns, the fire runs back along it, and then the barrel goes, and whatever stands next to it. Soldiers who see it shout and run. They run from a grenade at their feet and from a burning car too, so either one will get a man out from behind his wall.

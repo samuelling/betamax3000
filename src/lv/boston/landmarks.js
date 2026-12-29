@@ -28,7 +28,7 @@ const bulfinch = (m, open) => { const M = mats();
 };
 export function statehouse(scene) {
   const y0 = SH.y, L_ = new Mason(); L_.at(SH.x, y0, SH.z, SH.yaw, () => lantern(L_)); const lan = L_.put(scene, 3);
-  mark(scene, 'bo_state', { x: SH.x, y: y0, z: SH.z, yaw: SH.yaw }, bulfinch, { brick: true, cs: 3.1, cy: 2.5, vx: .70, fine: 4.2, hard: .62, tough: .8, heap: 4.5, hung: [[-14, 14, .1, 2]], inn: ['oak', 'carpet', 'plaster', 'marble', 'gold'], bl: [{ z: -4.3 - 8.7, w: 54.8, d: 17.4, H: 14.6, top: 26, lv: [0, 6.1, 11.4] }], /* the guns get their address from up there (the dome): until that is over it may lose what it likes, but it does not fall */ stay: () => !S.walk && (S.rw?.tau ?? 999) > 196, hide: on => { for (const q of lan.children) q.visible = !on } });
+  mark(scene, 'bo_state', { x: SH.x, y: y0, z: SH.z, yaw: SH.yaw }, bulfinch, { brick: true, cs: 3.1, cy: 2.5, vx: .70, fine: 4.2, hard: .62, tough: .8, heap: 4.5, hung: [[-14, 14, .1, 2]], inn: ['oak', 'carpet', 'plaster', 'marble', 'gold'], bl: [{ z: -4.3 - 8.7, w: 54.8, d: 17.4, H: 14.6, top: 26, lv: [0, 6.1, 11.4] }], /* the guns get their address from up there (the dome): until that is over it may lose what it likes, but it does not fall */ stay: () => !S.walk && (!!S.ms || (S.rw?.tau ?? 999) > 196), hide: on => { for (const q of lan.children) q.visible = !on } });
   const m = new Mason(), M = mats();
   // the way up to it: a forecourt of granite that stands out from the hill, two flights with a landing between cheek walls, and two of the men from the lawn under their covers. They wrapped them up on Sunday
   { const W_ = 8.4, RI = .16, TR = .38, D0 = 9, D1 = D0 + 5 * TR + 3, tops = [], names = []; m.at(SH.x, y0, SH.z, SH.yaw, () => {
