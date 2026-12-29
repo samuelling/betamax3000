@@ -4,7 +4,7 @@ import * as T from 'three'; import { S, CAPE } from '../state.js'; import * as F
 const inp = IN.inp, D = RU.D, BC = '"Barlow Condensed",sans-serif';
 /** where one sets out: at: x, z, which way one looks (and how high, if it is a floor); t: between which two seconds of the tape the place goes to and fro, all of them before anything has happened to it */
 export const FROM = {
-  beach: { at: () => [24, crestZ(24) + 5, .30], t: [0, 0] }, sandwich: { at: () => [34, 9, 1.18], t: [0, 5] }, ship: { at: () => [-6, 47, -.36, 40], t: [3, 16] }, port: { at: () => [-22, 43, -.86], t: [24, 38] }, bomb: { at: () => [-38, -4.4, -Math.PI / 2], t: [0, 8] }, boston: { at: () => [-25.6, 124, -.44], t: [0, 0] }, school: { at: () => [-38.5, 12.6, -.95, 5], t: [60, 100] }, ash: { at: () => [28.5, -7, -1.9], t: [4, 40] }, bridge: { at: () => [-168, 3, -1.37, 60], t: [0, 0] }
+  beach: { at: () => [24, crestZ(24) + 5, .30], t: [0, 0] }, sandwich: { at: () => [34, 9, 1.18], t: [0, 5] }, ship: { at: () => [-6, 47, -.36, 40], t: [3, 16] }, port: { at: () => [-22, 43, -.86], t: [24, 38] }, bomb: { at: () => [-38, -4.4, -Math.PI / 2], t: [0, 8] }, boston: { at: () => [-25.6, 124, -.44], t: [0, 0] }, school: { at: () => [-38.5, 12.6, -.95, 5], t: [60, 100] }, ash: { at: () => [28.5, -7, -1.9], t: [188, 212] }, bridge: { at: () => [-168, 3, -1.37, 60], t: [0, 0] }
 };
 /** what the third place on your back can be, one after the other */
 const HEAVY = ['mk22', 'm107', 'm32', 'at4'], FILM = 14000;
