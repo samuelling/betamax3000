@@ -4,6 +4,7 @@ import { S } from './state.js'; import { TELL } from './turn.js'; import { GUIDE
 const W = GUIDE.walk, B = GUIDE.say, kb = t => `<kbd>${t}</kbd>`;
 export class Guide {
   constructor(rw) { Object.assign(this, { rw, first: !S.set.led, q: [], did: {}, bag: {}, when: {}, t: 0, end: -9, still: 0, off: 0, np: 0, nh: 0, dn: 0 }) }
+  get speaking() { return TELL.busy || this.q.length > 0 }
   get talks() { return S.set.nell !== false && !S.set.restless && !S.ms }
   /** all of it: on the beach, until he has once been through it */ get green() { return this.talks && S.lv.id === 'beach' && this.first }
   /** nobody comes loose of his own accord before the one from whom he learns what that is */ get mute() { return this.green && !this.did.duel && (this.rw.lsN || 0) < 3 && this.t < 100 }
