@@ -90,11 +90,11 @@ export function pbr(o = {}) {
 #ifdef HN
  vec3 nr=TX_(tN).rgb; s.rough=clamp(nr.b*rk,.05,1.); s.n=nrmap(nr.rg,N,vW,uv,nk);
 #endif
- float md=${o.still ? '.5' : 'fb3(vW*.9)*.7+fb3(vW*4.1)*.3'}; s.alb*=.80+.42*md; /*<*/${o.surf || ''}/*>*/
+ float md=${o.still ? '.5' : 'fb3(vW*.9)*.7+fb3(vW*4.1)*.3'}; s.alb*=.80+.42*md; /*<*/${o.surf || ''}
+ s.em+=em;/*>*/
  if(sandy>0.){ float k=sandy*smoothstep(.42,.95,s.n.y+md*.5-.18)*smoothstep(.40,.58,md*.72+fb3(vW*11.)*.28); s.alb=mix(s.alb,vec3(.37,.305,.225)*(.8+.4*n3(vW*60.)),k); s.rough=mix(s.rough,.95,k); s.metal*=1.-k; }
  if(burn>0.){ float k=burn*smoothstep(-.25,.35,burn*1.1-.6+fb3(vO*1.7)*.9); vec3 bc=${o.rubber ? 'vec3(.0165,.0150,.0140)*(.65+.8*n3(vO*23.))' : 'burnt(vO,smoothstep(.25,.95,s.n.y))'};
- s.alb=mix(s.alb,bc,k); s.rough=mix(s.rough,.92,k); s.metal*=1.-k; s.spec*=1.-k*.6; }
- s.em+=em;`});
+ s.alb=mix(s.alb,bc,k); s.rough=mix(s.rough,.92,k); s.metal*=1.-k; s.spec*=1.-k*.6; }`});
 }
 export function craft(paint, rough, metal, salt, rust, grit) {
   return mk({ mic: 'metal', micp: 'vO', uniforms: { paint: c3(...paint), k1: { value: new T.Vector4(rough, metal, salt, rust) }, grit: { value: grit }, aoT: { value: A.tex.lcac_ao }, burn: A.lcacBurn }, vpars: 'attribute vec2 uv2; varying vec3 vO,vON; varying vec2 vU2;', vmod: 'vO=p; vON=n; vU2=uv2;', side: T.DoubleSide, fpars: 'varying vec3 vO,vON; varying vec2 vU2; uniform vec3 paint; uniform vec4 k1; uniform float grit,burn; uniform sampler2D aoT; ' + BUMP,
