@@ -82,8 +82,8 @@ class Wreck extends Ruin {
   }
   fall(dt) { if (this.lumpy.size) { for (const r of this.lumpy) this.lump(r); this.lumpy.clear() } super.fall(dt) }
   /** at rest: something to hide behind, and some of it goes on burning */
-  lay(i) {
-    if (mute || !this.s.ar[i]) return; const o = i * 3, x = this.C[o] + this.P[o], y = this.C[o + 1] + this.P[o + 1], z = this.C[o + 2] + this.P[o + 2]; if (this.hotp.has(i)) FX.fire(V(x, y + .05, z), i >= I.wheelFL && i <= I.wheelRR ? .22 : i === I.tail || i === I.nose ? .42 : .17, { life: R.r(12, 34), flame: 1, ns: !(i === I.tail || i === I.nose || (i >= I.wheelFL && i <= I.wheelRR)) });
+  lay(i, again) {
+    if (mute || !this.s.ar[i]) return; const o = i * 3, x = this.C[o] + this.P[o], y = this.C[o + 1] + this.P[o + 1], z = this.C[o + 2] + this.P[o + 2]; if (!again && this.hotp.has(i)) FX.fire(V(x, y + .05, z), i >= I.wheelFL && i <= I.wheelRR ? .22 : i === I.tail || i === I.nose ? .42 : .17, { life: R.r(12, 34), flame: 1, ns: !(i === I.tail || i === I.nose || (i >= I.wheelFL && i <= I.wheelRR)) });
     if (i !== I.nose && i !== I.tail && i !== I.engine) return; const b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; q0.fromArray(this.Q, i * 4); for (let k = 0; k < 8; k++) { a1.fromArray(this.cr, i * 24 + k * 3).applyQuaternion(q0); for (let a = 0; a < 3; a++) { const v = a1.getComponent(a); if (v < b[a]) b[a] = v; if (v > b[a + 3]) b[a + 3] = v } } const hy = (b[4] - b[1]) / 2 * .86; if (hy < .16) return; const q = addBox(x + (b[0] + b[3]) / 2, y + b[1] + hy, z + (b[2] + b[5]) / 2, (b[3] - b[0]) / 2 * .72, hy, (b[5] - b[2]) / 2 * .72, 0, 'hard'); q.heap = true; this.heap.push(q)
   }
   meet(i, sp) { if (!mute) super.meet(i, sp) }
@@ -150,7 +150,7 @@ class Hulk extends Wreck {
   /** what is still bolted to the hull goes where it goes */
   carry() { if (!this.st[0]) return; const { P, Q } = this, sg = P[0] * 3 + P[1] * 5 + P[2] * 7 + Q[0] * 11 + Q[1] * 13 + Q[2] * 17 + Q[3] * 19; if (sg === this.sig) return; this.sig = sg; for (let i = 1; i < this.s.n; i++) if (!this.st[i]) this.along(i, 0) }
   feet(r) { return r ? null : this.B.feet?.(i => !this.st[i]) } under(i, x, y, z) { const g = super.under(i, x, y, z); return i || this.B.float === undefined ? g : Math.max(g, this.B.float) }
-  hitBy(p, s) { this.blast(p, s, { clean: true }) } lay(i) { if (!mute && i && this.hotp.has(i)) FX.fire(V(this.C[i * 3] + this.P[i * 3], this.C[i * 3 + 1] + this.P[i * 3 + 1], this.C[i * 3 + 2] + this.P[i * 3 + 2]), .4, { life: R.r(14, 40), flame: 1 }) }
+  hitBy(p, s) { this.blast(p, s, { clean: true }) } lay(i, again) { if (!mute && !again && i && this.hotp.has(i)) FX.fire(V(this.C[i * 3] + this.P[i * 3], this.C[i * 3 + 1] + this.P[i * 3 + 1], this.C[i * 3 + 2] + this.P[i * 3 + 2]), .4, { life: R.r(14, 40), flame: 1 }) }
   /** at: where it was hit */
   burst(k_, hit_) {
     const E = { t: D.t, v: [], o: [], s: [], w: [] }, s = this.s, g = s.g, B = this.B, big = s.id !== 'btr90', lost = [], vx = this.vx, X = v => [(v % g.nx + g.x + .5) * vx, ((v / (g.nx * g.nz) | 0) + g.y + .5) * vx, ((v / g.nx | 0) % g.nz + g.z + .5) * vx], q = hit_ ? V().copy(hit_).applyMatrix4(this.I) : V(R() < .5 ? -1.4 : 1.4, 1, R.r(-2.6, 2.6)), H = [[q.x, q.y, q.z]]; for (let n = 0, t = 0; n < (B.holes || 0) && t < 4000; t++) { const v = R.i(0, g.nv - 1); if (g.own[v] >= 0 && g.kind[v] === 11) { H.push(X(v)); n++ } }

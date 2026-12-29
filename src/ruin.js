@@ -185,7 +185,7 @@ export class Ruin {
     let k = 0; const { C, P, Q, cr } = this; for (let i = 0; i < this.s.n; i++) { if (this.st[i] !== 2) continue; const o = i * 3, e = i * 4, x = C[o] + P[o], y = C[o + 1] + P[o + 1], z = C[o + 2] + P[o + 2]; if (y < height(x, z) + 1.4) continue; q1.set(Q[e], Q[e + 1], Q[e + 2], Q[e + 3]); let ok = false; for (let c = 0; c < 8 && !ok; c++) { a2.fromArray(cr, i * 24 + c * 3).applyQuaternion(q1); ok = this.under(i, x + a2.x, y + a2.y, z + a2.z) > y + a2.y - .32 } if (ok) continue; this.set(i, 1); this.wt[i] = R.r(0, .10); this.VL[o] = R.r(-.4, .4); this.VL[o + 1] = 0; this.VL[o + 2] = R.r(-.4, .4); for (let c = 0; c < 3; c++) this.WL[o + c] = R.r(-.8, .8); k++ }
     if (k) this.stack(); return k }
   /** the heap anew, from what lies there now */
-  stack() { this.pile.clear(); this.onto.clear(); this.pv = (this.pv | 0) + 1; for (let i = 0; i < this.s.n; i++) if (this.st[i] === 2) this.lay(i) }
+  stack() { this.pile.clear(); this.onto.clear(); this.pv = (this.pv | 0) + 1; for (let i = 0; i < this.s.n; i++) if (this.st[i] === 2) this.lay(i, /* it lies there already */ true) }
   // ---------------------------------------------------------------- falling
   track(i) { const t = this.tr[i] ||= [], o = i * 3, e = i * 4, l = t.length; if (l && D.t - t[l - 8] < .034) return; t.push(D.t, this.P[o], this.P[o + 1], this.P[o + 2], this.Q[e], this.Q[e + 1], this.Q[e + 2], this.Q[e + 3]) }
   fall(dt) {
