@@ -21,6 +21,7 @@ export const line = (id, k) => { const l = STORY[id]?.[k]; return !l || Array.is
 export const pause = l => (l || []).reduce((a, [g, t]) => a + g + long(t), 0);
 export const turns = rw => (TURNS[rw.L.id] || []).map(q => new Turn(rw, q));
 /** the missions that are played inside a chapter: what has to be built for them has to be there from the beginning */
+/** does the chapter begin with somebody else */ export const cold = id => (TURNS[id] || []).some(q => q.cold);
 export const sides = id => (TURNS[id] || []).filter(q => !q.hole).map(q => SIDES[q.key]);
 /** how high somebody's eyes are, by how he stands or lies */
 const EYES = { kneel_aim: 1.06, lie: .22 };
