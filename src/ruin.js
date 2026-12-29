@@ -84,12 +84,12 @@ const begun = new Map(), plan = id => { let j = begun.get(id); if (!j) begun.set
 /** a design in pieces: if nobody has got round to it yet, all of it is done now */
 export function spec(id) { if (!specs.has(id)) plan(id).now(); return specs.get(id) }
 /** everything that may be broken in this level, to be done in idle moments. more: vehicles, which no building stands for */
-export const begin = id => { plan(id) };
+export const begin = id => { plan(id) }; export const job = id => begun.get(id);
 export function want(more = []) { if (S.light < 2) for (const id of new Set([...sites.flatMap(s => s.city || shy(s) ? [] : [s.id, ...(s.o.ids || [])]), ...more])) plan(id) }
 /** There is no room for designs that nobody may ever touch: a stack of containers, a crane, on a phone also a church or a street full of houses. They are thought about when somebody stands in front of them or looks at them, and forgotten when he has gone */
 const shy = s => !s.city && (s.o.near || S.phone && s.mark), due = []; let nw = 0;
 function near(dt) {
-  if (S.light > 1) return; for (let i = due.length - 1; i >= 0; i--) { /* it went off before anybody had thought about it: the wall gives way a moment later */ const e = due[i], ok = specs.has(e.q.id) || plan(e.q.id).some(S.phone ? 5 : 8) || specs.has(e.q.id); if (!ok && D.t >= e.t) continue; due.splice(i, 1); if (!ok || D.t < e.t || e.q.o.dead?.() || e.q.o.near && !e.q.r && !stands(e.q, e.p, e.r)) continue; const u = wake(e.q); u.by = e.o.by || u.by; u.blast(e.p, e.s, e.o) }
+  if (S.light > 1) return; let turn = true; for (let i = 0; i < due.length; i++) { /* it went off before anybody had thought about it: the wall gives way a moment later */ const e = due[i]; if (!specs.has(e.q.id) && turn) { turn = false; plan(e.q.id).some(S.phone ? 5 : 8) } const ok = specs.has(e.q.id); if (!ok && D.t >= e.t) continue; due.splice(i--, 1); if (!ok || D.t < e.t || e.q.o.dead?.() || e.q.o.near && !e.q.r && !stands(e.q, e.p, e.r)) continue; const u = wake(e.q); u.by = e.o.by || u.by; u.blast(e.p, e.s, e.o); /* one a picture */ break }
   if ((nw -= dt) > 0) return; nw = .6; const c = S.cam.position, hot = new Map(); let id = null, bd = S.phone ? 26 : 34; for (const s of sites) if (shy(s)) { const d = s.r ? -1e3 : s.c.distanceTo(c) - s.R; hot.set(s.id, Math.min(hot.get(s.id) ?? 1e9, d)); if (d < bd && !begun.has(s.id) && !s.o.dead?.()) { bd = d; id = s.id } }
   if (!id && hot.size && !S.phone && WD.ray(c, S.cam.getWorldDirection(a2), 240, false) && hit.site && shy(hit.site) && !begun.has(hit.site.id)) hot.set(id = hit.site.id, 0); if (id) plan(id);
   for (const [k, d] of hot) if (d > (S.phone ? 90 : 170) && specs.has(k)) { for (const p of specs.get(k).parts) p.geo.dispose(); specs.delete(k); begun.delete(k) }
