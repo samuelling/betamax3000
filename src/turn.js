@@ -18,6 +18,8 @@ export const TELL = new Teller();
 /** the lines of a chapter at one of its places. How it opens can depend on the tape you come from, and how it ends on whose side you are going home with */
 export const line = (id, k) => { const l = STORY[id]?.[k]; return !l || Array.isArray(l) ? l : l[k === 'open' ? S.from : S.rw?.me?.team] || l.any };
 /** how long the picture has to stand still for what she says over it */
+/** what the recordings of those lines are called */
+export const voiced = (id, k) => { const l = STORY[id]?.[k]; return (!l ? [] : Array.isArray(l) ? l : Object.values(l).flat()).filter(q => Array.isArray(q)).map(q => key(q[1])) };
 export const pause = l => (l || []).reduce((a, [g, t]) => a + g + long(t), 0);
 export const turns = rw => (TURNS[rw.L.id] || []).map(q => new Turn(rw, q));
 /** the missions that are played inside a chapter: what has to be built for them has to be there from the beginning */
