@@ -1,8 +1,8 @@
 // Side B. Every tape has another side: one place, one rifle, one job, played live and forwards while the tape's own battle goes on around you.
 // The director of the tape (tapes/stage.js) runs the men, as he did the day it was filmed. This file puts you there, keeps the job in view, and when it goes wrong it winds the tape back.
-import * as T from 'three'; import { S, CAPE, TEXAS } from '../state.js'; import { hush } from '../battle.js'; import * as M from '../men.js'; import * as C from '../crowd.js'; import * as FX from '../fx.js'; import * as MT from '../mount.js'; import * as FR from '../frags.js'; import * as TK from '../talk.js'; import * as SH from '../shatter.js'; import * as RU from '../ruin.js'; import * as SHT from '../shots.js'; import * as C4 from '../c4.js'; import * as SCO from '../score.js'; import * as AU from '../audio.js'; import { W } from '../world.js'; import * as TR from '../terrain.js'; import { arm } from '../arms.js'; import { R, clamp, lerp, move, TAU } from '../util.js';
+import * as T from 'three'; import { S, CAPE, TEXAS } from '../state.js'; import { hush } from '../battle.js'; import * as M from '../men.js'; import * as C from '../crowd.js'; import * as FX from '../fx.js'; import * as MT from '../mount.js'; import * as FR from '../frags.js'; import * as TK from '../talk.js'; import * as SH from '../shatter.js'; import * as RU from '../ruin.js'; import * as SHT from '../shots.js'; import * as C4 from '../c4.js'; import * as SCO from '../score.js'; import * as AU from '../audio.js'; import { W } from '../world.js'; import * as SLP from './slip.js'; import * as TR from '../terrain.js'; import { arm } from '../arms.js'; import { R, clamp, lerp, move, TAU } from '../util.js';
 export const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), $ = q => document.querySelector(q), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const NOBODY = { men: [], start() { }, stop() { }, frame() { }, shot() { }, mark() { } }, HZ = 15, KEEP = 8, a1 = V(), BC = '"Barlow Condensed",sans-serif';
+const NOBODY = { men: [], start() { }, stop() { }, frame() { }, shot() { }, mark() { } }, HZ = 15, KEEP = 16, a1 = V(), BC = '"Barlow Condensed",sans-serif';
 const due = (l, t) => { for (let i = 0; i < l.length;) { if (t >= l[i][0]) { const f = l[i][1]; l.splice(i, 1); f() } else i++ } };
 /** the last page. o: where, title, line, grade, rows. tries: how often it had to be wound back */
 export function card(o, tries, done) {
@@ -10,13 +10,13 @@ export function card(o, tries, done) {
   const row = (a, c) => `<dt>${esc(a)}</dt><dd>${esc(c)}</dd>`, st = S.battle.stats, L = o.long ?? (SCO.SC.long | 0); $('#endcard').innerHTML = `<p>${esc(o.where)}</p><h2>${esc(o.title)}</h2>${o.line ? `<p>${esc(o.line)}</p>` : ''}<div class="big">${esc(o.grade)}</div><dl>${(o.rows || []).map(r => row(...r)).join('')}${st.shots ? row('Rounds', `${st.hits} of ${st.shots} on target`) : ''}${st.hs ? row('Headshots', st.hs) : ''}${L > 20 ? row('Longest shot', L + ' m') : ''}${tries ? row(o.back || 'Tape wound back', tries + (tries > 1 ? ' times' : ' time')) : ''}</dl>`; done?.(o); S.hud.onEnd?.()
 }
 export const live = Base => class extends Base {
-  constructor(def) { super(NOBODY); S.ms = this; Object.assign(this, { def, sq: [], marks: [], mem: [], mt_: 0, rate: 1, real: 0, back: 0, over: false, cine: null, cp: 0, tries: 0, crew: [], sus: 0, seenT: -9, ns: 0, ease: [1.5, 1.12, .86][S.set.diff ?? 1], h0: 0 }); this.fires = FX.keep(); this.ru0 = RU.D.t; TR.keep(); S.ts = 1; SHT.H.fired = r => this.fired?.(r); document.getElementById('ui').classList.add('ms') }
+  constructor(def) { super(NOBODY); S.ms = this; Object.assign(this, { def, sq: [], marks: [], mem: [], mt_: 0, rate: 1, real: 0, back: 0, over: false, cine: null, cp: 0, tries: 0, crew: [], sus: 0, seenT: -9, ns: 0, ease: [1.5, 1.12, .86][S.set.diff ?? 1], h0: 0, trace: [], falls: 0, fellT: -99, slipTo: null, backT: 2.3 }); this.fires = FX.keep(); this.ru0 = RU.D.t; TR.keep(); S.ts = 1; SHT.H.fired = r => this.fired?.(r); document.getElementById('ui').classList.add('ms') }
   /** the story runs on a clock of its own, so that it can wait for you; everything else (after) goes by the wall */
   at(t, f) { this.sq.push([t, f]) }
   // ---------------------------------------------------------------- setting out, and setting out again
-  open(t0) {
+  open(t0) { this.slipOld = null;
     const b = this.b, p = S.player; S.ts = 1; M.H.steer = null; M.H.truce = false; b.on = true; b.phase = 1; b.harass = b.over = false; b.goal(''); b.q.length = b.shots.length = 0; for (const v of b.v.slice()) v.gone(); b.v.length = 0; b.drones.clear?.(); for (const s of M.list.slice()) { s.mnt?.free(); M.remove(s) } for (const c of M.corpses) { c.b.doll = null; c.b.release(); c.gone = true } M.corpses.length = 0;
-    FR.reset(); SHT.clear(); C4.clear(); p.rockets.splice(0).forEach(r => S.scene.remove(r.o)); p.fly.length = 0; FX.douse(this.fires); RU.mend(this.ru0); RU.D.t = Math.max(RU.D.t, this.ru0 + .01); TR.mend(); this.sq.length = this.jobs.length = this.marks.length = this.mem.length = 0; Object.assign(this, { t: t0, cp: t0, nt: 14, rate: 1, cine: null, sus: 0, seenT: -9, ns: b.stats.shots, crew: [] }); for (const k of ['v1', 'v2', 'post', 'hu', 'mt', 'lg']) delete this[k]; this.broke(t0); S.lv?.at?.(t0, 0, null); M.H.steer = this.balance?.(); this.script(t0);
+    FR.reset(); SHT.clear(); C4.clear(); p.rockets.splice(0).forEach(r => S.scene.remove(r.o)); p.fly.length = 0; FX.douse(this.fires); RU.mend(this.ru0); RU.D.t = Math.max(RU.D.t, this.ru0 + .01); TR.mend(); this.sq.length = this.jobs.length = this.marks.length = this.mem.length = this.trace.length = 0; Object.assign(this, { t: t0, cp: t0, nt: 14, rate: 1, cine: null, sus: 0, seenT: -9, ns: b.stats.shots, crew: [] }); for (const k of ['v1', 'v2', 'post', 'hu', 'mt', 'lg']) delete this[k]; this.broke(t0); S.lv?.at?.(t0, 0, null); M.H.steer = this.balance?.(); this.script(t0);
   }
   /** what breaks at its own moment of the tape */ broke(t) { SH.at(t) }
   /** put him on his feet somewhere, with what he came with. arms: ids for the third place on his back */
@@ -27,17 +27,22 @@ export const live = Base => class extends Base {
   tick(dt) {
     const b = this.b, p = S.player; this.real += dt; if (this.back > 0) { this.wind(dt); return } b.t += dt; b.pt += dt; this.t += dt * (this.over ? 0 : this.rate); this.broke(this.t); S.lv?.at?.(this.t, dt, null); due(this.sq, this.t); due(b.q, b.t);
     for (let i = b.v.length - 1; i >= 0; i--) { const v = b.v[i]; v.tick(dt); if (v.dead) b.v.splice(i, 1) } b.rockets(dt); b.drones.tick(dt); MT.tick(dt); FR.tick(dt); SCO.tick(dt); TK.tick(dt, M.teams); this.nades(dt); W.tick?.(this.r_ ? 0 : dt); W.nav?.work(); b.rooms(dt); for (let i = this.jobs.length - 1; i >= 0; i--) if (this.jobs[i]?.(dt)) this.jobs.splice(i, 1);
-    M.tick(dt); this.think?.(dt); this.watch(dt); this.play?.(dt); if (this.back > 0) return; if (this.cine) this.cine(dt); else p.tick(dt); this.note(dt); if (!p.alive && p.dead > 1.3 && !this.over) this.fail('You went down')
+    M.tick(dt); this.think?.(dt); this.watch(dt); this.play?.(dt); if (this.back > 0) return; if (this.cine) this.cine(dt); else p.tick(dt); this.note(dt); SLP.trail(this, dt); if (!p.alive && p.dead > 1.05 && !this.over) this.fail('You went down')
   }
   /** what the last few seconds looked like, so that they can be run back */
-  note(dt) { if ((this.mt_ -= dt) > 0) return; this.mt_ = 1 / HZ; const c = S.cam; this.mem.push({ p: c.position.clone(), q: c.quaternion.clone(), f: c.fov, m: M.list.map(s => [s, s.pos.x, s.pos.y, s.pos.z, s.yaw, s.b.clip, s.b.t]) }); if (this.mem.length > HZ * KEEP) this.mem.shift() }
-  /** it went wrong: the tape stops, says why, and winds back to where this part began */
-  fail(why) { if (this.back > 0 || this.over) return; hush(); this.tries++; this.back = 2.3; this.why = why; S.player.view.hide(true); S.scope = null; S.pipe.fx.scope = null; S.hud.prompt(''); RU.mend(this.ru0, 2.1); AU.play('tape_stop', -3); this.lp = AU.loop2('rush_loop', -9); this.big(why, 2.1, '◀◀ REW') }
-  wind(dt) {
-    const L = this.mem, n = L.length, k0 = 2.3; TR.mend(clamp(dt / Math.max(dt, this.back), 0, 1)); this.back -= dt; const u = clamp((k0 - this.back - .35) / 1.8, 0, 1), e = L[Math.max(0, Math.round((n - 1) * (1 - u * u * (3 - 2 * u))))]; if (e) { const c = S.cam; c.position.copy(e.p); c.quaternion.copy(e.q); c.fov = e.f; c.updateProjectionMatrix(); c.updateMatrixWorld(); for (const [s, x, y, z, yaw, clip, t] of e.m) { if (!s.alive) continue; s.pos.set(x, y, z); s.yaw = s.b.yaw = yaw; if (s.b.clip !== clip) s.b.play(clip, 0); s.b.t = t } }
-    if (this.back <= 0) { this.back = 0; this.lp?.stop(); this.lp = null; AU.play('tape_go', -6); this.again(); this.note(1) }
+  note(dt) { if ((this.mt_ -= dt) > 0) return; this.mt_ = 1 / HZ; const c = S.cam; this.mem.push({ t: this.real, p: c.position.clone(), q: c.quaternion.clone(), f: c.fov, m: M.list.map(s => [s, s.pos.x, s.pos.y, s.pos.z, s.yaw, s.b.clip, s.b.t]) }); if (this.mem.length > HZ * (this.tapeLong ?? KEEP)) this.mem.shift() }
+  /** may the tape just slip back a few seconds for that (slip.js), or does it have to go to a mark? */ slips(why) { return true }
+  /** is this ground that will still be there then? */ firm(q) { return true }
+  /** is it about not being seen? */ get unseen() { return !!this.sn } wary() { return this.unseen ? SLP.wary(this.sn) : 0 }
+  /** it went wrong: the tape stops, says why, and winds back: a few seconds, or to where this part began (hard: somebody has asked for that) */
+  fail(why) {
+    if (this.back > 0 || this.over) return; hush(); this.tries++; this.why = why; this.falls = this.real - this.fellT < 14 && this.fellP?.distanceTo(S.player.pos) < 30 ? this.falls + 1 : 0; (this.fellP ||= V()).copy(S.player.pos); const q = this.slipTo = !this.hard && this.slips(why) ? SLP.refuge(this) : null; this.hard = false; if (q) SLP.rise(this, q); this.backT = this.back = q ? 1.8 : 2.3; S.player.view.hide(true); S.scope = null; S.pipe.fx.scope = null; S.hud.prompt(''); RU.mend(q ? q.ru : this.ru0, this.backT - .2); AU.play('tape_stop', -3); this.lp = AU.loop2('rush_loop', -9); this.big(why, this.backT - .2, '◀◀ REW')
   }
-  again() { this.open(this.cp) }
+  wind(dt) {
+    const L = this.mem, n = L.length, k0 = this.backT, i0 = this.slipTo?.j || 0; if (!this.slipTo) TR.mend(clamp(dt / Math.max(dt, this.back), 0, 1)); this.back -= dt; const u = clamp((k0 - this.back - .35) / (k0 - .5), 0, 1), e = L[Math.max(0, Math.round(i0 + (n - 1 - i0) * (1 - u * u * (3 - 2 * u))))]; if (e) { const c = S.cam; c.position.copy(e.p); c.quaternion.copy(e.q); c.fov = e.f; c.updateProjectionMatrix(); c.updateMatrixWorld(); for (const [s, x, y, z, yaw, clip, t] of e.m) { if (!s.alive) continue; s.pos.set(x, y, z); s.yaw = s.b.yaw = yaw; if (s.b.clip !== clip) s.b.play(clip, 0); s.b.t = t } }
+    if (this.back <= 0) { this.back = 0; this.lp?.stop(); this.lp = null; AU.play('tape_go', -6); if (this.slipTo) SLP.slide(this); else this.again(); this.note(1) }
+  }
+  again() { this.falls = 0; this.open(this.cp) }
   // ---------------------------------------------------------------- people who have to be stopped
   /** m will do harm unless he is stopped. kind: what to call him, T: how long it takes him, f: what then. o.ready(): not before this; o.gone(): he has been stopped */
   /** the ones who are yours to stop take no orders from the director */

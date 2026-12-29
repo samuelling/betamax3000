@@ -221,6 +221,7 @@ export default class Lights extends live(School) {
     /* with your nose at a lamp there is no haze between you and it */ for (const o of this.ex.bulbs) { const g = o.g0 ??= o.lamp.glow; o.lamp.glow = g * clamp((S.cam.position.distanceTo(a1.set(...o.at)) - .35) / 3, .05, 1) } const w = this.gC; this.hl?.at(a1.set(SEAT[0], 11.6, SEAT[2]), w.m.alive ? w.v : 0, dt); if ((this.un = (this.un || 0) + 1) % 6 === 0) { const s = this.sn.over ? .4 : Math.max(0, ...this.sn.l.map(w => w.sus)); this.stir = lerp(this.stir || 0, clamp(s * 1.1, 0, 1), .06); AU.scoreAt?.(1, -17 + 4 * this.stir, this.stir < .2 ? -60 : lerp(-30, -11, clamp((this.stir - .2) / .6, 0, 1))) }
   }
   caught(w) { const m = w.m; this.b.goal(''); this.b.obj = null; S.ts = .55; m.crouch = false; this.talk(m.nick || 'Watch', 'Hey! Stay right there!', m.pos, 6, 60); FX.trauma.v = Math.max(FX.trauma.v, .3); this.sn.mercy = Math.max(.5, this.sn.mercy * .86); this.fs = this.st; this.after(.62, () => { S.ts = 1; this.fail('Somebody saw you') }) }
+  get unseen() { return !this.sn.over } slid(q) { this.hy = q.p.y; this.cy_ = undefined; S.player.view.gun.visible = false; this.sn.over = /^(run|off)$/.test(this.st) }
   fail(why) { this.r.cut(); this.cine = null; this.gl = this.cn = null; this.ex.torch.own = null; document.body.classList.remove('pane'); $('#tip').innerHTML = ''; super.fail(why) }
   // ---------------------------------------------------------------- how it ends
   /** she lies behind the wall of the roof and looks down at the windows she never went in at */

@@ -46,6 +46,8 @@ class Sleeper {
 export class Sneak {
   constructor(ms, o = {}) { Object.assign(this, { ms, l: [], z: [], fires: [], lum_: .04, dim: .040, k: [.58, .86, 1.2][S.set.diff ?? 1], hid: 1, sa: 0, ht: 0, tw: 0, over: false, /* less than 1 for whoever has been found here before */ mercy: 1, snap: spots('dry_branches_medium_01'), light: 0 }, o); this.over = false }
   clear() { this.l.length = this.z.length = 0; this.over = false; this.light = 0; /* a moment to look round before anybody can see you */ this.gr = 3.2 }
+  /** nobody has seen anything: each of them goes on with his round */
+  settle() { this.over = false; this.light = 0; this.gr = 2.6; this.sa = 0; for (const w of this.l) { Object.assign(w, { sus: 0, see: 0, lured: false, hu: 0, st: 'beat', t: 0, w: .6 }); w.m.moving = false; w.m.path = null; w.i = Math.max(0, w.i - 1) } for (const z of this.z) { z.sus = 0; z.turned = 0 } }
   watch(m, o) { const w = new Watch(this, m, o); this.l.push(w); return w }
   sleeper(m, k) { const z = new Sleeper(this, m, k); this.z.push(z); return z }
   drop(w) { const i = this.l.indexOf(w); if (i >= 0) this.l.splice(i, 1) }

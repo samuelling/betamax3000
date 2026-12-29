@@ -95,7 +95,7 @@ export default class Bus extends told(live(Bomb)) {
   note(dt) { const l = this.mem[this.mem.length - 1]; super.note(dt); const e = this.mem[this.mem.length - 1], c = this.c; if (e && e !== l) e.bus = [c.p.x, c.y, c.p.z, c.yaw, c.pt, c.rl, this.bus.steer] }
   wind(dt) { const L = this.mem, n = L.length, u = clamp((2.3 - (this.back - dt) - .35) / 1.8, 0, 1), e = L[Math.max(0, Math.round((n - 1) * (1 - u * u * (3 - 2 * u))))]?.bus; if (e) { this.bus.place(a1.set(e[0], e[1], e[2]), e[3], e[4], e[5]); this.bus.steer = e[6]; this.bus.tick(dt) } super.wind(dt) }
   fail(why) { if (this.back > 0 || this.over) return; this.mo.stop(); this.tk?.stop(); this.tk = null; this.count_ = false; this.air('front_loop', -60); super.fail(why); S.player.alive = true }
-  nades() { } men() { return [] } /** nothing that lies about out there is meant for him */ get unarmed() { return true }
+  slips() { return false } nades() { } men() { return [] } /** nothing that lies about out there is meant for him */ get unarmed() { return true }
   tick(dt) { super.tick(dt); if (this.only && !S.player.clb && S.ms === this) { const v = S.player.view; v.gun.visible = v.left.g.visible = v.right.g.visible = false } }
 
   // ---------------------------------------------------------------- the world outside

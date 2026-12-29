@@ -58,6 +58,8 @@ export class Down {
   }
   wild(m) { const p = S.player.pos; this.hunt.add(m); m.brave = true; m.order = 'assault'; m.assault(p.x + R.r(-3, 3), p.z + R.r(-3, 3)); m.dwell = S.clock + R.r(.2, 1.4) }
   /** whoever is after her (once they are close they stop and stand: they are after her all the same) */ get hot() { return M.teams[TEXAS].filter(m => m.alive && this.hunt.has(m)) }
+  /** the tape has slipped back to before anybody saw her (slip.js) */
+  slid() { if (this.loud_) { this.loud_ = false; M.H.truce = true; this.hunt.clear(); for (const w of this.l) { w.on = true; const m = w.m; if (!m.alive) continue; m.order = 'hold'; m.crouch = false; m.tgt = null; m.los = false; m.home.copy(m.pos) } } this.sn.settle(); this.sn.gr = 3.5 }
   /** a shot is heard as far as the road */
   loud(n) { if (this.loud_) return; const p = S.player; let c = null, k = 1e9; for (const w of this.l) { if (!w.m.alive || !w.on) continue; const d = w.m.pos.distanceTo(p.pos); if (d < k) { k = d; c = w } } if (c) { c.pt.copy(p.pos); this.sn.over = true; this.found(c) } else if (n && !this.more) this.come() }
   /** two more, round the corner of the church */
