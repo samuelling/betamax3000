@@ -139,9 +139,9 @@ Decided by the owner, still true:
 - "Play it forward" on the beach stays as it is.
 - The start page says it is a MEGAzine production.
 
-## Thursday, December 31, 16:05: the phone, and what is left of the looks
+## The phone, and what is left of the looks
 
-Two pieces of work were stopped in the middle on December 29 and go on here. **At 18:00 on the same day another session starts on vehicles and tanks in this repository.** So: small commits, `git fetch` before every push (`publish.sh` refuses if `main` has something new: `git rebase origin/main`, build and check again), nothing here touches vehicles, and what is not finished by 18:00 goes on beside it.
+Two pieces of work were stopped in the middle on December 29. The chat that built the game goes on with them when the owner says so there, probably on Thursday, December 31. **At 18:00 on that day another session starts on vehicles and tanks in this repository.** So: small commits, `git fetch` before every push (`publish.sh` refuses if `main` has something new: `git rebase origin/main`, build and check again), and nothing here touches vehicles.
 
 **1. Texts and buttons on a phone** (844 x 390, `tools/bench/page/phones.js` on a real graphics chip: chapters with `PNB`/`PR`, missions with `PMS`/`PSS`; or `tools/bench/phone.mjs`). No name, hint or marker under a button, one text at a time, hints that fit what is happening. The eight chapters are done. Of the missions these are done, for their first half minute: The Dome, Follow It Home, The Long Grass, The Rounds, The Way Up, Lights Out, The Steeple, The Gate, The Hour Before, The Last Bus, The Range; Home Movie all the way through. Still to do:
 - the rides home: Osprey Six, The Sunday, Anything on the Water, All OK. They have no `load` in `SIDES`, so `D.ms()` does not start them, `D.rw()` does (`PMS()` in `phones.js` knows that). All OK writes its first hint over a picture that is still black: only once one sees something.
@@ -167,7 +167,7 @@ Two pieces of work were stopped in the middle on December 29 and go on here. **A
 
 ## Next: vehicles you can drive, and tank scenes
 
-Another session has been at work on the phone texts and the looks since 16:05 the same day (the section above). `git fetch` before you start and before every push; `publish.sh` refuses if `main` has something new, then `git rebase origin/main`, build and check again. What stands in the section above is not yours.
+The chat that built the game may be at work on the section above at the same time. `git fetch` before you start and before every push; `publish.sh` refuses if `main` has something new, then `git rebase origin/main`, build and check again. What stands in the section above is not yours.
 
 Asked for on December 28: vehicles to drive, "especially things like the tanks", with "some explicit tank set pieces in the game".
 
