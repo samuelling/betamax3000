@@ -7,9 +7,9 @@ const clouds = []; export class Cloud {
   off() { const i = clouds.indexOf(this); if (i >= 0) clouds.splice(i, 1) }
 }
 export const PALE = [[.52, .48, .41], [.45, .43, .40], [.40, .33, .27]], BRICK = [[.47, .37, .30], [.50, .46, .39], [.36, .25, .20]];
-/** A whole building comes down at t0. H: { y, H, cx, cz } the pavement, how high it was, its middle; L: { brick, sides: [{ L, nn, at(along, up, out) }], PER, AR, grid } round about, how large. a: how fast it falls */
-export function roll({ H, L }, t0, a = 9.8 * .62, r = rng(Math.floor(t0 * 719) & 0xffffff)) {
-  const C = new Cloud(t0, r.i(1, 1e6)), g = { t0, a }, TN = L.brick ? BRICK : PALE, tone = i => TN[i % 5 === 0 ? 2 : i % 2], few = A.small ? .5 : 1, P = L.PER, T_ = Math.sqrt(2 * H.H / a), edge = (f, v, o = 0) => { let u = (((f % 1) + 1) % 1) * P; for (const e of L.sides) { if (u < e.L) { const q = e.at(u, v, -o); return [...q, e.nn] } u -= e.L } const e = L.sides[0]; return [...e.at(0, v, -o), e.nn] };
+/** A whole building comes down at t0. H: { y, H, cx, cz } the pavement, how high it was, its middle; L: { brick, sides: [{ L, nn, at(along, up, out) }], PER, AR, grid } round about, how large. a: how fast it falls. much: how much of it (1: masonry) */
+export function roll({ H, L }, t0, a = 9.8 * .62, r = rng(Math.floor(t0 * 719) & 0xffffff), much = 1) {
+  const C = new Cloud(t0, r.i(1, 1e6)), g = { t0, a }, TN = L.brick ? BRICK : PALE, tone = i => TN[i % 5 === 0 ? 2 : i % 2], few = (A.small ? .5 : 1) * much, P = L.PER, T_ = Math.sqrt(2 * H.H / a), edge = (f, v, o = 0) => { let u = (((f % 1) + 1) % 1) * P; for (const e of L.sides) { if (u < e.L) { const q = e.at(u, v, -o); return [...q, e.nn] } u -= e.L } const e = L.sides[0]; return [...e.at(0, v, -o), e.nn] };
   const n = Math.round(clamp(P * .75, 40, 120) * few); /* first a cough out of the floor that breaks */ for (let i = 0; i < n * .35; i++) { const [x, y, z, nn] = edge(r(), r.r(1, 6)); C.add(i % 3 ? 'puff' : 'fireball', g.t0 - .25 + r.r(0, .8), x, y, z, tone(i), { life: r.r(4, 9), size: [r.r(1.5, 4), r.r(7, 15)], f0: r.i(3, 11), vel: [nn[0] * r.r(4, 11), r.r(-1, 1.5), nn[2] * r.r(4, 11)], drag: 1.1 }) }
   for (let i = 0; i < n; i++) { const u = i / n, t = .15 + u * T_, y = Math.max(1.5, H.H * (1 - (t / T_) ** 2) * r.r(.05, .55)), [x, yy, z, nn] = edge(i * .377 + r.r(-.04, .04), y, .6), v = r.r(5, 13) * (.7 + H.H / 70); C.add(i % 3 === 1 ? 'puff' : 'fireball', g.t0 + t, x, yy, z, tone(i), { life: r.r(7, 15), size: i % 3 ? [r.r(3, 6), r.r(12, 24)] : [r.r(2, 4), r.r(6, 12)], f0: r.i(4, 18), vel: [nn[0] * v, r.r(-3, 2), nn[2] * v], drag: .85 }) }
   /* a tail over the roof as it goes down */ for (let i = 0; i < n * .4; i++) { const t = .3 + i / (n * .4) * T_, y = H.H - .5 * g.a * t * t; C.add(i % 3 ? 'fireball' : 'puff', g.t0 + t, H.cx + (r() - .5) * L.grid.sx * L.grid.nx * .7, H.y + Math.max(3, y + r.r(-3, 3)), H.cz + (r() - .5) * L.grid.sz * L.grid.nz * .7, tone(i + 1), { life: r.r(8, 17), size: [r.r(4, 8), r.r(14, 26)], f0: r.i(5, 20), vel: [r.r(-3, 3), r.r(-7, 1), r.r(-3, 3)], drag: .6 }) }
@@ -18,9 +18,9 @@ export function roll({ H, L }, t0, a = 9.8 * .62, r = rng(Math.floor(t0 * 719) &
   return C;
 }
 /** the same for a plain block w wide, d deep and h high, in the frame M. (M's origin is on the ground in the middle of it) */
-export function heap(M, w, d, h, brick, t0 = D.t) {
+export function heap(M, w, d, h, brick, t0 = D.t, much = 1) {
   const V = (x, y, z) => new T.Vector3(x, y, z), c = V(0, 0, 0).applyMatrix4(M), q = new T.Matrix4().extractRotation(M), side = (x, z, nx, nz, L) => { const a = V(x, 0, z).applyMatrix4(q).add(c), n = V(nx, 0, nz).applyMatrix4(q), t = V(nz, 0, -nx).applyMatrix4(q); return { L, nn: [n.x, 0, n.z], at: (s, v, o) => [a.x + t.x * (s - L / 2) - n.x * o, c.y + v, a.z + t.z * (s - L / 2) - n.z * o] } };
-  return roll({ H: { y: c.y, H: h, cx: c.x, cz: c.z }, L: { brick, sides: [side(0, d / 2, 0, 1, w), side(w / 2, 0, 1, 0, d), side(0, -d / 2, 0, -1, w), side(-w / 2, 0, -1, 0, d)], PER: 2 * (w + d), AR: w * d, grid: { sx: w, sz: d, nx: 1, nz: 1 } } }, t0);
+  return roll({ H: { y: c.y, H: h, cx: c.x, cz: c.z }, L: { brick, sides: [side(0, d / 2, 0, 1, w), side(w / 2, 0, 1, 0, d), side(0, -d / 2, 0, -1, w), side(-w / 2, 0, -1, 0, d)], PER: 2 * (w + d), AR: w * d, grid: { sx: w, sz: d, nx: 1, nz: 1 } } }, t0, undefined, undefined, much);
 }
 /** all of it, to be drawn (fx.js asks) */ export function puffs(o, cp, fw, Wd) { for (const c of clouds) c.puffs(o, cp, fw, Wd) }
 W.puffs = puffs;
