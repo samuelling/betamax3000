@@ -136,7 +136,7 @@ Decided by the owner, still true:
 - No invisible borders anywhere: where a place ends, there is wire, concrete, a rail or deep water.
 - In Explore everything can come down, and `T` gives it all back.
 - Dying or leaving never costs more than a few seconds of what one has already done.
-- "Play it forward" on the beach stays as it is.
+- The start page has one plain button, "Play". The forward battle of the beach stays as it is, but only under Settings, Advanced (`?play=forward`).
 - The start page says it is a MEGAzine production.
 
 ## The phone, and what is left of the looks
