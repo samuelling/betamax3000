@@ -8,7 +8,7 @@ They draw in software, so they are slow, and only one may run at a time: `nohup 
 
 | | |
 |---|---|
-| `ask.mjs <dist> "&tape=boston&as=0" "JS"` (or a file) | asks a loaded page one thing. `body/*.js` are such questions: `site.js` brings any building of a chapter down and up again (`window.SITE_`, `HITS_`; does anything stay hanging in the air, is it whole again), `steps.js` how long the longest step of working out a design takes, `wings.js` the wings of Watertown High (`window.WING_`, `CH_`), `floats.js` blows up a whole place (`window.AREA_`, `GRID_`) and lists what is left standing or hanging in the air (`ALL_=1`: small things too; `NOT_`: a pattern to leave out), `loose.js` what Explore makes breakable, `slip.js` goes down once at every mark of a mission and says where one gets up (`&how=seen`: found out instead of shot; `&marks=0,1,2`), `solid.js` what is solid and cannot be broken, `house.js` a house of Boston, `marks.js` the landmarks, `fence.js` tries to get through the fence, `families.js` and `light_kind.js` look at the programs. With `WHO=1` every mesh remembers which line made it (`o._by`) |
+| `ask.mjs <dist> "&tape=boston&as=0" "JS"` (or a file) | asks a loaded page one thing. `body/*.js` are such questions: `site.js` brings any building of a chapter down and up again (`window.SITE_`, `HITS_`; does anything stay hanging in the air, is it whole again), `steps.js` how long the longest step of working out a design takes, `wings.js` the wings of Watertown High (`window.WING_`, `CH_`), `floats.js` blows up a whole place (`window.AREA_`, `GRID_`) and lists what is left standing or hanging in the air (`ALL_=1`: small things too; `NOT_`: a pattern to leave out), `loose.js` what Explore makes breakable, `slip.js` goes down once at every mark of a mission and says where one gets up (`&how=seen`: found out instead of shot; `&marks=0,1,2`), `solid.js` what is solid and cannot be broken, `house.js` a house of Boston, `marks.js` the landmarks, `fence.js` tries to get through the fence, `edges.js` goes along the border of a chapter and lists where nothing one can see stops you, `families.js` and `light_kind.js` look at the programs. With `WHO=1` every mesh remembers which line made it (`o._by`) |
 | `chapter.mjs <dist> "&tape=port&as=0&mark&hop=0&skill=.8" play 1500` | somebody plays the chapter. It says how it went, how many marks there were and how far apart, how often he fell and how much of it was played again, and how many errors there were |
 | `chapter.mjs <dist> "&tape=port&as=0" plans` | how everybody's way out is laid out |
 | `twice.mjs <dist> "&tape=…" first.js second.js` | somebody plays, closes the page and opens it again: what the start page says, what was written down. `REAL=1`: the second visit through the real start page, with pictures |
@@ -36,7 +36,8 @@ On the running game (`?peek&quiet&…`) load what is needed the same way: `(0, e
 |---|---|
 | `look.js` `cam.js` `top.js` | a camera anywhere; several views in one picture (`SHEETS`); the place from above with a grid |
 | `cmp.js` | the same views on two builds, one after the other in one tab, and what is different: `SAVE_`, `DIFF_`, `SHOWC`, `CLEAN_`. `WHO` says whose surface is at a spot of the picture |
-| `sc.js` | Watertown High in Explore, after `ex.js`: `INN()` goes in, `BM_([[x,y,z]…])` charges, `SEE([[x,y,z,dx,dz,pitch,name]…])` those views on one sheet, `HOLD_(s,[moments])` holds T |
+| `sc.js` | Watertown High in Explore, after `ex.js`: `INN()` goes in, `BM_([[x,y,z]…])` charges, `SEE([[x,y,z,dx,dz,pitch,name]…])` those views on one sheet, `HOLD_(s,[moments])` holds T. All of it works in every chapter |
+| `edge.js` | the end of a place from the eye of whoever walks up to it, after the two above: `EDG(metres inside)` and `SEE(EL.slice(0,16),1.4,4)`, `PUSH_(x,z,dx,dz,s)` walks against it |
 | `ex.js` | Explore: `EX()` goes in, `STAND(x,z,dx,dz)`, `BLOW(…)`, `SHOOT_(seconds,[moments])`, `PUT(SH_)` shows them, `GPUT` how much the chip has to do |
 | `bk.js` | brings houses and landmarks down step by step: `TICK`, `BOOMQ`, `BM`, `VM`, `STILLS`, `REEL` |
 | `start.js` | how long it takes from opening the page to playing: `GO3(seconds to wait before pressing)`, `GO5`, `GO6` |
@@ -47,3 +48,5 @@ On the running game (`?peek&quiet&…`) load what is needed the same way: `(0, e
 | the rest | one mission each: the first line of each file says which |
 
 A call from outside may last 45 seconds at most, and what it returns is cut at 1,000 characters.
+
+`PEEK.FX.explosion(p, 1.5, {w: 1.45, nodig: true})` is what a charge does to buildings and small things, but not to cars, helicopters and carriers. For those stand beside them and press the keys: `await tap('KeyG')`, walk away, `await tap('KeyX')`.

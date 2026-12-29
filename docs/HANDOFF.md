@@ -1,6 +1,6 @@
 # Working on Betamax3000
 
-For whoever goes on with this, with no memory of how it was made. The README tells what the game is; this tells how to change it without breaking it. State: Tuesday, December 29, 2026.
+For whoever goes on with this, with no memory of how it was made. The README tells what the game is; this tells how to change it without breaking it. State: Tuesday, December 29, 2026, in the evening.
 
 - **Live:** https://linglab.org/betamax3000/ is the branch `main`. Every push to `main` is built by GitHub (`.github/workflows/site.yml`) and is there after one to two minutes. There is no other step, and nothing between a push and the players: so nothing goes on `main` that has not been looked at as a preview.
 - **Branches:** `main` (live), `next` (only the newest preview, overwritten each time). Work on a branch of your own.
@@ -11,7 +11,7 @@ For whoever goes on with this, with no memory of how it was made. The README tel
 ```
 npm ci                                      # once: three, esbuild, playwright come with it or are on the machine
 tools/ship/check.sh                         # builds dist/ for testing and looks for the usual mistakes
-tools/ship/preview.sh                       # puts the working folder at …/betamax3000/next-<sha>.html (3 to 4 minutes); last line: "200 <sha>"
+tools/ship/preview.sh                       # puts the working folder at …/betamax3000/next-<sha>.html (one to two minutes); last line: "200 <sha>"
 git commit …  &&  tools/ship/publish.sh     # puts the newest commit on main and waits until it is live
 ```
 
@@ -61,7 +61,9 @@ What to check before anything goes live: the thing itself, seen, from the player
 | you | `player.js`, `view.js` (weapons in the hand), `hands.js`, `limb.js` (one arm for every hand in the game, with the range of real joints), `climb.js`, `slide.js`, `prone.js`, `melee.js`, `input.js`, `pad.js` (PS5), `phone.js` |
 | others | `men.js`, `crowd.js` (bodies), `hero.js`, `battle.js`, `nav.js`, `talk.js` |
 | places | `levels.js`, `lv/*.js`, `lv/boston/*`, `lv/school/*`; `terrain.js`; `world.js` (what is solid) |
-| breaking | `ruin.js` (a building in pieces), `raze.js` (makes one out of anything built by hand), `gone.js` (what goes with it), `dust.js`, `mound.js`, `rubble.js`, `shatter.js` (what falls on a tape at a fixed time), `cars.js`, `lv/boston/block.js`, `marks.js`, `wreck.js` |
+| breaking | `ruin.js` (a building in pieces), `raze.js` (makes one out of anything built by hand), `gone.js` (what goes with it), `dust.js`, `mound.js`, `rubble.js`, `shatter.js` (what falls on a tape at a fixed time), `cars.js`, `frail.js` (small things, trees, poles), `loose.js` (everything else, in Explore), `lv/boston/block.js`, `marks.js`, `wreck.js` |
+| the biggest, in Explore | `lv/boston/beacon.js` (36 floors), `lv/span.js` (the Sagamore Bridge), `lv/deck.js` (the ship), `lv/school/fall.js` (the school), `lv/spray.js` (what falls into water) |
+| where a place ends | `lv/cordon.js` (the fence), `lv/pale.js` (the belt of wire around everything in the open country), deep water in `player.js` |
 | missions | `ms/index.js` (list), `ms/live.js` (what they share), one file each; `ms/stroll.js` is Explore |
 | marks | `ms/slip.js` (getting up again a few seconds back), `rewind.js` `save` `restore` `goOn` (the marks of a chapter), `bookmark.js` (what is written down on the device), `open.js` (which chapter the plain address opens) |
 | drawing | `gl.js` (materials, light, passes), `quick.js` (draws most things without three.js), `assets.js`, `weld.js`, `lamps.js`, `fx.js` |
@@ -78,13 +80,16 @@ Axes: x east, z south, y up, metres. A thing's front is −z; `yaw` turns to the
 - **Landmarks** (`marks.js`, `landmarks.js`): church, steeple, State House, St Paul's, King's Chapel, subway entrances. `mark(scene, id, frame, build, o)`: `build` is run a second time as a design that can be taken apart. `o.stay()` keeps it standing while somebody needs it.
 - **Anything built by hand** (`raze.js`): `raze(id, kits, [x, ground, z], {mats, kind, boxes, hide, bl, …})` takes the `Kit`s and `Works` a thing was built with and makes a design of them that can be taken apart. `bl` says where its walls are and at what heights it has floors: when a storey has lost too much of them, everything above comes down. `legs` for what stands on legs, `topple` for what goes over like a tree, `stay: () => …` for what has to stand in the story, `mound: false` for sheet iron. The Port is made that way (`brk` in `lv/port.js`): cranes, silos two by two, the elevator, the harbour master's tower, the shed, every stack of containers, the wagons. The frame houses of Watertown are ordinary ones (`W.site`).
 - **Watertown High** (`lv/school/fall.js`, in Explore only: on the tape there are people on every floor of it): five wings (`WINGS`), each with its bays and floors. Its walls come from the school's own shell with their light on them (`Shell.raise(…, boxes)` splits it, `raze` takes `{ mats, bb, geos }` instead of kits). **What stands in the rooms and hangs on the walls** goes with whatever is nearest to it (`gone.js`): a net of half metres over the whole school, a small 3D picture on the graphics chip that every surface in there asks (`LOOKS.fell = 2` while it is made; `Q.gone`, define `GONE` in `gl.js`), and that also says how far the sky is open over a room. Solid things, lamps, crates and radios are told by `net.block`, `net.thing`. When a fifth of a wing is down, the current fails (`ex.fail`).
-- **Small things and trees** (`frail.js`): `KINDS` says for every placed copy (crates, tables, tents, fences) how strong a blast it takes and what flies about; trees go over. What was built in its place and only once takes part with `add({ p, h, r, need, bits, b, run, set })`: a camouflage net, a jetty, a camp fire (see `lv/ash.js`). A timed fall of the tape (`Shatter`) can be given a `clock` of its own, so that in Explore it goes when somebody makes it go: the mast at Ashland.
+- **Small things and trees** (`frail.js`): `KINDS` says for every placed copy (crates, tables, tents, fences) how strong a blast it takes and what flies about; trees go over. What was built in its place and only once takes part with `add({ p, h, r, need, bits, b, run, set })`: a camouflage net, a jetty, a camp fire (see `lv/ash.js`).
 - **What nobody may ever touch is not worked out beforehand** (`near: 1`, on phones the landmarks too): `near()` in `ruin.js` begins with a design when somebody comes within 34 m of it or looks at it, and forgets it 170 m away. A blast on one nobody has thought about yet waits in `due` until it has been worked out, some tenths of a second.
 - **What a wall leaves behind:** pieces that came to rest on a floor fall on when it goes (`slump`), details that touch nothing go with their neighbour (`host`), a hill of crushed stone grows with the heap (`mound.js`; what fell on a gallery or a container does not count, `onto`), and dust rolls out and stands (`dust.js`). All of it is a function of `D.t`, so it goes back as well. **Whatever is solid up there has to be among the `boxes` of its building** (a walkway, a ladder), or the pieces stay lying on it in the air.
-- **Cars and the big ones** (`cars.js`): `park(scene, list)` many cars drawn as one until hit; `Hull` one car that takes damage; `stand(scene, id, x, z, heading, {hp, name})` a carrier or a helicopter to shoot at; `BIG` says how each of those tears apart; `hulk(v)` the wreck; `jolt` shakes everything near.
-- **The fence** (`lv/cordon.js`): `cordon(scene, {…})`. There are no invisible walls in the city, and there must not be any: where a place ends, something stands there that stops you.
+- **Cars and the big ones** (`cars.js`): `park(scene, list)` many cars drawn as one until hit; `Hull` one car that takes damage; `stand(scene, id, x, z, heading, {hp, name, up})` a carrier or a helicopter to shoot at (`up`: how high above the land it stands, on a deck); `BIG` says how each of those tears apart; `hulk(v)` the wreck; `jolt` shakes everything near. **Only a real charge, rocket or shell reaches them** (it calls `W.jolt`): an `FX.explosion` set off by hand in a test does not.
+- **Where a place ends, something stands that stops you**, in every chapter: `cordon(scene, {lines, gates, …})` builds chain link, razor wire, concrete across the streets and gates on wheels. In the country `pale.js` lays it around each place (`PALES[id]`; `S.pale`, whose gates open by the tape's clock for whatever drives in, `S.pale.show(false)` where it would be too early). It is built last (`WD.last`), so it can see what is there. The sea and the lake get deep and turn you round, a ship has a rail. A box with `wire = true` cannot be climbed, one with `thin` does not count as a wall to lean on. There must not be an invisible border anywhere: `tools/bench/body/edges.js` finds them.
+- **Tall and thin things go over** (`FR.pole`): power poles, lamp masts, flagpoles, a gantry (`ground(x, z)`: what it falls on; `snap`: only across the road; `on(down)`: what goes with it). `FR.strung` for poles with wires between them: what is left of a wire hangs down from its neighbour.
+- **What takes more than one charge** (`FR.tough`, `hold`: how much altogether, `wound(p)`: it was hit and holds): the arches of the bridge and the island of the ship 2.6 (two charges), One Beacon 3.9 (three). The hits are forgotten when the clock runs back past them.
+- **A fall of the tape in Explore:** a `Shatter` that is not the building of anything gets a `clock` of its own (`falls()` in `loose.js`), so it falls when somebody brings it down. More of `Shatter`: `wait(f)` lets it come down from the place of the hit to both ends, `carry(i, M)` takes something along with piece i, `nearest(p)`, `deep` for what falls into the water. One Beacon does the same with `FALL` (`time()` in `beacon.js`).
 
-- **In Explore everything else breaks as well** (`loose.js`): `adopt()` goes over the finished scene and gives whatever stands about and belongs to nothing (signs, benches, buses, searchlights) a place among the small things. `userData.keep = 1` leaves a thing alone, `userData.loose = 1` takes it even where a chapter has a way of its own, `userData.broke = on => …` says what goes with it. Furnished houses: `lived.js`. What hangs on a wall or stands on an upper floor goes with it through `RU.hang(…)`. A lamp goes out with `LP.out(lamp, on)`.
+- **In Explore everything else breaks as well** (`loose.js`): `adopt()` goes over the finished scene and gives whatever stands about and belongs to nothing (signs, benches, buses, searchlights) a place among the small things; what touches each other goes together (`pairs`), a gun on its mount goes with what it stands on (`rests`). `userData.keep = 1` leaves a thing alone, `userData.loose = 1` takes it even where a chapter has a way of its own, `userData.broke = on => …` says what goes with it. Furnished houses: `lived.js`. What hangs on a wall or stands on an upper floor goes with it through `RU.hang(…)`. A lamp goes out with `LP.out(lamp, on)`.
 
 ## Marks: nobody plays the same minute twice
 
@@ -124,7 +129,8 @@ Decided by the owner, still true:
 - Gunfire hits hard; the PS5 controller rumbles and its triggers push back (`pad.js`).
 - Phones are held sideways, the screen stays uncluttered, full screen where the browser allows it.
 - Something happens within the first five seconds.
-- No invisible borders in the city.
+- No invisible borders anywhere: where a place ends, there is wire, concrete, a rail or deep water.
+- In Explore everything can come down, and `T` gives it all back.
 - Dying or leaving never costs more than a few seconds of what one has already done.
 - "Play it forward" on the beach stays as it is.
 - The start page says it is a MEGAzine production.
@@ -140,7 +146,8 @@ What there is to build on:
 - **Hands on a wheel:** `Driver` in the same file. **People who ride along:** `Rider`, and `ride.js` for hovercraft and helicopter.
 - **Manning a gun:** `mount.js` (range of movement, heat, both hands on it). **Looking through glass:** `scope.js`, `S.scope`.
 - **Being hit:** `Vehicle` in `vehicles.js` (`damage`, `armour`: rifles and hand grenades bounce off, `wounds`: smoke, then fire, `destroy`), the wreck from `cars.js` (`BIG` needs an entry for the tank).
-- **Breaking what is in the way:** cars `CARS.jolt` and `Hull.damage`; walls and houses a small `W.blast(p, .9, {w: …})` where the nose touches them; the fence must hold.
+- **Breaking what is in the way:** cars `CARS.jolt` and `Hull.damage`; walls and houses a small `W.blast(p, .9, {w: …})` where the nose touches them; poles, signs and trees go over by themselves with that. The fence must hold, everywhere: `S.pale` and the cordon of Boston stop a vehicle as they stop a man (their boxes are ordinary ones, so what drives has to ask for them along its whole length).
+- **Where the ground can go:** a length of the Sagamore's road drops with everything on it, so `floorAt` under a wheel can suddenly be the canal 34 m below; on the ship the rails break and the deck ends. `deck()` in `ms/stroll.js` brings a man back to where he stood; a vehicle needs the same.
 - **Buttons:** `E` is use/get in (`inp.hit('use')`), on phones the round button that names what it does; prompts through `S.hud`. The stick is gas and turning on a phone, a second thumb turns the turret.
 
 Sensible order: 1. the tank, seen from outside and from its hatch; 2. driving it in Explore on the beach and in Boston, out and in with `E`, turret with the mouse, a main gun with weight (a long reload, a kick through the whole hull, `FX.trauma`), a machine gun beside it, a sight; crushing cars, going through walls; hold `T` and all of it comes back, the tank too; 3. the carrier, the pickup and a car the same way; 4. the first scene in the story: Tremont Street in Boston, played from inside, that says something about somebody; it needs its own mission file, an entry in `SIDES` and `TURNS`, a few lines of voice, circles that say what they want, and a way it can be lost and tried again; 5. phone and controller for all of it. Put 2 live as soon as it is good, and ask him how it feels before going on.
@@ -149,10 +156,10 @@ How Explore works, for 2: `ms/stroll.js`, class `Stroll extends live(Stage)`. `F
 
 ## Open
 
-- Explore: One Beacon (the 36 floors) falls on the tape, but cannot be brought down on demand there. It could be: `FALL` (`lv/boston/tower.js`) is a function of the time, and would need a clock of its own in `stroll.js`.
-- Buildings that still cannot be broken: in East Sandwich the hearse house and the belfry, in The Bomb the tops of two towers, in The Port the town front behind the fence. And: are there borders one cannot see in the other chapters?
+- Explore: buildings do not hurt each other. When One Beacon falls, the houses beside it stay as they are. The town front of the Port behind its fence and the tops of two towers in The Bomb cannot be reached, and stay up.
 - Arms where the body is not in the middle of the picture (`Hands.mid` not set): `ms/rounds.js`, `ms/gate.js`, `home/fencing.js`.
 - Looks: contact shadows, sandbags close by, faces in the last picture of the bus mission are very dark, the bus driver wears gloves from outside and bare hands from his own eye, a hard edge of asphalt in Winter Street near (48, 140), big grass blades on the Common close up.
-- The fall of One Beacon has no sound of its own.
+- The fall of One Beacon has no sound of its own on the tape (in Explore it has: `LOUD` in `beacon.js`).
+- After the arches of the bridge or the island of the ship have gone under, the first three seconds of holding `T` show nothing moving yet.
 - The Bomb and The Port: about ten pictures a second for the first second or so on a slower machine.
 - Later: an iOS version with real rumble; playing together (the main character is built whole for that).
