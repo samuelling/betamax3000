@@ -34,6 +34,7 @@ class Cloud {
   puffs(o, cp, fw, Wd) { const t = D.t; if (t < this.t0 - .5 || t > this.end) return; for (const p of this.P) { if (t < p.b || t >= p.e) continue; const a = t - p.b, k = p.dr, e = (1 - Math.exp(-k * a)) / k; p.t = a; p.x = p.x0 + p.vx * e + Wd.x * p.wi * a; p.y = p.y0 + p.vy * e; p.z = p.z0 + p.vz * e + Wd.z * p.wi * a; p.rot = p.r0 + p.sp * a; p.d = (p.x - cp.x) * fw.x + (p.y - cp.y) * fw.y + (p.z - cp.z) * fw.z; const n = Math.hypot(p.x - cp.x, p.y - cp.y, p.z - cp.z), k_ = clamp(n / 16 - .25, 0, 1); if (k_ <= 0) continue; p.a = p.a0 * k_; if (p.d > -p.s1) o.push(p) } }
   off() { const i = clouds.indexOf(this); if (i >= 0) clouds.splice(i, 1) }
 }
+/** the same dust for something that is none of these houses: w: { H, L } as far as dust() asks */ export function cloud(w, t0) { const g = { t0, a: GRAV * .62, r: rng(fl(t0 * 719) & 0xffffff) }; return Block.prototype.dust.call(w, g, null, 1, true) }
 export function puffs(o, cp, fw, Wd) { for (const c of clouds) c.puffs(o, cp, fw, Wd) }
 /** how much higher the ground is here than it was, because a house lies on it. Whoever walks along the street on the tape walks over it */
 export function up(x, z) { let u = 0; for (const s of blocks) if (s.r) for (const g of s.r.blk_) u = Math.max(u, g.up?.(x, z) || 0); return u }
