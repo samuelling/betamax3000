@@ -1,3 +1,12 @@
+
+/* The address says nothing about a chapter: then it is the one he was in the last time (bookmark.js), or the one that comes next. */
+try {
+  const s = location.search, q = new URLSearchParams(s), look = /[?&](peek|dev)\b/.test(s), get = k => JSON.parse(localStorage.getItem(k) || '{}');
+  if (!/[?&](tape|side|play)=/.test(s) && !sessionStorage.getItem('thru') && (!look || q.has('keep')) && (look || !get('betamax-web-1').walk)) {
+    const l = Object.entries(get(look ? 'betamax-mark-try' : 'betamax-mark-1')).filter(([, o]) => Date.now() - o.t < 30 * 864e5).sort((a, b) => b[1].t - a[1].t)[0], side = l?.[0].startsWith('side:') ? l[0].slice(5) : '', lv = side ? l[1].lv : l?.[0];
+    if (lv) { q.set('tape', lv); if (side) q.set('side', side); history.replaceState(null, '', '?' + q + location.hash) }
+  }
+} catch (e) { }
 /* The piano (tools/piano.py): on the start screen, and for as long as anything is being fetched. It begins by itself where the browser lets it, and otherwise with the first click, tap or key, or with
    the little loudspeaker in the corner. When the next page comes up it goes on from where it was, and when the tape begins to run it steps back. */
 window.PIANO = (() => {
