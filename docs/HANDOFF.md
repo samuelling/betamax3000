@@ -150,9 +150,15 @@ Two pieces of work were stopped in the middle on December 29. The chat that buil
 - Follow It Home begins with three texts at once. Wanted: `this.osd.hush(4.4)` before the `teach` in `begin()`, so that the voice in the ear comes first, and on a phone the shorter text: "You could take him now. *But so far you are the only one back on your feet.* Wait, and the others get up too."
 - The lesson from the bridge: whatever a thumb has to hold down while it also aims should be a tap that stays on.
 
-**2. Seen by the owner while playing** (December 29, both "for later"). These come before the looks.
+**2. Seen by the owner while playing** (December 29, all "for later"). These come before the looks.
 - The helicopter out of Mayflower Beach looks weird from inside, "like there is no front of it". Probably `cabin()` in `ride.js`, not checked yet: it needs a cockpit, seats, two pilots, a windscreen. The Sagamore Bridge flies home in the same cabin, so look at both.
 - The beach right after that ride (The Sunday, `lv/june.js`, most likely): "an odd cutoff in the perimeter" where the waves run in and out. The edge of the wave sheet against the sea and to the sides has to disappear. Look at it on a real chip, on a computer and on a phone.
+- **Stealth has to be fun** (the biggest of the three). The ghillie mission is cool when you can "snipe with silencers, taking out people along the way, or come up behind them and take them down. Build that in." Also: more handholding about where to go from moment to moment. And in general: "a lot of the stealth missions are strictly stealth, and if you're seen it's over. That's not necessarily very fun."
+  - What is there: The Long Grass, Lights Out and The Hour Before all call `fail` as soon as somebody has seen you (`Sneak.found` in `dark/sneak.js`; the tape slips back a few seconds). In The Long Grass Dell has a knife and no gun.
+  - The Long Grass: a silenced rifle in his hands from the start, men along the way who can be shot from far off or taken from behind, bodies the others can find.
+  - All three: being seen is the start of something, not the end. First one man wonders, then he comes to look (and can still be stopped), then there is a fight one can win or get away from and hide again. The tape only slips back when one is dead. Staying unseen is worth something (score, a line of Nell's), but nobody has to.
+  - The Hour Before is about nobody having fired a shot yet. Suggestion, not decided by the owner: takedowns there without killing, and running and hiding again once seen; the first shot still ends it.
+  - Guidance like on the Sagamore Bridge: goal and marker change with every step, reachable in a straight line, a voice says each thing when it is needed: crawl now, wait, this man first, now go.
 
 **3. Looks.** What two inspections found and nobody has looked at since. Look first, some of it may be done; pictures from the real chip decide.
 - Climbing by day (The Port: ledge, ladder, pipe): the right upper arm filled a quarter of the picture like a barrel. Shoulder further back, elbow in sight.
