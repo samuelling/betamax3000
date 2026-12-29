@@ -108,7 +108,7 @@ export default class Movie extends live(Stage) {
   aim(t, p, r = 2) { this.b.goal(t); this.b.obj = p ? { pos: p, r } : null }
   say(k, w, t, d = 4) { if (this.said_[k]) return false; this.said_[k] = 1; this.b.say(w, t, d); return true }
   teach(t, d = 7) { $('#tip').innerHTML = t; S.hud.tipT = S.clock + d } /** what to do to film, and to stop */ get key() { return S.touch ? CAMI : inp.pad ? cap('L2') === 'L2' ? 'L2' : 'LT' : 'Right mouse' } get hold() { return `${S.touch ? 'Tap' : 'Hold'} <kbd>${this.key}</kbd>` } get off() { return S.touch ? 'lower it' : 'let go' }
-  save(n) { const i = ORDER.indexOf(n); if (i <= this.ci) return; this.ci = i; S.hud.feed('Tape marked'); AU.play('ui_tick', -11, .8); if (this.ray.saved) this.raySaved = true }
+  save(n) { const i = ORDER.indexOf(n); if (i <= this.ci) return; this.ci = i; S.hud.feed('Tape marked'); AU.play('ui_tick', -11, .8); if (this.ray.saved) this.raySaved = true; this.noted() } memo() { return { ci: this.ci, raySaved: !!this.raySaved, ours: !!this.ours, seen: true } }
   // ---------------------------------------------------------------- the opening: through the viewfinder
   /** Two shots on one tape. From the bank of the canal, on a tripod: the bridge, whole, and then not. Ten minutes later, out on what is left of the road, by hand, when the last two charges go */
   opening() {

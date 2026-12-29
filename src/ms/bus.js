@@ -54,7 +54,7 @@ export default class Bus extends told(live(Bomb)) {
     this.L0 = U.loose.map(q => ({ q, p: q.o.position.clone(), r: q.o.quaternion.clone(), mail: q.kg === 12 })); this.cars = DEAD().map(([i, x, z, y]) => { const c = ex.cars[i]; return { c, x, z, yaw: y, o: [c.x0, c.z0, c.y0, c.x1, c.z1] } }); { const c = ex.cars[4]; this.van = { c, x: -36.6, z: bz(-36.6) + 4.95, yaw: c.y0, o: [c.x0, c.z0, c.y0, c.x1, c.z1] } } this.room = { at: this.bus.g, fit: FIT() };
     this.c.onhit = (v, p, side) => this.crash_(v, p, side);
   }
-  start() { this.open(-96) } again() { this.open(this.kept.t ?? -96) }
+  start() { this.open(this.kept.t ?? -96) } again() { this.open(this.kept.t ?? -96) }
   /** out along the right side of the road to the stand, round the tree; and home, in behind the shops */
   ways_() {
     const main = (a, b, d, s) => Array.from({ length: Math.round(Math.abs(b - a) / d) + 1 }, (_, i) => { const x = a + Math.sign(b - a) * i * d; return [x, bz(x) + s * 1.75] }), st = (a, b, off) => { const l = [], n = Math.round(Math.abs(b - a) / 6); for (let i = 0; i <= n; i++) { const p = U.at(lerp(a, b, i / n), off); l.push([p.x, p.z]) } return l }, rg = (a, r) => [LOT[0] + Math.cos(a) * r, LOT[1] + Math.sin(a) * r], E = U.LEN, z = bz(-40) - 1.7;
@@ -68,7 +68,7 @@ export default class Bus extends told(live(Bomb)) {
   /** the first bench in the back is taken, and so is the place beside the door */ seat_() { const used = this.riders.map(r => r.seat); return SEATS.slice(1, 31).find(q => !used.includes(q)) || SEATS[30] }
   get aboard() { let n = 0; for (const r of this.riders) if (r.inn && r.seat && !r.off_ && r !== this.cole) n++; return n }
   /** those who are on her now, as they are to be again when the tape has been wound back to here */
-  keep_(k, o = {}) { this.k = Math.max(this.k, AT[k]); this.kept = { t: this.t, D: this.D, mail: this.mail, gone: this.L0.map(l => !!l.gone), on: this.riders.filter(r => r.inn && r.seat && !r.off_).map(r => ({ ...r.d, seat: r.seat, asleep: r.asleep })), left: this.left_ || 0, ...o }; S.hud.feed('Tape marked') }
+  keep_(k, o = {}) { this.k = Math.max(this.k, AT[k]); this.kept = { t: this.t, D: this.D, mail: this.mail, gone: this.L0.map(l => !!l.gone), on: this.riders.filter(r => r.inn && r.seat && !r.off_).map(r => ({ ...r.d, seat: r.seat, asleep: r.asleep })), left: this.left_ || 0, ...o }; S.hud.feed('Tape marked'); this.noted() } memo() { return this.k ? { k: this.k, kept: this.kept } : null }
   fill_() { for (const o of this.kept.on || []) { const r = this.man_({ ...o }).sit(o.seat); r.asleep = o.asleep; if (o.asleep) r.clip = 'doze'; if (o.who === CO) this.cole = r; if (o.who === BOY) this.boy = r } }
   /** whoever is in here with you is heard where he sits, wherever she drives */
   voice(w, t) {

@@ -73,7 +73,7 @@ export default class Lights extends live(School) {
   /** and runs as far as this */ run_(to) { this.rate = 1; this.halt = to }
   /** the men on the tape go by the clock of the battle: it is the clock of the story, whatever the wall says */ sync() { const b = this.b, d = this.t - b.t; if (Math.abs(d) < 1e-6) return; b.t += d; for (const q of b.q) q[0] += d }
   go(st) { this.st = st; this.bt = 0; if (this.fs !== st) this.sn.mercy = 1; this['e_' + st]?.() }
-  save(k) { if (k > this.k) { this.k = k; this.keep_ = { out: this.ex.bulbs.filter(o => o.gone).map(o => o.id), n: S.player.nades }; S.hud.feed('Tape marked') } }
+  save(k) { if (k > this.k) { this.k = k; this.keep_ = { out: this.ex.bulbs.filter(o => o.gone).map(o => o.id), n: S.player.nades }; S.hud.feed('Tape marked'); this.noted() } } memo() { return this.k ? { k: this.k, keep_: this.keep_ } : null }
   aim(t, p, r = 1.2) { this.b.goal(t); this.b.obj = p ? { pos: V(...p), r } : null }
   tell(k, t, d = 7) { if (this.said_['t_' + k]) return; this.said_['t_' + k] = 1; $('#tip').innerHTML = t; S.hud.tipT = S.clock + d }
   say(k, w, t, d) { if (this.said_[k]) return false; this.said_[k] = 1; this.b.say(w, t, d ?? long(t) + .8); return true }

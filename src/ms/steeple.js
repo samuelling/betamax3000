@@ -26,7 +26,7 @@ export default class Steeple extends live(Sandwich) {
   constructor(def) {
     super(def); const L = this.L = S.lv.loft(); this.site0 = [L.site.o.dead, L.site.o.boxes.map(b => b.site)]; this.penned = true; this.pen = [L.x - 1.2, L.x + 1.2, L.z - 1.2, L.z + 1.2]; this.duck = .74; this.reach = 230; S.expo = 1.14; this.glassK = 1.7; this.holes = new Holes(L); L.site.o.dead = () => true; for (const b of L.site.o.boxes) b.site = null; this.gy0 = height(-42, -33); this.rope(); ready(); this.cp = Q0;
   }
-  start() { this.air('wind_loop', -18); this.open(this.cp) }
+  start() { this.air('wind_loop', -18); if (this.low_) { const k = this.kept; this.crew = this.sc = []; this.low(); this.kept = k; return } this.open(this.cp) } memo() { return this.dn ? { low_: true, kept: this.kept } : null }
   /** the rope, the bullet holes and the leaning tower go; the church can be shot at again */
   tidy() { this.dn?.off(); this.dn = null; this.lean(0); for (const m of [this.rm, this.holes.hole, this.holes.shaft, this.holes.spot]) { S.scene.remove(m); m.geometry.dispose() } const o = this.L.site.o; o.dead = this.site0[0]; o.boxes.forEach((b, i) => { b.site = this.site0[1][i] }) }
   /** on the sights you lean out over the sill, so that the window is no narrower than the village */
@@ -124,7 +124,7 @@ export default class Steeple extends live(Sandwich) {
     if (hit_(7.2)) music(null, 0, 6); if (hit_(8.9)) { this.cloud() } if (hit_(10.4)) this.b.say(DO, 'Sir. There was somebody up there.', 4.5); if (hit_(11.0)) { S.hud.goal(''); this.cloud(c.position) } const fx = S.pipe.fx; if (e > 13.2) fx.fade = sstep(13.2, 14.3, e); if (e > 14.3) fx.tear = .8 * sstep(14.3, 14.5, e); if (hit_(14.4)) play('static', -8); if (hit_(14.9)) this.low();
   }
   /** the line goes back over her, and two minutes later she is still there (down.js) */
-  low() { this.kept = [this.crew.filter(m => m.alive).length, this.sc.filter(m => m.alive).length]; S.pipe.fx.tear = 0; this.cine = null; this.sg = -1; this.dn = new Down(this); this.keys = 'ground'; this.open(HOUR) }
+  low() { this.kept = [this.crew.filter(m => m.alive).length, this.sc.filter(m => m.alive).length]; S.pipe.fx.tear = 0; this.cine = null; this.sg = -1; this.dn = new Down(this); this.keys = 'ground'; this.open(HOUR); this.noted() }
   /** what is left of it, seen from behind the church: dust coming over the roof. at: and round her as well */
   cloud(at) { for (let i = 0; i < 22; i++) { const x = at ? at.x + R.r(-9, 14) : R.r(-40, -28), z = at ? at.z + R.r(-4, 16) : R.r(-18, 2); FX.puff('puff', x, height(x, z) + R.r(1, 6), z, { life: R.r(6, 11), size: [3, R.r(10, 17)], col: [.58, .54, .47], alpha: .5, vel: [R.r(-2, 2), R.r(1.5, 5), R.r(-3, .5)], drag: .7, wind: 1, rot: R() * TAU, fin: .1, fout: .6 }) } }
   // ---------------------------------------------------------------- each frame

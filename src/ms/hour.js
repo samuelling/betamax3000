@@ -70,7 +70,7 @@ export default class Hour extends live(Ash) {
   /** he turns round and goes to the i-th place of his round */
   away(w, i) { w.i = i; w.w = 0; if (w.m.moving) { w.m.moving = false; w.m.path = null } }
   go(st) { this.st = st; this.bt = 0; if (this.fs !== st + (this.mid ? 1 : 0)) this.sn.mercy = 1; this['e_' + st]?.() }
-  save(k) { if (k > this.k) { this.k = k; S.hud.feed('Tape marked') } }
+  save(k) { if (k > this.k) { this.k = k; S.hud.feed('Tape marked'); this.noted() } } memo() { return this.k ? { k: this.k, mid: this.mid, end_: this.end_ } : null }
   aim(t, p, r = 1.6) { this.b.goal(t); this.b.obj = p ? { pos: V(p[0], height(p[0], p[1]), p[1]), r } : null } mine(i) { return MINES[i] }
   tell(k, t, d = 7) { if (this.said_['t_' + k]) return; this.said_['t_' + k] = 1; $('#tip').innerHTML = t; S.hud.tipT = S.clock + d }
   say(k, w, t, d = 3.5) { if (this.said_[k]) return false; this.said_[k] = 1; this.b.say(w, t, d); return true }

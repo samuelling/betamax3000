@@ -86,7 +86,7 @@ export default class Grass extends live(Sandwich) {
     if (!k && !this.said_.ttl) { this.said_.ttl = 1; S.hud.title('THE LONG GRASS', 'Dell Tolliver, 26. His brother had the rifle.') }
   }
   go(st) { this.st = st; this.bt = 0; this['e_' + st]?.() }
-  save(k) { if (k > this.k) { this.k = k; S.hud.feed('Tape marked'); this.sn.mercy = 1 } }
+  save(k) { if (k > this.k) { this.k = k; S.hud.feed('Tape marked'); this.sn.mercy = 1; this.noted() } } memo() { return this.k ? { k: this.k, at1: this.at1 } : null }
   aim(t, p, r = 1.6) { this.b.goal(t); this.b.obj = p ? { pos: V(p[0], p[2] ?? height(p[0], p[1]), p[1]), r } : null }
   tell(k, t, d = 7) { if (this.said_['t_' + k]) return; this.said_['t_' + k] = 1; $('#tip').innerHTML = t; S.hud.tipT = S.clock + d }
   say(k, w, t, d) { if (this.said_[k]) return false; this.said_[k] = 1; this.b.say(w, t, d ?? long(t) + .8); return true }
