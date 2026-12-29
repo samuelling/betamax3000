@@ -60,7 +60,7 @@ What to check before anything goes live: the thing itself, seen, from the player
 | you | `player.js`, `view.js` (weapons in the hand), `hands.js`, `limb.js` (one arm for every hand in the game, with the range of real joints), `climb.js`, `slide.js`, `prone.js`, `melee.js`, `input.js`, `pad.js` (PS5), `phone.js` |
 | others | `men.js`, `crowd.js` (bodies), `hero.js`, `battle.js`, `nav.js`, `talk.js` |
 | places | `levels.js`, `lv/*.js`, `lv/boston/*`, `lv/school/*`; `terrain.js`; `world.js` (what is solid) |
-| breaking | `ruin.js`, `cars.js`, `shatter.js`, `rubble.js`, `lv/boston/block.js`, `marks.js`, `wreck.js` |
+| breaking | `ruin.js` (a building in pieces), `raze.js` (makes one out of anything built by hand), `dust.js`, `mound.js`, `rubble.js`, `shatter.js` (what falls on a tape at a fixed time), `cars.js`, `lv/boston/block.js`, `marks.js`, `wreck.js` |
 | missions | `ms/index.js` (list), `ms/live.js` (what they share), one file each; `ms/stroll.js` is Explore |
 | drawing | `gl.js` (materials, light, passes), `quick.js` (draws most things without three.js), `assets.js`, `weld.js`, `lamps.js`, `fx.js` |
 
@@ -74,6 +74,9 @@ Axes: x east, z south, y up, metres. A thing's front is −z; `yaw` turns to the
 
 - **Boston's houses** (`lv/boston/block.js`): 76 of them, painted sheets until something goes off against them, then some hundreds of pieces with rooms behind.
 - **Landmarks** (`marks.js`, `landmarks.js`): church, steeple, State House, St Paul's, King's Chapel, subway entrances. `mark(scene, id, frame, build, o)`: `build` is run a second time as a design that can be taken apart. `o.stay()` keeps it standing while somebody needs it.
+- **Anything built by hand** (`raze.js`): `raze(id, kits, [x, ground, z], {mats, kind, boxes, hide, bl, …})` takes the `Kit`s and `Works` a thing was built with and makes a design of them that can be taken apart. `bl` says where its walls are and at what heights it has floors: when a storey has lost too much of them, everything above comes down. `legs` for what stands on legs, `topple` for what goes over like a tree, `stay: () => …` for what has to stand in the story, `mound: false` for sheet iron. The Port is made that way (`brk` in `lv/port.js`): cranes, silos two by two, the elevator, the harbour master's tower, the shed, every stack of containers, the wagons. The frame houses of Watertown are ordinary ones (`W.site`).
+- **What nobody may ever touch is not worked out beforehand** (`near: 1`, on phones the landmarks too): `near()` in `ruin.js` begins with a design when somebody comes within 34 m of it or looks at it, and forgets it 170 m away. A blast on one nobody has thought about yet waits in `due` until it has been worked out, some tenths of a second.
+- **What a wall leaves behind:** pieces that came to rest on a floor fall on when it goes (`slump`), details that touch nothing go with their neighbour (`host`), a hill of crushed stone grows with the heap (`mound.js`), and dust rolls out and stands (`dust.js`). All of it is a function of `D.t`, so it goes back as well. **Whatever is solid up there has to be among the `boxes` of its building** (a walkway, a ladder), or the pieces stay lying on it in the air.
 - **Cars and the big ones** (`cars.js`): `park(scene, list)` many cars drawn as one until hit; `Hull` one car that takes damage; `stand(scene, id, x, z, heading, {hp, name})` a carrier or a helicopter to shoot at; `BIG` says how each of those tears apart; `hulk(v)` the wreck; `jolt` shakes everything near.
 - **The fence** (`lv/cordon.js`): `cordon(scene, {…})`. There are no invisible walls in the city, and there must not be any: where a place ends, something stands there that stops you.
 
@@ -129,7 +132,7 @@ How Explore works, for 2: `ms/stroll.js`, class `Stroll extends live(Stage)`. `F
 ## Open
 
 - Explore: One Beacon (the 36 floors) falls on the tape, but cannot be brought down on demand there. It could be: `FALL` (`lv/boston/tower.js`) is a function of the time, and would need a clock of its own in `stroll.js`.
-- Other chapters: which buildings still cannot be broken there, and whether there are borders one cannot see.
+- Buildings that still cannot be broken: Watertown High itself (the plan was: in sections, from the quads of its shell), Ashland's tents and cabins, in East Sandwich the hearse house and the belfry, in The Bomb the tops of two towers, in The Port the town front behind the fence. And: are there borders one cannot see in the other chapters?
 - Arms where the body is not in the middle of the picture (`Hands.mid` not set): `ms/rounds.js`, `ms/gate.js`, `home/fencing.js`.
 - Looks: contact shadows, sandbags close by, faces in the last picture of the bus mission are very dark, the bus driver wears gloves from outside and bare hands from his own eye, a hard edge of asphalt in Winter Street near (48, 140), big grass blades on the Common close up.
 - The fall of One Beacon has no sound of its own.
