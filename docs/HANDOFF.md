@@ -150,7 +150,11 @@ Two pieces of work were stopped in the middle on December 29. The chat that buil
 - Follow It Home begins with three texts at once. Wanted: `this.osd.hush(4.4)` before the `teach` in `begin()`, so that the voice in the ear comes first, and on a phone the shorter text: "You could take him now. *But so far you are the only one back on your feet.* Wait, and the others get up too."
 - The lesson from the bridge: whatever a thumb has to hold down while it also aims should be a tap that stays on.
 
-**2. Looks.** What two inspections found and nobody has looked at since. Look first, some of it may be done; pictures from the real chip decide.
+**2. Seen by the owner while playing** (December 29, both "for later"). These come before the looks.
+- The helicopter out of Mayflower Beach looks weird from inside, "like there is no front of it". Probably `cabin()` in `ride.js`, not checked yet: it needs a cockpit, seats, two pilots, a windscreen. The Sagamore Bridge flies home in the same cabin, so look at both.
+- The beach right after that ride (The Sunday, `lv/june.js`, most likely): "an odd cutoff in the perimeter" where the waves run in and out. The edge of the wave sheet against the sea and to the sides has to disappear. Look at it on a real chip, on a computer and on a phone.
+
+**3. Looks.** What two inspections found and nobody has looked at since. Look first, some of it may be done; pictures from the real chip decide.
 - Climbing by day (The Port: ledge, ladder, pipe): the right upper arm filled a quarter of the picture like a barrel. Shoulder further back, elbow in sight.
 - Comrades inside your rifle: East Sandwich, tape 61 from (58, -10); Watertown High, tape 191. Your own people keep 1.2 m off the line of sight, or the rifle goes down.
 - The green glow at the way out has visible steps on the ground: Ashland, tape 19, (102, -30) along the road.
