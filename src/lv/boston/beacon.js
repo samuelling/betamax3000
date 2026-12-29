@@ -1,6 +1,6 @@
 // Explore: One Beacon Street, thirty-six floors, on demand. On the tape it takes ten shells in a minute and its back breaks at FALL.t0. Here nobody shoots at it: three charges at its foot, and then what the shells did happens within two
 // seconds, one floor after the other, as if somebody had wired it, and down it comes. All of it (the pieces, the windows, the cloud, the hill it leaves) was a function of the time already; it only gets a clock of its own.
-import * as T from 'three'; import { S } from '../../state.js'; import { D } from '../../ruin.js'; import * as FR from '../../frail.js'; import * as FX from '../../fx.js'; import { play3, playD } from '../../audio.js'; import { TW } from './map.js'; import * as PL from './plan.js'; import { out } from './tower.js'; import { R, TAU } from '../../util.js';
+import * as T from 'three'; import { S } from '../../state.js'; import { floorAt } from '../../world.js'; import { D } from '../../ruin.js'; import * as FR from '../../frail.js'; import * as FX from '../../fx.js'; import { play3, playD } from '../../audio.js'; import { TW } from './map.js'; import * as PL from './plan.js'; import { out, inn } from './tower.js'; import { R, TAU } from '../../util.js';
 const { FALL, HX, HZ, FH, TOP } = PL, T0 = FALL.t0, LEAD = 2.3, STEP = .19, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 /** what the shells broke, moved up to just before the end. Before anything asks when that was */
 export function hurry(fall) { const H = FALL.hits; for (let i = 0; i < fall.n; i++) { const t = fall.t[i]; if (!fall.m[i] || t >= T0 - 1) continue; let k = 0; while (k < H.length - 1 && H[k + 1][0] <= t + .02) k++; const to = T0 - LEAD + k * STEP + Math.max(0, t - H[k][0]); fall.t[i] = to; if (fall.gone[i] < 1e8) fall.gone[i] += to - t } fall.first = T0 - LEAD - .05 }
@@ -15,8 +15,14 @@ export class Beacon {
   wound(p) { const n = this.f.hits.length; play3('impact_rock', p, 8, .42, 700, 50); playD('groan', V(TW.x, TW.y + 24, TW.z), 8, R.r(.6, .75), 1400, 110); FX.shake(p, .3, 60); S.ms?.tell('beacon' + n, n > 1 ? 'Something gave, high up. One more' : 'Thirty-six floors. It takes more than that', 4) }
   /** which second of the tape it is over there. t: which one it is everywhere else */
   time(t) { return this.f.t0 === undefined ? t : T0 - LEAD - .3 + D.t - this.f.t0 }
+  /** he comes near it, and hears what it takes. And whoever stands in the middle of the rubble while it goes back up is not walled in: it sets him down in front of the nearest side */
+  near(u) {
+    const p = S.player; if (!p?.pos || this.said && !D.back) return; const q = inn(p.pos.x, p.pos.y, p.pos.z, this.q ||= V()), a = Math.abs(q.x) - HX, b = Math.abs(q.z) - HZ; if (q.y > 30) return;
+    if (!D.back) { if (Math.max(a, b) < 24 && this.f.t0 === undefined) { this.said = 1; S.ms?.tell('tower', 'One Beacon Street. Three charges at its foot, and all thirty-six floors come down', 7) } return }
+    if (!(this.u >= .6 && u < .6) || a > .6 || b > .6) return; if (a > b) q.x = Math.sign(q.x || 1) * (HX + 2.4); else q.z = Math.sign(q.z || 1) * (HZ + 2.4); const o = out(q.x, 0, q.z); p.pos.set(o.x, floorAt(o.x, o.z, TW.y + 6, .4), o.z); p.vel.set(0, 0, 0); p.gnd = true; S.pipe.fx.tear = 1
+  }
   tick() {
-    const f = this.f; if (f.t0 === undefined || D.back) { this.u = f.t0 === undefined ? -9 : D.t - f.t0 - LEAD - .3; return } const u = D.t - f.t0 - LEAD - .3, was = this.u; this.u = u;
+    const f = this.f; this.near(f.t0 === undefined ? -9 : D.t - f.t0 - LEAD - .3); if (f.t0 === undefined || D.back) { this.u = f.t0 === undefined ? -9 : D.t - f.t0 - LEAD - .3; return } const u = D.t - f.t0 - LEAD - .3, was = this.u; this.u = u;
     this.hits.forEach(({ p, nx, nz }, k) => { const at = -LEAD + k * STEP; if (was >= at || u < at) return; FX.explosion(p, 2.1, { nodig: true, w: .1 }); for (let j = 0; j < 9; j++) FX.puff('burst', p.x + R.r(-3, 3), p.y + R.r(-2, 2), p.z + R.r(-3, 3), { life: R.r(3, 6), size: [3, R.r(9, 15)], col: [.36, .33, .29], alpha: .6, vel: [nx * R.r(2, 12), R.r(-1, 4), nz * R.r(2, 12)], drag: 1.1, wind: .8, rot: R() * TAU }) });
     for (const [at, n, v, a, b] of LOUD) { if (was >= at || u < at) continue; const q = V(TW.x + R.r(-20, 20), TW.y + Math.max(6, TOP * (1 - Math.max(0, at) / 9) ** 1.4 * .8), TW.z + R.r(-14, 14)); playD(n, q, v, R.r(a, b), 2600, 190); if (at > .5) FX.shake(q, .30, 260) }
   }
