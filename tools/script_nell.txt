@@ -157,3 +157,59 @@ they_came_out: [moved] [slowly] They came out of that door one after another. [p
 in_the_morning: [sad] [softly] In the morning, all of them were on the same beach.
 one_blast_on: [flat] One blast, on one gate. [pause] [bitter] They knew WHICH gate, too.
 somewhere_over_there: [tenderly] Somewhere over there is a Sergeant Cole, and his boots are still wet. [pause] Somebody held a door for him.
+
+@ nell | OtHu0lbpdNTqJVqaxDtR Maven | near .03
+= nell, the first minutes
+there_you_are: [relieved] [quickly] There you are. [urgent] See the yellow circle? Go STRAIGHT to it. [energetic] Run!
+go_on_run: [encouraging] Go on, run! [warmly] The tape comes with you.
+thats_it_thats: [pleased] [quickly] That's it. That's where he stood. [urgent] Now the next one.
+you_dont_have: [confidential] [quickly] You don't have to fight ALL of them. Only whoever gets in your way.
+that_ones_looking: [tense] [quickly] That one's looking right at you. He SEES you. [sharply] Shoot him!
+behind_you_hes: [alarmed] [shouting] Behind you! [quickly] He's seen you. Turn round and shoot him!
+youre_hit_this: [urgent] You're hit. [intense] This body is finished. [firmly] Kill him... and you're HIM.
+there_now_youre: [exhales] [quietly] There. [in awe] Now YOU'RE him.
+hes_from_the: [quickly] [clearly] He's from the Cape, so everything turns round. New side, new way out. [encouraging] Follow the NEW circle.
+hes_a_texan: [quickly] [clearly] He's a Texan, so everything turns round. New side, new way out. [encouraging] Follow the NEW circle.
+if_you_forget: [wry] If you forget whose side you're on, look at your wrist.
+a_small_circle: [clearly] A small circle, you run through. [serious] In a BIG one you stay, because they come for it. [warmly] Green is the way out.
+
+= nell, the first minutes, going on
+big_circle_stay: [urgent] Big circle. STAY in it. [tense] Here they come!
+that_was_all: [relieved] That was all of them. It's yours. [energetic] Next one!
+youre_getting_it: [delighted] You're getting it! [quickly] You run, and the tape runs with you.
+green_thats_his: [softly] [moved] Green. [quickly] That's his way out. Get there, and he goes home.
+step_aside_that: [alarmed] Step aside! [quickly] That red line is a bullet, going home.
+off_the_rubble: [shouting] Off the rubble! [quickly] It's all going back UP.
+out_of_the: [shouting] Out of the ring! [quickly] That's a blast, on its way back.
+those_are_your: [curious] Those are your own bullets out there. [conspiratorial] Look where they hit... and they come BACK to you.
+not_that_way: [firmly] Not that way. Nobody ever stood there. [gently] Back to the circle.
+you_fell_i: [softly] You fell. I ran it forward again. [encouraging] Once more.
+
+= nell, a word now and then
+clear_go_on: [quickly] Clear. Go on!
+all_of_them: [satisfied] All of them. [urgent] Move!
+nobody_left_run: [quickly] Nobody left. RUN!
+good_dont_stop: [pleased] Good! Don't stop now.
+stay_here_they: [tense] Stay here. They want it back.
+here_they_come: [urgent] Here they come! Stay in the circle.
+hold_this_one: [firmly] Hold this one.
+theyve_seen_where: [alarmed] [quickly] They've seen where you are. HOLD it!
+youre_one_of: [warmly] You're one of OURS now. [quickly] Follow the new circle.
+a_cape_man: [quietly] A Cape man. [quickly] His way out is somewhere else.
+youre_a_texan: [wry] You're a Texan now. [quickly] Follow the new circle.
+other_side_turn: [quickly] Other side! Turn round, his way is the other one.
+new_body_same: [matter of fact] New body. Same side. [encouraging] Keep going.
+go_on_with: [softly] Go on with HIM.
+
+= nell, a word now and then, more of them
+this_body_wont: [worried] [quickly] This body won't last. Find somebody!
+youre_bleeding_out: [alarmed] [quickly] You're bleeding out! Kill one of them, quick!
+theres_the_green: [relieved] There's the green one. That's his way out.
+you_can_go: [softly] You can go now. [quickly] Get to the green one.
+youre_losing_the: [warning] You're losing the tape. Back to the circle!
+nobody_ever_went: [puzzled] Nobody ever went that way. [firmly] Turn round.
+dont_stand_around: [teasing] Don't stand around. [quickly] The next circle!
+go_on_im: [gently] Go on. I'm right here.
+he_can_go: [softly] He can go home now. [curious] Or you stay on the tape... as somebody else.
+back_a_bit: [calmly] Back a bit. Try that again.
+ive_got_you: [tenderly] I've got you. [encouraging] Once more.

@@ -14,7 +14,7 @@ export default {
     pat(x, z, o) { const g = clamp(GR.green(x, z) / .5 + .5, 0, 1), p = clamp(GR.path(x, z) / .5 + .5, 0, 1); o[0] = Math.max(1 - g, g * p); o[1] = 0; o[2] = g * (1 - p) * .35; o[3] = g * (1 - p) },
     craters: () => [], woods: 0, edge: 1, tint: [[.62, .58, .50], [.72, .70, .68], [.62, .80, .42], [.8, .8, .78], [1, 1, 1], [1, 1, 1], [.86, .86, .88]]
   },
-  zone(x, y, z) {
+  /** which of them are one scene */ part: n => /BEACON|FLOOR|CRADLE/.test(n) ? 'tower' : /SARGENT|ESCAPE|WINTER/.test(n) ? 'sargent' : 'common', zone(x, y, z) {
     if (y > SY.RF - 1.5) return 'THE ROOF OF ONE BEACON'; if (y > SY.FL - 2) return 'THE THIRTY-FIFTH FLOOR'; const h = height(x, z); if (y > h + 24 && x > 38 && z < 108) return 'THE ROOF OF SARGENT HALL'; if (y > h + 6 && x > 38 && z > 60) return 'THE FIRE ESCAPE'; if (Math.hypot(x - SY.CR.wx, z - SY.CR.wz) < 6) return 'THE CRADLE';
     if (GR.green(x, z) > .5 || Math.hypot(x + 30, z - 97) < 14) return Math.hypot(x + 30, z - 97) < 16 ? 'PARK STREET STATION' : x > 8 && z < 52 ? 'THE BURYING GROUND' : Math.hypot(x + 118, z - 98) < 26 ? 'THE GUNS' : 'THE COMMON'; let b = 'BOSTON', d = 16; for (const s of MAP.STREETS) { const q = MAP.off(s.p, x, z).d; if (q < d) { d = q; b = s.n } } for (const [k, n] of [[MAP.MALL, 'WINTER STREET']]) { const q = MAP.off(k, x, z).d; if (q < d) { d = q; b = n } } return b },
   async build(scene, q) {
