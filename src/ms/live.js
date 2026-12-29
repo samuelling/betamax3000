@@ -26,7 +26,7 @@ export const live = Base => class extends Base {
   // ---------------------------------------------------------------- each frame
   tick(dt) {
     const b = this.b, p = S.player; this.real += dt; if (this.back > 0) { this.wind(dt); return } b.t += dt; b.pt += dt; this.t += dt * (this.over ? 0 : this.rate); this.broke(this.t); S.lv?.at?.(this.t, dt, null); due(this.sq, this.t); due(b.q, b.t);
-    for (let i = b.v.length - 1; i >= 0; i--) { const v = b.v[i]; v.tick(dt); if (v.dead) b.v.splice(i, 1) } b.rockets(dt); b.drones.tick(dt); MT.tick(dt); FR.tick(dt); SCO.tick(dt); TK.tick(dt, M.teams); this.nades(dt); W.tick?.(this.r_ ? 0 : dt); b.rooms(dt); for (let i = this.jobs.length - 1; i >= 0; i--) if (this.jobs[i]?.(dt)) this.jobs.splice(i, 1);
+    for (let i = b.v.length - 1; i >= 0; i--) { const v = b.v[i]; v.tick(dt); if (v.dead) b.v.splice(i, 1) } b.rockets(dt); b.drones.tick(dt); MT.tick(dt); FR.tick(dt); SCO.tick(dt); TK.tick(dt, M.teams); this.nades(dt); W.tick?.(this.r_ ? 0 : dt); W.nav?.work(); b.rooms(dt); for (let i = this.jobs.length - 1; i >= 0; i--) if (this.jobs[i]?.(dt)) this.jobs.splice(i, 1);
     M.tick(dt); this.think?.(dt); this.watch(dt); this.play?.(dt); if (this.back > 0) return; if (this.cine) this.cine(dt); else p.tick(dt); this.note(dt); if (!p.alive && p.dead > 1.3 && !this.over) this.fail('You went down')
   }
   /** what the last few seconds looked like, so that they can be run back */
