@@ -49,7 +49,7 @@ known(o, m, slot) {
     }
     gl.bindVertexArray(keep); act.length = 0;
   }
-  walk(o) { const C = o.children; for (let i = 0; i < C.length; i++) { const c = C[i]; if (!c.visible) continue; if (c.isMesh && c.renderOrder === 0 && c.children.length === 0) { const q = this.known(c, c.material, 0); if (q) { this.add(q); c.visible = false; this.hid.push(c) } } else if (c.children.length) this.walk(c) } }
+  walk(o) { const C = o.children; for (let i = 0; i < C.length; i++) { const c = C[i]; if (!c.visible) continue; if (this.shy && c.material && !this.hot.has(c.material)) { c.visible = false; this.hid.push(c); continue } if (c.isMesh && c.renderOrder === 0 && c.children.length === 0) { const q = this.known(c, c.material, 0); if (q) { this.add(q); c.visible = false; this.hid.push(c) } } else if (c.children.length) this.walk(c) } }
   /** the same as r.render(root, cam) */
   render(root, cam) {
     const r = this.r; if (!this.on) { r.render(root, cam); return } this.begin(cam); this.walk(root); try { this.draw(); this.want = true; this.slot = 0; r.render(root, cam) } finally { this.want = false; for (const o of this.hid) o.visible = true; this.hid.length = 0 }
