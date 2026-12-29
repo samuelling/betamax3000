@@ -139,7 +139,35 @@ Decided by the owner, still true:
 - "Play it forward" on the beach stays as it is.
 - The start page says it is a MEGAzine production.
 
+## Thursday, December 31, 16:05: the phone, and what is left of the looks
+
+Two pieces of work were stopped in the middle on December 29 and go on here. **At 18:00 on the same day another session starts on vehicles and tanks in this repository.** So: small commits, `git fetch` before every push (`publish.sh` refuses if `main` has something new: `git rebase origin/main`, build and check again), nothing here touches vehicles, and what is not finished by 18:00 goes on beside it.
+
+**1. Texts and buttons on a phone** (844 x 390, `tools/bench/page/phones.js` on a real graphics chip, or `tools/bench/phone.mjs`). No name, hint or marker under a button, one text at a time, hints that fit what is happening. The eight chapters are done. Of the missions these are done, for their first half minute: The Dome, Follow It Home, The Long Grass, The Rounds, The Way Up, Lights Out, The Steeple, The Gate, The Hour Before, The Last Bus, The Range; Home Movie all the way through. Still to do:
+- the rides home: Osprey Six, The Sunday, Anything on the Water, All OK. They have no `load` in `SIDES`, so `D.ms()` does not start them, `D.rw()` does.
+- The Dome after the collapse (tape 321): the register's name against the button that opens it. A rule for it is in `dome.js`, nobody has seen it work.
+- later parts of the missions, the last page (end card), both homes.
+- Follow It Home begins with three texts at once. Wanted: `this.osd.hush(4.4)` before the `teach` in `begin()`, so that the voice in the ear comes first, and on a phone the shorter text: "You could take him now. *But so far you are the only one back on your feet.* Wait, and the others get up too."
+- The lesson from the bridge: whatever a thumb has to hold down while it also aims should be a tap that stays on.
+
+**2. Looks.** What two inspections found and nobody has looked at since. Look first, some of it may be done; pictures from the real chip decide.
+- Climbing by day (The Port: ledge, ladder, pipe): the right upper arm filled a quarter of the picture like a barrel. Shoulder further back, elbow in sight.
+- Comrades inside your rifle: East Sandwich, tape 61 from (58, -10); Watertown High, tape 191. Your own people keep 1.2 m off the line of sight, or the rifle goes down.
+- The green glow at the way out has visible steps on the ground: Ashland, tape 19, (102, -30) along the road.
+- Thin lines that turn into dashes: power lines at the beach from (10, -60) towards (104, -72), white trim at Ashland's bathhouse, tape 227. Never thinner than a pixel, less cover instead.
+- The Dome, on the lantern after the collapse: broken columns end in square golden sticks. Pine: grey-yellow, torn fibres, white paint only outside.
+- Ashland, tape 161 from (-71, 14) and 125 from (-64, -36): the dry walls were the brightest thing in the wood.
+- The Rounds: the pianist's hands on the keys, wrists level (`rounds.js`, clip `keys`); the handle of the mug through the thumb (`dark/flash.js`); the torch lights itself up (`dark/flash.js`, `lv/school/torch.js`); hands and socks when the feet are covered (`lv/school/feet.js`).
+- Lights Out: the hand at the bulb has a glove and a sleeve like the rest of her (`lights.js`, `dark/reach.js`).
+- The Dome, the end: the arm that writes the last name comes from the lower right (`dome.js`, `dark/book.js`).
+- Ashland before sunrise: leaves in noon colours in the dark (`lv/ash.js` `dawn()`). Little light, little colour.
+- A white thread on every helmet from two metres, for instance beach (4.7, 105), tape 330.
+- The start page: the picture in the television is a flat rectangle in a round tube; the settings look like a web form.
+- Arms where the body is not in the middle of the picture (`Hands.mid` not set): `ms/rounds.js`, `ms/gate.js`, `home/fencing.js`. Then the rest of the arms: rifles, climbing hands, the soldiers'.
+
 ## Next: vehicles you can drive, and tank scenes
+
+Another session has been at work on the phone texts and the looks since 16:05 the same day (the section above). `git fetch` before you start and before every push; `publish.sh` refuses if `main` has something new, then `git rebase origin/main`, build and check again. What stands in the section above is not yours.
 
 Asked for on December 28: vehicles to drive, "especially things like the tanks", with "some explicit tank set pieces in the game".
 
@@ -161,7 +189,6 @@ How Explore works, for 2: `ms/stroll.js`, class `Stroll extends live(Stage)`. `F
 ## Open
 
 - Explore: buildings do not hurt each other. When One Beacon falls, the houses beside it stay as they are. The town front of the Port behind its fence and the tops of two towers in The Bomb cannot be reached, and stay up.
-- Arms where the body is not in the middle of the picture (`Hands.mid` not set): `ms/rounds.js`, `ms/gate.js`, `home/fencing.js`.
 - Looks: faces in the last picture of the bus mission are very dark, the bus driver wears gloves from outside and bare hands from his own eye, a hard edge of asphalt in Winter Street near (48, 140), big grass blades on the Common close up.
 - After the arches of the bridge or the island of the ship have gone under, the first three seconds of holding `T` show nothing moving yet.
 - The Bomb and The Port: about ten pictures a second for the first second or so on a slower machine.
