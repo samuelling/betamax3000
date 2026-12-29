@@ -113,6 +113,10 @@ A new mission needs: `memo()` and `recall(o)` if there is more to it than the nu
 
 Chapters are played backwards in time: beach, East Sandwich, The Night Before, The Bomb, The Port, Boston, Watertown High, Ashland, home. A mission inside a chapter is a `Turn`: an entry in `TURNS` with the moment the tape stops, a class made with `live(Stage)`, `told` for lines. Its last page (`card`) hands back to the tape. Missions have to move the story forward; that was asked for explicitly.
 
+The Sagamore Bridge (`ms/movie.js`, the camcorder is `film.js`) was too hard on a phone and nobody understood the camera. What holds there now, and should stay: on a phone the camera runs until it is tapped off (`Film.soft`), whatever has come back stays while it runs, it leaves people alone, nobody walks off an edge by mistake (`brink` in `player.js`, only where a mission says so), and those over there shoot worse (`mild`). On every device the goal and its marker change when a piece is whole (`way_`), every marker can be walked to in a straight line, and Nell says each thing at the moment it is needed. `tools/bench/page/thumbs.js` plays the whole level with two thumbs, or with a mouse (`TH.desk`): run it after any change there. It takes the test player two and a half to four minutes, with none to three rewinds.
+
+On a phone only one text at a time is on the picture: a hint waits until whoever speaks is through (`hud.js`, `osd.js`).
+
 Voices are ElevenLabs, acted from the scripts `tools/script_*.txt`. A recording is named after the first three words of its line (`tools/taken.py` says which are taken). New lines: script → `python3 tools/acted.py prompts` → generate → `tools/fetch.py` → `tools/acted.py cut` → `tools/listen.py … check` → `node tools/sounds.mjs`; then `node tools/ship/voices.mjs` has to say "in no pack: 0". The account's credits belong to the owner: a few lines are fine, tell him before it is a lot. Everything else (models, pictures, sounds, music) is made in code or from the free recordings named in the credits, not bought.
 
 ## What the game has to be
@@ -158,8 +162,7 @@ How Explore works, for 2: `ms/stroll.js`, class `Stroll extends live(Stage)`. `F
 
 - Explore: buildings do not hurt each other. When One Beacon falls, the houses beside it stay as they are. The town front of the Port behind its fence and the tops of two towers in The Bomb cannot be reached, and stay up.
 - Arms where the body is not in the middle of the picture (`Hands.mid` not set): `ms/rounds.js`, `ms/gate.js`, `home/fencing.js`.
-- Looks: contact shadows, sandbags close by, faces in the last picture of the bus mission are very dark, the bus driver wears gloves from outside and bare hands from his own eye, a hard edge of asphalt in Winter Street near (48, 140), big grass blades on the Common close up.
-- The fall of One Beacon has no sound of its own on the tape (in Explore it has: `LOUD` in `beacon.js`).
+- Looks: faces in the last picture of the bus mission are very dark, the bus driver wears gloves from outside and bare hands from his own eye, a hard edge of asphalt in Winter Street near (48, 140), big grass blades on the Common close up.
 - After the arches of the bridge or the island of the ship have gone under, the first three seconds of holding `T` show nothing moving yet.
 - The Bomb and The Port: about ten pictures a second for the first second or so on a slower machine.
 - Later: an iOS version with real rumble; playing together (the main character is built whole for that).

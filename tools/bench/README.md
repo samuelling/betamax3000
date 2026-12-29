@@ -43,6 +43,8 @@ On the running game (`?peek&quiet&…`) load what is needed the same way: `(0, e
 | `start.js` | how long it takes from opening the page to playing: `GO3(seconds to wait before pressing)`, `GO5`, `GO6` |
 | `programs.js` | what the programs of the chip are and cost: `COMP()`, `CT3`, `CUTS3` |
 | `newb.js` `playrw.js` `all.js` | test players for the tapes; `peek.js` `play.js` `smooth.js` for the running game |
+| `phones.js` | two phones on one page, with their buttons, on a real graphics chip; how to use it stands in its first line |
+| `thumbs.js` | the Sagamore Bridge with two thumbs, or with a mouse: `THUMB(seconds)` plays, `TH.log` tells what happened |
 | `drv.js` `wnt.js` `bus.js` `driver.js` | somebody who drives the school bus, and the bus from all sides |
 | `film.js` `frames.js` `levels.js` `opens.js` `wk.js` | whole chapters at once, in frames; whether everything still builds everywhere |
 | the rest | one mission each: the first line of each file says which |
