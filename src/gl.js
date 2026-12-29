@@ -10,20 +10,27 @@ export const G = {                                                   // uniforms
   uHgt: { value: null }, uGrd: { value: null }, uPat: { value: null }, uWind: { value: new T.Vector2(0.9, 0.42) }, uGust: { value: new T.Vector4(0, 1, -999, 0) }, uCam: { value: new T.Vector3() }, uShOn: { value: 1 }, uVm: { value: 0 }, uVmM: { value: new T.Matrix4() }, uVmT: { value: null }, uDesk: { value: new T.Vector4() }, uDeskC: { value: new T.Vector3() }, uDeskD: { value: new T.Vector4(0, -1, 0, .3) }, uYd: { value: Array.from({ length: 7 }, () => new T.Vector4(0, 0, 1, 1)) },
   uGI: { value: null }, uGIo: { value: new T.Vector4(0, 0, 0, 0) }, uGIl: { value: new T.Vector3() }, uGIs: { value: new T.Vector3(1, 1, 1) }, uGIn: { value: new T.Vector3(1, 1, 1) }, uGIr: { value: 1 },
   /* a building whose light was worked out beforehand (tools/bake.mjs): the sheet that lies on its walls, the eight kinds of light on it and what each is like now, whether the lamps still light things themselves (0: only their glint), and how much sky there is where there is nothing but sky */
-  uLm: { value: null }, uLc: { value: Array.from({ length: 8 }, () => new T.Vector3()) }, uLdk: { value: 1 }, uSkO: { value: 1 }, /* what an eye makes out where there is no light at all */ uFil: { value: new T.Vector3() }, /* torches: where and how far, which way and how wide, what colour */ uTo: { value: Array.from({ length: 8 }, () => new T.Vector4()) }, uToc: { value: Array.from({ length: 4 }, () => new T.Vector3()) }, /* what comes back off the spot your own lamp makes: where that is, and how much */ uTob: { value: new T.Vector4() },
+  uLm: { value: null }, uGn: { value: null }, uGo: { value: new T.Vector3() }, uGs: { value: new T.Vector3() }, uLc: { value: Array.from({ length: 8 }, () => new T.Vector3()) }, uLdk: { value: 1 }, uSkO: { value: 1 }, /* what an eye makes out where there is no light at all */ uFil: { value: new T.Vector3() }, /* torches: where and how far, which way and how wide, what colour */ uTo: { value: Array.from({ length: 8 }, () => new T.Vector4()) }, uToc: { value: Array.from({ length: 4 }, () => new T.Vector3()) }, /* what comes back off the spot your own lamp makes: where that is, and how much */ uTob: { value: new T.Vector4() },
   /* one storey of a tower, open to the sky on four sides (lv/boston/upstairs.js): where its floor is and whether it is there, its turn and half its size, the sky at each side and straight up, the ground, the sun from in there, and what lamps still burn */
   uRm: { value: new T.Vector4(0, 0, 0, 0) }, uRn: { value: new T.Vector4(1, 0, 1, 1) }, uRs: { value: Array.from({ length: 5 }, () => new T.Vector3()) }, uRg: { value: new T.Vector3() }, uRl: { value: new T.Vector3() }, uRt: { value: Array.from({ length: 10 }, () => new T.Vector4()) },
   uFogP: { value: new T.Vector4(.0008, .018, .0008, 260) }, uFogC: { value: new T.Vector4(0, 0, 0, 0) }, uFogB: { value: 0 }, uFogH: { value: 0 }, /* standing in a cloud: how much of it is straight overhead */ uFogS: { value: 0 }, uVolP: { value: new T.Vector4(.0029, .10, 2.2, 0) },   // haze: density, how fast it thins with height, extra far away, from where; a colour of its own; its floor; shafts of light
   uTilt: { value: new T.Vector4(0, 0, 0, 0) }, uHull: { value: new T.Vector4(0, 0, 0, 0) }, uWet: { value: 0 }, uAsh: { value: 0 }, uSkyT: { value: new T.Vector3(1, 1, 1) }, uBrk: { value: 0 }, /* the flash: what it saw (a picture of depths from where it came), how to look a spot up in that, which way it was and how far it has burnt in */ uFlT: { value: null }, uFlM: { value: new T.Matrix4() }, uFlD: { value: new T.Vector4(1, 0, 0, 0) }, /* two walls of which there is a much finer picture: where they are in the big one; and how the three share the sheet */ uFlQ: { value: [new T.Vector4(), new T.Vector4()] }, uFlA: { value: new T.Vector4(1, 0, 0, 0) }, uRoof: { value: null }, uRoofP: { value: new T.Vector4(0, 0, 1, 0) }, uFootY: { value: new T.Vector2(-1e4, -1e4) }, uLampD: { value: null }, uLampG: { value: null }, uLampP: { value: new T.Vector4(0, 0, 0, 0) }, uGlow: { value: Array.from({ length: 24 }, () => new T.Vector4()) }, uMic: { value: null }, uSeas: { value: new T.Vector4(0, 0, 0, 0) }, uLap: { value: new T.Vector4(0, 0, 0, 0) }, uLapZ: { value: new T.Vector3() }, uLapH: { value: new T.Vector3() }, uLapS: { value: new T.Vector3() }, uBlue: { value: 0 },   // a year going by (home/years.js)
 };
 /** what this tape's world needs from every surface: lamps (fixed lights on a grid), wet (rain on whatever has no roof) */
-/** fell: what is made while this is on hangs on houses, and comes down with them (lv/boston/block.js, zones) */
-export const Q = { /* the light in the air: 0 none of its own, 1 in a house, 2 a town's (rooms: and those of a tower), 3 a big building's */ gi: undefined, rooms: false, fell: false, dock: false, torch: false, ssr: true, taps: 10, lamps: false, desk: false, wet: false, ash: false, seas: false, taa: false, mic: 2 };
+/** fell: what is made while this is on hangs on houses, and comes down with them (true: lv/boston/block.js, zones; 2: goes where the building round it has gone, gone.js). gone: there is such a building here, and every surface asks whether the sky is open over it by now */
+export const Q = { /* the light in the air: 0 none of its own, 1 in a house, 2 a town's (rooms: and those of a tower), 3 a big building's */ gi: undefined, rooms: false, fell: false, gone: false, dock: false, torch: false, ssr: true, taps: 10, lamps: false, desk: false, wet: false, ash: false, seas: false, taa: false, mic: 2 };
 export const COMMON = /* glsl */`
 #define PI 3.14159265
 uniform float uTime, uSkyK, uPuffK, uEnvO, uEnvR, uPrevOn, uShOn, uVm, uFr; uniform vec3 uSunDir, uSunCol, uSH[9], uCam, uEye; uniform vec4 uCsmC[4]; uniform mat4 uCsm[4], uPrevVP, uPrevV, uVmM; uniform vec4 uCsmFar, uCsmTex, uSkyP, uPL[16], uLie; uniform vec2 uRes, uWind; uniform vec4 uGust;
 uniform sampler2DShadow uShadow, uVmT; uniform sampler2D uEnv, uSky, uPrevC, uPrevD; uniform highp sampler3D uGI; uniform vec4 uGIo, uRm, uRn, uRt[10]; uniform vec3 uRs[5], uRg, uRl; uniform vec3 uGIl, uGIs, uGIn; uniform float uGIr; uniform vec3 uLc[8], uFil; uniform float uLdk, uSkO;
 uniform vec4 uFogP, uFogC, uVolP, uRoofP, uLampP, uGlow[24]; uniform vec4 uTilt, uHull, uDesk, uDeskD; uniform vec3 uDeskC; uniform float uFogB, uFogH, uWet, uAsh, uBrk; uniform vec3 uSkyT; uniform vec2 uFootY; uniform sampler2D uRoof, uLampD, uLampG; uniform vec4 uSeas, uLap; uniform float uBlue; uniform vec3 uLapZ, uLapH, uLapS;
+#ifdef GONE
+/* a building of which parts have come down: how much of what was at a place has gone (r), and how far the sky is open there now (g) */
+uniform highp sampler3D uGn; uniform vec3 uGo,uGs; vec2 gone_(vec3 p){ vec3 u=(p-uGo)*uGs; return any(greaterThan(abs(u-.5),vec3(.5)))?vec2(0.):texture(uGn,u).rg; }
+#endif
+#ifdef RUIN
+float rFa_=0.;
+#endif
 /* how far inside the house a point is (0 outdoors, 1 in a room) */
 float gin(vec3 e){ float d=min(5.72-abs(e.x),4.24-abs(e.z)), rf=2.62+(4.3-abs(e.z))*.9325, dm=min(abs(e.x),min(abs(e.x-3.6),abs(e.x+3.6))); if(dm<.80&&e.z<0.&&e.z>-3.34) rf=max(rf,4.82); return smoothstep(0.,.06,d)*smoothstep(-.03,.08,rf-e.y)*smoothstep(-.35,-.15,e.y); }
 /* the light in the streets of a town: a grid that lies on the ground (how high that is comes in its fourth channel), its floors further apart the higher they are (tools/city_gi.mjs) */
@@ -206,12 +213,26 @@ vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nv=
   vec3 am=irr(s.n); vec4 gi=giE(P,s.n); float out_=1.;
 #if !defined(GI) || GI == 3
   if(uGIo.w>2.5){
+#ifdef GONE
+   float op_=gone_(P+gn*.4).g; gi.a*=1.-op_;
+#endif
 #ifdef LM
-   { float sk_, k_=1.; am=lmE(sk_); if(gLw>0.){ vec3 d_=normalize(gLd+gn*gLw*.35); k_=clamp((dot(s.n,d_)+.22)/(max(dot(gn,d_),0.)+.22),.25,1.9); k_=mix(1.,k_,.85*clamp(gLw*max(dot(gn,d_),0.)/(dot(am,vec3(.3,.5,.2))+1e-4),0.,1.)); } am*=k_; }
+#ifdef RUIN
+   if(rFa_>0.) am=mix(am,gi.rgb,gi.a); else /* (what has fallen does not lie where its light was worked out) */
+#endif
+   { float sk_, k_=1.; am=lmE(sk_); if(gLw>0.){ vec3 d_=normalize(gLd+gn*gLw*.35); k_=clamp((dot(s.n,d_)+.22)/(max(dot(gn,d_),0.)+.22),.25,1.9); k_=mix(1.,k_,.85*clamp(gLw*max(dot(gn,d_),0.)/(dot(am,vec3(.3,.5,.2))+1e-4),0.,1.)); } am*=k_;
+#ifdef GONE
+    am+=irr(s.n)*op_;
+#endif
+   }
 #else
    am=mix(am,gi.rgb,gi.a);
 #endif
-   vec4 g_=giV(P,normalize(R)); out_=g_.a; er=er*mix(1.,clamp(gvS/uSkO,0.,1.),g_.a)+gvN*.33*g_.a;
+   vec4 g_=giV(P,normalize(R));
+#ifdef GONE
+   g_.a*=1.-op_;
+#endif
+   out_=g_.a; er=er*mix(1.,clamp(gvS/uSkO,0.,1.),g_.a)+gvN*.33*g_.a;
   }
 #endif
 #if !defined(GI) || GI == 2
@@ -307,23 +328,24 @@ vec3 under_(){ float k=uFq.w; vec3 p=vR, n=vRn; bool fl=abs(n.y)>.72; vec3 t=fl?
 #ifdef CRUMP
 uniform float uCr;
 #endif
-void cut_(){ vec4 f=texture(tF,(vR.xzy-uF0)*uF1); float n=n3(vR*vec3(7.,9.,7.)),m; if(uFq.x>0.){ float r=floor(vR.y/uFq.x),u=(vR.x+vR.z)*uFq.y,z=floor((vR.x-vR.z)*.35); m=uFq.z>.5?h3(vec3(floor(u+.5*mod(r,2.)),r,z)*7.13+3.):n3(vec3(u,r*5.3+1.7,z)); m=m*.8+n*.2; } else { vec3 q=vR*uFq.y*1.7+n*.9; m=h3(floor(q)+11.)*.42+h3(floor(q.zxy*1.9+3.7))*.33+n*.25; }
+void cut_(){ rFa_=vB.y; vec4 f=texture(tF,(vR.xzy-uF0)*uF1); float n=n3(vR*vec3(7.,9.,7.)),m; if(uFq.x>0.){ float r=floor(vR.y/uFq.x),u=(vR.x+vR.z)*uFq.y,z=floor((vR.x-vR.z)*.35); m=uFq.z>.5?h3(vec3(floor(u+.5*mod(r,2.)),r,z)*7.13+3.):n3(vec3(u,r*5.3+1.7,z)); m=m*.8+n*.2; } else { vec3 q=vR*uFq.y*1.7+n*.9; m=h3(floor(q)+11.)*.42+h3(floor(q.zxy*1.9+3.7))*.33+n*.25; }
  float d=f.r+(m-.5)*uFt.y; if(vB.y>0.) d=max(d,vB.x*(.40+vB.y*.5)+(m-.5)*.55); if(d>uFt.x) discard; rD_=smoothstep(uFt.x-.045,uFt.x-.004,d); rE_=max(smoothstep(uFt.x-.085,uFt.x-.02,d)*clamp(max(f.r,vB.y>0.?vB.x:0.)*50.,0.,1.),smoothstep(.10,.34,f.r)*step(.60+.25*(1.-smoothstep(.12,.42,f.r)),n3(vR*vec3(11.,37.,11.)))*uFt.w); rS_=f.b; rF_=f.r; rL_=uFt.z>.5&&vB.y<=0.?texture(tF,((vR+vRn*.32).xzy-uF0)*uF1).g:1.; }
 #endif`, RUINC = '\n#ifdef RUIN\ncut_();\n#endif\n', RUINS = '\n#ifdef RUIN\n#ifdef CRUMP\n { vec3 g_=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(g_,cameraPosition-vW)<0.) g_=-g_; s.n=normalize(mix(s.n,g_,smoothstep(.04,.30,rF_)*.85*uCr)); rE_=max(rE_,smoothstep(.10,.34,rF_)*smoothstep(.50,.60,fb3(vR*8.))*.8*uCr); if(!gl_FrontFacing&&uFt.z<.5){ s.alb=vec3(.035,.034,.033)*(.7+.6*n3(vR*9.)); s.metal=0.; s.rough=.9; s.spec=.3; } }\n#endif\n if(vB.y>0.){ /* it has lain in its own dust */ float gr=fb3(vR*2.1+7.); s.alb=mix(s.alb,s.alb*vec3(.50,.455,.40)+vec3(.030,.027,.023),smoothstep(.36,.68,gr)*.75*min(1.,vB.y*2.)); } if(rE_>.004) s.alb=mix(s.alb,under_(),rE_*.94); s.alb*=1.-.93*rS_; s.em*=1.-rS_; s.rough=mix(s.rough,.93,max(rE_,rS_)); s.spec*=1.-.6*max(rE_,rS_); s.ao*=.10+.90*rL_; s.em+=s.alb*uSunCol*(.045*rL_*uFt.z);\n#endif\n';
 /** Every wall that has gone is two rows: where it began and which way it ran; how long it was, how deep behind it, how high the pavement was, and for how many seconds it has been gone. What hung on it, or stuck out over the street, falls */
 const FELL = `\nuniform vec4 uFz[32]; uniform int uFn; vec3 fell(vec3 w){ for(int i=0;i<uFn;i++){ vec4 a=uFz[i*2], b=uFz[i*2+1]; if(b.w<0.) continue; vec2 d=w.xz-a.xy; float u=dot(d,a.zw), s=dot(d,vec2(-a.w,a.z)); if(u>-.4&&u<b.x+.4&&s>-b.y&&s<2.4&&w.y>b.z+2.) w.y-=min(3.6*b.w*b.w,w.y-b.z+.7); } return w; }`;
-const DEEPV = [0, 1].map(f => `${COMMON}
+const hangs = o => Q.fell === true && !o.nofell && !o.defines?.LEAFY, goes = o => Q.fell === 2 && !o.nofell && !o.raw && !o.defines?.LEAFY;
+const DEEPV = [0, 1, 2].map(f => `${COMMON}
 #ifdef CHUNK
 attribute float aK; uniform highp sampler2D tK;
-#endif${RUINV}${f ? FELL : ''}\nvoid main(){ vec4 w; vec3 wn=vec3(0.); mat4 M=modelMatrix;
+#endif${RUINV}${f === 1 ? FELL : f ? '\nvarying vec3 vW;' : ''}\nvoid main(){ vec4 w; vec3 wn=vec3(0.); mat4 M=modelMatrix;
 #ifdef USE_INSTANCING
  M=modelMatrix*instanceMatrix;
 #endif
  w=M*vec4(position,1.);
 #ifdef CHUNK
  { int k_=int(aK+.5); vec4 q_=texelFetch(tK,ivec2(0,k_),0), d_=texelFetch(tK,ivec2(1,k_),0), c_=texelFetch(tK,ivec2(2,k_),0); vec3 e_=w.xyz-c_.xyz; w.xyz=c_.xyz+d_.xyz+e_+2.*cross(q_.xyz,cross(q_.xyz,e_)+q_.w*e_); if(d_.w<.5) w.xyz=vec3(0.,-9999.,0.); }
-#endif${RUINM}${f ? '\n if(uFn>0) w.xyz=fell(w.xyz);' : ''}
- gl_Position=projectionMatrix*viewMatrix*w; }`), DEEPF = `${COMMON}${RUINF}\nvoid main(){ ${RUINC} gl_FragColor=vec4(1.); }`;
+#endif${RUINM}${f === 1 ? '\n if(uFn>0) w.xyz=fell(w.xyz);' : f ? '\n vW=w.xyz;' : ''}
+ gl_Position=projectionMatrix*viewMatrix*w; }`), DEEPF = `${COMMON}${RUINF}\nvoid main(){ ${RUINC} gl_FragColor=vec4(1.); }`, DEEPG = `${COMMON}${RUINF}\nvarying vec3 vW; void main(){ ${RUINC}if(gone_(vW).r>.5) discard; gl_FragColor=vec4(1.); }`;
 /** what is a surface's own stands between marks in its program (a text that has marks in it already keeps those) */
 const mark_ = (t, a, b) => { t = t || ''; return t.includes(`/*${a}*/`) ? t : `/*${a}*/${t}/*${b}*/` };
 /** the things a piece of program declares, each by itself: [name, text]. null: too much for this */
@@ -359,20 +381,20 @@ export function mk(o) {
   const V = `${COMMON}\nvarying vec3 vW, vN; varying vec2 vUv; ${o.vpars || ''}
 #ifdef CHUNK
 attribute float aK; uniform highp sampler2D tK;
-#endif${RUINV}${Q.fell && !o.nofell && !o.defines?.LEAFY ? FELL : ''}\nvoid main(){ vec3 p=position, n=normal; vUv=uv; vec4 w; vec3 wn;\n${o.vmod || ''}\n${o.world || `mat4 M=modelMatrix;
+#endif${RUINV}${hangs(o) ? FELL : ''}\nvoid main(){ vec3 p=position, n=normal; vUv=uv; vec4 w; vec3 wn;\n${o.vmod || ''}\n${o.world || `mat4 M=modelMatrix;
 #ifdef USE_INSTANCING
  M=modelMatrix*instanceMatrix;
 #endif
  w=M*vec4(p,1.); wn=mat3(M)*n;`}
 #ifdef CHUNK
  { int k_=int(aK+.5); vec4 q_=texelFetch(tK,ivec2(0,k_),0), d_=texelFetch(tK,ivec2(1,k_),0), c_=texelFetch(tK,ivec2(2,k_),0); vec3 e_=w.xyz-c_.xyz; w.xyz=c_.xyz+d_.xyz+e_+2.*cross(q_.xyz,cross(q_.xyz,e_)+q_.w*e_); wn=wn+2.*cross(q_.xyz,cross(q_.xyz,wn)+q_.w*wn); if(d_.w<.5) w.xyz=vec3(0.,-9999.,0.); }
-#endif${RUINM}${Q.fell && !o.nofell && !o.defines?.LEAFY ? '\n if(uFn>0) w.xyz=fell(w.xyz);' : ''}
+#endif${RUINM}${hangs(o) ? '\n if(uFn>0) w.xyz=fell(w.xyz);' : ''}
  vW=w.xyz; vN=wn; gl_Position=projectionMatrix*viewMatrix*w; ${o.vend || ''} }`;
-  const side = o.side ?? T.FrontSide, uni = { ...G, ...(o.uniforms || {}) }, defs = { TAPS: Q.taps, ...(Q.gi === undefined ? {} : { GI: Q.gi }), ...(Q.rooms ? { ROOMS: 1 } : {}), ...(o.defines || {}) }; if ((o.ssr || (Q.wet && o.puddles)) && Q.ssr) defs.SSR = 1; if (Q.lamps) defs.LAMPS = 1; if (Q.desk) defs.DESK = 1; if (Q.dock) defs.DOCK = +Q.dock; if (Q.torch) defs.TORCH = 1; if (o.lm) defs.LM = 1; if (Q.wet) defs.WET = 1; if (Q.ash) defs.ASH = 1; if (Q.seas) defs.SEAS = 1; const mic = o.mic && Q.mic ? (Array.isArray(o.mic) ? o.mic : MICS[o.mic]) : null; if (mic) defs.MIC = Q.mic;
-  if (mic) uni.uMc = { value: new T.Vector4(...mic) }; const F = `${COMMON}${LIGHT}\nvarying vec3 vW, vN; varying vec2 vUv; ${mic ? 'uniform vec4 uMc; ' : ''}${mark_(o.fpars, '(', ')')}${RUINF}\nvoid main(){ ${RUINC}${o.alpha ? (Q.taa ? `float A_=(${o.alpha}); A_=clamp((A_-.5)/clamp(fwidth(A_),.05,.45)+.5,0.,1.); ${o.cover ? `A_=mix(A_,clamp(${o.cover[1]},0.,1.),${o.cover[0]});` : ''} if(A_<=ign()*.98+.01) discard;` : o.a2c ? `float A_=(${o.alpha}); A_=clamp((A_-.5)/clamp(fwidth(A_),.05,.45)+.5,0.,1.); ${o.cover ? `A_=mix(A_,clamp(${o.cover[1]},0.,1.),${o.cover[0]});` : ''} if(A_<.04) discard;` : `if((${o.alpha})<.5) discard;`) : ''} vec3 N=normalize(vN); ${side === T.DoubleSide ? 'if(!gl_FrontFacing) N=-N;' : ''} Surf s; s.alb=vec3(.5); s.n=N; s.em=vec3(0.); s.rough=.8; s.metal=0.; s.ao=1.; s.spec=.5; s.trans=0.; s.wet=0.; ${mark_(o.surf, '<', '>')}\n${mic ? `micro(s,${o.micp || 'vW'},vW,uMc);` : ''}${Q.wet && !o.dry ? 'soak(s,vW,N);' : ''}${Q.ash && !o.dry ? 'seared(s,vW,N); ashen(s,vW,N);' : ''}${Q.seas && !o.dry ? `seas(s,vW,N,${o.defines?.LEAFY || o.ever ? '0.' : '1.'});` : ''} ${RUINS} s.n=normalize(s.n); gl_FragColor=vec4(shade(s,vW,N),${o.a2c && !Q.taa ? 'A_' : '1.'}); ${o.fend || ''}${Q.salt ? ` gl_FragColor.r+=${Q.salt}e-9;` : ''} }`;
+  const side = o.side ?? T.FrontSide, uni = { ...G, ...(o.uniforms || {}) }, defs = { TAPS: Q.taps, ...(Q.gi === undefined ? {} : { GI: Q.gi }), ...(Q.rooms ? { ROOMS: 1 } : {}), ...(o.defines || {}) }; if ((o.ssr || (Q.wet && o.puddles)) && Q.ssr) defs.SSR = 1; if (Q.lamps) defs.LAMPS = 1; if (Q.desk) defs.DESK = 1; if (Q.dock) defs.DOCK = +Q.dock; if (Q.torch) defs.TORCH = 1; if (o.lm) defs.LM = 1; if (Q.gone) defs.GONE = 1; if (Q.wet) defs.WET = 1; if (Q.ash) defs.ASH = 1; if (Q.seas) defs.SEAS = 1; const mic = o.mic && Q.mic ? (Array.isArray(o.mic) ? o.mic : MICS[o.mic]) : null; if (mic) defs.MIC = Q.mic;
+  if (mic) uni.uMc = { value: new T.Vector4(...mic) }; const gv = goes(o) ? 'if(gone_(vW).r>.5) discard; ' : '', F = `${COMMON}${LIGHT}\nvarying vec3 vW, vN; varying vec2 vUv; ${mic ? 'uniform vec4 uMc; ' : ''}${mark_(o.fpars, '(', ')')}${RUINF}\nvoid main(){ ${RUINC}${gv}${o.alpha ? (Q.taa ? `float A_=(${o.alpha}); A_=clamp((A_-.5)/clamp(fwidth(A_),.05,.45)+.5,0.,1.); ${o.cover ? `A_=mix(A_,clamp(${o.cover[1]},0.,1.),${o.cover[0]});` : ''} if(A_<=ign()*.98+.01) discard;` : o.a2c ? `float A_=(${o.alpha}); A_=clamp((A_-.5)/clamp(fwidth(A_),.05,.45)+.5,0.,1.); ${o.cover ? `A_=mix(A_,clamp(${o.cover[1]},0.,1.),${o.cover[0]});` : ''} if(A_<.04) discard;` : `if((${o.alpha})<.5) discard;`) : ''} vec3 N=normalize(vN); ${side === T.DoubleSide ? 'if(!gl_FrontFacing) N=-N;' : ''} Surf s; s.alb=vec3(.5); s.n=N; s.em=vec3(0.); s.rough=.8; s.metal=0.; s.ao=1.; s.spec=.5; s.trans=0.; s.wet=0.; ${mark_(o.surf, '<', '>')}\n${mic ? `micro(s,${o.micp || 'vW'},vW,uMc);` : ''}${Q.wet && !o.dry ? 'soak(s,vW,N);' : ''}${Q.ash && !o.dry ? 'seared(s,vW,N); ashen(s,vW,N);' : ''}${Q.seas && !o.dry ? `seas(s,vW,N,${o.defines?.LEAFY || o.ever ? '0.' : '1.'});` : ''} ${RUINS} s.n=normalize(s.n); gl_FragColor=vec4(shade(s,vW,N),${o.a2c && !Q.taa ? 'A_' : '1.'}); ${o.fend || ''}${Q.salt ? ` gl_FragColor.r+=${Q.salt}e-9;` : ''} }`;
   const m = new T.ShaderMaterial({ userData: { /* its corners are not where the numbers say */ free: !!(o.world || o.vend) }, uniforms: uni, vertexShader: V, fragmentShader: o.raw ? `${COMMON}${LIGHT}\nvarying vec3 vW, vN; varying vec2 vUv; ${o.fpars || ''}\n${o.raw}` : F, side, defines: defs, transparent: !!o.blend, depthWrite: o.depthWrite ?? !o.blend, blending: o.blend || T.NoBlending });
   m.toneMapped = false; if (o.a2c && !Q.taa) m.alphaToCoverage = true;
-  if (o.shadow !== false) { const fl = Q.fell && !o.nofell && !o.defines?.LEAFY; m.userData.depth = !o.alpha && !o.world && !o.vend && !/\b(?:in)?out\b/.test(o.vpars || '') && !/\b[pw](?:\.\w+)?\s*[-+*\/]?=(?!=)/.test(o.vmod || '') ? new T.ShaderMaterial({ uniforms: uni, vertexShader: DEEPV[+fl], fragmentShader: DEEPF, side: o.shadowSide ?? side, defines: { DEPTH: 1 }, blending: T.NoBlending, colorWrite: false }) : new T.ShaderMaterial({ uniforms: uni, vertexShader: V, fragmentShader: `${COMMON}\nvarying vec3 vW, vN; varying vec2 vUv; ${!o.alpha && /Surf /.test(o.fpars || '') ? '' : o.fpars || ''}${RUINF}\nfloat ign(){return .5;}\nvoid main(){ ${RUINC}${o.alpha ? `if((${o.alpha})<.5) discard;` : ''} gl_FragColor=vec4(1.); }`, side: o.shadowSide ?? side, defines: { ...(o.defines || {}), DEPTH: 1 }, blending: T.NoBlending, colorWrite: false }); }
+  if (o.shadow !== false) { const fl = gv ? 2 : +hangs(o); m.userData.depth = !o.alpha && !o.world && !o.vend && !/\b(?:in)?out\b/.test(o.vpars || '') && !/\b[pw](?:\.\w+)?\s*[-+*\/]?=(?!=)/.test(o.vmod || '') ? new T.ShaderMaterial({ uniforms: uni, vertexShader: DEEPV[fl], fragmentShader: gv ? DEEPG : DEEPF, side: o.shadowSide ?? side, defines: { DEPTH: 1, ...(gv ? { GONE: 1 } : {}) }, blending: T.NoBlending, colorWrite: false }) : new T.ShaderMaterial({ uniforms: uni, vertexShader: V, fragmentShader: `${COMMON}\nvarying vec3 vW, vN; varying vec2 vUv; ${!o.alpha && /Surf /.test(o.fpars || '') ? '' : o.fpars || ''}${RUINF}\nfloat ign(){return .5;}\nvoid main(){ ${RUINC}${gv}${o.alpha ? `if((${o.alpha})<.5) discard;` : ''} gl_FragColor=vec4(1.); }`, side: o.shadowSide ?? side, defines: { ...(o.defines || {}), DEPTH: 1, ...(gv ? { GONE: 1 } : {}) }, blending: T.NoBlending, colorWrite: false }); }
   mats.push(m); return m;
 }
 /** The same surface with some of its own settings (a burned hull, say). */
