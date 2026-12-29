@@ -1,0 +1,6 @@
+// where a place ends, from the eye of whoever walks up to it (Explore, after ex.js and sc.js): EDG(metres inside, [where along each side: -1 … 1]) fills EL, SEE(EL.slice(0, 16), 1.4, 4) shows them; OFF_([[x, z, dx, dz, name] …]) single places
+window.EDG = (k = 9, ps = [-.75, -.25, .25, .75]) => { const b = PEEK.S.ms.pen || PEEK.S.lv.bounds || [-236, 236, -300, 176], l = [], cx = (b[0] + b[1]) / 2, cz = (b[2] + b[3]) / 2, hx = (b[1] - b[0]) / 2, hz = (b[3] - b[2]) / 2; for (const [n, f] of [['N', u => [cx + u * hx, b[2] + k, 0, -1]], ['E', u => [b[1] - k, cz + u * hz, 1, 0]], ['S', u => [cx - u * hx, b[3] - k, 0, 1]], ['W', u => [b[0] + k, cz - u * hz, -1, 0]]]) for (const u of ps) { const [x, z, dx, dz] = f(u), y = PEEK.WD.floorAt(x, z, 60, 1); l.push([x, y, z, dx, dz, -.04, n + ' ' + x.toFixed(0) + ',' + z.toFixed(0)]) } window.EL = l; return l.length };
+window.OFF_ = (l, p = -.05) => l.map(([x, z, dx, dz, n]) => [x, PEEK.WD.floorAt(x, z, 60, 1), z, dx, dz, p, n || x + ',' + z]);
+// walks from (x, z) in one direction for so many seconds and says where he got to: is there a way through?
+window.PUSH_ = async (x, z, dx, dz, sec = 3) => { STAND(x, z, dx, dz); await w_(.2); key('KeyW', 1); key('ShiftLeft', 1); await w_(sec); key('KeyW', 0); key('ShiftLeft', 0); const p = PEEK.S.player.pos; return [p.x, p.y, p.z].map(v => v.toFixed(1)).join(',') };
+'edge';

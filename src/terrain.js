@@ -9,7 +9,7 @@ export let LAND = null; const pat = new Uint8Array(NX * NZ * 4);
 export const crestZ = x => 34 + na(x * .008, 3.1, 2) * 10;
 function raw(x, z) {
   let h; const sm = (a, w) => Math.exp(-(a * a) / (w * w));
-  if (z <= -60) { const t = clamp((-60 - z) / 260, 0, 1); h = .30 - .80 * t; const k = sstep(-55, -95, z); let b = Math.sin(z * .06 + na(x * .004, z * .004, 2) * 5 + x * .009) * .15; b += nb(x * .017, z * .03, 2) * .19 + na(x * .06, z * .11, 2) * .04; h += b * k; if (z < -330) h -= (-330 - z) * .022 }
+  if (z <= -60) { const t = clamp((-60 - z) / 260, 0, 1); h = .30 - .80 * t; const k = sstep(-55, -95, z); let b = Math.sin(z * .06 + na(x * .004, z * .004, 2) * 5 + x * .009) * .15; b += nb(x * .017, z * .03, 2) * .19 + na(x * .06, z * .11, 2) * .04; h += b * k; if (z < -330) h -= (-330 - z) * .022; /* and there the flats end: too deep to stand */ h -= 3.2 * sstep(-268, -304, z) }
   else if (z <= 5) h = lerp(.30, 2.05, sstep(-60, 5, z)) + sm(z + 9, 5) * .25; else h = lerp(2.05, 3.25, sstep(5, 70, z));
   const cz = crestZ(x), dh = 4.9 + na(x * .013, 7.7, 3) * 2.6 + nb(x * .05, z * .05, 2) * .9, pr = z < cz ? sm(z - cz, 12) : sm(z - cz, 14), hum = Math.max(0, .62 - nc(x * .045, z * .045)) * 4.2 * sstep(36, 50, z) * (1 - sstep(66, 80, z)); let cut = 0; for (const c of CUTS) cut = Math.max(cut, sm(x - c[0], c[1])); h += (dh * pr + hum) * lerp(1, .07, cut); h += na(x * .21, z * .21, 2) * .06 * sstep(-40, 0, z);
   for (const p of PADS) { const e = 6, w = sstep(p[0] - e, p[0], x) * (1 - sstep(p[1], p[1] + e, x)) * sstep(p[2] - e, p[2], z) * (1 - sstep(p[3], p[3] + e, z)); h = lerp(h, p[4], w) }
