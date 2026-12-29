@@ -2,7 +2,7 @@
 
 @ doane on the net | n534w4THNGoXM5mLDi4g Gary | radio
 = captain doane, on the net
-texas_is_in: [grim] Texas is in Winter Street. [pause] ALL of it.
+the_south_is: [grim] The South is in Winter Street. [pause] ALL of it.
 back_to_the: [shouting] Back to the station! Leave the bus!
 six_of_you: [breathless] [commanding] Six of you, up the front of that tower. I want EYES.
 guns_this_is: [strained] Guns, this is the State House. [pause] Target is One Beacon Street. [heavy] The whole of it.
@@ -72,7 +72,7 @@ mostly_i_read: [warmly] Mostly I read out their names, and they say... here.
 i_want_to: [tense] [quietly] I want to see where it goes.
 i_have_it: [gently] I have it.
 it_was_wrong: [dry] [tenderly] It was wrong anyway.
-texas_on_that: [grim] Texas, on that roof. From up there they can see every GUN we have.
+southerners_on_that: [grim] Southerners, on that roof. From up there they can see every GUN we have.
 thirteen: [bracing] Thirteen.
 i_know: [hoarse] I know.
 read_me_the: [cold] Read me the range.
@@ -90,7 +90,7 @@ doane_caleb: [voice breaking] /ˈdoʊn/. [long pause] [crying] [whispers] Caleb.
 @ alden | EHv5lWelUfHBY3RU1D50 Kendall | near .05
 = colonel alden, in the library
 the_tower_goes: [tired] [quietly] The tower goes to Weeks. Forty people, and up there by nine.
-and_if_texas: [grim] And if Texas is up there before us, somebody takes it down again. [pause] With the guns.
+and_if_the: [grim] And if the South is up there before us, somebody takes it down again. [pause] With the guns.
 i_want_somebody: [quietly] I want somebody on them who knows their names.
 is_that_everything: [tired] Is that everything?
 go_to_bed: [gently] Go to bed, Nathan.

@@ -32,7 +32,7 @@ Pages take these after `?` (join with `&`):
 | | |
 |---|---|
 | `tape=beach` `sandwich` `ship` `bomb` `port` `boston` `school` `ash` `home` `ranch` | which chapter |
-| `as=0` / `as=1` | begin on the Cape side / the Texan side |
+| `as=0` / `as=1` | begin on the Northern side / the Southern side |
 | `side=…` | a mission by itself (keys in `src/ms/index.js`), or `side=walk`: Explore mode |
 | `play=forward` | the battle on the beach, the right way round |
 | `quiet` | no sound, whatever the settings say. Always, when testing on somebody else's machine |
@@ -103,6 +103,7 @@ Decided by the owner, still true:
 - Clear at every moment where to go. Scene to scene, with momentum. Nell helps.
 - You change bodies only when you are nearly dead (constant swapping is a hidden setting).
 - Low steps never need a jump. Nobody floats. Buildings that fly back together end with whole roofs.
+- The two sides are called **Northern** and **Southern** wherever the game names them, on the wrist, in the texts and in what people say (he asked for it on December 29). People still come from Cape Cod, Massachusetts or Texas. `CAPE` and `TEXAS` (0 and 1) are only the names in the code.
 - Buildings and vehicles break like in Battlefield; whole buildings come down.
 - Gunfire hits hard; the PS5 controller rumbles and its triggers push back (`pad.js`).
 - Phones are held sideways, the screen stays uncluttered, full screen where the browser allows it.

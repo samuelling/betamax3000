@@ -10,7 +10,7 @@ const back = (l, u) => { while (l.length > 1 && l[l.length - 1].u > u) l.pop(); 
 export class Upright {
   constructor(ms, s, nap) {
     Object.assign(this, { ms, s, nap, P: [], Q: [], f0: s.fired || 0, y0: s.yaw, q: 0, nt: 0 }); s.tp = this;
-    this.r = ms.film.add(new Reel('Texan', { T: 3.4, lo: -5, k: 2.5, u: 0, reach: 58, cone: 4, pri: -3.5, shy: true, up: 2.15, box: b => man(b, s.pos, s.crouch ? 1.35 : 1.85), when: () => s.alive && !s.mnt && !s.hop, at: (u, v, dt) => this.at(u, dt), home: () => { s.tgt = null; s.los = false; s.seen = 0; s.sup = 0; s.crouch = false; s.spd = 0; ms.did('unseen') }, go: () => this.sees() }))
+    this.r = ms.film.add(new Reel('Southerner', { T: 3.4, lo: -5, k: 2.5, u: 0, reach: 58, cone: 4, pri: -3.5, shy: true, up: 2.15, box: b => man(b, s.pos, s.crouch ? 1.35 : 1.85), when: () => s.alive && !s.mnt && !s.hop, at: (u, v, dt) => this.at(u, dt), home: () => { s.tgt = null; s.los = false; s.seen = 0; s.sup = 0; s.crouch = false; s.spd = 0; ms.did('unseen') }, go: () => this.sees() }))
   }
   sees() { const s = this.s; if (s.rd === this || s.rd === this.nap) { s.rd = null; s.retT = 0; s.lastT = S.clock; s.tBurst = S.clock + R.r(.5, 1.2); s.moving = false; s.path = null } }
   at(u, dt) {
@@ -28,7 +28,7 @@ export class Upright {
 export class Fallen {
   constructor(ms, s) {
     const b = s.b; Object.assign(this, { ms, s, b, F: [], rec: true, p: s.pos.clone(), y: s.yaw, c: b.clip, sp: b.speed || 1, last: null, sn: 0, ft: 0 }); s.fn = this; const g = C.looseGuns[C.looseGuns.length - 1]; this.g = !b.gun && g && g.t < .1 && g.p.distanceTo(s.pos) < 2.4 ? g : null; this.G = [];
-    this.r = ms.film.add(new Reel('Fallen Texan', { T: 3.2, lo: -4.5, k: 2.1, u: 0, reach: 34, cone: 4.5, pri: -6, shy: true, up: 2.15, box: o => { if (this.st === 'up' || this.st === 'mid') man(o, this.p, 1.85); else { const q = b.pos; o[0].set(q.x - .55, Math.min(q.y - .25, this.p.y), q.z - .55); o[1].set(q.x + .55, q.y + .55, q.z + .55) } }, mark: o => o.copy(this.p), when: () => !this.rec && !s.gone && b.row >= 0, at: (u, v, dt) => this.at(u, v, dt), home: () => ms.did('risen'), go: () => this.falls() }))
+    this.r = ms.film.add(new Reel('Fallen Southerner', { T: 3.2, lo: -4.5, k: 2.1, u: 0, reach: 34, cone: 4.5, pri: -6, shy: true, up: 2.15, box: o => { if (this.st === 'up' || this.st === 'mid') man(o, this.p, 1.85); else { const q = b.pos; o[0].set(q.x - .55, Math.min(q.y - .25, this.p.y), q.z - .55); o[1].set(q.x + .55, q.y + .55, q.z + .55) } }, mark: o => o.copy(this.p), when: () => !this.rec && !s.gone && b.row >= 0, at: (u, v, dt) => this.at(u, v, dt), home: () => ms.did('risen'), go: () => this.falls() }))
   }
   at(u, v, dt) {
     const b = this.b; if (this.s.gone || b.row < 0) { this.ms.film.drop(this.r); return }

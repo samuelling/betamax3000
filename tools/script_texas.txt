@@ -218,10 +218,10 @@ mayflower_confirm_on: [shocked] Mayflower, confirm. ON the house?
 two_more_birds: [encouraging] Two more birds inbound to the meadow. Hold on, Sandwich.
 osprey_two_and: [quickly] Osprey Two and Three, one minute. Pop smoke.
 three_is_up: [relieved] Three is up. Two is up. [quietly] God help the rest.
-sylvia_mayflower_texas: [urgent] Sylvia, Mayflower. Texas BLEW the bridge. Stay on the mainland!
+sylvia_mayflower_the: [urgent] Sylvia, Mayflower. The South BLEW the bridge. Stay on the mainland!
 rocket_rocket_get: [screaming] Rocket! ROCKET, get DOWN!
 sylvia_on_my: [puzzled] Sylvia, on my map, you're standing on NOTHING.
-texans_on_top: [tense] Texans on top of the arch. Two of them have rockets.
+southerners_on_top: [tense] Southerners on top of the arch. Two of them have rockets.
 sylvia_your_ride: [gently] Sylvia, your ride went down, on the road in front of you. [pause] I'm sorry.
 ashland_there_are: [alarmed] Ashland, there are no boats. Say again, NO boats.
 drones_inbound_low: [urgent] Drones inbound, low off the water. Shoot them DOWN!

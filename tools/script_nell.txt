@@ -79,7 +79,7 @@ by_that_evening: [quietly] By that evening there was nobody left in Boston. [pau
 they_walked_out: [wondering] They walked out of there that night, both sides, on the same road. Nobody gave the order.
 it_only_says: [puzzled] It only says that the day before, both of them were in Boston.
 everybody_in_galveston: [rueful] Everybody in Galveston had heard about the bomb. Nobody down there had heard about the tower.
-texas_knew_which: [cold] Texas knew which road we would take, and at what hour. That was written down in ONE place.
+the_south_knew: [cold] The South knew which road we would take, and at what hour. That was written down in ONE place.
 you_knew_which: [accusing] [quietly] You knew which road we would take, and at what hour. [pause] I always wondered who told you.
 stop_listen_to: [quickly] Stop. [softly] Listen to that voice.
 that_is_captain: [gently] That's Captain /ˈdoʊn/. He taught chemistry in Harwich until August.
@@ -168,8 +168,8 @@ that_ones_looking: [tense] [quickly] That one's looking right at you. He SEES yo
 behind_you_hes: [alarmed] [shouting] Behind you! [quickly] He's seen you. Turn round and shoot him!
 youre_hit_this: [urgent] You're hit. [intense] This body is finished. [firmly] Kill him... and you're HIM.
 there_now_youre: [exhales] [quietly] There. [in awe] Now YOU'RE him.
-hes_from_the: [quickly] [clearly] He's from the Cape, so everything turns round. New side, new way out. [encouraging] Follow the NEW circle.
-hes_a_texan: [quickly] [clearly] He's a Texan, so everything turns round. New side, new way out. [encouraging] Follow the NEW circle.
+hes_northern_so: [quickly] [clearly] He's NORTHERN, so everything turns round. New side, new way out. [encouraging] Follow the NEW circle.
+hes_southern_so: [quickly] [clearly] He's SOUTHERN, so everything turns round. New side, new way out. [encouraging] Follow the NEW circle.
 if_you_forget: [wry] If you forget whose side you're on, look at your wrist.
 a_small_circle: [clearly] A small circle, you run through. [serious] In a BIG one you stay, because they come for it. [warmly] Green is the way out.
 
@@ -195,8 +195,8 @@ here_they_come: [urgent] Here they come! Stay in the circle.
 hold_this_one: [firmly] Hold this one.
 theyve_seen_where: [alarmed] [quickly] They've seen where you are. HOLD it!
 youre_one_of: [warmly] You're one of OURS now. [quickly] Follow the new circle.
-a_cape_man: [quietly] A Cape man. [quickly] His way out is somewhere else.
-youre_a_texan: [wry] You're a Texan now. [quickly] Follow the new circle.
+a_northerner_his: [quietly] A Northerner. [quickly] His way out is somewhere else.
+youre_a_southerner: [wry] You're a Southerner now. [quickly] Follow the new circle.
 other_side_turn: [quickly] Other side! Turn round, his way is the other one.
 new_body_same: [matter of fact] New body. Same side. [encouraging] Keep going.
 go_on_with: [softly] Go on with HIM.
