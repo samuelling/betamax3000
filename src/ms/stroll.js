@@ -1,6 +1,6 @@
 // Explore. The war is off: nobody is here, nobody is coming, and nothing can happen to you. Everything there is to shoot with is on your back, all of it breaks, and for as long as you hold one key the tape
 // runs back and it is whole again. What you break runs on the clock of ruin.js (D.t). Smoke, dirt, fire and noise are written down while they happen (fxtape.js plays them), so that they can go home as well.
-import * as T from 'three'; import { S, CAPE } from '../state.js'; import * as FX from '../fx.js'; import * as RU from '../ruin.js'; import * as LO from '../loose.js'; import * as TR from '../terrain.js'; import * as CARS from '../cars.js'; import * as SHT from '../shots.js'; import * as C4 from '../c4.js'; import * as SH from '../shatter.js'; import * as AU from '../audio.js'; import * as CI from '../callins.js'; import * as IN from '../input.js'; import { SC } from '../score.js'; import { Stage } from '../tapes/stage.js'; import { live, V } from './live.js'; import { Timeline, encodeFX, decodeFX } from '../fxtape.js'; import { W, floorAt } from '../world.js'; import { height, crestZ } from '../terrain.js'; import { A } from '../assets.js'; import { cap } from '../pad.js'; import { clamp, lerp, sstep } from '../util.js';
+import * as T from 'three'; import { S, CAPE } from '../state.js'; import * as FX from '../fx.js'; import * as RU from '../ruin.js'; import * as LO from '../loose.js'; import * as FR from '../frail.js'; import * as TR from '../terrain.js'; import * as CARS from '../cars.js'; import * as SHT from '../shots.js'; import * as C4 from '../c4.js'; import * as SH from '../shatter.js'; import * as AU from '../audio.js'; import * as CI from '../callins.js'; import * as IN from '../input.js'; import { SC } from '../score.js'; import { Stage } from '../tapes/stage.js'; import { live, V } from './live.js'; import { Timeline, encodeFX, decodeFX } from '../fxtape.js'; import { W, floorAt } from '../world.js'; import { height, crestZ } from '../terrain.js'; import { A } from '../assets.js'; import { cap } from '../pad.js'; import { clamp, lerp, sstep } from '../util.js';
 const inp = IN.inp, D = RU.D, BC = '"Barlow Condensed",sans-serif';
 /** where one sets out: at: x, z, which way one looks (and how high, if it is a floor); t: between which two seconds of the tape the place goes to and fro, all of them before anything has happened to it */
 export const FROM = {
@@ -39,6 +39,7 @@ export default class Stroll extends live(Stage) {
   }
   // ---------------------------------------------------------------- what he does to the place
   bang(p, s) { this.act = S.clock; this.booms.push({ t: D.t, p: p.clone(), s, m: false }); if (this.booms.length > 400) this.booms.shift() }
+  /** steel that gives */ groan(p, v = 6, k = 1) { AU.playD('groan', p, v, k, 1300, 90) }
   /** the big things come down in their own time, which starts when somebody brings them down */
   broke(t) { SH.at(t) }
   get broken() { return this.booms.length > 0 || RU.awake.some(u => u.log.length) || CARS.hulls.some(h => h.t0 > this.ru0 || !h.dead && h.hp < h.hp0) }
@@ -50,7 +51,7 @@ export default class Stroll extends live(Stage) {
   halt() { this.r_ = 0; D.back = 0; this.lp2?.stop(); this.lp2 = null; AU.play('tape_go', -7); const k = e => e.t <= D.t; this.log = this.log.filter(k); this.booms = this.booms.filter(k); this.TL.more = this.TL.more.filter(k); this.TL.em = this.TL.em.filter(e => e.t0 <= D.t); this.TL.ch.clear(); this.undone++ }
   /** backwards: slowly at first, faster the longer he holds it; over the parts in which nothing happened it skips */
   run(dt) {
-    this.held += dt; const t = D.t, near = this.booms.filter(b => b.t <= t && b.t > t - 1.1).length, busy = near || RU.awake.some(u => u.mv.length || u.blk?.length) || this.booms.some(b => t > b.t && t < b.t + 4.6); let r = lerp(1.0, 3.4, sstep(.8, 5, this.held)); if (near) r = Math.min(r, 1.7); if (!busy) { r = 30; S.pipe.fx.tear = Math.max(S.pipe.fx.tear || 0, .16) } this.rr = lerp(this.rr, r, 1 - Math.exp(-dt * (r > this.rr ? 5 : 16)));
+    this.held += dt; const t = D.t, near = this.booms.filter(b => b.t <= t && b.t > t - 1.1).length, busy = near || RU.awake.some(u => u.mv.length || u.blk?.length) || this.booms.some(b => t > b.t && t < b.t + 4.6) || FR.going() || S.lv.parts?.X?.live; let r = lerp(1.0, 3.4, sstep(.8, 5, this.held)); if (near) r = Math.min(r, 1.7); if (!busy) { r = 30; S.pipe.fx.tear = Math.max(S.pipe.fx.tear || 0, .16) } this.rr = lerp(this.rr, r, 1 - Math.exp(-dt * (r > this.rr ? 5 : 16)));
     const left = t - this.ru0; let R_ = this.rr; if (left <= dt * R_ + .02) { this.whole(); return } /* never past an explosion in one step */ const nx = this.booms.reduce((m, b) => b.t < t && b.t > m ? b.t : m, -1); if (R_ > 4 && nx > 0 && t - dt * R_ < nx + 4.6 && t > nx + 4.6) R_ = Math.max(.5, (t - nx - 4.6) / dt + .5); D.back = R_; this.TL.at(t, clamp(R_, .1, 3.9), dt);
     for (const b of this.booms) { if (b.m || t > b.t + .75) continue; const u = t - b.t; TR.heal(b.p.x, b.p.z, 4.4 * b.s + 1.5, u <= .05 ? 1 : clamp(dt * R_ / u, 0, 1)); if (u <= .05) b.m = true }
   }
@@ -62,8 +63,8 @@ export default class Stroll extends live(Stage) {
   }
   /** through a hole in the bridge and into the canal: there is no way up from there, so the tape takes him back to where he stood */
   deck(p) {
-    if (p.gnd && p.pos.y > 34) { if (S.clock - (this.dk?.t ?? -9) > .6) { this.dk0 = this.dk; this.dk = { t: S.clock, p: p.pos.clone(), yaw: p.yaw } } return } const q = this.dk0 || this.dk; if (p.pos.y > 7 || !q) return;
-    p.pos.copy(q.p); p.vel.set(0, 0, 0); p.yaw = q.yaw; p.pitch = 0; p.gnd = true; if (p.slide || p.lie || p.prone) p.crouch = false; S.pipe.fx.tear = 1; AU.play('tape_stop', -6); AU.play('tape_go', -7)
+    if (p.gnd && p.pos.y > 34) { if (p.pos.y < 42.4) { const x = p.pos.x; if (Math.abs(x) > 96 && (x > 0 || x > -130 || x < -152)) this.dk1 = p.pos.clone() } if (S.clock - (this.dk?.t ?? -9) > .6) { this.dk0 = this.dk; this.dk = { t: S.clock, p: p.pos.clone(), yaw: p.yaw } } return } const q = this.dk0 || this.dk; if (p.pos.y > 7 || !q) return;
+    /* (if that has gone as well, to where he last stood on something that cannot) */ const to = floorAt(q.p.x, q.p.z, q.p.y + .3) > q.p.y - .6 ? q.p : this.dk1 || V(...this.home); p.pos.copy(to); p.vel.set(0, 0, 0); p.yaw = q.yaw; p.pitch = 0; p.gnd = true; if (p.slide || p.lie || p.prone) p.crouch = false; S.pipe.fx.tear = 1; AU.play('tape_stop', -6); AU.play('tape_go', -7)
   }
   /** where he is, for whoever wants to know */
   place(p, dt) { if ((this.zt -= dt) > 0) return; this.zt = .3; const z = S.lv.zone?.(p.pos.x, p.pos.y, p.pos.z) || ''; if (z !== this.zq) { this.zq = z; this.zc = 0; return } if (++this.zc === 2 && z && z !== this.zn) { this.zn = z; this.zs = S.clock } }
