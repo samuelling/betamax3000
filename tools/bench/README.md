@@ -8,13 +8,13 @@ They draw in software, so they are slow, and only one may run at a time: `nohup 
 
 | | |
 |---|---|
-| `ask.mjs <dist> "&tape=boston&as=0" "JS"` (or a file) | asks a loaded page one thing. `body/*.js` are such questions: `site.js` brings any building of a chapter down and up again (`window.SITE_`, `HITS_`; does anything stay hanging in the air, is it whole again), `steps.js` how long the longest step of working out a design takes, `solid.js` what is solid and cannot be broken, `house.js` a house of Boston, `marks.js` the landmarks, `fence.js` tries to get through the fence, `families.js` and `light_kind.js` look at the programs |
+| `ask.mjs <dist> "&tape=boston&as=0" "JS"` (or a file) | asks a loaded page one thing. `body/*.js` are such questions: `site.js` brings any building of a chapter down and up again (`window.SITE_`, `HITS_`; does anything stay hanging in the air, is it whole again), `steps.js` how long the longest step of working out a design takes, `wings.js` the wings of Watertown High (`window.WING_`, `CH_`), `solid.js` what is solid and cannot be broken, `house.js` a house of Boston, `marks.js` the landmarks, `fence.js` tries to get through the fence, `families.js` and `light_kind.js` look at the programs |
 | `chapter.mjs <dist> "&tape=port&as=0&mark&hop=0&skill=.8" play 1500` | somebody plays the chapter. It says how it went, and how many errors there were |
 | `chapter.mjs <dist> "&tape=port&as=0" plans` | how everybody's way out is laid out |
 | `phone.mjs <dist> "&tape=beach&as=0" "#go"` | a phone with real taps and real turning |
 | `phone_walk.mjs <dist> "&tape=boston&side=walk" "#go"` | the same in Explore mode |
 | `phone_start.mjs <dist> "&tape=beach&as=0"` | the real way in, from the menu to standing on one's feet |
-| `memory.mjs <dist> boston phone astc` | how much memory a chapter takes on a phone, by kind. `snap` writes a heap snapshot for `heap_owners.mjs` and `heap_strings.mjs` |
+| `memory.mjs <dist> boston phone astc` | how much memory a chapter takes on a phone, by kind. `DO=file.js` does something to the place in between (a collapse), `snap` writes a heap snapshot for `heap_owners.mjs` and `heap_strings.mjs` |
 | `picture.mjs <dist> "&tape=ash" shots.json out.jpg` | stills. Boston is too large for it |
 | `offline.sh houses.mjs "[0,40,40,80]"` | the game's own modules without a browser |
 
@@ -33,6 +33,7 @@ On the running game (`?peek&quiet&…`) load what is needed the same way: `(0, e
 |---|---|
 | `look.js` `cam.js` `top.js` | a camera anywhere; several views in one picture (`SHEETS`); the place from above with a grid |
 | `cmp.js` | the same views on two builds, one after the other in one tab, and what is different: `SAVE_`, `DIFF_`, `SHOWC`, `CLEAN_`. `WHO` says whose surface is at a spot of the picture |
+| `sc.js` | Watertown High in Explore, after `ex.js`: `INN()` goes in, `BM_([[x,y,z]…])` charges, `SEE([[x,y,z,dx,dz,pitch,name]…])` those views on one sheet, `HOLD_(s,[moments])` holds T |
 | `ex.js` | Explore: `EX()` goes in, `STAND(x,z,dx,dz)`, `BLOW(…)`, `SHOOT_(seconds,[moments])`, `PUT(SH_)` shows them, `GPUT` how much the chip has to do |
 | `bk.js` | brings houses and landmarks down step by step: `TICK`, `BOOMQ`, `BM`, `VM`, `STILLS`, `REEL` |
 | `start.js` | how long it takes from opening the page to playing: `GO3(seconds to wait before pressing)`, `GO5`, `GO6` |
