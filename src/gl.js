@@ -344,6 +344,7 @@ export function family(list, most = 12) {
 }
 /** To be called once, when everything that is built beforehand stands (roots): all its surfaces, the ones that matter most first (rank), and then whatever was made out of them */
 export function families(roots, rank = () => 0) {
+  if (__DEV__ && /[?&]kin=0/.test(location.search)) { kids = null; return }
   const seen = new Map(); for (const r of roots) r.traverse(o => { for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) { let b = m; while (b.userData.from) b = b.userData.from; seen.set(b, Math.max(seen.get(b) || 0, rank(o) || 0)) } }); family([...seen].sort((a, b) => b[1] - a[1]).map(e => e[0]));
   for (const [c, m, redo] of kids) { let b = m; while (b.userData.from) b = b.userData.from; if (!b.userData.kin) continue; delete c.userData.r_; delete c.userData.rx_; redo(); if (b.uniforms.uMk) c.uniforms.uMk = b.uniforms.uMk } for (const [c] of kids) delete c.userData.from; kids = null
 }
@@ -518,7 +519,7 @@ void main(){ vec3 c; vec2 U=vUv; float ds=0.; if(tear>.004){ float L=floor(U.y*2
     const P = r.info.programs, B = few || 8, todo = [], t0 = performance.now(), slow = () => few && !this.rush; let t1 = t0; const nap = async (ms = 0) => { while (few && this.halt) await new Promise(f => setTimeout(f, 30)); if (slow()) await new Promise(f => requestAnimationFrame(() => setTimeout(f, 0))); else await new Promise(f => setTimeout(f, ms)); t1 = performance.now() }, tired = () => performance.now() - t1 > (slow() ? this.pace || 3 : 40);
     for (const [l, rt, c, slot] of jobs) for (let i = 0; i < l.length; i += B) todo.push([l.slice(i, i + B), rt, c, slot, 0]); if (!few) for (const M of Object.values(this.m)) if (M?.isShaderMaterial) { fsMesh.material = M; r.compile(fsScene, fsCam) }
     /* while something is to be seen only a few are asked for ahead: every picture has to queue up behind them */
-    let n = 0, k = 0, b = 0; const N = jobs.reduce((a, j) => a + j[0].length, 0), px = new Uint8Array(4), how = () => tell(k / N * .7 + b / todo.length * .3), far = () => !few ? 1e9 : this.rush ? 10 : 2; for (let a = 0; a < todo.length; a++) {
+    let n = 0, k = 0, b = 0; const N = jobs.reduce((a, j) => a + j[0].length, 0), px = new Uint8Array(4), how = () => tell(k / N * .7 + b / todo.length * .3), far = () => !few ? 1e9 : this.rush ? 10 : 3; for (let a = 0; a < todo.length; a++) {
       while (b < todo.length && (b <= a || P.length - n < far())) { const e = todo[b++]; r.setRenderTarget(e[1]); as(e[0], () => r.compile(S, e[2])); r.setRenderTarget(null); e[4] = P.length; if (tired()) { how(); await nap() } } const [s, rt, c, slot, up] = todo[a];
       while (n < up && n < P.length) { if (P[n].isReady()) { n++; continue } if (performance.now() - t0 > 90000) break; how(); await nap(4) }
       const v = rt.viewport.clone(), sc = rt.scissorTest; rt.viewport.set(0, 0, 8, 8); rt.scissorTest = false; r.setRenderTarget(rt); r.state.buffers.depth.setMask(true); q.want = true; q.slot = slot; try { as(s, () => r.render(S, c)) } finally { q.want = false; rt.viewport.copy(v); rt.scissorTest = sc; r.setRenderTarget(null) } gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); for (const e of s) this.hot.add(e[1]); k += s.length; how(); if (tired()) await nap() }
