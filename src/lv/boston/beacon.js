@@ -6,6 +6,8 @@ const { FALL, HX, HZ, FH, TOP } = PL, T0 = FALL.t0, LEAD = 2.3, STEP = .19, V = 
 export function hurry(fall) { const H = FALL.hits; for (let i = 0; i < fall.n; i++) { const t = fall.t[i]; if (!fall.m[i] || t >= T0 - 1) continue; let k = 0; while (k < H.length - 1 && H[k + 1][0] <= t + .02) k++; const to = T0 - LEAD + k * STEP + Math.max(0, t - H[k][0]); fall.t[i] = to; if (fall.gone[i] < 1e8) fall.gone[i] += to - t } fall.first = T0 - LEAD - .05 }
 /** what one hears of it, in seconds from the moment its back breaks: at first steel, then floor upon floor, faster and faster, and the ground */
 const LOUD = (() => { const l = []; for (let u = -.4; u < 2.2; u += .55) l.push([u, 'groan', 9, .55, .8]); for (let u = .8, k = 0; u < 13.5; u += .62 - Math.min(.34, u * .04), k++) l.push([u, k % 3 ? 'collapse' : 'debris', 9, .34, .62]); for (const u of [5.4, 6.1, 7.0, 8.2]) l.push([u, 'explosion_big', 6, .34, .42]); return l.sort((a, b) => a[0] - b[0]) })();
+/** the same for the tape, where it has a time of its own and is heard both ways round (fxtape.js): forwards in the wide shot the chapter opens with, backwards while the slab one stands on goes up. Fewer of them, because backwards all of it is over in five seconds */
+export const noises = () => LOUD.filter((q, i) => i % 5 !== 2 && i % 5 !== 4).map(([u, n, v, a, b], i) => { const h = k => (i * 7919 + k * 104729) % 997 / 997; return { t: T0 + u, s: [n, TW.x + (h(1) - .5) * 40, TW.y + Math.max(6, TOP * (1 - Math.max(0, u) / 9) ** 1.4 * .8), TW.z + (h(2) - .5) * 28, v - 5, a + (b - a) * h(3), 2600, 190, 0] } });
 export class Beacon {
   constructor() {
     const c = Math.abs(Math.cos(TW.yaw)), n = Math.abs(Math.sin(TW.yaw)); this.k = 0; this.u = -9;
