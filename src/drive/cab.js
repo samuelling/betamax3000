@@ -22,7 +22,7 @@ export class Cab {
     if (inp.hit('melee') || inp.hit('crouch')) { this.glide(.45); this.view = out ? 'in' : 'out'; t.inside = !out ? false : true; if (t.inside) this.helm.take(.25); else this.helm.off(); this.la = 0; AU.play('switch', -12) } const o = pedals(this.i ||= {}, t); o.gas_ = o.back ? -o.brake : o.gas > .02 ? o.gas : o.brake > .02 ? -o.brake : 0; const c = this.c ||= {}; c.gas = o.gas_; c.turn = o.turn; c.brake = inp.hop; c.stop = false; if (this.held) { c.gas = c.turn = 0; c.stop = true }
     Object.assign(c, this.o.drive?.() || {}); const horn = (!PAD.on && inp.fire || inp.hit('nade')) && this.bl <= 0; if (horn && S.clock > this.hz) { this.hz = S.clock + .50; AU.play('car_horn', -4, t.s.t > 2 ? .84 : 1) } t.tick(dt, c); this.en.tick(dt, t); this.see(dt); t.dial.set(Math.abs(t.v) * 2.237 / 120, .10 + this.en.rpm * .62); if (t.inside) this.helm.tick(dt, t.steer, this.la, S.clock < this.hz - .15); const q = Math.abs(t.v); PAD.hum = Math.max(PAD.hum, .02 + t.gas * .05 + (t.soft ? .14 : .03) * Math.min(1, q / 14)); PAD.buz = Math.max(PAD.buz, t.skid * .16 * R.r(.5, 1))
   }
-  hint() { return S.touch && this.still ? 'Get out' : '' }
+  hint() { return S.touch ? 'Get out' : '' }
   see(dt) {
     const c = S.cam, t = this.t, set = S.set, tm = S.clock, tr = FX.trauma.v ** 2, q = Math.abs(t.v), vf = 2 * Math.atan(Math.tan(rad(set.fov) / 2) / Math.max(c.aspect, 1.2)); let fov = vf * 180 / PI; const rough = Math.min(1, q / 14) * (t.soft ? 1.6 : .35), jy = rough * .0045 * Math.sin(tm * 37) + rough * .0030 * Math.sin(tm * 61 + 1);
     if (this.view === 'in') {

@@ -262,4 +262,4 @@ export const trod = l => { const v = V(); for (const m of S.rw?.men || []) for (
 /** is there a building here, or within r of here? Nobody digs a crater through a floor */
 export function built(x, z, r) { for (const q of sites) { if (Math.abs(q.c.x - x) > q.R + r || Math.abs(q.c.z - z) > q.R + r) continue; if (q.city) { if (q.over(x, z, r)) return true; continue } a1.set(x, 0, z).applyMatrix4(q.I); const b = A.models[q.id].bb; if (a1.x > b[0] - r && a1.x < b[3] + r && a1.z > b[2] - r && a1.z < b[5] + r) return true } return false }
 /** the rest of the game asks through W, so that it need not know this file */
-export function hook() { W.built = built; W.ruins = awake; W.blast = blast; W.site = add }
+export function hook() { W.built = built; W.ruins = awake; W.blast = blast; W.site = add; W.trunk = FR.trunk }

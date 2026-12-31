@@ -19,7 +19,7 @@ export class Seat {
   guns(dt) {
     const t = this.t, me = this.by ||= mine('tank'); if (t.auto) { if (inp.fire && !this.held) { if (t.ready) { if (this.view !== 'out' || t.off < .5) t.burst(me) } else if (inp.edge('fire')) AU.play('dry', -12, .8) } } else if (inp.edge('fire') || inp.fire && t.ready && !this.fh) { if (t.ready) { if (this.view !== 'out' || t.off < .5) { t.fire(me); this.fz = 0; S.battle.stats.shots++; this.onfire?.(); AU.play('tank_load', -5); this.said = Math.max(this.said, 1) } } else AU.play('dry', -12, .8) } this.fh = inp.fire; const mg = inp.hop; if (mg) { if (t.cool < -.1) t.cool = -.1; while (t.cool <= 0) { if (!t.rake(this.by2 ||= mine('coax'))) break; FX.trauma.v = Math.min(.25, FX.trauma.v + .018); buzz('shot_player', .35) } } this.mg = mg
   }
-  /** on a phone the button that gets him out shows itself when it stands */ hint() { return S.touch && Math.abs(this.t.v) < 1.2 ? 'Get out' : '' }
+  /** on a phone the button that gets him out is always there: while it rolls, it stops first */ hint() { return S.touch ? 'Get out' : '' }
   // ---------------------------------------------------------------- eyes
   see(dt) {
     const c = S.cam, t = this.t, g = t.g, set = S.set, tr = FX.trauma.v ** 2, tm = S.clock, vf = 2 * Math.atan(Math.tan(rad(set.fov) / 2) / Math.max(c.aspect, 1.2)); let fov = vf * 180 / PI_; q1.setFromEuler(e1.set(this.pi, this.ya, 0)); const rough = Math.min(1, Math.abs(t.v) / 8), jx = rough * .0035 * Math.sin(tm * 41) + t.gas * .0010 * Math.sin(tm * 97), jy = rough * .0050 * Math.sin(tm * 33 + 1) + .0008 * Math.sin(tm * 71);

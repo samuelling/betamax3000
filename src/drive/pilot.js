@@ -5,7 +5,7 @@ export class Pilot {
   constructor(t, o = {}) { Object.assign(this, { t, o, fly: t.kind === 'bird', view: S.touch || t.kind !== 'bird' ? 'out' : 'in', ya: t.yaw, pi: -.06, bl: 1, bt: .9, from: S.cam.position.clone(), fq: S.cam.quaternion.clone(), f0: S.cam.fov, dist: t.D.far, on: true, en: { tick: () => { }, stop: () => { } } }); t.mine = t.on = true; this.ui(true); AU.play('car_door', -4, .8); this.lp = AU.loop2(this.fly ? 'heli_loop' : 'lcac_loop', -60); S.player.view.hide(true) }
   ui(on) { S.aboard = on ? this : null; for (const e of [$('#ui'), document.body]) { e.classList.toggle('tnk', on); e.classList.toggle('fly', on && this.fly); e.classList.toggle('car', on && !this.fly) } if (on) inp.aim = false, IN.lower() }
   leave() { const t = this.t, l = this.lp; this.on = false; l?.vol(-60); setTimeout(() => l?.stop(), 1500); t.mine = t.on = false; this.ui(false); S.hud.prompt(''); AU.play('car_door', -5, .9) }
-  get still() { return this.t.still } hint() { return S.touch && this.still ? 'Get out' : '' }
+  get still() { return this.t.still } hint() { return S.touch && !this.t.airborne ? 'Get out' : '' }
   glide(d) { const c = S.cam; this.from.copy(c.position); this.fq.copy(c.quaternion); this.f0 = c.fov; this.bl = 1; this.bt = d }
   tick(dt) {
     const t = this.t, set = S.set, s = .0021 * set.sens, i = set.invert ? -1 : 1; this.ya -= inp.dx * s + inp.lx * dt * 2.3 * set.sens; this.pi = clamp(this.pi - (inp.dy * s + inp.ly * dt * 1.5 * set.sens) * i, this.view === 'in' ? -.62 : -1.15, .8); if (inp.hit('melee') || !this.fly && inp.hit('crouch')) { this.glide(.45); this.view = this.view === 'in' ? 'out' : 'in'; AU.play('switch', -12) }
