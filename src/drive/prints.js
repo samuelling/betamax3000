@@ -1,0 +1,17 @@
+// What the tracks leave behind: two bands of prints on the ground, darker where the links pressed it down. The newest eight hundred lengths of them; run backwards, they come off the ground again.
+import * as T from 'three'; import { S } from '../state.js'; import { mk } from '../gl.js'; import { floorAt } from '../world.js'; import { D } from '../ruin.js';
+const N = 800, STEP = .42; let mat = null;
+const surface = () => { if (mat) return mat; mat = mk({ shadow: false, dry: 1, blend: T.MultiplyBlending, depthWrite: false, uniforms: {}, raw: `
+void main(){ float x=vUv.x, s=vUv.y, L=length(vW-cameraPosition), fd=1.-smoothstep(14.,44.,L), e=smoothstep(0.,.10,x)*smoothstep(1.,.90,x), l=fract(s/.19), bar=smoothstep(.06,.20,l)*smoothstep(.94,.80,l), gap=smoothstep(.030,.055,abs(x-.5)); float br=fb3(vec3(vW.xz*1.9,3.)), g=n3(vec3(vW.xz*17.,1.)); float k=e*mix(.30,mix(.10,.40,bar*gap),fd)*(.45+.9*br)*(.75+.5*g); k*=1.-smoothstep(60.,95.,L); gl_FragColor=vec4(mix(vec3(1.),vec3(.40,.37,.34),clamp(k*1.7,0.,1.)),1.); }` }); mat.premultipliedAlpha = true; return mat };
+export class Prints {
+  constructor(scene, x, w) { this.x = x; this.w = w; this.scene = scene; this.n = 0; this.t = new Float64Array(N * 2); this.l = [null, null]; const g = this.geo = new T.BufferGeometry(), I = []; for (let i = 0; i < N * 2; i++) { const o = i * 4; I.push(o, o + 1, o + 3, o, o + 3, o + 2) } this.P = new T.BufferAttribute(new Float32Array(N * 24), 3); this.U = new T.BufferAttribute(new Float32Array(N * 16), 2); g.setAttribute('position', this.P); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(N * 24).map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setAttribute('uv', this.U); g.setIndex(I); g.boundingSphere = new T.Sphere(new T.Vector3(), 1e9); g.setDrawRange(0, 0); const m = this.m = new T.Mesh(g, surface()); m.frustumCulled = false; m.renderOrder = 1; m.userData.keep = 1; m.matrixAutoUpdate = false; m.visible = false; scene.add(m) }
+  /** v: whatever it is that rolls */
+  tick(v, on) {
+    if (!on || S.light) return; const c = Math.cos(v.yaw), n = Math.sin(v.yaw); for (let k = 0; k < 2; k++) { const s = k ? 1 : -1, x = v.p.x + s * this.x * c + 1.2 * n, z = v.p.z - s * this.x * n + 1.2 * c, l = this.l[k]; if (!l) { this.l[k] = { x, z, c, n, s: 0 }; continue } const dx = x - l.x, dz = z - l.z, d = Math.hypot(dx, dz); if (d < STEP) continue; if (d > 3) { this.l[k] = { x, z, c, n, s: 0 }; continue }
+      const o = (this.n % (N * 2)) * 4, y = v.y + .6, put = (i, X, Z, u, w) => { const f = floorAt(X, Z, y, .3); this.P.setXYZ(o + i, X, f + .022, Z); this.U.setXY(o + i, u, w); return f }, w = this.w / 2, f0 = put(0, l.x - w * l.c, l.z + w * l.n, 0, l.s); put(1, l.x + w * l.c, l.z - w * l.n, 1, l.s); put(2, x - w * c, z + w * n, 0, l.s + d); const f1 = put(3, x + w * c, z - w * n, 1, l.s + d); this.t[this.n % (N * 2)] = Math.abs(f0 - f1) > .5 ? -1 : D.t; if (Math.abs(f0 - f1) > .5) for (let i = 0; i < 4; i++) this.P.setXYZ(o + i, 0, -99, 0); this.n++; this.l[k] = { x, z, c, n, s: l.s + d }; this.dirty = true }
+    if (this.dirty) this.up()
+  }
+  up() { this.dirty = false; const k = Math.min(this.n, N * 2); this.geo.setDrawRange(0, k * 6); this.m.visible = k > 0; this.P.needsUpdate = this.U.needsUpdate = true }
+  back() { let c = false; while (this.n > 0) { const i = (this.n - 1) % (N * 2); if (this.t[i] <= D.t && this.t[i] >= 0) break; for (let k = 0; k < 4; k++) this.P.setXYZ(i * 4 + k, 0, -99, 0); this.n--; c = true } if (c) { this.l = [null, null]; this.up() } }
+  gone() { this.scene.remove(this.m); this.geo.dispose() }
+}
