@@ -1,0 +1,4 @@
+import * as T from 'three'; import { clamp } from '../util.js';
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), a1 = V(), a2 = V();
+/** a way along the street, by the metre */
+export class Way { constructor(p) { const c = this.c = new T.CatmullRomCurve3(p.map(([x, z]) => V(x, 0, z)), false, 'centripetal'); c.arcLengthDivisions = 400; c.updateArcLengths(); this.L = c.getLength() } at(s, o = {}) { const u = clamp(s / this.L, 0, 1), p = this.c.getPointAt(u, a1), t = this.c.getTangentAt(clamp(u, .001, .999), a2); o.x = p.x; o.z = p.z; o.yaw = Math.atan2(-t.x, -t.z); return o } near(x, z) { let b = 1e9, s = 0; for (let i = 0; i <= 240; i++) { const q = this.c.getPointAt(i / 240, a1), d = (q.x - x) ** 2 + (q.z - z) ** 2; if (d < b) { b = d; s = i / 240 * this.L } } this.d = Math.sqrt(b); return s } }

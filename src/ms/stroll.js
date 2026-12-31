@@ -16,7 +16,7 @@ export default class Stroll extends live(Stage) {
     super(def); Object.assign(this, { walk: true, free: true, rate: 0, from: FROM[S.lv.id] || FROM.sandwich, log: [], booms: [], r_: 0, held: 0, rr: 1, act: -99, gun: 0, zn: '', zt: 0, zs: -9, seen: 0, undone: 0, bk: 0, ck: 0 }); document.getElementById('ui').classList.add('rg', 'wk'); { const e = document.querySelector('.tb.rwf'); if (e) e.textContent = 'REW' }
     // the film in the camera: nothing on it yet
     this.TL = new Timeline({ D: { 'shots.0': new Float32Array(0) }, fx: {}, names: [] }); this.TL.more = []; FX.setTape(this.TL); FX.H.also = (n, a) => this.note_(n, a); AU.H.also = (...a) => { if (!FX.H.in && !this.r_ && a[1]) this.put_({ t: D.t, s: [a[0], a[1].x, a[1].y, a[1].z, a[2] ?? 0, a[3] ?? 1, a[4] ?? 400, a[5] ?? 12, /^shot/.test(a[0]) ? 1 : 0] }) };
-    { const f = W.blast; W.blast = (p, k, o) => { f(p, k, o); if (!o?.ram) this.bang(p, k) } } D.hold = false; this.gar = new Garage(this); /* where one could walk is found out once now; what falls over it later is looked at bit by bit (tick) */ if (W.nav) { W.nav.comps(); W.nav.lazy = true }
+    { const f = W.blast; W.blast = (p, k, o) => { f(p, k, o); if (!o?.ram) this.bang(p, k, o) } } D.hold = false; this.gar = new Garage(this); /* where one could walk is found out once now; what falls over it later is looked at bit by bit (tick) */ if (W.nav) { W.nav.comps(); W.nav.lazy = true }
   }
   put_(e) { if (this.log.length >= FILM) { let n = 0; this.log = this.log.filter(q => q.n === 'explosion' || ++n > FILM / 5) } this.log.push(e) }
   /** something is being shown. Fires are ours: they burn on the tape, so they can be lit backwards */

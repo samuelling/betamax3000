@@ -1,0 +1,48 @@
+# Right of Way (ms/right.js): the road into Ashland, the evening before the bomb.
+# @ name | voice | treatment          = take          key: [how it is said] what is said. A direction holds until the next one.
+@ josie furtado | 6B43gMdWDCu6YLdbVZFc Shelly | near .06
+= josie on the road
+nineteen_years_on: [dry] Nineteen years on RAILS. [pause] I never learned the other way.
+cars_ahead_the: [calm] Cars ahead. The people behind us can't climb. [pause] I'm pushing them off.
+waiting_for_who: [wary] Waiting for WHO?
+and_then: [quietly] And then?
+those_are_ours: [urgent] Those are OURS. They don't know about you.
+i_drove_trolleys: [dry] I drove TROLLEYS. A yard is plenty.
+there_are_three: [shouting] [angry] There are three HUNDRED people behind me, Crowell, and half of them are HIS. Get that junk off my ROAD.
+never_mind: [sighs] [flatly] Never mind.
+nobody: [tired] [softly] Nobody.
+keep_it_somebody: [thoughtful] KEEP it. [pause] Somebody is going to want to know who WROTE it.
+
+@ nunes | nrpkgNCrVFdOm3K0SqBQ Boston Patrick | near .06
+= nunes sees them
+sarge_somebody_on: [alarmed] Sarge! Somebody on the ROOF!
+he_dropped_it: [excited] He DROPPED it! You missed him by a YARD!
+
+@ landry on the net | YqeLcSVX9KhKcQmZGSVb Travis | radio
+= landry behind her
+maam_do_you: [friendly] [amused] Ma'am, do you ALWAYS drive in the middle?
+i_ought_to: [hesitant] I ought to tell you something, ma'am. [pause] I was supposed to BE here at four. Not behind you. [pause] WAITING.
+for_you_they: [quietly] For YOU. [pause] They gave us a card. This road, and this hour.
+and_i_saw: [softly] And I saw what you were SHOOTING at this morning.
+i_am_not: [tense] [polite] I am not shooting back, ma'am. [pause] But I'd be OBLIGED if you hurried.
+maam_that_one: [relieved] Ma'am, that one was MINE. [pause] Thank you.
+thats_one_she: [strained] That's ONE! She won't take many of those!
+maam_one_more: [strained] Ma'am! One more and I am WALKING!
+maam_what_about: [thoughtful] Ma'am, what about this card?
+
+@ crowell | qQ6yw8h6WDUGtFoZPHRq Jacob Commander | shout .3
+= crowell at the roadblock
+southern_tank_light: [shouting] Southern TANK! Light it UP!
+cease_fire_cease: [shouting] Cease fire! CEASE FIRE! [astonished] That is a Fall River tank!
+it_took_us: [shouting] [offended] It took us all DAY to build it!
+who_gave_the: [calling out] [puzzled] Who gave the ORDER?
+
+@ nell | OtHu0lbpdNTqJVqaxDtR Maven | near .03
+= nell sees the tracks
+stop_look_at: [suddenly] Stop. Look at the ROAD. [pause] Those are TRACKS.
+same_street_same: [matter of fact] Same street, same minute. [pause] One day BEFORE.
+josie_furtado_from: [warm] Josie Furtado, from Fall River, in front. [pause] [curious] And right BEHIND her, a tank from Texas.
+twentyfive_miles_and: [softly] Twenty-five miles, and three hundred people walking behind them.
+he_had_the: [thoughtful] He had the road and the hour on a CARD. [pause] [softly] And he drove BEHIND her instead.
+somebody_had_copied: [serious] Somebody had copied that card off a BLACKBOARD. [pause] Keep it in mind.
+get_in_the: [urgent] Get in the WAY of it. Or give them something else to look at. A hole in the wall, right BESIDE him.
