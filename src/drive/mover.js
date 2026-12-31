@@ -49,7 +49,7 @@ export class Mover {
   /** grass, hedges, everything that lies about and is not solid: it goes down under the front of it, a little at a time */
   mow(dt) { const q = Math.abs(this.v), s = this.s; this.digT += q * dt; if (this.digT < .55) return; this.digT = 0; const e = this.v > 0 ? -s.hl : s.hl, k = s.t > 20 ? .62 : clamp(q * .05, .2, .5); for (const x of [-s.tx, s.tx]) CR.brush(this.out(x, .35, e, V()), k) }
   /** nobody drives further than the place goes */
-  bound() { const b = S.ms?.pen || S.lv?.bounds; if (!b) return; const m = this.s.hw; const x = clamp(this.p.x, b[0] + m, b[1] - m), z = clamp(this.p.z, b[2] + m, b[3] - m); if (x !== this.p.x || z !== this.p.z) { this.p.x = x; this.p.z = z; this.v *= .9 } }
+  bound() { const b = S.pen_ || S.ms?.pen || S.lv?.bounds; if (!b) return; const m = this.s.hw; const x = clamp(this.p.x, b[0] + m, b[1] - m), z = clamp(this.p.z, b[2] + m, b[3] - m); if (x !== this.p.x || z !== this.p.z) { this.p.x = x; this.p.z = z; this.v *= .9 } }
   /** and none of them swims */ wade(x0, z0) { const L = S.lv?.land; if (L?.dry || W.sea || !this.s.ford) return; const wl = L ? L.sea?.[2] ?? 0 : 0, d = (x, z) => wl - TR.height(x, z), e = this.v < 0 ? -1 : 1, X = this.p.x + this.fx * e * this.s.hl * .8, Z = this.p.z + this.fz * e * this.s.hl * .8; if (d(X, Z) > this.s.ford && d(X, Z) > d(x0, z0)) { this.p.x = x0; this.p.z = z0; this.v *= .6 } }
   place() { this.p.y = this.y; const g = this.g; g.position.set(this.p.x, this.y + this.sh, this.p.z); g.quaternion.setFromEuler(e1.set(this.P + this.sp, this.yaw, this.Q + this.sr)); g.updateMatrixWorld(true); this.solid() }
   /** what is solid about it: [x, y, z, hx, hy, hz] in its own frame */
