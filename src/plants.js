@@ -47,11 +47,11 @@ export function plants(samples) {
 #else
  vec3 bw=vec3(0.);
 #endif
- float gu=vnoise(bw.xz*.03-uWind*uTime*.45), wv=sin(uTime*1.15+bw.x*.4+p.y)*.5+sin(uTime*3.1+aX.y*40.+p.x*3.)*.35; p.xz+=uWind*(wv*.045+gu*gu*.16)*aX.z; p.y+=sin(uTime*4.3+aX.y*60.)*.008*aX.z; vX=aX; vK=hash12(bw.xz*3.7);`, world: `mat4 M=modelMatrix;
+ float gu=vnoise(bw.xz*.03-uWind*uTime*.45), wv=sin(uTime*1.15+bw.x*.4+p.y)*.5+sin(uTime*3.1+aX.y*40.+p.x*3.)*.35; p.xz+=uWind*(wv*.045+gu*gu*.16)*aX.z; p.y+=sin(uTime*4.3+aX.y*60.)*.008*aX.z; vX=aX; vK=hash12(floor(bw.xz*3.7+.5));`, world: `mat4 M=modelMatrix;
 #ifdef USE_INSTANCING
  M=modelMatrix*instanceMatrix;
 #endif
- w=M*vec4(p,1.); wn=mat3(M)*n;
+ w=M*vec4(p,1.); w.w=1.; wn=mat3(M)*n;
  if(normal.z>1.5){ /* a flower head: Leaves.head */ float hr=(normal.z-2.)*length(M[0].xyz), ha=aX.y*41., hc=cos(ha), hs=sin(ha); vec2 hq=vec2(normal.x*hc-normal.y*hs,normal.x*hs+normal.y*hc)*hr; wn=vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]); w.xyz+=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])*hq.x+vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1])*hq.y+wn*hr*.55; }`, alpha: 'leafA()', fpars: 'uniform sampler2D tB,tN; varying vec3 vX; varying float vK; float leafA(){ vec2 d=fwidth(vUv)*2048.; float l=log2(max(max(d.x,d.y),.01)); float a=texture2D(tB,vUv,-.6).a, k=smoothstep(.8,3.,l); if(k<=0.) return a; vec2 g=floor(vUv*exp2(11.-max(1.,floor(l+.5)))); float h=hash12(g+floor(vX.y*977.)); return a-mix(.5,.06+.88*h,k)+.5; }',
     surf: 'vec3 q=texture2D(tN,vUv).rgb, Nv=normalize(vN); vec3 al=texture2D(tB,vUv,-.6).rgb; al=mix(vec3(dot(al,vec3(.30,.59,.11))),al,.86); s.alb=al*(.50+.34*vX.y)*mix(vec3(.92,1.,.90),vec3(1.14,1.03,.84),vK); s.n=normalize(mix(nrmap(q.rg,Nv,vW,vUv,1.),Nv,.30)); s.trans=q.b; s.ao=vX.x; s.rough=.50; s.spec=.5;\n#ifdef ASH\n float br_=clamp(uAsh*3.,0.,1.); s.alb=mix(s.alb,vec3(.085,.052,.028)*(.4+1.1*dot(s.alb,vec3(3.))),br_*(.70+.25*vX.y)); s.trans*=1.-.7*br_;\n#endif\n' }; /* late in October the hydrangeas have faded */ A.mats.M_plant = mk(S.lv?.maples || S.lv?.grove ? { ...opt, surf: opt.surf.replace('s.alb=al*', 'if(vUv.x>.25&&vUv.x<.5&&vUv.y>.75){ float hu=fract(vX.y*7.3); al=mix(al,dot(al,vec3(.30,.59,.11))*mix(vec3(.92,1.04,.74),vec3(1.22,.86,1.),hu)*1.08,.40+.30*fract(vX.y*3.1)); } s.alb=al*') } : opt);
   // the same leaves in October: each tree has its own colour, redder where the sun gets at it

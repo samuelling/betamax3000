@@ -31,7 +31,7 @@ export default class Stroll extends live(Stage) {
     const [x, z, yaw, top] = this.from.at(), y = top ? floorAt(x, z, top) : W.floors ? floorAt(x, z, height(x, z) + 1.5) : height(x, z), p = S.player; this.stand(x, y, z, yaw, { name: S.set.me?.first ? `${S.set.me.first} ${S.set.me.last || ''}`.trim() : 'You', team: S.as ?? S.set.me?.team ?? CAPE }); p.w[2] = { ...p.w[2], own: false }; p.trade(HEAVY[0]); p.cur = p.nx = 0; p.sw = 0; p.view.show(p.w[0].id); p.kit = 'c4'; p.c4 = C4.FULL; this.home = [x, y, z, yaw];
     this.at(-1, () => S.hud.title(String(S.lv.title).toUpperCase(), NOTE[S.lv.id] || 'Nobody is here but you')); if (!this.told) { this.told = 1; this.b.after(6.8, () => this.hint()) }
   }
-  hint() { const k = (c, t) => `<kbd>${c}</kbd>${t}`; if (S.touch) this.tell('w', 'Tap the rounds you have left for the next weapon', 7); else this.tell('w', [k('3', 'Next big gun'), k('G', 'Charge'), k('X', 'Set them off'), k('4', 'Mortars'), k('5', 'Drone')].join(' &nbsp; '), 11) }
+  hint() { if (this.gar.seat) { this.b.after(6, () => this.hint()); return } const k = (c, t) => `<kbd>${c}</kbd>${t}`; if (S.touch) this.tell('w', 'Tap the rounds you have left for the next weapon', 7); else this.tell('w', [k('3', 'Next big gun'), k('G', 'Charge'), k('X', 'Set them off'), k('4', 'Mortars'), k('5', 'Drone')].join(' &nbsp; '), 11) }
   offer(p) { return this.gar.offer(p) }
   // ---------------------------------------------------------------- what is on his back
   heavy(d) { const p = S.player, w = p.w[2]; if (p.cur !== 2 && p.nx !== 2 && w.own) { p.swap(2); return } this.gun = (this.gun + d + HEAVY.length) % HEAVY.length; p.trade(HEAVY[this.gun]) }
