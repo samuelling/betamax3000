@@ -341,7 +341,7 @@ attribute float aK; uniform highp sampler2D tK;
 #ifdef USE_INSTANCING
  M=modelMatrix*instanceMatrix;
 #endif
- w=M*vec4(position,1.);
+ w=M*vec4(position,1.); w.w=1.;
 #ifdef CHUNK
  { int k_=int(aK+.5); vec4 q_=texelFetch(tK,ivec2(0,k_),0), d_=texelFetch(tK,ivec2(1,k_),0), c_=texelFetch(tK,ivec2(2,k_),0); vec3 e_=w.xyz-c_.xyz; w.xyz=c_.xyz+d_.xyz+e_+2.*cross(q_.xyz,cross(q_.xyz,e_)+q_.w*e_); if(d_.w<.5) w.xyz=vec3(0.,-9999.,0.); }
 #endif${RUINM}${f === 1 ? '\n if(uFn>0) w.xyz=fell(w.xyz);' : f ? '\n vW=w.xyz;' : ''}
@@ -385,7 +385,7 @@ attribute float aK; uniform highp sampler2D tK;
 #ifdef USE_INSTANCING
  M=modelMatrix*instanceMatrix;
 #endif
- w=M*vec4(p,1.); wn=mat3(M)*n;`}
+ w=M*vec4(p,1.); w.w=1.; wn=mat3(M)*n;`}
 #ifdef CHUNK
  { int k_=int(aK+.5); vec4 q_=texelFetch(tK,ivec2(0,k_),0), d_=texelFetch(tK,ivec2(1,k_),0), c_=texelFetch(tK,ivec2(2,k_),0); vec3 e_=w.xyz-c_.xyz; w.xyz=c_.xyz+d_.xyz+e_+2.*cross(q_.xyz,cross(q_.xyz,e_)+q_.w*e_); wn=wn+2.*cross(q_.xyz,cross(q_.xyz,wn)+q_.w*wn); if(d_.w<.5) w.xyz=vec3(0.,-9999.,0.); }
 #endif${RUINM}${hangs(o) ? '\n if(uFn>0) w.xyz=fell(w.xyz);' : ''}

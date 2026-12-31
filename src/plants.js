@@ -43,7 +43,7 @@ function cedar(seed, o) {
 export function plants(samples) {
   const t = A.tex; const opt = { a2c: samples > 0, defines: { LEAFY: 1 }, uniforms: { tB: { value: t.plants_b }, tN: { value: t.plants_n } }, side: T.DoubleSide, vpars: 'attribute vec3 aX; varying vec3 vX; varying float vK;', vmod: `
 #ifdef USE_INSTANCING
- vec3 bw=instanceMatrix[3].xyz;
+ vec3 bw=instanceMatrix[3].xyz; bw.xz+=vec2(instanceMatrix[0].w,instanceMatrix[2].w);
 #else
  vec3 bw=vec3(0.);
 #endif
