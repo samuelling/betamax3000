@@ -1,5 +1,5 @@
 // What stands about to be driven, where nobody is at war: who gets in, who gets out, and how all of it goes back again when the tape does.
-import * as T from 'three'; import { S } from '../state.js'; import { inp } from '../input.js'; import * as IN from '../input.js'; import { floorAt, pushOut, ceilAt } from '../world.js'; import * as AU from '../audio.js'; import { Tank, tick as shellsOn, clear } from './tank.js'; import { Seat } from './seat.js'; import { Grip } from './grip.js'; import { Cab } from './cab.js'; import { Car, ready, nameOf, kindOf, KIND } from './car.js'; import * as CARS from '../cars.js'; import { A } from '../assets.js'; import * as CR from './crush.js'; import { D } from '../ruin.js'; import { clamp } from '../util.js';
+import * as T from 'three'; import { S } from '../state.js'; import { inp } from '../input.js'; import * as IN from '../input.js'; import { floorAt, pushOut, ceilAt } from '../world.js'; import * as AU from '../audio.js'; import { Tank, tick as shellsOn, clear } from './tank.js'; import { Seat } from './seat.js'; import { Grip } from './grip.js'; import { Carrier, can } from './carrier.js'; import { Cab } from './cab.js'; import { Car, ready, nameOf, kindOf, KIND } from './car.js'; import * as CARS from '../cars.js'; import { A } from '../assets.js'; import * as CR from './crush.js'; import { D } from '../ruin.js'; import { clamp } from '../util.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 export class Garage {
   constructor(ms) { this.ms = ms; this.l = []; this.seat = null; this.taught = null }
@@ -7,6 +7,7 @@ export class Garage {
   /** every kind of car that stands here is taken apart while its numbers are still there: no waiting when he opens the door */ lot() { for (const id of new Set(CARS.hulls.filter(h => h.car).map(h => h.car.id))) if (KIND[kindOf(id)]) try { ready(id) } catch (e) { console.warn('cannot be driven', id, e) } this.cars = true }
   /** the parked car he stands beside, if anybody could still drive it */
   car(p) { if (!this.cars) return null; let b = null, m = 1.15; for (const h of CARS.hulls) { const c = h.car; if (!c || h.dead || c.off || c.a[1] || h.wreck || h.fuse >= 0 || !KIND[kindOf(c.id)] || c.veil?.() || CR.flat(h)?.k > .15) continue; const x = p.pos.x - c.p.x, z = p.pos.z - c.p.z; if (x * x + z * z > 25 || Math.abs(p.pos.y - c.p.y) > 1.2) continue; const bb = A.models[c.id].bb, n = Math.sin(c.yaw), e = Math.cos(c.yaw), d = Math.hypot(Math.max(0, Math.abs(x * e - z * n) - (bb[3] - bb[0]) / 2), Math.max(0, Math.abs(x * n + z * e) - (bb[5] - bb[2]) / 2)); if (d < m) { m = d; b = h } } return b }
+  /** the gun carrier: only where there is one to be had */ carrier(x, z, yaw, o) { if (!can()) return null; const t = new Carrier(S.scene, x, z, yaw, o); t.grip = new Grip(t); void t.grip.h; this.l.push(t); return t }
   get in() { return !!this.seat }
   /** what E would do here */
   offer(p) { if (this.seat) return null; let b = null, m = 2.3; for (const t of this.l) { if (!t.alive || Math.abs(p.pos.y - t.y) > 2.6) continue; const d = t.gap(p.pos); if (d < m) { m = d; b = t } } if (b) return [b.name_ || 'Get in the tank', () => this.enter(b)]; const h = this.car(p); return h ? [`Drive ${nameOf(h.car.id)}`, () => this.enter(new Car(S.scene, h))] : null }
@@ -20,8 +21,8 @@ export class Garage {
   // ---------------------------------------------------------------- each frame
   tick(dt) { shellsOn(dt); CR.tick(dt); for (const t of this.l) if (t !== this.seat?.t) t.tick(dt, null); this.seat || 0 }
   /** the tape runs back: every one of them goes home the way it came */
-  back(dt) { clear(); CR.back(); for (const t of this.l) { t.back(); t.show(dt); t.prints.back(); t.load = 0 } const s = this.seat; if (s) { if (s.t.kind === 'car') s.t.back(); s.en.tick(dt, s.t); s.see(dt) } }
-  whole() { clear(); CR.whole(); for (const t of this.l) { t.whole(); t.show(1); t.prints.n = 0; t.prints.up() } if (this.seat) { if (this.seat.t.kind === 'car') this.seat.t.whole(); this.seat.see(.016) } }
+  back(dt) { clear(); CR.back(); for (const t of this.l) { t.back(); t.show(dt); t.prints?.back(); t.load = 0 } const s = this.seat; if (s) { if (s.t.kind === 'car') s.t.back(); s.en.tick(dt, s.t); s.see(dt) } }
+  whole() { clear(); CR.whole(); for (const t of this.l) { t.whole(); t.show(1); if (t.prints) { t.prints.n = 0; t.prints.up() } } if (this.seat) { if (this.seat.t.kind === 'car') this.seat.t.whole(); this.seat.see(.016) } }
   get moved() { return this.l.some(t => t.moved) || CR.moved() } /** did anything of it move in the second before t? */ busy(t) { return this.l.some(q => q.reel?.busy(t - .9, t)) || CR.busy(t - .5, t) }
   /** how long ago the last thing happened that can be taken back */ get since() { let m = -1; for (const t of this.l) { const r = t.reel; if (r && r.t.length > 1) m = Math.max(m, r.t[r.t.length - 1]) } m = Math.max(m, CR.last()); return m < 0 ? 1e9 : D.t - m }
   face(x, W_, H, k) { if (this.seat && !(this.ms.r_ > 0)) this.seat.face(x, W_, H, k) }

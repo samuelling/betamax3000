@@ -6,6 +6,7 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), PI = Math.PI;
 export const K = { paint: 0, steel: 1, black: 2, rubber: 3, canvas: 4, glass: 5, louvre: 6, olive: 7, lens: 8, red: 9, bore: 10, brass: 11 };
 /** where the turret turns, where the barrel tips, where the muzzle is (from there), where he stands in his hatch, the glass the gunner looks through, how it is on the outside */
 export const RING = [0, 1.66, .05], TRUN = [0, .385, -1.42], MUZ = -4.78, HATCH = [.56, .80, .62], SIGHT = [.91, .93, -.78], COAX = [.34, .02, -.62], /* the rail in front of the hatch: its middle, and half its width */ BAR = [.56, 1.255, -.03, .30], HALF = [1.83, 3.86], TOP = 2.46;
+/** his eyes over the rim of the hatch, in the turret's own space */ export const EYE = [HATCH[0], 1.56, HATCH[2] - .05];
 /** the running gear: how far out the track lies, the road wheels, the idler in front, the sprocket behind [z, y, radius] */
 export const TRK = { x: 1.445, w: .59, wheel: [-2.42, -1.66, -.90, -.14, .62, 1.38, 2.14], r: .325, y: .405, idler: [-3.20, .735, .30], spro: [3.02, .745, .325], h: .078, n: 80 };
 
