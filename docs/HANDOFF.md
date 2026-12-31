@@ -141,7 +141,7 @@ Decided by the owner, still true:
 
 ## The phone, and what is left of the looks
 
-Two pieces of work were stopped in the middle on December 29. The chat that built the game goes on with them when the owner says so there, probably on Thursday, December 31. **At 18:00 on that day another session starts on vehicles and tanks in this repository.** So: small commits, `git fetch` before every push (`publish.sh` refuses if `main` has something new: `git rebase origin/main`, build and check again), and nothing here touches vehicles.
+Two pieces of work were stopped in the middle on December 29. The chat that built the game goes on with them when the owner says so there, probably on Thursday, December 31. Another session worked on vehicles and tanks in this repository on that day (see below). So: small commits, `git fetch` before every push (`publish.sh` refuses if `main` has something new: `git rebase origin/main`, build and check again).
 
 **1. Texts and buttons on a phone** (844 x 390, `tools/bench/page/phones.js` on a real graphics chip: chapters with `PNB`/`PR`, missions with `PMS`/`PSS`; or `tools/bench/phone.mjs`). No name, hint or marker under a button, one text at a time, hints that fit what is happening. The eight chapters are done. Of the missions these are done, for their first half minute: The Dome, Follow It Home, The Long Grass, The Rounds, The Way Up, Lights Out, The Steeple, The Gate, The Hour Before, The Last Bus, The Range; Home Movie all the way through. Still to do:
 - the rides home: Osprey Six, The Sunday, Anything on the Water, All OK. They have no `load` in `SIDES`, so `D.ms()` does not start them, `D.rw()` does (`PMS()` in `phones.js` knows that). All OK writes its first hint over a picture that is still black: only once one sees something.
@@ -207,26 +207,36 @@ Two pieces of work were stopped in the middle on December 29. The chat that buil
 - The start page: the picture in the television is a flat rectangle in a round tube; the settings look like a web form.
 - Arms where the body is not in the middle of the picture (`Hands.mid` not set): `ms/rounds.js`, `ms/gate.js`, `home/fencing.js`. Then the rest of the arms: rifles, climbing hands, the soldiers'.
 
-## Next: vehicles you can drive, and tank scenes
+## Vehicles you drive, and the tank scenes
 
-The chat that built the game may be at work on the section above at the same time. `git fetch` before you start and before every push; `publish.sh` refuses if `main` has something new, then `git rebase origin/main`, build and check again. What stands in the section above is not yours.
+Built on December 31. Everything is in `src/drive/`; nothing was bought except the voices.
 
-Asked for on December 28: vehicles to drive, "especially things like the tanks", with "some explicit tank set pieces in the game".
+| | |
+|---|---|
+| `mover.js` | what they all have: ground under a row of feet (`lie`), weight on springs (`step`), what stands in the way (`meet`: presses cars, breaks small things, goes through walls if it weighs enough), the way back on the tape (`note`, `back`, `whole`) |
+| `tank.js` | the tank. `tick(dt, {gas, turn, at})`, or `{rail: {x, z, yaw, v, w}}` for one that has to be exactly there. `fire(by, o)`, `rake(by)`; shells live in `shells` and need `tick(dt)` of the same file once a frame, or they never leave the barrel. `o.burst` is what happens where one ends |
+| `armour.js` `forge.js` `rig.js` `prints.js` `crew.js` | how it looks, the track, its marks on the ground, who stands in the hatch |
+| `carrier.js` `car.js` `bird.js` | the gun carrier, every parked car (`KIND`: weight, engine, tyres), the helicopter and the hovercraft |
+| `howitzer.js` | the four guns on the Common: they come round to where you look and throw a shell over the houses |
+| `seat.js` `cab.js` `pilot.js` | you in it: eyes, hands, sight, what is on the picture. Numbers for each machine are in its `D` |
+| `garage.js` | who gets in and out, and all of them on the clock. `lots.js` says what stands where in Explore |
+| `wreck.js` | what is left of them, and how they come back |
+| `war.js` `foe.js` | the machines in the forward battle of the beach (`S.battle.war`), what the other side does about it, and an enemy tank with somebody in it (`Driver` can be used for any tank) |
+| `rail.js` | a way by the metre |
 
-What there is to build on:
+While you sit in one, `S.aboard` is the seat. In a mission the mission runs it (`cine`), in the forward battle `main.js` does (`war.ride` in place of `player.tick`).
 
-- **There is no tank yet.** Models (`A.models`, width × height × length in metres): `btr90` 3.1 × 2.9 × 7.6 (eight wheels, turret, automatic gun; parts `main`, `wheels`, `turret`), `uh60` (`main`, `rotor`), `lcac` (`main`, `ramp`, `propL`, `propR`), `pickup` 2.1 × 1.7 × 5.6, and `car_compact`, `car_coupe`, `car_hatch`, `car_van`, `car_jeep`, `car_truck`, `car_sedan`, `car_suv`, `car_wagon` (each `main` and `glass`, 1.6 to 2.1 wide, 3.3 to 5.2 long); the school bus (`lv/schoolbus.js`), the lobster boat and the howitzer (`lv/boston/howitzer.js`) are built in code with `Kit` (`lv/portkit.js`) and `Mason` (`lv/boston/stone.js`). A tank should be built the same way: a design of our own, with a hull, a turret and a barrel that move by themselves, road wheels and a track whose links run (`wheels.js` does that for the carrier's tyres: `loose(v)`, `roll(v)`).
-- **How something heavy drives:** `ms/coach.js`, class `Coach`: gas, brake, how far the wheels go over at which speed, four points on the ground (`ground_`), springs, gears and their noise (`Motor`), what it touches (`bump`, circles along its length), help from the road (`Way` in `way.js`). It is good for anything on wheels. A tank turns on the spot, climbs what is lower than about a metre, and does not mind cars and fences.
-- **Hands on a wheel:** `Driver` in the same file. **People who ride along:** `Rider`, and `ride.js` for hovercraft and helicopter.
-- **Manning a gun:** `mount.js` (range of movement, heat, both hands on it). **Looking through glass:** `scope.js`, `S.scope`.
-- **Being hit:** `Vehicle` in `vehicles.js` (`damage`, `armour`: rifles and hand grenades bounce off, `wounds`: smoke, then fire, `destroy`), the wreck from `cars.js` (`BIG` needs an entry for the tank).
-- **Breaking what is in the way:** cars `CARS.jolt` and `Hull.damage`; walls and houses a small `W.blast(p, .9, {w: …})` where the nose touches them; poles, signs and trees go over by themselves with that. The fence must hold, everywhere: `S.pale` and the cordon of Boston stop a vehicle as they stop a man (their boxes are ordinary ones, so what drives has to ask for them along its whole length).
-- **Where the ground can go:** a length of the Sagamore's road drops with everything on it, so `floorAt` under a wheel can suddenly be the canal 34 m below; on the ship the rails break and the deck ends. `deck()` in `ms/stroll.js` brings a man back to where he stood; a vehicle needs the same.
-- **Buttons:** `E` is use/get in (`inp.hit('use')`), on phones the round button that names what it does; prompts through `S.hud`. The stick is gas and turning on a phone, a second thumb turns the turret.
+**Everything breaks** in Explore and in the tank scenes. `FR.wide(true)` (`frail.js`, `MORE`) lets the things give that people take cover behind on the tapes: lamps, benches, boulders, the trees of Boston. `LO.rest_()` (`loose.js`) finds whatever is solid and belongs to nobody and makes it breakable. Left whole on purpose: the hull of the ship, the quay wall, the railings of the Sagamore, the cellar walls of the school.
 
-Sensible order: 1. the tank, seen from outside and from its hatch; 2. driving it in Explore on the beach and in Boston, out and in with `E`, turret with the mouse, a main gun with weight (a long reload, a kick through the whole hull, `FX.trauma`), a machine gun beside it, a sight; crushing cars, going through walls; hold `T` and all of it comes back, the tank too; 3. the carrier, the pickup and a car the same way; 4. the first scene in the story: Tremont Street in Boston, played from inside, that says something about somebody; it needs its own mission file, an entry in `SIDES` and `TURNS`, a few lines of voice, circles that say what they want, and a way it can be lost and tried again; 5. phone and controller for all of it. Put 2 live as soon as it is good, and ask him how it feels before going on.
+**The scenes.**
+- *Second Shift* (`ms/shift.js`, `SIDES.shift`, Boston at tau 78). Josie Furtado's tank and Sergeant Landry's on Tremont Street. Its 88 seconds are played once behind a black picture and written down; what one plays is the way back through them. Where she is on the street is what time it is (`uAt`); the shells fly home while the trigger is held. If `POST`, `SA`, `SB` or the street change, look whether all ten shells still land (`shells that never landed` in the console).
+- *Right of Way* (`ms/right.js`, `SIDES.right`, The Bomb at tau 150). The day before the bomb, forwards. She pushes cars off the road, stands in the way of rockets meant for Landry, and shoots next to her own people so that they give up. Nobody may be hurt. Landry's card, with the road and the hour on it, is the one that was copied from the blackboard in Watertown High.
 
-How Explore works, for 2: `ms/stroll.js`, class `Stroll extends live(Stage)`. `FROM` says where one sets out in each chapter. Nothing can happen to you (`p.hp = 100`), every weapon is there (`arms`), what you break and its smoke and noise are written down (`note_`, `put_`) and run back while `T` is held (`r_`). Mission objects tick through `this.b.v` (vehicles) and `this.jobs`. The settings switch is `S.set.walk`; test with `side=walk` instead, so that nobody's settings change.
+There is no winding back a few seconds with T in these two (`slips` is false): in the first the tape is the game itself, the second goes back to its last mark.
+
+**Tested** in the cloud machine's browser only: every chapter with the test players, both scenes from the turn to the way back, a failure and a second try, closing the page in the middle, the forward battle from the first phase to the last with somebody in the machines. **Not tested:** a real graphics chip (how fast it is, above all Boston with everything breakable), a real controller, a real phone, and nobody has listened to the engines or the guns. The buttons for a phone are there (`body.fly`, `body.gun_`, `body.car` in `index.html`) and have only been looked at in a small window.
+
+Not done: a hand on the helicopter's stick; anybody riding along; an enemy tank anywhere but on the beach.
 
 ## Open
 
