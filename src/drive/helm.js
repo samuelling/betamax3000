@@ -1,0 +1,20 @@
+// Two hands on the wheel of a car. They go round with it as far as an arm will, let go one at a time and take hold again further back; and one of them can go to the horn.
+import * as T from 'three'; import { MATS } from '../home/stuff.js'; import { wear } from '../dark/reach.js'; import { Hands, hold } from '../home/hands.js'; import { uncast } from '../gl.js'; import { clamp, lerp, move, sstep } from '../util.js';
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), PI = Math.PI, HOME = .42, smooth = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u) };
+export class Helm {
+  /** g: what it is part of. w: { c: the middle of the wheel, r, tilt }. eye: his eyes, all in g's own metres */
+  constructor(g, w, eye, side) { this.g = g; this.w = w; this.eye = eye; this.N = V(0, Math.cos(w.tilt), Math.sin(w.tilt)); this.U = V(0, Math.sin(w.tilt), -Math.cos(w.tilt)); this.f = [PI - HOME, HOME]; this.go = [0, 0]; this.to = [0, 0]; this.from = [0, 0]; this.last = 0; this.push = 0; this.on = false; wear(2, side) }
+  get h() { if (!this.h_ && MATS.skin) { const h = this.h_ = new Hands(this.g), e = this.eye; h.floor = -9; h.reach = .14; h.eye = e.clone(); h.mid = e.x; for (const a of [h.L, h.R]) a.sh.set(e.x - a.m * .20, e.y - .25, e.z + .05); h.off = true } return this.h_ }
+  /** a hand on the rim at the angle f (0 on the right, a quarter up at the top). go: how far it has let go */
+  at(m, f, go = 0) { const w = this.w, rim = V().copy(w.c).addScaledVector(V(1, 0, 0), Math.cos(f) * w.r).addScaledVector(this.U, Math.sin(f) * w.r).addScaledVector(this.N, .024 * go), e = m > 0 ? PI - f : f, t = V(-Math.sin(f), 0, 0).addScaledVector(this.U, Math.cos(f)).multiplyScalar(m > 0 ? -1 : 1), out = V(Math.cos(f), 0, 0).addScaledVector(this.U, Math.sin(f)), a = clamp(.17 + .96 * e, 0, 1.12), z = V().copy(out).multiplyScalar(Math.cos(a)).addScaledVector(this.N, Math.sin(a)); return hold.rim(m, rim.addScaledVector(out, .030 * go), t, z, go * .7) }
+  lift(i) { return this.go[i] > 0 ? Math.sin(Math.min(1, this.go[i]) * PI) : 0 }
+  take(d = .4) { const h = this.h; this.on = true; if (!h) return; h.off = false; h.L.to(() => this.at(1, this.f[0], this.lift(0)), d, .04); h.R.to(() => this.at(-1, this.f[1], this.lift(1)), d, .04) }
+  /** turn: how far the wheel has been turned (to the left), yaw: which way he looks, horn: he leans on it */
+  tick(dt, turn, yaw = 0, horn = false) {
+    const d = turn - this.last; this.last = turn; const L = [[PI - .95, PI + .42], [-.42, .95]]; for (let i = 0; i < 2; i++) { if (this.go[i] > 0) { this.go[i] += dt / .22; this.f[i] = lerp(this.from[i], this.to[i], smooth(Math.min(1, this.go[i]))); if (this.go[i] >= 1) this.go[i] = 0; continue } this.f[i] += d; const [lo, hi] = L[i]; if ((this.f[i] < lo || this.f[i] > hi) && !(this.go[1 - i] > 0)) { this.from[i] = this.f[i]; this.to[i] = this.f[i] < lo ? hi - .30 : lo + .30; this.go[i] = 1e-3 } else this.f[i] = clamp(this.f[i], lo - .25, hi + .25) } if (Math.abs(d) < dt * .02 && !this.go[0] && !this.go[1]) { this.f[0] = move(this.f[0], PI - HOME, dt * .15); this.f[1] = move(this.f[1], HOME, dt * .15) }
+    const h = this.h_; if (!h || h.off) return; if (horn !== this.hn) { this.hn = horn; if (horn) h.R.to(() => hold.palm(-1, V().copy(this.w.c).addScaledVector(this.N, .016).add(V(.012, 0, 0)), this.N, V(-.35, .55, -.75)), .10, .03); else h.R.to(() => this.at(-1, this.f[1], this.lift(1)), .2, .02) }
+    /* he looks to the side, and that shoulder goes back with him */ const e = this.eye; for (const a of [h.L, h.R]) { const k = sstep(.40, 1.15, yaw * a.m); a.bk = (a.bk || 0) + (k - (a.bk || 0)) * (1 - Math.exp(-dt * 7)); a.sh.set(e.x - a.m * (.20 + .02 * a.bk), e.y - .25 - .15 * a.bk, e.z + .05 + .20 * a.bk) } h.tick(Math.max(dt, 1e-4))
+  }
+  off() { const h = this.h_; this.on = false; this.hn = false; if (h) { h.off = true; for (const a of [h.L, h.R]) { a.goal = null; for (const m of a.meshes) m.visible = false } } }
+  gone() { this.off(); const h = this.h_; if (h) for (const a of [h.L, h.R]) for (const m of a.meshes) { this.g.remove(m); uncast(m) } this.h_ = null }
+}
