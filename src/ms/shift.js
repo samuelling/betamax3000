@@ -47,7 +47,7 @@ export default class Shift extends told(Stroll) {
   /** what she ran over on the way down is in her way on the way up only as long as nobody thinks about it */ soft() { const w = this.wA, A = this.A, f = Tank.prototype.tick, L = W_boxes().filter(b => !b.site && !b.ref?.car && b.hy < 1.4 && b.y < 14 && (w.near(b.x, b.z), w.d < 3 + Math.min(b.hx, b.hz))); A.tick = (dt, o) => { for (const b of L) b.y += 400; try { f.call(A, dt, o) } finally { for (const b of L) b.y -= 400 } } }
   board() { this.soft(); const p = S.player; this.shut_ = false; this.A.safe = true; const s = this.gar.seat = new Seat(this.A, { quick: true }); s.fire_ = false; s.held = true; s.ya = this.A.yaw - .05; s.pi = -.02; this.cine = dt => this.ride(dt); p.vel.set(0, 0, 0); IN.clear() }
   /** straight to one of the places she stopped at */
-  jump(k) { const P = POST[k - 1], u = P.a - .3; this.r_ = 1; RU.mend(this.D0 + u); this.u = u; this.k = k; this.got = POST.slice(0, k).reduce((n, q) => n + q.n.length, 0); this.pose(u); this.B.back(); this.TL.jump(); this.cut_(u); this.go('drive') }
+  jump(k) { const P = POST[k - 1], u = P.a - .3; this.r_ = 1; RU.mend(this.D0 + u); this.u = u; this.k = k; this.got = POST.slice(0, k).reduce((n, q) => n + q.n.length, 0); for (const h of this.sh) if (h.u0 >= u) h.home = h.told = true; this.pose(u); this.B.back(); this.TL.jump(); this.cut_(u); this.go('drive') }
   cut_(u) { const k = e => e.t <= this.D0 + u; this.booms = this.booms.filter(k) }
   // ---------------------------------------------------------------- on the way back
   /** how she stood at that second */
@@ -102,7 +102,7 @@ export default class Shift extends told(Stroll) {
   s_last(dt) {
     const u = this.u, h = this.sh.find(q => !q.mine && q.i === 0), t = this.bt; this.lt += dt; if (t < 1.2 || this.talking && u > (h?.u1 ?? 0) + .5) this.wound(0, dt); else this.wound(u > .4 ? .9 : .12, dt); this.pose(this.u); const w = h?.home ? smooth(((this.wt_ = (this.wt_ || 0) + dt) - 1.5) / .5) : 0; this.wave(w); if (h?.home && !this.said_.fst) { this.said_.fst = 1; this.talk('first', [[NU, 'He missed us. By a mile.', .5], [JO, "Yeah. He did, didn't he.", 1.5], [JO, 'Who waves at a tank?', 2.0]], .7, () => this.go('fin')) }
   }
-  e_fin() { this.end({ where: 'Tremont Street, eighteen minutes to ten', title: 'Second Shift', line: 'Josie Furtado, Fall River. Nineteen years on the Green Line.', grade: 'ALL TEN IN THE WALLS', score: this.tries ? 2 : 3, rows: [['Shells home', '10 of 10'], ['Hits', 'none']] }) }
+  e_fin() { this.end({ where: 'Tremont Street, a quarter to ten', title: 'Second Shift', line: 'Josie Furtado, Fall River. Nineteen years on the Green Line.', grade: 'ALL TEN IN THE WALLS', score: this.tries ? 2 : 3, rows: [['Shells home', '10 of 10'], ['Hits', 'none']] }) }
   s_fin(dt) { this.live_(dt); this.wave(1) }
   // ---------------------------------------------------------------- each frame
   play(dt) { this.bt += dt; this['s_' + this.st]?.(dt); const fx = S.pipe.fx; if (fx.tear > 0) fx.tear = Math.max(0, fx.tear - dt * 1.7); S.player.hp = 100; S.player.inv = S.clock + 9 }
