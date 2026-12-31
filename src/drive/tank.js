@@ -20,10 +20,11 @@ export class Tank extends Mover {
   /** o: gas -1..1, turn -1..1 (to the right), at: a point to aim at (or nothing: the turret stays as it is) */
   tick(dt, o) {
     if (o) {
-      const n = Math.max(1, Math.ceil(dt / .0085)), h = dt / n, x0 = this.p.x, z0 = this.p.z; for (let i = 0; i < n; i++) this.push(h, o); this.meet(dt); this.wade(x0, z0); this.mow(dt); this.bound(); if (o.at) this.aim(o.at, dt)
+      const n = Math.max(1, Math.ceil(dt / .0085)), h = dt / n, x0 = this.p.x, z0 = this.p.z; for (let i = 0; i < n; i++) { if (!o.rail) this.push(h, o); else { this.v = o.rail.v; this.gas = Math.min(1, Math.abs(o.rail.v) / 6); this.step(h, 0, o.rail.w, 99) } } if (o.rail) this.set_(o.rail); this.meet(dt); if (o.rail) this.set_(o.rail); else { this.wade(x0, z0); this.bound() } this.mow(dt); if (o.at) this.aim(o.at, dt)
     } else if (Math.abs(this.v) + Math.abs(this.w) + Math.abs(this.vp) + Math.abs(this.sp) + Math.abs(this.sh) + Math.abs(this.vr) > .002 || this.lieT-- < 0) { /* it stands, and somebody may take the ground from under it */ this.lieT = 20; const n = Math.max(1, Math.ceil(dt / .0085)); for (let i = 0; i < n; i++) this.push(dt / n, { gas: 0, turn: 0 }) }
     this.rec = this.recT > 0 ? this.recoil(dt) : 0; if (this.load > 0) { this.load -= dt; if (this.load <= 0) { this.load = 0; this.loaded?.() } } if (this.cool > 0) this.cool -= dt; this.place(); this.show(dt); this.trail(dt); this.note()
   }
+  /** exactly there, whatever stands in the way (a story that has been written) */ set_(r) { this.p.x = r.x; this.p.z = r.z; this.yaw = r.yaw; this.v = r.v; this.held = 0 }
   push(h, o) {
     const v = this.v, q = Math.abs(v), t = clamp(o.turn || 0, -1, 1), g = clamp(o.gas || 0, -1, 1); this.gas = move(this.gas, Math.abs(g), h * 2.6); this.tn = move(this.tn || 0, t, h * 4.2); const top = (g < 0 ? DO.back : DO.top) * (o.top || 1) * (1 - .30 * Math.abs(this.tn)); let a = 0;
     if (g && (v * g >= -.05)) a = Math.sign(g) * 3.4 * this.gas * Math.pow(Math.max(0, 1 - q / top), .55) - (q > top ? Math.sign(v) * 2.2 : 0); else if (g) a = -Math.sign(v) * 6.4 * this.gas; else a = -Math.sign(v) * Math.min(q / h * .5, 1.5 + q * .16); if (o.stop) a = -Math.sign(v) * Math.min(q / h * .6, 7.5); a += -G_ * Math.sin(this.gp) * (Math.abs(this.gp) > .10 || q > .2 || g ? .62 : 0); if (this.gp * Math.sign(g || v) > .62) a -= Math.sign(g || v) * 5; a -= Math.sign(v) * Math.abs(this.tn) * q * .14;
@@ -75,7 +76,7 @@ export function strike(p, d, by, who, dmg = 46) {
   if (man) { man.damage(dmg * (hs ? 2 : 1), p, by, hs); FX.impact(end, d.clone().negate(), 'flesh'); if (by.mine && man.alive) S.hud.marker(false, hs) } else if (wall) { if (site && !site.r) touch(end); ref?.damage?.(6, p, by); ru?.shot(end, 1.1); FX.impact(end, n, sf) } return end
 }
 /** where the big ones end */
-function burst(s, p, d, ref) {
+export function burst(s, p, d, ref) {
   const by = s.by, me = !!by.mine, q = p.clone().addScaledVector(d, -.25), car = !!ref?.car, k = s.o.k ?? 1; FX.explosion(q, 1.72 * k, { w: 1.5, by, ...(ref ? { fuel: !car, nodig: true } : {}) }); AU.playD('explosion_big', q, 9, R.r(.82, .95), 1600, 70); if (ref?.damage) { ref.damage(ref.tk === 'tank' ? s.o.dmg ?? 380 : 900, q, by); if (me) S.hud.marker(true) } for (const v of W.dyn.slice()) if (v !== ref && v !== s.who && v.alive && v.pos.distanceTo(q) < 5) v.damage(v.tk === 'tank' ? 90 : 400, q, by); M.blast(q, 7.5 * k, 210, by); W.jolt?.(q, 6.5, 320, by);
   /* it goes on through the first wall, and what is left of it goes off in the room behind */ if (!ref) { const p2 = p.clone().addScaledVector(d, 2.3); S.battle.after(.05, () => W.blast?.(p2, 1.35 * k, { w: 1.35, nodig: true, by })) }
 }
