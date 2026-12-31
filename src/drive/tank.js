@@ -77,7 +77,7 @@ export function strike(p, d, by, who, dmg = 46) {
 }
 /** where the big ones end */
 export function burst(s, p, d, ref) {
-  const by = s.by, me = !!by.mine, q = p.clone().addScaledVector(d, -.25), car = !!ref?.car, k = s.o.k ?? 1; FX.explosion(q, 1.72 * k, { w: 1.5, by, ...(ref ? { fuel: !car, nodig: true } : {}) }); AU.playD('explosion_big', q, 9, R.r(.82, .95), 1600, 70); if (ref?.damage) { ref.damage(ref.tk === 'tank' ? s.o.dmg ?? 380 : 900, q, by); if (me) S.hud.marker(true) } for (const v of W.dyn.slice()) if (v !== ref && v !== s.who && v.alive && v.pos.distanceTo(q) < 5) v.damage(v.tk === 'tank' ? 90 : 400, q, by); M.blast(q, 7.5 * k, 210, by); W.jolt?.(q, 6.5, 320, by);
+  const by = s.by, me = !!by.mine, q = p.clone().addScaledVector(d, -.25), car = !!ref?.car, k = s.o.k ?? 1; FX.explosion(q, 1.72 * k, { w: 1.5, by, ...(ref ? { fuel: !car, nodig: true } : {}) }); AU.playD('explosion_big', q, 9, R.r(.82, .95), 1600, 70); if (ref?.damage) { ref.damage(ref.tk === 'tank' ? s.o.dmg ?? 380 : ref.tk === 'lcac' ? 480 : 900, q, by); if (me) S.hud.marker(true) } for (const v of W.dyn.slice()) if (v !== ref && v !== s.who && v.alive && v.pos.distanceTo(q) < 5) v.damage(v.tk === 'tank' ? 90 : 400, q, by); M.blast(q, 7.5 * k, 210, by); W.jolt?.(q, 6.5, 320, by);
   /* it goes on through the first wall, and what is left of it goes off in the room behind */ if (!ref) { const p2 = p.clone().addScaledVector(d, 2.3); S.battle.after(.05, () => W.blast?.(p2, 1.35 * k, { w: 1.35, nodig: true, by })) }
 }
 export function tick(dt) {
