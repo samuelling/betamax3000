@@ -1,7 +1,7 @@
 // Sixty tons with somebody in it, or nobody. What the tracks do to it, how the turret comes round, what happens when the gun goes, and where the shell ends.
 import * as T from 'three'; import { S } from '../state.js'; import * as WD from '../world.js'; import { W, ray, hit } from '../world.js'; import * as TR from '../terrain.js'; import * as FX from '../fx.js'; import * as AU from '../audio.js'; import * as M from '../men.js'; import { D, touch } from '../ruin.js'; import { mine } from '../score.js'; import { buzz } from '../pad.js'; import { Mover } from './mover.js'; import { Rig } from './rig.js'; import { Prints } from './prints.js'; import { Crew } from './crew.js'; import { HALF, TRK, MUZ, COAX, HATCH, TOP } from './armour.js'; import { R, clamp, lerp, move, angd, TAU } from '../util.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), a1 = V(), a2 = V(), a3 = V(), q1 = new T.Quaternion(), UP = V(0, 1, 0), PI = Math.PI;
-export const SPEC = { hw: HALF[0], hl: HALF[1], top: 2.2, t: 62, tx: TRK.x, climb: .95, dive: .0105, sway: .006, slip: 9, rough: 1, sus: [46, 4.6],
+export const SPEC = { hw: HALF[0], hl: HALF[1], top: 2.2, t: 62, tx: TRK.x, climb: .95, ford: 1.25, dive: .0105, sway: .006, slip: 9, rough: 1, sus: [46, 4.6],
   feet: [[-3.72, .62], [-3.0, .34], [-2.42, 0], [-1.28, 0], [0, 0], [1.05, 0], [2.14, 0], [2.9, .34], [3.4, .60]],
   rings: [[-.98, -2.98, .86], [.98, -2.98, .86], [0, -3.0, .84], [-.98, -1.5, .86], [.98, -1.5, .86], [-.98, 0, .86], [.98, 0, .86], [-.98, 1.5, .86], [.98, 1.5, .86], [-.98, 2.95, .86], [.98, 2.95, .86], [0, 2.95, .84]],
   boxes: [[0, 1.05, 0, 1.80, .62, 3.80], [0, 2.05, .35, 1.50, .38, 1.75]] };
@@ -19,7 +19,7 @@ export class Tank extends Mover {
   /** o: gas -1..1, turn -1..1 (to the right), at: a point to aim at (or nothing: the turret stays as it is) */
   tick(dt, o) {
     if (o) {
-      const n = Math.max(1, Math.ceil(dt / .0085)), h = dt / n; for (let i = 0; i < n; i++) this.push(h, o); this.meet(dt); this.mow(dt); this.bound(); if (o.at) this.aim(o.at, dt)
+      const n = Math.max(1, Math.ceil(dt / .0085)), h = dt / n, x0 = this.p.x, z0 = this.p.z; for (let i = 0; i < n; i++) this.push(h, o); this.meet(dt); this.wade(x0, z0); this.mow(dt); this.bound(); if (o.at) this.aim(o.at, dt)
     } else if (Math.abs(this.v) + Math.abs(this.w) + Math.abs(this.vp) + Math.abs(this.sp) + Math.abs(this.sh) + Math.abs(this.vr) > .002 || this.lieT-- < 0) { /* it stands, and somebody may take the ground from under it */ this.lieT = 20; const n = Math.max(1, Math.ceil(dt / .0085)); for (let i = 0; i < n; i++) this.push(dt / n, { gas: 0, turn: 0 }) }
     this.rec = this.recT > 0 ? this.recoil(dt) : 0; if (this.load > 0) { this.load -= dt; if (this.load <= 0) { this.load = 0; this.loaded?.() } } if (this.cool > 0) this.cool -= dt; this.place(); this.show(dt); this.trail(dt); this.note()
   }
@@ -63,7 +63,7 @@ export class Tank extends Mover {
     if (this.cool > 0) return false; this.cool = 1 / DO.rate; const m = this.rig.gu.matrixWorld, e = m.elements, p = V(COAX[0] - .055, COAX[1], COAX[2] - .10).applyMatrix4(m), d = V(-e[8], -e[9], -e[10]); d.x += R.r(-1, 1) * .0035; d.y += R.r(-1, 1) * .0035; d.z += R.r(-1, 1) * .0035; d.normalize(); if (this.mine) AU.shot('tank_mg', R.r(.97, 1.03)); else AU.playD('shot_mg', p, 3, R.r(.94, 1.04), 700, 30); FX.muzzle(p, d, false); this.nth = (this.nth || 0) + 1; const end = strike(p, d, by || { how: 'coax', team: this.team }, this, 46); if (this.nth % 3 === 0) FX.tracer(p, end, this.team, 700, 1.3); return true
   }
   char(on = true) { const m = this.rig.p.mat[this.side]; void m; this.burnt = on }
-  gone() { this.crew?.gone(); this.rig.gone(); this.prints.gone(); const i = W.dyn.indexOf(this); if (i >= 0) W.dyn.splice(i, 1) }
+  gone() { this.crew?.gone(); this.grip?.gone(); this.rig.gone(); this.prints.gone(); const i = W.dyn.indexOf(this); if (i >= 0) W.dyn.splice(i, 1) }
 }
 const G_ = 9.81;
 /** something goes along d from p; whoever sent it does not stand in its own way */

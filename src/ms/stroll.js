@@ -1,6 +1,6 @@
 // Explore. The war is off: nobody is here, nobody is coming, and nothing can happen to you. Everything there is to shoot with is on your back, all of it breaks, and for as long as you hold one key the tape
 // runs back and it is whole again. What you break runs on the clock of ruin.js (D.t). Smoke, dirt, fire and noise are written down while they happen (fxtape.js plays them), so that they can go home as well.
-import * as T from 'three'; import { S, CAPE } from '../state.js'; import * as FX from '../fx.js'; import * as RU from '../ruin.js'; import * as LO from '../loose.js'; import * as FR from '../frail.js'; import * as TR from '../terrain.js'; import * as CARS from '../cars.js'; import * as SHT from '../shots.js'; import * as C4 from '../c4.js'; import * as SH from '../shatter.js'; import * as AU from '../audio.js'; import * as CI from '../callins.js'; import * as IN from '../input.js'; import { SC } from '../score.js'; import { Stage } from '../tapes/stage.js'; import { live, V } from './live.js'; import { Timeline, encodeFX, decodeFX } from '../fxtape.js'; import { W, floorAt } from '../world.js'; import { height, crestZ } from '../terrain.js'; import { A } from '../assets.js'; import { cap } from '../pad.js'; import { clamp, lerp, sstep } from '../util.js'; import { Garage } from '../drive/garage.js'; import { stock } from '../drive/lots.js';
+import * as T from 'three'; import { S, CAPE } from '../state.js'; import * as FX from '../fx.js'; import * as RU from '../ruin.js'; import * as LO from '../loose.js'; import * as FR from '../frail.js'; import * as TR from '../terrain.js'; import * as CARS from '../cars.js'; import * as SHT from '../shots.js'; import * as C4 from '../c4.js'; import * as SH from '../shatter.js'; import * as AU from '../audio.js'; import * as CI from '../callins.js'; import * as IN from '../input.js'; import { SC } from '../score.js'; import { Stage } from '../tapes/stage.js'; import { live, V } from './live.js'; import { Timeline, encodeFX, decodeFX } from '../fxtape.js'; import { W, floorAt } from '../world.js'; import { height, crestZ } from '../terrain.js'; import { A } from '../assets.js'; import { cap } from '../pad.js'; import { clamp, lerp, sstep } from '../util.js'; import { Garage } from '../drive/garage.js'; import { stock, sides, NOTE } from '../drive/lots.js'; import { prepare } from '../drive/grip.js';
 const inp = IN.inp, D = RU.D, BC = '"Barlow Condensed",sans-serif';
 /** where one sets out: at: x, z, which way one looks (and how high, if it is a floor); t: between which two seconds of the tape the place goes to and fro, all of them before anything has happened to it */
 export const FROM = {
@@ -11,6 +11,7 @@ const WET = { bridge: [34, 7, q => q.y < 42.4 && Math.abs(q.x) > 96 && (q.x > -1
 /** what the third place on your back can be, one after the other */
 const HEAVY = ['mk22', 'm107', 'm32', 'at4'], FILM = 14000;
 export default class Stroll extends live(Stage) {
+  /** the gloves of whoever climbs into something */ static prep() { return Promise.all(sides(S.lv.id).map(prepare)) }
   constructor(def) {
     super(def); Object.assign(this, { walk: true, free: true, rate: 0, from: FROM[S.lv.id] || FROM.sandwich, log: [], booms: [], r_: 0, held: 0, rr: 1, act: -99, gun: 0, zn: '', zt: 0, zs: -9, seen: 0, undone: 0, bk: 0, ck: 0 }); document.getElementById('ui').classList.add('rg', 'wk'); { const e = document.querySelector('.tb.rwf'); if (e) e.textContent = 'REW' }
     // the film in the camera: nothing on it yet
@@ -28,7 +29,7 @@ export default class Stroll extends live(Stage) {
   balance() { return null } want() { return [0, 0] } think() { }
   script() {
     const [x, z, yaw, top] = this.from.at(), y = top ? floorAt(x, z, top) : W.floors ? floorAt(x, z, height(x, z) + 1.5) : height(x, z), p = S.player; this.stand(x, y, z, yaw, { name: S.set.me?.first ? `${S.set.me.first} ${S.set.me.last || ''}`.trim() : 'You', team: S.as ?? S.set.me?.team ?? CAPE }); p.w[2] = { ...p.w[2], own: false }; p.trade(HEAVY[0]); p.cur = p.nx = 0; p.sw = 0; p.view.show(p.w[0].id); p.kit = 'c4'; p.c4 = C4.FULL; this.home = [x, y, z, yaw];
-    this.at(-1, () => S.hud.title(String(S.lv.title).toUpperCase(), 'Nobody is here but you')); if (!this.told) { this.told = 1; this.b.after(6.8, () => this.hint()) }
+    this.at(-1, () => S.hud.title(String(S.lv.title).toUpperCase(), NOTE[S.lv.id] || 'Nobody is here but you')); if (!this.told) { this.told = 1; this.b.after(6.8, () => this.hint()) }
   }
   hint() { const k = (c, t) => `<kbd>${c}</kbd>${t}`; if (S.touch) this.tell('w', 'Tap the rounds you have left for the next weapon', 7); else this.tell('w', [k('3', 'Next big gun'), k('G', 'Charge'), k('X', 'Set them off'), k('4', 'Mortars'), k('5', 'Drone')].join(' &nbsp; '), 11) }
   offer(p) { return this.gar.offer(p) }

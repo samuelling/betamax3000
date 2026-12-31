@@ -1,14 +1,14 @@
 // What stands about to be driven, where nobody is at war: who gets in, who gets out, and how all of it goes back again when the tape does.
-import * as T from 'three'; import { S } from '../state.js'; import { inp } from '../input.js'; import * as IN from '../input.js'; import { floorAt, pushOut, ceilAt } from '../world.js'; import * as AU from '../audio.js'; import { Tank, tick as shellsOn, clear } from './tank.js'; import { Seat } from './seat.js'; import * as CR from './crush.js'; import { D } from '../ruin.js'; import { clamp } from '../util.js';
+import * as T from 'three'; import { S } from '../state.js'; import { inp } from '../input.js'; import * as IN from '../input.js'; import { floorAt, pushOut, ceilAt } from '../world.js'; import * as AU from '../audio.js'; import { Tank, tick as shellsOn, clear } from './tank.js'; import { Seat } from './seat.js'; import { Grip } from './grip.js'; import * as CR from './crush.js'; import { D } from '../ruin.js'; import { clamp } from '../util.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 export class Garage {
   constructor(ms) { this.ms = ms; this.l = []; this.seat = null; this.taught = 0 }
-  tank(x, z, yaw, o) { const t = new Tank(S.scene, x, z, yaw, o); this.l.push(t); return t }
+  tank(x, z, yaw, o) { const t = new Tank(S.scene, x, z, yaw, o); t.grip = new Grip(t); void t.grip.h; /* (made now, so that the chip knows them before he looks at them) */ this.l.push(t); return t }
   get in() { return !!this.seat }
   /** what E would do here */
   offer(p) { if (this.seat) return null; let b = null, m = 2.3; for (const t of this.l) { if (!t.alive || Math.abs(p.pos.y - t.y) > 2.6) continue; const d = t.gap(p.pos); if (d < m) { m = d; b = t } } return b ? [b.name_ || 'Get in the tank', () => this.enter(b)] : null }
   enter(t) { const p = S.player; p.vel.set(0, 0, 0); p.crouch = false; t.name_ ||= null; this.seat = new Seat(t); this.ms.cine = dt => this.ride(dt); this.t0 = S.clock; IN.clear(); if (this.taught < 2) { this.taught++; this.ms.told_ && delete this.ms.told_.tank; this.ms.tell('tank', this.seat.teach(), 12) } }
-  ride(dt) { const s = this.seat; if (!s) return; if (inp.hit('use') && S.clock - this.t0 > .9) { if (Math.abs(s.t.v) < 1.2) { this.out(); return } s.o.drive = () => ({ gas: 0, turn: 0, stop: true }); this.stopping = true } if (this.stopping && Math.abs(s.t.v) < .4) { this.stopping = false; this.out(); return } s.tick(dt) }
+  ride(dt) { const s = this.seat; if (!s) return; if (inp.hit('use') && S.clock - this.t0 > .9) { if (Math.abs(s.t.v) < 1.2) { this.out(); return } s.o.drive = () => ({ gas: 0, turn: 0, stop: true }); this.stopping = true } if (this.stopping && Math.abs(s.t.v) < .4) { this.stopping = false; this.out(); return } s.tick(dt); S.player.rock(dt); S.hud.prompt(s.hint()) }
   /** out over the side: wherever there is room to stand */
   out() {
     const s = this.seat, t = s.t, p = S.player; let q = null; for (const [x, z] of [[-2.7, .3], [2.7, .3], [-2.7, 2.6], [2.7, 2.6], [-2.7, -2.4], [2.7, -2.4], [0, 4.9], [0, -4.9]]) { const a = t.out(x, 0, z, V()), y = floorAt(a.x, a.z, t.y + .8); if (Math.abs(y - t.y) > 1.7) continue; const b = V(a.x, y, a.z); pushOut(b, .36, 1.7); if (Math.hypot(b.x - a.x, b.z - a.z) > .35 || ceilAt(b.x, b.z, y) < y + 1.8) continue; q = b; break } if (!q) q = t.out(-2.7, 0, .3, V());
