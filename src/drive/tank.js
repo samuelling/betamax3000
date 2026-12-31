@@ -1,5 +1,5 @@
 // Sixty tons with somebody in it, or nobody. What the tracks do to it, how the turret comes round, what happens when the gun goes, and where the shell ends.
-import * as T from 'three'; import { S } from '../state.js'; import * as WD from '../world.js'; import { W, ray, hit } from '../world.js'; import * as TR from '../terrain.js'; import * as FX from '../fx.js'; import * as AU from '../audio.js'; import * as M from '../men.js'; import { D, touch } from '../ruin.js'; import { mine } from '../score.js'; import { buzz } from '../pad.js'; import { Mover } from './mover.js'; import { Rig } from './rig.js'; import { Prints } from './prints.js'; import { Crew } from './crew.js'; import { HALF, TRK, MUZ, COAX, HATCH, TOP, EYE, SIGHT, BAR } from './armour.js'; import { R, clamp, lerp, move, angd, TAU } from '../util.js';
+import * as T from 'three'; import { S } from '../state.js'; import * as WD from '../world.js'; import { W, ray, hit } from '../world.js'; import * as TR from '../terrain.js'; import * as FX from '../fx.js'; import * as AU from '../audio.js'; import * as M from '../men.js'; import { D, touch } from '../ruin.js'; import { mine } from '../score.js'; import { buzz } from '../pad.js'; import { Mover } from './mover.js'; import { Rig } from './rig.js'; import { Prints } from './prints.js'; import { Crew } from './crew.js'; import { HALF, TRK, MUZ, COAX, HATCH, TOP, RING, EYE, SIGHT, BAR } from './armour.js'; import { R, clamp, lerp, move, angd, TAU } from '../util.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), a1 = V(), a2 = V(), a3 = V(), q1 = new T.Quaternion(), UP = V(0, 1, 0), PI = Math.PI;
 export const SPEC = { hw: HALF[0], hl: HALF[1], top: 2.2, t: 62, tx: TRK.x, climb: .95, ford: 1.25, dive: .0105, sway: .006, slip: 9, rough: 1, sus: [46, 4.6],
   feet: [[-3.72, .62], [-3.0, .34], [-2.42, 0], [-1.28, 0], [0, 0], [1.05, 0], [2.14, 0], [2.9, .34], [3.4, .60]],
@@ -12,14 +12,14 @@ export class Tank extends Mover {
   constructor(scene, x, z, yaw, o = {}) {
     super(SPEC); this.kind = 'Tank'; this.tk = 'tank'; this.side = this.team = o.side ?? 0; this.armour = true; this.hp = this.hp0 = o.hp ?? 1000; this.o = o; this.rig = new Rig(scene, this.side, o.n ?? 0); this.g = this.rig.g; this.prints = new Prints(scene, TRK.x, TRK.w); this.ty = 0; this.ep = 0; this.wt = 0; this.we = 0; this.rec = 0; this.load = 0; this.cool = 0; this.on = false; this.exT = 0; this.shots = 0; this.reset(x, z, yaw, o.y); this.t0 = D.t; W.dyn.push(this)
   }
-  get D() { return DO }
+  get D() { return DO } get wid() { return 'tank' + this.side } joints() { const y = this.ty, r = RING; return { turret: new T.Matrix4().makeTranslation(...r).multiply(new T.Matrix4().makeRotationY(y)).multiply(new T.Matrix4().makeTranslation(-r[0], -r[1], -r[2])) } }
   more() { return [this.ty, this.ep, this.rec] } rest([ty = 0, ep = 0, rec = 0]) { this.ty = ty; this.ep = ep; this.rec = rec; this.wt = this.we = 0 }
   /** Rifles and hand grenades do nothing to it */
   damage(a, from, by, how) { if (!this.alive || this.safe) return; if (a < 30 || how === 'frag' || by?.how === 'frag') { if (by?.mine) S.hud.shrug(); return } this.hp -= a; this.hurt?.(a, from, by); if (this.hp <= 0) { this.alive = false; this.destroy?.(from, by) } }
   // ---------------------------------------------------------------- driving
   /** o: gas -1..1, turn -1..1 (to the right), at: a point to aim at (or nothing: the turret stays as it is) */
   tick(dt, o) {
-    if (o) {
+    if (!this.alive) return; if (o) {
       const n = Math.max(1, Math.ceil(dt / .0085)), h = dt / n, x0 = this.p.x, z0 = this.p.z; for (let i = 0; i < n; i++) { if (!o.rail) this.push(h, o); else { this.v = o.rail.v; this.gas = Math.min(1, Math.abs(o.rail.v) / 6); this.step(h, 0, o.rail.w, 99) } } if (o.rail) this.set_(o.rail); this.meet(dt); if (o.rail) this.set_(o.rail); else { this.wade(x0, z0); this.bound() } this.mow(dt); if (o.at) this.aim(o.at, dt)
     } else if (Math.abs(this.v) + Math.abs(this.w) + Math.abs(this.vp) + Math.abs(this.sp) + Math.abs(this.sh) + Math.abs(this.vr) > .002 || this.lieT-- < 0) { /* it stands, and somebody may take the ground from under it */ this.lieT = 20; const n = Math.max(1, Math.ceil(dt / .0085)); for (let i = 0; i < n; i++) this.push(dt / n, { gas: 0, turn: 0 }) }
     this.rec = this.recT > 0 ? this.recoil(dt) : 0; if (this.load > 0) { this.load -= dt; if (this.load <= 0) { this.load = 0; this.loaded?.() } } if (this.cool > 0) this.cool -= dt; this.place(); this.show(dt); this.trail(dt); this.note()

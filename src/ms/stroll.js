@@ -25,7 +25,7 @@ export default class Stroll extends live(Stage) {
     if (n === 'collapse' || n === 'shell') return false; const e = encodeFX(n, a); if (e) this.put_({ t: D.t, n, a: e }); return false
   }
   // ---------------------------------------------------------------- setting out
-  start() { this.lo = LO.adopt(); stock(this.gar, S.lv.id); this.gar.lot(); for (const [n, v] of S.lv.amb || []) if (n !== 'battle_loop') this.air(n, v + 3); if (!(S.lv.amb || []).some(([n, v]) => n !== 'battle_loop' && v > -21)) this.air('wind_loop', -17); this.open(this.from.t[0]) }
+  start() { FR.wide(true); this.lo = LO.adopt(); this.lr = LO.rest_(); stock(this.gar, S.lv.id); this.gar.lot(); for (const [n, v] of S.lv.amb || []) if (n !== 'battle_loop') this.air(n, v + 3); if (!(S.lv.amb || []).some(([n, v]) => n !== 'battle_loop' && v > -21)) this.air('wind_loop', -17); this.open(this.from.t[0]) }
   balance() { return null } want() { return [0, 0] } think() { }
   script() {
     const [x, z, yaw, top] = this.from.at(), y = top ? floorAt(x, z, top) : W.floors ? floorAt(x, z, height(x, z) + 1.5) : height(x, z), p = S.player; this.stand(x, y, z, yaw, { name: S.set.me?.first ? `${S.set.me.first} ${S.set.me.last || ''}`.trim() : 'You', team: S.as ?? S.set.me?.team ?? CAPE }); p.w[2] = { ...p.w[2], own: false }; p.trade(HEAVY[0]); p.cur = p.nx = 0; p.sw = 0; p.view.show(p.w[0].id); p.kit = 'c4'; p.c4 = C4.FULL; this.home = [x, y, z, yaw];
@@ -84,6 +84,6 @@ export default class Stroll extends live(Stage) {
     if (this.undone < 2 && !S.touch && this.broken && !(this.gar.in && !this.booms.length) && S.clock - this.act > 1.3) { const a = clamp((S.clock - this.act - 1.3) / .5, 0, 1), y = H - 70 * k, c = cap('T'); x.globalAlpha = a * .95; x.font = `600 ${Math.round(25 * k)}px ${BC}`; x.fillStyle = '#ffcf5e'; const t = `Hold ${c}`, v = ' and it all goes back together', w1 = x.measureText(t).width; x.font = `500 ${Math.round(25 * k)}px ${BC}`; const w2 = x.measureText(v).width; x.textAlign = 'left'; x.fillStyle = '#fff'; x.fillText(v, W_ / 2 - (w1 + w2) / 2 + w1, y); x.font = `600 ${Math.round(25 * k)}px ${BC}`; x.fillStyle = '#ffcf5e'; x.fillText(t, W_ / 2 - (w1 + w2) / 2, y); x.globalAlpha = 1 }
   }
   get b0_() { return this.t0_ ??= S.clock }
-  tidy() { this.gar.seat?.leave(); FX.H.also = AU.H.also = null; FX.setTape(null) }
+  tidy() { FR.wide(false); this.gar.seat?.leave(); FX.H.also = AU.H.also = null; FX.setTape(null) }
 }
 void T;
