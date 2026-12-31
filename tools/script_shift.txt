@@ -1,0 +1,43 @@
+# Second Shift (ms/shift.js), and the tank that comes ashore in the forward battle.
+# @ name | voice | treatment          = take          key: [how it is said] what is said. A direction holds until the next one.
+@ josie furtado | 6B43gMdWDCu6YLdbVZFc Shelly | near .06
+= josie in the hatch
+you_should_talk: [deadpan] [tired] You should talk.
+three_hundred_and: [flatly] Three HUNDRED. [pause] [softly] And a boy with a water jug, telling them it's a drill.
+i_know_you: [low] [dry] I know you did. [pause] Put it in the bank.
+no_nobody_is: [thoughtful] [quietly] No. [pause] Nobody is.
+the_wall_next: [calm] The wall NEXT to him. [pause] [wry] Let's see if he can count.
+theres_a_platform: [firm] [low] There's a platform under this street, and it's full. [pause] NOBODY puts one in the road.
+yeah_he_did: [slowly] [thoughtful] Yeah. [pause] He did, didn't he.
+who_waves_at: [baffled] [softly] [half laughing] Who WAVES at a TANK?
+
+@ nunes | nrpkgNCrVFdOm3K0SqBQ Boston Patrick | near .06
+= nunes at the gun
+i_had_him: [frustrated] I HAD him, Sarge. [pause] Dead center.
+thats_three_hes: [puzzled] That's THREE he's missed. [pause] Nobody's that bad.
+what_do_i: [nervous] What do I shoot at?
+he_missed_us: [breathless] [relieved] He MISSED us. [laughs] By a mile.
+
+@ landry | YqeLcSVX9KhKcQmZGSVb Travis | shout .2
+= landry across the street
+maam_that_was: [calling out] [amused] Ma'am. That was the WORST shooting I ever saw.
+how_many_you: [calling out] [serious] How many you got down there?
+
+@ nell | OtHu0lbpdNTqJVqaxDtR Maven | near .03
+= nell at the traffic camera
+stop_the_station: [suddenly] Stop. [pause] The station.
+a_traffic_camera: [matter of fact] A traffic camera, Tremont and Park. [pause] Two minutes after the tower came down.
+one_tank_of: [curious] One tank of ours, and one of theirs. [slowly] Side by side.
+josie_furtado_drove: [warm] Josie Furtado drove trolleys under that street for nineteen years. [pause] She is the one on the left.
+five_rounds_each: [thoughtful] Five rounds each, at a hundred yards. [pause] [quietly] That was not BAD shooting.
+that_night_both: [softly] That night both of those tanks went first, down the same road.
+and_nobody_gave: [softly] And nobody gave the order.
+= nell on the way back
+now_take_it: [calm] Now take it back, and see how they got there.
+red_line_that: [urgent] Red line. That one is HIS, on its way back to him. Stay OUT of it.
+lay_the_gun: [calm] Lay the gun where it lay, and hold the trigger. [pause] It comes home.
+another_hole_in: [curious] Another hole in a WALL. [pause] [slowly] Nobody misses like that.
+
+@ mayflower | qkkY5e6U7s9Qa5NAYC1r Timothy Nixon | radio
+= a tank comes ashore
+they_are_landing: [urgent] They are landing a TANK. Tank on the BEACH!
