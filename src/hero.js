@@ -31,19 +31,24 @@ export function tag(i, n = TAGS[i]) { const t = patches(), k = t.image.getContex
 export const PATTERN = `vec3 pattern(vec2 p,vec2 X,vec2 Y,float w,int t){ vec3 f=textureGrad(tC,p*1.35,X*1.35,Y*1.35).rgb; float e=clamp(w*22.,.010,.42); t*=5; vec3 c=mix(uTon[t],uTon[t+1],smoothstep(.30,.74,f.r)); c=mix(c,uTon[t+2],smoothstep(.62-e,.62+e,f.g)*.92); c=mix(c,uTon[t+3],smoothstep(.885-e,.885+e,f.b)*.90); return mix(c,uTon[t+4],smoothstep(.115+e,.115-e,f.b)*.80); }\n`;
 const ID = Object.keys(STUFF);
 /** ROWS: men in the texture of bones; the rows after them hold what hands do */
-export function skinOf(bones, ROWS, hd) {
+export function skinOf(bones, ROWS, hd, was) {
   const H = A.hero, t = A.tex, pa = [], pb = []; for (let s = 0; s < 2; s++) { pa.push(new T.Vector4()); for (const m of ID) { const q = STUFF[m]; pa.push(new T.Vector4(...hex(q[s]), q[2])) } } pb.push(new T.Vector4()); for (const m of ID) { const q = STUFF[m]; pb.push(new T.Vector4(q[3], q[4], q[5], q[6])) } if (H.mats.slice(1).some((m, i) => m !== ID[i])) throw Error('stuffs out of order'); const N = ID.length + 1;
-  return mk({ defines: { NOFL: 1 },
-    uniforms: { uBones: { value: bones }, uPa: { value: pa }, uPb: { value: pb }, uTon: { value: TONES.flat().map(c => new T.Vector3(...c)) }, tM: { value: t.man_n }, tFc: { value: t.face_b }, tFn: { value: t.face_n }, tC: { value: t.camo }, tP: { value: patches() }, kM: { value: H.cloth } },
-    vpars: `uniform highp sampler2D uBones; uniform vec4 uPa[${N * 2}], uPb[${N}]; attribute vec4 aJ,aW,aM,iA,iB; flat varying vec4 vC,vD,vK; varying vec4 vI; varying vec2 vA; varying vec3 vR;`,
+  /* was: the same bones as they were in the last picture. Whoever runs is somewhere else by now, and the smoothing over time would mix the grass into him: each point of him says how far it has come, and the further, the less of the past is believed */
+  return mk({ defines: { NOFL: 1 }, fend: was ? 'gl_FragColor.a=1.+vMv;' : '',
+    uniforms: { uBones: { value: bones }, ...(was ? { uBonP: { value: was } } : {}), uPa: { value: pa }, uPb: { value: pb }, uTon: { value: TONES.flat().map(c => new T.Vector3(...c)) }, tM: { value: t.man_n }, tFc: { value: t.face_b }, tFn: { value: t.face_n }, tC: { value: t.camo }, tP: { value: patches() }, kM: { value: H.cloth } },
+    vpars: `uniform highp sampler2D uBones; ${was ? 'uniform highp sampler2D uBonP; varying float vMv; ' : ''}uniform vec4 uPa[${N * 2}], uPb[${N}]; attribute vec4 aJ,aW,aM,iA,iB; flat varying vec4 vC,vD,vK; varying vec4 vI; varying vec2 vA; varying vec3 vR;`,
     world: `int r=int(iA.x+.5), mt=int(aM.x+.5), tm=int(iB.x)&1; vC=uPa[mt+tm*${N}]; vD=uPb[mt]; vK=vec4(aM.x,float(tm),floor(iB.x*.5),aM.y); vI=vec4(iA.yzw,aM.w/255.); vA=vec2(aM.z/255.,p.y); vR=p;
  if(((int(iB.y+.5)>>int(aM.y+.5))&1)==0||(mt==${ID.indexOf('STITCH')+1}&&int(aM.y+.5)==${H.g.helmet})){ /* what he does not wear, and the seam over the helmet: from two metres it was a chalk line */ w=vec4(0.,-9999.,0.,1.); wn=n; } else { /* cloth pulled up over his nose: the face draws in under it, and the strap of the helmet goes round it */
   if(((int(iB.y+.5)>>${H.g.gaiter_up})&1)==1){ int gr=int(aM.y+.5); vec2 q=p.xz+vec2(0.,.045); q/=max(length(q),.01); if(gr>=${H.g.head0}) p.xz-=q*.016*smoothstep(0.,.020,mix(1.636,1.700,clamp((-p.z-.03)/.125,0.,1.))-p.y); else if(gr==1&&(mt==3||(mt==6&&p.y<1.65))) p.xz+=q*.0075*smoothstep(1.712,1.680,p.y); }
   vec4 v=vec4(p,1.); w=vec4(0.,0.,0.,1.); wn=vec3(0.);
   for(int k=0;k<4;k++){ float q=aW[k]; if(q<=0.) continue; int j=int(aJ[k]+.5); vec4 x=v; vec3 m=n;
    if(j>35){ int f=(j-36)*3, L=j>50?1:0; float h=L==1?iB.w:iB.z; int po=${ROWS}+int(h); float u=min(1.,fract(h)*1.02); vec4 a=mix(texelFetch(uBones,ivec2(f,${ROWS}),0),texelFetch(uBones,ivec2(f,po),0),u), b=mix(texelFetch(uBones,ivec2(f+1,${ROWS}),0),texelFetch(uBones,ivec2(f+1,po),0),u), c=mix(texelFetch(uBones,ivec2(f+2,${ROWS}),0),texelFetch(uBones,ivec2(f+2,po),0),u); x=vec4(dot(a,v),dot(b,v),dot(c,v),1.); m=vec3(dot(a.xyz,n),dot(b.xyz,n),dot(c.xyz,n)); j=L==1?${hd[1]}:${hd[0]}; }
-   j*=3; vec4 a=texelFetch(uBones,ivec2(j,r),0), b=texelFetch(uBones,ivec2(j+1,r),0), c=texelFetch(uBones,ivec2(j+2,r),0); w.xyz+=q*vec3(dot(a,x),dot(b,x),dot(c,x)); wn+=q*vec3(dot(a.xyz,m),dot(b.xyz,m),dot(c.xyz,m)); } }`,
-    fpars: `uniform sampler2D tM,tFc,tFn,tC,tP; uniform vec3 uTon[10]; uniform float kM; flat varying vec4 vC,vD,vK; varying vec4 vI; varying vec2 vA; varying vec3 vR;\n${PATTERN}`,
+   j*=3; vec4 a=texelFetch(uBones,ivec2(j,r),0), b=texelFetch(uBones,ivec2(j+1,r),0), c=texelFetch(uBones,ivec2(j+2,r),0); w.xyz+=q*vec3(dot(a,x),dot(b,x),dot(c,x)); wn+=q*vec3(dot(a.xyz,m),dot(b.xyz,m),dot(c.xyz,m)); }
+${was ? `#ifndef DEPTH
+  { int j=int(aJ.x+.5); if(j>35) j=j>50?${hd[1]}:${hd[0]}; j*=3; vec4 a=texelFetch(uBonP,ivec2(j,r),0), b=texelFetch(uBonP,ivec2(j+1,r),0), c=texelFetch(uBonP,ivec2(j+2,r),0), o=projectionMatrix*viewMatrix*vec4(dot(a,v),dot(b,v),dot(c,v),1.), q=projectionMatrix*viewMatrix*vec4(w.xyz,1.); vMv=o.w>.01&&q.w>.01?clamp(length((q.xy/q.w-o.xy/o.w)*.5*uRes)*.32-.12,0.,.86):0.; }
+#endif` : ''}
+ }`,
+    fpars: `${was ? 'varying float vMv; ' : ''}uniform sampler2D tM,tFc,tFn,tC,tP; uniform vec3 uTon[10]; uniform float kM; flat varying vec4 vC,vD,vK; varying vec4 vI; varying vec2 vA; varying vec3 vR;\n${PATTERN}`,
     surf: `int m=int(vK.x+.5), tm=int(vK.y+.5); float ao=vA.x, wr=vI.w, hard=vD.z, D_=length(vW-cameraPosition), ro=vC.a, tone=1.; vec3 c=vC.rgb, A1=dFdx(vW), A2=dFdy(vW); vec2 U1=dFdx(vUv), U2=dFdy(vUv), e=vec2(0.); bool cl=m==1||m==18; float km=cl?kM:1.; vec2 um=vUv*km, X=U1*km, Y=U2*km; float fw=max(length(X),length(Y)); s.metal=vD.x; s.spec=vD.y;
  if(cl){ vec3 q=textureGrad(tM,vUv,U1,U2).rgb; e=q.rg*2.-1.; tone=q.b*2.; }
  if(m==1||m==14) c=pattern(um+vec2(fract(vK.z*.6180),fract(vK.z*.3247)),X,Y,fw,tm);

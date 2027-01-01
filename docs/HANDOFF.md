@@ -125,6 +125,25 @@ On a phone only one text at a time is on the picture: a hint waits until whoever
 
 Voices are ElevenLabs, acted from the scripts `tools/script_*.txt`. A recording is named after the first three words of its line (`tools/taken.py` says which are taken). New lines: script → `python3 tools/acted.py prompts` → generate → `tools/fetch.py` → `tools/acted.py cut` → `tools/listen.py … check` → `node tools/sounds.mjs`; then `node tools/ship/voices.mjs` has to say "in no pack: 0". The account's credits belong to the owner: a few lines are fine, tell him before it is a lot. Everything else (models, pictures, sounds, music) is made in code or from the free recordings named in the credits, not bought.
 
+## How a chapter keeps moving
+
+On January 1 a full audit measured that a third of every chapter was spent looking at nobody. What came of it, all in `goal.js` (which circles) and `rewind.js` (what happens in them):
+
+- A hold always has two lots of attackers (`waves`). They come: whoever is out of sight runs round the corner, whoever is far off is moved, unseen, to the last corner before you (`come_`, `nearer_`); only one runs at a time, and whoever arrives needs a second before he shoots. On a long way with nobody on it two of them come towards you (`meet_`).
+- It must not kill either: a hit counts half for the first twelve seconds in a new body and for the first forty of a chapter (`soft`), and nobody attacks for the first four. Measure it: under 25 seconds a life is too short.
+- The way out ends with a last stand (`lz`), then the tape is wound on. On one side of each chapter the way home is played; `best` says which, `hand_` passes you over to somebody it will happen to.
+- What a chapter can say about itself: `ev` (what gets up again, when, where), `posts` (a fixed place from which one sees something that happens only once: who, from when to when, how many come, `till` when one stays, what the board says), `star` (somebody the tape is about; whoever has just gone home becomes him, whatever side), `must` (somebody one has to have been), `crawl` (where the tape goes at walking pace), `hush` (nobody comes), `best`, `kin` (who is taken home), `thin` (a small place: fewer at a time), `until` (what it says while you wait), `soon` (the last seconds before something everybody waits for: the board counts them, and the tape does not hurry).
+- `lv/hunter.js`: somebody who shot something big takes his rocket back (Mayflower's gunship, two carriers in East Sandwich). `lv/gale.js`: the wind of The Bomb takes you along unless there is brick between you and it.
+- Not the same fight twice within thirty metres (`been`, counted from its beginning).
+- The seconds on the board are seconds of the tape, never divided by its speed: they only go down.
+- `calm.js` puts right, once, when a tape is read, what the recorded people do that nobody does: they run against a wall and shake there, and they stand inside one another. On Mayflower Beach alone that was 110 places. The beach has no net of ways (`W.nav`): whoever comes for you there keeps to one side of what is in his way (`side_` in `men.js`), and if he gets no nearer he is moved while nobody looks.
+
+## What moves keeps its shape
+
+The smoothing over time (`taa` in `gl.js`) looks up the last picture by the movement of the camera. Whatever moves by itself was mixed with what stood behind it a moment ago, and dissolved. Three things keep it whole: what lay at quite another distance in the last picture is not mixed in; each body says how far each point of it has come since then (`uBonP` in `hero.js`, more than 1 in the fourth channel: believe less of the past); and what you drive is looked up in its own frame (`pipe.room`). New things that move a lot by themselves: write `fend: 'gl_FragColor.a=1.+k;'` with k between 0 and .86.
+
+A mission inside a chapter starts while `S.sub` is set: whatever else may hold the tape (a film, a turn) has to let go of it by then. For three hours on January 1 every one of them stood still for good because Nell's deck film did not.
+
 ## What the game has to be
 
 Decided by the owner, still true:
@@ -193,10 +212,14 @@ Built on December 31. Everything is in `src/drive/`; nothing was bought except t
 |---|---|
 | `mover.js` | what they all have: ground under a row of feet (`lie`), weight on springs (`step`), what stands in the way (`meet`: presses cars, breaks small things, goes through walls if it weighs enough), the way back on the tape (`note`, `back`, `whole`) |
 | `tank.js` | the tank. `tick(dt, {gas, turn, at})`, or `{rail: {x, z, yaw, v, w}}` for one that has to be exactly there. `fire(by, o)`, `rake(by)`; shells live in `shells` and need `tick(dt)` of the same file once a frame, or they never leave the barrel. `o.burst` is what happens where one ends |
-| `armour.js` `forge.js` `rig.js` `prints.js` `crew.js` | how it looks, the track, its marks on the ground, who stands in the hatch |
+| `armour.js` `forge.js` `rig.js` `crew.js` | how it looks, the track, who stands in the hatch or sits at the wheel |
 | `carrier.js` `car.js` `bird.js` | the gun carrier, every parked car (`KIND`: weight, engine, tyres), the helicopter and the hovercraft |
 | `howitzer.js` | the four guns on the Common: they come round to where you look and throw a shell over the houses |
 | `seat.js` `cab.js` `pilot.js` | you in it: eyes, hands, sight, what is on the picture. Numbers for each machine are in its `D` |
+| `behind.js` `stand.js` | the camera behind it: it keeps the machine in the lower third and the way ahead clear, slides along walls instead of jumping, and never ends up inside one; `stand.js` finds a place for your feet when you get out |
+| `note.js` | the engine one hears: two or three loops of a real one at different speeds, faded and bent by how fast it turns and how hard it pulls. The loops come from `tools/motors.py` |
+| `lights.js` `../rotor.js` | head, tail and brake lamps, the beams in the air; blades that are blades when slow and a disc when fast |
+| `prints.js` | tracks and tyre marks (sand, wet sand, rubber on the road, grass), spray in water, lumps from wet sand |
 | `garage.js` | who gets in and out, and all of them on the clock. `lots.js` says what stands where in Explore |
 | `wreck.js` | what is left of them, and how they come back |
 | `war.js` `foe.js` | the machines in the forward battle of the beach (`S.battle.war`), what the other side does about it, and an enemy tank with somebody in it (`Driver` can be used for any tank) |
@@ -212,7 +235,7 @@ While you sit in one, `S.aboard` is the seat. In a mission the mission runs it (
 
 There is no winding back a few seconds with T in these two (`slips` is false): in the first the tape is the game itself, the second goes back to its last mark.
 
-**Tested** in the cloud machine's browser only: every chapter with the test players, both scenes from the turn to the way back, a failure and a second try, closing the page in the middle, the forward battle from the first phase to the last with somebody in the machines. **Not tested:** a real graphics chip (how fast it is, above all Boston with everything breakable), a real controller, a real phone, and nobody has listened to the engines or the guns. The buttons for a phone are there (`body.fly`, `body.gun_`, `body.car` in `index.html`) and have only been looked at in a small window.
+**Tested** in the cloud machine's browser only: every chapter with the test players, both scenes from the turn to the way back, a failure and a second try, closing the page in the middle, the forward battle from the first phase to the last with somebody in the machines. **Not tested:** a real graphics chip (how fast it is, above all Boston with everything breakable), a real controller, a real phone,. The buttons for a phone are there (`body.fly`, `body.gun_`, `body.car` in `index.html`) and have only been looked at in a small window.
 
 Since then: every vehicle is seen from behind by itself when one gets in (V changes it), E gets out again wherever there is room, the keys are on the picture, helicopter and hovercraft leave the beach freely, and a tank's blast takes trees down with it.
 

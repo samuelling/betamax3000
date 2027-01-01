@@ -10,7 +10,7 @@ export class Guide {
   /** nobody comes loose of his own accord before the one from whom he learns what that is */ get mute() { return this.green && !this.did.duel && (this.rw.lsN || 0) < 3 && this.t < 100 }
   /** and until he has held his first place as somebody else only those come who come for it */ get calm() { return this.green && this.t < 170 && !(this.did.moved && this.did.clear) }
   /** somebody sets out after him already, while he runs to the second one */ get fetch() { return this.mute && this.np >= 1 } /** he knows how to run: now somebody may shoot at him */ get duel() { const G = this.rw.goal, g = G.cur; return G.hold && !!g?.les && this.rw.real - g.S0 > .3 || this.t > 70 } /** and until that has happened the tape does not leave the place behind */ get wait() { return this.mute && !!this.rw.goal.cur?.les }
-  /** the first times there are not so many of them */ many(n, g) { return this.green ? Math.min(n, this.nh < 2 ? 1 : 2) : n }
+  /** the first times there are not so many of them */ many(n, g) { return this.green ? Math.min(n, this.mute ? 1 : this.nh < 3 ? 2 : 3) : n }
   /** the next thing she has to say. ok: whether it still makes sense when it is her turn; by: how long that can wait; then: what happens when she says it */
   add(t, o = {}) { this.q.push({ t, gap: .3, by: 7, at: this.t, ...o }); return true }
   /** a word: not twice the same, and not so often */

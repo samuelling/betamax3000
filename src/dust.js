@@ -6,7 +6,7 @@ const clouds = []; export class Cloud {
   puffs(o, cp, fw, Wd) { const t = D.t; if (t < this.t0 - .5 || t > this.end) return; for (const p of this.P) { if (t < p.b || t >= p.e) continue; const a = t - p.b, k = p.dr, e = (1 - Math.exp(-k * a)) / k; p.t = a; p.x = p.x0 + p.vx * e + Wd.x * p.wi * a; p.y = p.y0 + p.vy * e; p.z = p.z0 + p.vz * e + Wd.z * p.wi * a; p.rot = p.r0 + p.sp * a; p.d = (p.x - cp.x) * fw.x + (p.y - cp.y) * fw.y + (p.z - cp.z) * fw.z; const n = Math.hypot(p.x - cp.x, p.y - cp.y, p.z - cp.z), k_ = clamp(n / 16 - .25, 0, 1); if (k_ <= 0) continue; p.a = p.a0 * k_; if (p.d > -p.s1) o.push(p) } }
   off() { const i = clouds.indexOf(this); if (i >= 0) clouds.splice(i, 1) }
 }
-export const PALE = [[.52, .48, .41], [.45, .43, .40], [.40, .33, .27]], BRICK = [[.47, .37, .30], [.50, .46, .39], [.36, .25, .20]];
+export const PALE = [[.44, .41, .355], [.39, .375, .35], [.35, .295, .245]], BRICK = [[.41, .325, .265], [.43, .395, .335], [.32, .225, .18]];
 /** A whole building comes down at t0. H: { y, H, cx, cz } the pavement, how high it was, its middle; L: { brick, sides: [{ L, nn, at(along, up, out) }], PER, AR, grid } round about, how large. a: how fast it falls. much: how much of it (1: masonry) */
 export function roll({ H, L }, t0, a = 9.8 * .62, r = rng(Math.floor(t0 * 719) & 0xffffff), much = 1) {
   const C = new Cloud(t0, r.i(1, 1e6)), g = { t0, a }, TN = L.brick ? BRICK : PALE, tone = i => TN[i % 5 === 0 ? 2 : i % 2], few = (A.small ? .5 : 1) * much, P = L.PER, T_ = Math.sqrt(2 * H.H / a), edge = (f, v, o = 0) => { let u = (((f % 1) + 1) % 1) * P; for (const e of L.sides) { if (u < e.L) { const q = e.at(u, v, -o); return [...q, e.nn] } u -= e.L } const e = L.sides[0]; return [...e.at(0, v, -o), e.nn] };

@@ -25,7 +25,7 @@ class Flat {
 /** each frame, forwards */ export function tick(dt) { for (const f of FLAT.values()) if (f.vx || f.vz || f.vw) f.slide(dt) } /** has any of them been moved at all? */ export const moved = () => { for (const f of FLAT.values()) if (f.r.t.length > 1) return true; return false }; export const last = () => { let m = -1; for (const f of FLAT.values()) if (f.r.t.length > 1) m = Math.max(m, f.r.t[f.r.t.length - 1]); return m };
 export const of = h => { let f = FLAT.get(h); if (!f) { f = new Flat(h); FLAT.set(h, f) } return f };
 /** some of it comes off */
-function shed(h, x, z, n, v) { const y = h.car.p.y + .6, c = h.wreck?.scrap?.() || [.10, .10, .105]; for (let i = 0; i < n; i++) RB.one(i % 3 ? 'metal' : 'glass', V(x + R.r(-.9, .9), y + R.r(-.2, .5), z + R.r(-.9, .9)), a1.set(R.r(-1, 1), R.r(.3, 1.1), R.r(-1, 1)).clone(), R.r(2, 4) + v * .5, i % 3 ? c.map(q => q * R.r(.6, 1.6)) : [.55, .62, .60], i % 3 ? [R.r(.15, .5), 1, R.r(.1, .35)] : R.r(.5, 1.1)) }
+function shed(h, x, z, n, v) { const y = h.car.p.y + .6, c = h.wreck?.scrap?.() || [.10, .10, .105]; for (let i = 0; i < n; i++) { const k = R.r(.6, 1.5); RB.one(i % 3 ? 'metal' : 'glass', V(x + R.r(-.9, .9), y + R.r(-.2, .5), z + R.r(-.9, .9)), a1.set(R.r(-1, 1), R.r(.3, 1.1), R.r(-1, 1)).clone(), R.r(2, 4) + v * .5, i % 3 ? c.map(q => q * k) : [.55, .62, .60], i % 3 ? [R.r(.06, .24), 1, R.r(.05, .15)] : R.r(.5, 1.1)) } }
 /** the point (x, z) of something that weighs t tons and moves with (vx, vz) is on, or in, this car. on: it stands on it */
 export function press(h, x, z, vx, vz, on, dt, t = 60) {
   if (!h.car) return false; const f = of(h), v = Math.hypot(vx, vz), heavy = t > 20; if (heavy && h.hp > 40) h.hp = 40;
@@ -40,7 +40,9 @@ export function back() { for (const f of [...FLAT.values()]) f.back() } export c
 /** something small gives way to a push at p. s: how hard */
 export const brush = (p, s) => { FR.blast(p, s); RB.blow(p, s * .5) };
 /** a wall. k: how hard it is rammed. What stands behind it comes after it by itself (ruin.js) */
+let rmT = 0, rmK = 0;
 export function ram(p, k, dir) {
-  W.blast?.(p, k, { w: .92, ram: true, nodig: true }); FX.debris(p, 1.4); for (let i = 0; i < 5; i++) FX.puff('puff', p.x + R.r(-1.4, 1.4), p.y + R.r(-1, .8), p.z + R.r(-1.4, 1.4), { life: R.r(1.6, 3.2), size: [1.2, R.r(3.5, 5.5)], col: [.60, .57, .52], alpha: .42, vel: [dir.x * R.r(0, 3) + R.r(-1, 1), R.r(.2, 1.6), dir.z * R.r(0, 3) + R.r(-1, 1)], drag: 2.2, wind: .4, rot: R() * 6.28 }); playD('impact_rock', p, 6, R.r(.45, .6), 260, 20); playD('debris', p, 4, R.r(.7, .85), 260, 20)
+  /* the first blow is a cloud; whoever goes on pushing only stirs it */ rmK = S.clock - rmT < .5 ? Math.max(.25, rmK - .11) : 1; rmT = S.clock;
+  W.blast?.(p, k, { w: .92, ram: true, nodig: true }); FX.debris(p, 1.4 * rmK); for (let i = 0; i < 6 * rmK; i++) FX.puff('puff', p.x + R.r(-1.6, 1.6), p.y + R.r(-1.1, .8), p.z + R.r(-1.6, 1.6), { life: R.r(1.6, 3.4), size: [1.5, R.r(3.8, 6)], col: [.42, .395, .35], alpha: .27, fin: .05, vel: [dir.x * R.r(0, 3) + R.r(-1, 1), R.r(.2, 1.6), dir.z * R.r(0, 3) + R.r(-1, 1)], drag: 2.2, wind: .4, rot: R() * 6.28 }); playD('impact_rock', p, 6, R.r(.45, .6), 260, 20); playD('debris', p, 4, R.r(.7, .85), 260, 20)
 }
 export const CARD = CARS; void S;

@@ -230,3 +230,11 @@ go_on_im: [gently] Go on. I'm right here.
 he_can_go: [softly] He can go home now. [curious] Or you stay on the tape... as somebody else.
 back_a_bit: [calmly] Back a bit. Try that again.
 ive_got_you: [tenderly] I've got you. [encouraging] Once more.
+
+= nell, front rows
+you_watched_them: [softly] You watched them from up THERE. [pause] [encouraging] Now be one of them.
+look_out_to: [hushed] Look out to STARBOARD. [pause] That is the BOWIE. [pause] [softly] She has been on the bottom for an hour.
+that_ship_in: [amazed] [quietly] That SHIP in the water... is coming back UP.
+now_watch_the: [quickly] Now watch the TOWER. Over by the gate.
+listen_that_groaning: [hushed] Listen. [pause] That GROANING is the crane. [pause] It is getting UP.
+nobody_had_shot: [very softly] Nobody had shot at ANYBODY... before that one.

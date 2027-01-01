@@ -5,7 +5,7 @@ import * as T from 'three'; import { G } from '../gl.js'; import { clamp, lerp, 
 export const TS = 4096, W4 = 4;
 /** where each place lies. r: which country (its folder), e and s: metres east and south there, a: how far the place is turned (radians, against the clock), up: how much higher the numbers are here than there (low tide is 0 here), end: how far the tape goes, rim: how deep it is along the side to the sea, every 40 metres; links: ways that lead out of the place and have to meet a real street (its own x, z), then what kind and how wide */
 export const PLACES = {
-  beach: { r: 'ne', e: 35807, s: 28545, a: .2967, up: 1.1, end: 13200, box: [-318, 318, -438, 198], rim: [-2.8, -2.8, -2.8, -2.84, -2.9, -3.03, -3.18, -3.29, -3.47, -3.6, -3.63, -3.41, -3.03, -2.87, -2.3, -2.3, -2.54], links: [{ p: [[316, 127], [331, 128]], k: 4, w: 3.4 }, { p: [[-316, 127], [-334, 131], [-346, 146], [-351, 170], [-350, 215], [-347, 262]], k: 5, w: 3.1 }], name: 'Mayflower Beach' }
+  beach: { r: 'ne', e: 35807, s: 28545, a: .2967, up: 1.1, end: 13200, box: [-318, 318, -438, 198], rim: [-2.8, -2.8, -2.8, -2.84, -2.9, -3.03, -3.18, -3.29, -3.47, -3.6, -3.63, -3.41, -3.03, -2.87, -2.3, -2.3, -2.54], links: [{ p: [[316, 127], [331, 128]], k: 4, w: 3.4 }, { p: [[-316, 127], [-334, 131], [-346, 146], [-351, 170], [-350, 215], [-347, 262]], k: 4, w: 3.4 }], name: 'Mayflower Beach' }
 };
 export const F = { p: null, on: false, k: 0, n: 2048, z: 1, c: 8, tn: 512, phone: false, tiles: new Map(), list: null, wide: null, r: null, q: [0, 0], far: 0, top: 14, r1: 0 };
 let ca = 1, sa = 0; const key = (i, j) => i * 1000 + j;

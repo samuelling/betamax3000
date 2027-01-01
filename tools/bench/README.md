@@ -4,7 +4,7 @@ Everything here is for looking at the game from the outside: nothing in it is pa
 
 ## Without a graphics chip
 
-They draw in software, so they are slow, and only one may run at a time: `nohup tools/bench/lane.sh NAME GB command… &` waits for its turn and writes `/tmp/betamax/NAME.log`.
+They draw in software, so they are slow, and only one may run at a time: `nohup tools/bench/lane.sh NAME GB command… &` waits for its turn and writes `/tmp/betamax/NAME.log` (`FIRST=1` in front of it: before everybody else who is waiting).
 
 | | |
 |---|---|

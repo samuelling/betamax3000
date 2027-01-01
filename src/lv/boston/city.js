@@ -24,11 +24,11 @@ float fig(float n,vec2 p){ /* how far it is to the line of a figure one unit hig
   if(n<7.5) return min(sg(p,vec2(-.26,.46),vec2(.27,.46)),sg(p,vec2(.27,.46),vec2(-.07,-.47)));
   return min(abs(length(p-vec2(0.,.245))-.205),abs(length(p-vec2(0.,-.215))-.25)); }
 
-float gRun=1.; /* how much the rain has run down it */
+float gRun=1., gPx=0.; /* how much the rain has run down it; how wide one pixel of the picture is on it */
 float sbx(vec2 p,vec2 b){ vec2 d=abs(p)-b; return max(d.x,d.y); }
 float opn(vec2 p,vec2 b,float ar){ if(ar>.5){ float y=p.y-(b.y-b.x); if(y>0.) return length(vec2(p.x,y))-b.x; } return sbx(p,b); }
 /* what a wall is made of. u: metres along and up. gives colour and how far a point stands out */
-vec3 wal(int m,vec2 u,vec3 c,float sd,float nr,out float hgt,out float ro){ hgt=0.; ro=.9; vec3 al=c; float big=fb3(vec3(u*.16,sd*9.)), mid=fb3(vec3(u*.9,sd*5.));
+vec3 wal(int m,vec2 u,vec3 c,float sd,float nr,out float hgt,out float ro){ /* a course that is finer than the picture can hold is a colour and no pattern, or stars wander over the front */ nr*=1.-smoothstep(.20,.46,gPx/(m==0?.0765:m==4?.072:.34)); hgt=0.; ro=.9; vec3 al=c; float big=fb3(vec3(u*.16,sd*9.)), mid=fb3(vec3(u*.9,sd*5.));
  if(m==0||m==4){ vec2 b=m==0?vec2(.215,.0765):vec2(.215,.072); float r=floor(u.y/b.y), x=u.x/b.x+.5*mod(r,2.); vec2 id=vec2(floor(x),r), f=vec2(fract(x),fract(u.y/b.y)); vec2 e=min(f,1.-f)*b; float j=smoothstep(.0035,.0075,min(e.x,e.y)); float h=h3(vec3(id,sd*17.)), h2_=h3(vec3(id.yx,sd*3.+4.));
   if(m==0){ vec3 q=c*(.70+.55*h)*mix(vec3(1.),vec3(1.10,.92,.86),h2_); q=mix(q,c*vec3(.42,.38,.40),step(.93,h2_)*.8); vec2 g=u/1.07; vec3 tx=nr>0.?texture2D(tBr,g+vec2(floor(h*5.)/5.,floor(h2_*7.)/7.)).rgb:vec3(.5); q*=mix(1.,.55+1.6*dot(tx,vec3(.33)),nr); vec3 mo=mix(vec3(.42,.39,.34),vec3(.30,.27,.235),mid); al=mix(q,mix(c*(.76+.34*fb3(vec3(u*vec2(1.1,5.2),sd*3.+1.))),mix(mo,q,j),nr),1.); hgt=(j-1.)*.0045*nr+(h-.5)*.0012*nr; ro=.88; }
   else { al=mix(vec3(.30,.29,.27),c*(.90+.16*h),mix(.93,j,nr)); ro=mix(.75,.22+.2*h,j); hgt=(j-1.)*.0025*nr; } }
@@ -55,7 +55,7 @@ vec3 wares(vec2 p,vec3 r,float hb,float y0,float sd,out float cov){ cov=1.; floa
  /* the board behind it, and over that the shop */ vec2 q=p+r.xy/r.z*1.34; if(zf<1.34) return cloth*(.75+.5*n3(vec3((p+r.xy/r.z*zf)*9.,sd)))*1.5*exp(-zf*.5); if(abs(q.x)<hb&&q.y<y0+1.02+.5*step(.6,fract(sd*5.1))) return mix(vec3(.24,.17,.105),vec3(.34,.33,.29),step(.5,fract(sd*8.3)))*(.8+.3*n3(vec3(q*vec2(2.,17.),sd)))*(.72+.28*step(.02,abs(fract(q.x/.9)-.5)))*.62; cov=0.; return vec3(0.); }
 `;
 /** the whole front, for a material: fills in s, for the point vUv of a wall that is vE.x wide and vE.y high */
-export const SURF = /* glsl */`{ int k=int(vE.w+.5); vec2 u=vUv; float L=vE.x,H=vE.y,hg=vE.z,sd=vF.x,dist=length(vW-cameraPosition); vec2 fw=fwidth(u); float nr=1.-smoothstep(16.,34.,dist), pxl=max(fw.x,fw.y); vec3 X=vec3(N.z,0.,-N.x), D=normalize(vW-cameraPosition), q=vec3(dot(D,X),D.y,max(.035,-dot(D,N))); vec2 sl=q.xy/q.z; vec3 base=vG; s.spec=.35; float hh=0.;
+export const SURF = /* glsl */`{ int k=int(vE.w+.5); vec2 u=vUv; float L=vE.x,H=vE.y,hg=vE.z,sd=vF.x,dist=length(vW-cameraPosition); vec2 fw=fwidth(u); float nr=1.-smoothstep(16.,34.,dist), pxl=max(fw.x,fw.y); gPx=pxl; vec3 X=vec3(N.z,0.,-N.x), D=normalize(vW-cameraPosition), q=vec3(dot(D,X),D.y,max(.035,-dot(D,N))); vec2 sl=q.xy/q.z; vec3 base=vG; s.spec=.35; float hh=0.;
  if(k==${ROOF}){ /* tar and gravel, patched, with puddles that dried */ float a=fb3(vec3(u*.21,sd*9.)), b=fb3(vec3(u*1.7,3.)), c=n3(vec3(u*29.,1.)); s.alb=base*(.55+.7*a)*(.8+.35*b)*(1.+(.5*c-.25)*nr); vec2 g=abs(fract(u/vec2(6.4,9.1)+sd)-.5)*vec2(6.4,9.1); s.alb*=1.-.35*smoothstep(.10,.04,min(g.x,g.y))*(1.-smoothstep(.2,1.2,pxl)); s.rough=mix(.95,.55,smoothstep(.62,.75,a)); }
  else if(k==${UNIT}){ /* sheet metal: louvres round the sides, a fan on top; or the head of the stairs, with its door */ float ty=vF.y; vec2 e=min(u,vec2(L,H)-u); float ed=min(e.x,e.y), run=fb3(vec3(u.x*5.,u.y*.5,sd*7.)), sm=smoothstep(.55,.85,run); vec3 c=base*(.80+.30*fb3(vec3(u*1.7,sd)));
    if(ty>1.5){ float h_,r_; c=wal(ty>2.5?0:2,u,base,sd,nr,h_,r_); s.rough=r_; hh=h_; float dx=u.x-L*(.32+.3*fract(sd*5.)); if(N.y<.5&&vF.z>.5&&abs(dx)<.50&&u.y<2.12){ float f=smoothstep(.45,.43,abs(dx))*step(u.y,2.07); c=mix(vec3(.10),vec3(.23,.26,.25)*(.7+.5*run),f); if(abs(dx-.34)<.03&&abs(u.y-1.02)<.05) c=vec3(.5,.45,.3); if(abs(dx)<.30&&u.y>.15&&u.y<.55&&fract(u.y/.055)<.35) c*=.35; s.rough=.55; hh=0.; } if(H-u.y<.10&&N.y<.5) c=vec3(.34,.35,.35); }

@@ -18,6 +18,11 @@ keep_it_somebody: [thoughtful] KEEP it. [pause] Somebody is going to want to kno
 sarge_somebody_on: [alarmed] Sarge! Somebody on the ROOF!
 he_dropped_it: [excited] He DROPPED it! You missed him by a YARD!
 
+= nunes says where
+another_one_the: [shouting] [alarmed] ANOTHER one! The roof further DOWN!
+by_the_church: [shouting] By the CHURCH! On the GROUND!
+at_the_roadblock: [shouting] [urgent] At the ROADBLOCK! Straight AHEAD!
+
 @ landry on the net | YqeLcSVX9KhKcQmZGSVb Travis | radio
 = landry behind her
 maam_do_you: [friendly] [amused] Ma'am, do you ALWAYS drive in the middle?

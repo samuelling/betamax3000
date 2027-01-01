@@ -209,7 +209,9 @@ def mix(x, *o):
     for y, g in o: x = x + y[:len(x)] * undb(g) * np.sqrt((x ** 2).mean() / ((y ** 2).mean() + 1e-12))
     return x
 def surf_loop(): L = 24.; a = mix(ring_loop(49515, 100., L, 3.), (ring_loop(36871, 40., L, 3., hp=250), -5)); b = mix(ring_loop(49515, 111., L, 3.), (ring_loop(36871, 55., L, 3., hp=250), -5)); s = two(a, b, 140); return np.stack([looped(at_loop(s[:, k], -17.5)) for k in (0, 1)], 1)
-def _wind_loop(): L = 14.; return looped(at_loop(mix(ring_loop(24405, 37.6, L, 2.), (np.resize(ring_loop(748, 1., 10., 2., hp=300), int(L * SR)), -6)), -17))
+def wind_loop():
+    """wind with room in it: over the savanna (the weight of it), through long grass (its edge); each ear gets another minute of the same day"""
+    L = 16.; f = lambda p, q: mix(ring_loop(1881, p, L, 3., hp=46), (ring_loop(21577, q, L, 3., hp=90), 1)); s = two(f(20., 2.), f(62., 26.), 130); return np.stack([looped(at_loop(s[:, k], -20)) for k in (0, 1)], 1)
 def lcac_loop(): L = 10.; whine = cut(ring_loop(27441, 9., L, 2., hp=1300), 'lowpass', 5200); return looped(at_loop(mix(np.resize(ring_loop(35593, 1., L, 1.5, speed=.82), int(L * SR)), (ring_loop(44734, 30.2, L, 2., speed=.8), -3), (ring_loop(11893, 24., L, 1.5, hp=260), -6), (whine, -13)), -14))
 def heart(): x = c(28645, 4.885, 5.47, hp=28, o=.16); x = x / np.abs(x).max(); return at(np.tanh(cut(x, 'highpass', 34) * 2.6) / np.tanh(2.6), -12, top=-3, hp=30, fo=.12)
 def phone_up(): return at(c(17639, .15, 1.05, hp=70, o=.35), -13, fo=.3)
@@ -220,10 +222,42 @@ def woods_loop(): L = 14.; return looped(at_loop(mix(ring_loop(48821, 1., L, 2.,
 def rain_loop(): return looped(at_loop(ring_loop(20383, 9.8, 11., 2., hp=120), -15.5))
 def thunder(i): return at(c((44107, 45175)[i], (1.17, 23.72)[i], (8.85, 31.4)[i], i=.002, o=3.), -9, hp=24, fo=2.5, w=.4)
 def crows(): return at(put(8.3, (c(47353, .80, 1.95, hp=380, gate=16, o=.2), 0, 0), (c(47353, 6.38, 8.0, hp=380, gate=16, o=.2), 2.3, -3), (c(47353, 11.0, 12.8, hp=380, gate=16, o=.2), 4.9, 0), (c(47353, 14.62, 15.9, hp=380, gate=16, o=.2), 6.8, -7)), -11.5, hp=300, fo=.3, w=.4)
+def far_(x, L, wet, lp=2600, seed=7): h = ir(int(3. * SR), (.9, 3.0, 2.0, .5), seed, [(.31, -10, .3), (.8, -14, .8), (1.5, -19, .1)], .05); x = put(L, (cut(x, 'lowpass', lp), 0, 0)); y = wash(np.stack([x, x], 1), h)[:len(x)].mean(1); return x / np.abs(x).max() + y / np.abs(y).max() * wet
+def train():
+    """a freight, a long way off at night: two long, one short, one long, as they blow it at every road out there"""
+    b = c(36241, 1.02, 3.75, hp=230, gate=10, i=.05, o=.35); k = c(36241, 1.02, 2.1, hp=230, gate=10, i=.05, o=.3); r = c(36241, 9., 24.5, hp=60, lp=900, i=3., o=5.); return at(far_(put(16.1, (b, .2, 0), (b, 3.9, -1), (k, 7.5, -1), (b, 9.2, 0), (r, .6, -13)), 16.1, .5, 1900), -14, hp=90, fo=2., w=.4)
+def coyote(i): return at(far_((put(8.6, (c(14836, .70, 2.6, hp=420, gate=10, i=.02, o=.5), .1, 0), (c(17818, .62, 2.3, hp=420, gate=10, i=.02, o=.4), 2.6, -8), (c(14836, 4.42, 5.6, hp=420, gate=10, i=.02, o=.4), 4.9, -3)), put(8.6, (c(10703, 13., 20., hp=520, gate=12, i=.4, o=2.), .1, 0)))[i], 8.6, .4, 2400, 11 + i), -13, hp=300, fo=1.4, w=.4)
+def snort():
+    """a deer that has had enough of you"""
+    return at(put(.82, (c(7274, 1.93, 2.42, 1.28, hp=260, gate=12, i=.006, o=.22), 0, 0), (c(7274, .42, .86, 1.5, hp=500, gate=12, o=.2), .012, -6)), -13, hp=200, fo=.25)
 def chickadee(): return at(c(10409, .82, 2.36, hp=2200, gate=12, i=.01, o=.1), -8, hp=1800, fo=.1, w=.1)
 def loon():
     """common loons, Cape Breton: one calls, another answers from down the lake"""
     f = lambda a, b, **o: cut(cut(c(22907, a, b, gate=30, i=.05, o=.3, **o), 'highpass', 470), 'lowpass', 2600); x = put(8.2, (f(107.9, 110.6), .1, 0), (f(124.9, 127.6), 3.5, -9), (f(28.0, 28.75), 6.5, -13)); h = ir(int(3. * SR), (.6, 3.2, 2.2, .6), 5, [(.42, -9, .3), (.95, -13, .8), (1.6, -18, .1)], .05); y = wash(np.stack([x, x], 1), h)[:len(x)].mean(1); return at(x / np.abs(x).max() + y / np.abs(y).max() * .42, -9.5, hp=420, fo=.8, w=.4)
+
+# ------------------------------------------------------------------ switches, plugs, goggles
+def nv_on(): return at(put(1.0, (c(28607, .19, .36, 1.5, hp=700, o=.05), 0, 0), (fall(c(2339, .30, 1.42, 1.9, hp=900, i=.05, o=.25), (0, -14), (.2, 0), (.35, -6), (.60, -26)), .06, -13)), -24, hp=600, fo=.3)
+def nv_off(): return at(put(.50, (c(28607, 1.60, 1.75, 1.5, hp=700, o=.05), 0, 0), (fall(c(2339, .30, .95, 1.6, hp=900, i=.01, o=.2)[::-1], (0, 0), (.3, -18)), .02, -6)), -24, hp=600, fo=.2)
+def plug_out(): return at(put(1.08, (c(38603, .05, .36, hp=90, o=.1), 0, 0), (c(38603, .36, .70, hp=120, o=.15), .10, -6), (c(5617, .016, .3, .5, hp=100, o=.2), .30, -13), (c(33556, 1.815, 2.3, hp=200, o=.2), .34, -14)), -15, hp=80, fo=.4)
+def cot_creak(): return at(c(22374, 24.72, 26.0, hp=110, gate=12, i=.03, o=.4), -21, hp=100, fo=.35, w=.3)
+def snore(i): a = (10.66, 29.95, 58.95)[i]; return at(put(2.71, (c(18551, a, a + 1.9, hp=70, gate=14, i=.12, o=.5), .05, 0)), -19, hp=65, fo=.5, w=.4)
+# ------------------------------------------------------------------ a house: wood, stone, a kettle, a can
+def rail_down(): return at(put(.82, (c(29579, *((6.37, 6.80)), hp=60, o=.15), 0, 0), (c(48408, .0, .28, .8, hp=60, o=.1), .004, -5), (c(29579, 8.21, 8.5, .9, hp=90, o=.15), .17, -9)), -14, hp=55, fo=.3)
+def stone_set(): return at(put(.72, (c(271, .05, .45, .9, hp=60, o=.2), 0, -11), (c(1185, 2., 2.2, .42, lp=2400, o=.1), .05, -14), (c(26018, .036, .34, .55, hp=45, o=.12), .05, 0), (c(41841, 5.02, 5.5, .9, hp=90, o=.2), .06, -5)), -14, hp=42, fo=.3)
+def kettle_down(): return at(put(.77, (c(12247, 2.24, 2.75, 1.15, hp=110, lp=7000, o=.2), 0, 0), (c(25084, 0, .2, .8, hp=200), .01, -12)), -18, hp=100, fo=.3)
+def kettle_up(): return at(put(.62, (c(22457, 2.42, 2.64, .8, hp=160, gate=10, o=.1), 0, 0), (c(12247, 3.04, 3.45, 1.3, hp=260, o=.25), .05, -11)), -20, hp=140, fo=.25)
+def can_up(): return at(put(.92, (c(12247, 13.73, 14.15, 1.1, hp=120, o=.2), 0, 0), (c(12247, 14.2, 14.58, hp=150, o=.25), .34, -5)), -17, hp=110, fo=.3)
+# ------------------------------------------------------------------ the wind that comes home
+def gale():
+    """a blast heard the other way round: it swells out of nothing, all of it arrives at once, and then there is only a gale with breaking wood in it that dies away"""
+    a = fall(c(16067, 8.15, 11.95, hp=28, i=.01, o=.5)[::-1], (0, -34), (1.6, -17), (2.9, -5), (3.7, 0)); b = fall(c(6151, .2, 3.4, hp=28, i=.01, o=.8)[::-1], (0, -26), (2., -9), (3.2, 0)); w = fall(c(10480, 30.3, 36.7, hp=30, i=.6, o=1.2), (0, -22), (2.4, -7), (3.5, 0), (4.3, -5), (5.2, -15), (6.4, -34)); t = fall(c(39329, 112.6, 118.8, hp=350, i=.4, o=1.2), (0, -16), (3.2, 0), (4.4, -3), (6.2, -20)); k = [takes(39366, 2, .5, o=.2)[0], takes(13992, 2, .5, o=.2)[0], takes(382, 2, .5, o=.2)[0]]
+    return at(put(6.6, (a, 0, -1), (b, .55, -4), (w, .1, -2), (t, .1, -9), (fall(c(8261, 12, 15.5, i=.8, o=.9), (0, -10), (2.2, 0), (3.5, -12)), 1.3, -13), (k[0], 2.9, -12), (k[1], 3.35, -9), (k[2], 3.72, -8), (k[0], 4.2, -15)), -10.5, top=-1., hp=30, fo=1.1, w=.4)
+# ------------------------------------------------------------------ gates of steel
+def stern_run():
+    """her stern gate: the motor takes up the slack, and forty tons of it begin to come down"""
+    a = np.concatenate([c(12914, 3.3, 9.2, .72, hp=50, i=.25, o=.4), np.zeros(SR)]); b = c(13726, .5, 4.9, .55, hp=45, i=.5, o=1.2); k = c(28975, 15.4, 19.0, .5, gate=14, hp=80, i=.3, o=1.6); return at(put(10.8, (c(28607, .19, .45, .6), 0, -6), (a, .3, 0), (c(12914, 6., 9.4, .72, hp=50, i=.5, o=1.2), 6.2, -2), (b, .8, -10), (b, 5.2, -11), (k, 2.0, -7), (k, 6.3, -11)), -14, top=-1.5, hp=45, fo=1.2, w=.4)
+def stern_home(): return at(put(5.2, (c(22744, .24, 1.5, .55, hp=32, o=.9), 0, 0), (c(795, 0, 1.6, .7, hp=32, o=1.), .01, -2), (room(c(3951, .13, 1.1, .6, hp=40, o=.6), 2.4, (1.9, 1.5, 1.0, .4), -5), .02, -5), (c(28975, 7.0, 9.2, .5, gate=14, hp=90, i=.2, o=1.4), .6, -12)), -10, top=-1, hp=30, fo=1.6, w=.4)
+def ramp_run(): a = c(12914, 3.3, 9.6, .86, hp=60, i=.3, o=1.); b = c(19925, 2., 7.6, .85, hp=80, gate=6, i=.5, o=1.2); return at(put(8.0, (c(28607, 1.6, 1.9, .7), 0, -6), (a, .15, 0), (b, .3, -6), (c(3951, .13, 1.0, .7, hp=45, o=.5), 6.9, -1)), -15, top=-1.5, hp=45, fo=.7, w=.4)
 
 # ------------------------------------------------------------------ bells and horns
 def bell_():
@@ -255,8 +289,8 @@ def reward():
     t = np.arange(int(.52 * SR)) / SR; f = lambda hz, a, b: np.where((t >= a) & (t < b), np.sin(2 * np.pi * hz * t) + .3 * np.sin(4 * np.pi * hz * t), 0) * np.minimum(1, np.minimum(np.maximum(0, t - a), np.maximum(0, b - t)) / .006); tone = cut(cut(sat(f(784, .10, .20) + f(1175, .22, .40), 2.), 'highpass', 420), 'lowpass', 3000); n = cut(cut(R(9).randn(int(.62 * SR)), 'highpass', 600), 'lowpass', 3400); n = fall(n / np.abs(n).max(), (0, 0), (.05, -10), (.42, -14), (.45, -3), (.52, -8), (.60, -40)); return at(put(.70, (c(15104, 7.255, 7.33), 0, 0), (tone / np.abs(tone).max(), 0, -3), (n, .01, -5), (c(15104, .525, .60), .47, -3)), -11.5, hp=280, fo=.08)
 def own(n, L): import subprocess; x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{HERE}/sounds/{n}.mp3', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout, np.float32).astype(float)[:int(L * SR)]; return edge(x / np.abs(x).max(), .0005, .4)
 
-MAKE = {**{k: (globals()[k], n, 1) for k, n in dict(step_sand=6, step_grass=6, step_hard=6, step_wood=6, step_metal=6, step_water=5, gear=6, cloth=6, landing=3, step_gravel=6, scrape_sand=0, scrape_hard=0, slide_in=2, slide_up=2, bounce=3, impact_sand=4, impact_rock=4, impact_plaster=4, impact_wood=4, impact_metal=5, impact_flesh=4, impact_glass=3, glass=4, brass=6, brass_soft=3, door_kick=3, door_open=2, debris=4, collapse=3, creak=3, groan=3, splash=4, splash_big=2, hurt=5, death=6, drop=4, breath_in=0, breath_out=0, throw=2, vault=2, pickup=2, switch=0, switch_big=0, tube_up=0, tube_drop=0, pin=0, lever=0, clack=0, bipod=0, drum_open=0, drum_close=0, drum_click=0, shell_in=2, slap=0, zoom=0, drone_break=0, hiss=0, smoke_pop=0, propane=0, rain_loop=0, bow_loop=0, lcac_loop=0, heart=0, phone_up=0, phone_down=0, quay_loop=0, woods_loop=0, fire_loop=0, thunder=2, crows=0, chickadee=0, loon=0, klaxon=0, helmet=0, tape_in=0, tape_go=0, tape_stop=0, rush_loop=0, incoming=3, hit_tick=0, kill=0, ui_tick=0, notice=0, reward=0, heli_loop=0, props_loop=0, apc_loop=0, drone_loop=0, whine=0, clock_loop=0).items()},
-    'surf_loop': (surf_loop, 0, 2, '128k'), 'bell': (bell_, 0, 1), 'melee': (swing, 2, 1), 'melee_hit': (thump, 2, 1), 'raise': (raise_, 3, 1)}
+MAKE = {**{k: (globals()[k], n, 1) for k, n in dict(step_sand=6, step_grass=6, step_hard=6, step_wood=6, step_metal=6, step_water=5, gear=6, cloth=6, landing=3, step_gravel=6, scrape_sand=0, scrape_hard=0, slide_in=2, slide_up=2, bounce=3, impact_sand=4, impact_rock=4, impact_plaster=4, impact_wood=4, impact_metal=5, impact_flesh=4, impact_glass=3, glass=4, brass=6, brass_soft=3, door_kick=3, door_open=2, debris=4, collapse=3, creak=3, groan=3, splash=4, splash_big=2, hurt=5, death=6, drop=4, breath_in=0, breath_out=0, throw=2, vault=2, pickup=2, switch=0, switch_big=0, tube_up=0, tube_drop=0, pin=0, lever=0, clack=0, bipod=0, drum_open=0, drum_close=0, drum_click=0, shell_in=2, slap=0, zoom=0, drone_break=0, hiss=0, smoke_pop=0, propane=0, rain_loop=0, bow_loop=0, lcac_loop=0, heart=0, phone_up=0, phone_down=0, quay_loop=0, woods_loop=0, fire_loop=0, thunder=2, crows=0, chickadee=0, loon=0, klaxon=0, helmet=0, tape_in=0, tape_go=0, tape_stop=0, rush_loop=0, incoming=3, hit_tick=0, kill=0, ui_tick=0, notice=0, reward=0, heli_loop=0, props_loop=0, apc_loop=0, drone_loop=0, whine=0, clock_loop=0, train=0, coyote=2, snort=0, nv_on=0, nv_off=0, plug_out=0, cot_creak=0, snore=3, rail_down=0, stone_set=0, kettle_down=0, kettle_up=0, can_up=0, stern_run=0, stern_home=0, ramp_run=0, gale=0).items()},
+    'surf_loop': (surf_loop, 0, 2, '128k'), 'wind_loop': (wind_loop, 0, 2, '112k'), 'bell': (bell_, 0, 1), 'melee': (swing, 2, 1), 'melee_hit': (thump, 2, 1), 'raise': (raise_, 3, 1)}
 def fetch(to):
     import urllib.request as U; os.makedirs(to, exist_ok=True)
     for n in json.load(open(f'{HERE}/tools/reels.json')):

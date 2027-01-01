@@ -1,6 +1,6 @@
 // Eight wheels for the gun carrier, instead of the sixteen-sided ones it came with: tyres with lugs on them, dished rims with their bolts and the pipe that keeps them blown up. They turn as
 // far as it has driven, and each stands on its own bit of ground.
-import * as T from 'three'; import { S } from './state.js'; import { dup } from './gl.js'; import { A, pbr, BUMP } from './assets.js'; import { height } from './terrain.js'; import { clamp } from './util.js';
+import * as T from 'three'; import { S } from './state.js'; import { dup } from './gl.js'; import { A, pbr, BUMP } from './assets.js'; import { floorAt } from './world.js'; import { clamp } from './util.js';
 const WZ = [-1.945, -.625, 1.24, 2.555], WX = 1.325, WR = .56, WY = .557, PI = Math.PI, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 class Mesh_ {
   constructor() { this.P = []; this.N = []; this.I = [] }
@@ -42,5 +42,5 @@ const q1 = V(), K = ['x', 'y', 'z', 'w'];
 /** each frame it is somewhere: along its own nose is how far it has rolled, whichever way the tape runs */
 export function roll(v) {
   const u = v.whl, p = v.pos; if (!u || !v.g.visible) return; if (v.wp) { const dx = p.x - v.wp.x, dz = p.z - v.wp.z, d = -(dx * Math.sin(v.yaw) + dz * Math.cos(v.yaw)); if (Math.abs(d) < 6) u.spin.value = (u.spin.value - d / WR) % (2 * PI); v.wp.copy(p) } else v.wp = p.clone();
-  const near = S.cam.position.distanceTo(p) < 90; for (const [s, d] of [[-1, u.dl.value], [1, u.dr.value]]) for (let i = 0; i < 4; i++) { let y = 0; if (near) { q1.set(s * WX, 0, WZ[i]).applyQuaternion(v.g.quaternion).add(p); y = clamp(height(q1.x, q1.z) - q1.y, -.15, .17) } d[K[i]] += (y - d[K[i]]) * .35 }
+  const near = S.cam.position.distanceTo(p) < 90; for (const [s, d] of [[-1, u.dl.value], [1, u.dr.value]]) for (let i = 0; i < 4; i++) { let y = 0; if (near) { q1.set(s * WX, 0, WZ[i]).applyQuaternion(v.g.quaternion).add(p); y = clamp(floorAt(q1.x, q1.z, q1.y + .25, .42) - q1.y, -.15, .17) } d[K[i]] += (y - d[K[i]]) * .35 }
 }
