@@ -305,7 +305,7 @@ export default class Bus extends told(live(Bomb)) {
     }
   }
   finish_() {
-    const n = this.have ?? 0, l = this.left_, m = this.mail; AU.muffle(20000); this.clk?.stop(); this.clk = null; this.st = 'gone'; this.end({ where: 'Ashland, twenty-two minutes past four', title: 'The Last Bus', line: 'Nathan Doane, Harwich High School. He had never driven one before that afternoon.', grade: !l ? 'NOBODY LEFT ON THE ROAD' : l < 9 ? 'ALL HE COULD GET' : 'HIS SON, AND NINETEEN', score: !l ? 3 : l < 9 ? 2 : 1, rows: [['On the bus', `${n} of ${ALL}`], ['Ahead of the wind', `${this.spare || 0} s`], ['Mailboxes', m ? `${m} of 4` : 'none']] })
+    const n = this.have ?? 0, l = this.left_, m = this.mail; AU.muffle(20000); this.clk?.stop(); this.clk = null; this.st = 'gone'; this.end({ where: 'Ashland, twenty-two minutes past four', title: 'The Last Bus', line: 'Nathan Doane, the captain from Watertown. He teaches chemistry. He had never driven one before.', grade: !l ? 'NOBODY LEFT ON THE ROAD' : l < 9 ? 'ALL HE COULD GET' : 'HIS SON, AND NINETEEN', score: !l ? 3 : l < 9 ? 2 : 1, rows: [['On the bus', `${n} of ${ALL}`], ['Ahead of the wind', `${this.spare || 0} s`], ['Mailboxes', m ? `${m} of 4` : 'none']] })
   }
   end(o) { super.end(o); this.hands = undefined }
 

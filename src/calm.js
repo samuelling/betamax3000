@@ -1,11 +1,26 @@
-// Two things the recorded people do that nobody does, put right once, when a tape is read: to run against a wall and shake there, and to stand inside one another.
+// What the recorded people and machines do that nobody does, put right once, when a tape is read: to run against a wall and shake there, to stand inside one another, to turn on a heel at a sprint, and to take a corner in the air like a billiard ball.
 import { floorAt, ray, pushOut } from './world.js'; import * as T from 'three';
 const p_ = new T.Vector3(), d_ = new T.Vector3();
 /** both, with the walls of this place */
 export function mend(M) {
   if (M.calm_) return; M.calm_ = true; const t0 = performance.now(), a = calm(M, { push: (x, y, z) => { p_.set(x, y, z); pushOut(p_, .30, 1.7); return [p_.x, p_.z] } });
   const b = apart(M, { free: (x, y, z, dx, dz) => { const l = Math.hypot(dx, dz); d_.set(dx / l, 0, dz / l); for (const h of [.5, 1.2]) { p_.set(x, y + h, z); if (ray(p_, d_, l + .25, false)) return false } return Math.abs(floorAt(x + dx, z + dz, y + .3) - y) < .25 } });
-  M.calm_ = [a, b, Math.round(performance.now() - t0)];
+  M.calm_ = [a, b, heel(M), sway(M), Math.round(performance.now() - t0)];
+}
+const cl = (v, a, b) => v < a ? a : v > b ? b : v, ang_ = (a, b) => { let d = (b - a) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return d };
+/** nine tons at fifty metres a second come round in two seconds or three, and lean into it. Where one stands still in the air or sets down nothing is touched: there people come down on ropes */
+export function sway(M) {
+  const D = M.D, C = [0, 1, 2, 3, 4, 5].map(j => D['veh.' + j]); if (!C[5]) return 0; let m = 0;
+  for (const [k, , , down, t0, at, n] of M.veh || []) { if (k !== 'heli') continue; const end = down >= 0 ? cl(Math.floor((down - t0) * 10), 0, n) : n; if (end < 30) continue; const o = C.map(c => Float64Array.from(c.subarray(at, at + end))), [x, , z, a] = o; /* (the heading without its seam, or half a turn has no middle) */ for (let u = 1; u < end; u++) a[u] = a[u - 1] + ang_(a[u - 1], a[u]); const K = new Float64Array(end), N = C.map(() => new Float64Array(end));
+    for (let u = 0; u < end; u++) { const i = Math.max(0, u - 4), j = Math.min(end - 1, u + 4), v = Math.hypot(x[j] - x[i], z[j] - z[i]) / Math.max(.1, (j - i) / 10), q = cl((v - 7) / 14, 0, 1); K[u] = q * q * (3 - 2 * q); const w = Math.min(15, u, end - 1 - u); let l = 0; const s = [0, 0, 0, 0, 0, 0]; for (let e = -w; e <= w; e++) { const g = 1 - Math.abs(e) / (w + 1); l += g; for (let c = 0; c < 6; c++) s[c] += o[c][u + e] * g } for (let c = 0; c < 6; c++) N[c][u] = s[c] / l }
+    for (let u = 0; u < end; u++) { const q = K[u], i = Math.max(0, u - 2), j = Math.min(end - 1, u + 2), r = (N[3][j] - N[3][i]) / Math.max(.1, (j - i) / 10), v = Math.hypot(N[0][j] - N[0][i], N[2][j] - N[2][i]) / Math.max(.1, (j - i) / 10); for (const c of [0, 1, 2, 4]) C[c][at + u] = o[c][u] + (N[c][u] - o[c][u]) * q; C[3][at + u] = ang_(0, a[u] + (N[3][u] - a[u]) * q); C[5][at + u] = cl(o[5][u] + (N[5][u] + Math.atan(v * r / 9.81) * .55 - o[5][u]) * q, -.85, .85) } m++ }
+  return m
+}
+/** who runs round a corner takes a step or two for it */
+export function heel(M) {
+  const D = M.D, A = D['m.yaw'], F = D['m.f'], MOVE = 8; let n = 0;
+  for (const [, , , off, m] of M.men) { const hot = new Set(); for (let u = 2; u < m - 2; u++) { const a = off + u; if (F[a] & MOVE && F[a - 1] & MOVE && !(F[a] & 20) && Math.abs(ang_(A[a - 1] / 1e4, A[a] / 1e4)) > .8) { n++; for (let e = -2; e <= 1; e++) hot.add(a + e) } } if (!hot.size) continue; const l = [...hot].sort((a, b) => a - b); for (let p = 0; p < 2; p++) { const o = l.map(a => { const v = [A[a - 1] / 1e4, A[a] / 1e4, A[a + 1] / 1e4]; return Math.atan2(Math.sin(v[0]) + 2 * Math.sin(v[1]) + Math.sin(v[2]), Math.cos(v[0]) + 2 * Math.cos(v[1]) + Math.cos(v[2])) }); l.forEach((a, i) => { A[a] = Math.round(o[i] * 1e4) }) } }
+  return n
 }
 /** M: the tape, D = M.D. Changes m.x, m.z, m.yaw, the clip and its blending, the MOVE flag. Gives back how many places it calmed.
  * o.push(x, y, z) → [x, z]: the same place, moved out of whatever stands there; in the game: p.set(x, y, z), W.pushOut(p, .30, 1.7), [p.x, p.z]. Without it he may stand half in the wall he ran against */

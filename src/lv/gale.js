@@ -14,7 +14,7 @@ export class Gale {
   /** t: the tape. at: when it is at x */
   tick(t, rw, at) {
     const p = S.player, fx = S.pipe?.fx, d = Math.min(.1, rw?.dtr || 0); if (this.fd > 0 && this.fl <= 0) { this.fd = Math.max(0, this.fd - d * 1.1); if (fx) fx.fade = Math.max(fx.fade * (this.fd > 0 ? 1 : 0), this.fd) } if (rw?.st !== 'run' || !p?.alive || !rw.me) { this.spot = null; this.was = undefined; this.fl = 0; return } if (this.fl > 0) { this.fly(d, rw); return }
-    const left = t - at(p.pos.x); if (left > 17 || left < -2) { this.spot = null; this.was = left; this.calm = false; if (left > 17) this.snd = false; return } const safe = lee(p.pos.x, p.pos.y, p.pos.z) > 0;
+    const left = t - at(p.pos.x); if (left > 17 || left < -2 || /* his way out is before it: he will not be there any more */ left > 0 && rw.me.th > t - left + .2) { this.spot = null; this.was = left; this.calm = false; if (left > 17) this.snd = false; return } const safe = lee(p.pos.x, p.pos.y, p.pos.z) > 0;
     if (left > 0) {
       if (!safe && (!this.spot || (this.sk -= d) < 0)) { this.sk = 2.2; const q = this.find(p.pos); if (q && (!this.spot || q.distanceTo(p.pos) < this.spot.distanceTo(p.pos) - 7)) this.spot = q } /* whoever was after you has seen it too, and runs for a wall of his own */ if (left < 5 && !this.calm) { this.calm = true; rw.calm() }
       if (safe || this.spot) rw.board = { must: true, say: safe ? 'STAY BEHIND' : 'GET BEHIND', name: safe ? 'THIS WALL' : 'BRICK', near: safe, how: '', it: 'THE WIND IS BACK IN', left, p: safe ? p.pos.clone() : this.spot }; if (left < 3.55 && !this.snd) { this.snd = true; AU.play('gale', safe ? -3 : 2) } FX.trauma.v = Math.max(FX.trauma.v, .34 * clamp(1 - left / 3, 0, 1)); this.stream(d, left, p, safe)

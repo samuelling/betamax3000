@@ -55,9 +55,9 @@ export function clasp(g, p, ix, off, px, py, pz, yaw, pitch, s = 1) {
 }
 /** One hand of his goes to a place of its own: he reaches for something, or for somebody. T_: where his wrist is to be, in his own space; k: how much of it; to: which way his elbow goes. The hand stays in the line of the forearm */
 const T2 = v_(), D0 = v_(), D1 = v_(), qK = q_(), qJ = q_();
-export function reachTo(g, p, ix, off, T_, k = 1, left = false, to = null, hd = null) {
+export function reachTo(g, p, ix, off, T_, k = 1, left = false, to = null, hd = null, qk = 1) {
   const u = left ? ix.uaL : ix.uaR, f = left ? ix.faL : ix.faR, t = left ? ix.twL : ix.twR, h = left ? ix.hdL : ix.hdR; getV(T2, p, h); getV(D0, p, f); add(D0, T2, D0, -1); for (let i = 0; i < 3; i++) T2[i] += (T_[i] - T2[i]) * k; getQ(qK, g, h); const w = Float64Array.from(T2);
-  arm(g, p, off, u, f, t, h, w, qK, to); getV(D1, p, f); add(D1, w, D1, -1); arc(qJ, unit(D0), unit(D1)); mul(qK, qJ, Float64Array.from(qK)); if (hd) mix(qK, Float64Array.from(qK), hd, k); arm(g, p, off, u, f, t, h, w, norm(qK), to)
+  arm(g, p, off, u, f, t, h, w, qK, to); getV(D1, p, f); add(D1, w, D1, -1); arc(qJ, unit(D0), unit(D1)); mul(qK, qJ, Float64Array.from(qK)); if (hd) mix(qK, Float64Array.from(qK), hd, k * qk); arm(g, p, off, u, f, t, h, w, norm(qK), to)
 }
 /** how a hand has to be turned for its fingers to point along d and its palm to look along n (both in his own space: x to his right, -z ahead). At rest, measured on the figure: */
 export function palm(d, n, left) {
