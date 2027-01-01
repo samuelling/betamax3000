@@ -16,11 +16,11 @@ export const G = {                                                   // uniforms
   /* one storey of a tower, open to the sky on four sides (lv/boston/upstairs.js): where its floor is and whether it is there, its turn and half its size, the sky at each side and straight up, the ground, the sun from in there, and what lamps still burn */
   uRm: { value: new T.Vector4(0, 0, 0, 0) }, uRn: { value: new T.Vector4(1, 0, 1, 1) }, uRs: { value: Array.from({ length: 5 }, () => new T.Vector3()) }, uRg: { value: new T.Vector3() }, uRl: { value: new T.Vector3() }, uRt: { value: Array.from({ length: 10 }, () => new T.Vector4()) },
   uFogP: { value: new T.Vector4(.0008, .018, .0008, 260) }, uFogC: { value: new T.Vector4(0, 0, 0, 0) }, uFogB: { value: 0 }, uFogH: { value: 0 }, /* standing in a cloud: how much of it is straight overhead */ uFogS: { value: 0 }, uVolP: { value: new T.Vector4(.0029, .10, 2.2, 0) },   // haze: density, how fast it thins with height, extra far away, from where; a colour of its own; its floor; shafts of light
-  uTilt: { value: new T.Vector4(0, 0, 0, 0) }, uHull: { value: new T.Vector4(0, 0, 0, 0) }, uWet: { value: 0 }, uAsh: { value: 0 }, uSkyT: { value: new T.Vector3(1, 1, 1) }, uBrk: { value: 0 }, /* the flash: what it saw (a picture of depths from where it came), how to look a spot up in that, which way it was and how far it has burnt in */ uFlT: { value: null }, uFlM: { value: new T.Matrix4() }, uFlD: { value: new T.Vector4(1, 0, 0, 0) }, /* two walls of which there is a much finer picture: where they are in the big one; and how the three share the sheet */ uFlQ: { value: [new T.Vector4(), new T.Vector4()] }, uFlA: { value: new T.Vector4(1, 0, 0, 0) }, uRoof: { value: null }, uRoofP: { value: new T.Vector4(0, 0, 1, 0) }, uFootY: { value: new T.Vector2(-1e4, -1e4) }, uLampD: { value: null }, uLampG: { value: null }, uLampP: { value: new T.Vector4(0, 0, 0, 0) }, uGlow: { value: Array.from({ length: 24 }, () => new T.Vector4()) }, uMic: { value: null }, uSeas: { value: new T.Vector4(0, 0, 0, 0) }, uLap: { value: new T.Vector4(0, 0, 0, 0) }, uLapZ: { value: new T.Vector3() }, uLapH: { value: new T.Vector3() }, uLapS: { value: new T.Vector3() }, uBlue: { value: 0 },   // a year going by (home/years.js)
+  uTilt: { value: new T.Vector4(0, 0, 0, 0) }, uHull: { value: new T.Vector4(0, 0, 0, 0) }, uWet: { value: 0 }, uAsh: { value: 0 }, uSkyT: { value: new T.Vector3(1, 1, 1) }, uBrk: { value: 0 }, /* the flash: what it saw (a picture of depths from where it came), how to look a spot up in that, which way it was and how far it has burnt in */ uFlT: { value: null }, uFlM: { value: new T.Matrix4() }, uFlD: { value: new T.Vector4(1, 0, 0, 0) }, /* two walls of which there is a much finer picture: where they are in the big one; and how the three share the sheet */ uFlQ: { value: [new T.Vector4(), new T.Vector4()] }, uFlA: { value: new T.Vector4(1, 0, 0, 0) }, uRoof: { value: null }, uRoofP: { value: new T.Vector4(0, 0, 1, 0) }, uFootY: { value: new T.Vector2(-1e4, -1e4) }, uLampD: { value: null }, uLampG: { value: null }, uLampP: { value: new T.Vector4(0, 0, 0, 0) }, uGlow: { value: Array.from({ length: 24 }, () => new T.Vector4()) }, /* the sheet with the shadows of the lamps (shade.js) and one point of it; how bright the ground is under them, where that picture lies, and its points to the metre */ uLsT: { value: null }, uLsP: { value: new T.Vector4(1, 1, 1, 0) }, uBnc: { value: null }, uBnP: { value: new T.Vector4(0, 0, 1, 0) }, uBnT: { value: 1 }, uMic: { value: null }, uSeas: { value: new T.Vector4(0, 0, 0, 0) }, uLap: { value: new T.Vector4(0, 0, 0, 0) }, uLapZ: { value: new T.Vector3() }, uLapH: { value: new T.Vector3() }, uLapS: { value: new T.Vector3() }, uBlue: { value: 0 },   // a year going by (home/years.js)
 };
 /** what this tape's world needs from every surface: lamps (fixed lights on a grid), wet (rain on whatever has no roof) */
 /** fell: what is made while this is on hangs on houses, and comes down with them (true: lv/boston/block.js, zones; 2: goes where the building round it has gone, gone.js). gone: there is such a building here, and every surface asks whether the sky is open over it by now */
-export const Q = { /* the light in the air: 0 none of its own, 1 in a house, 2 a town's (rooms: and those of a tower), 3 a big building's */ gi: undefined, rooms: false, fell: false, gone: false, dock: false, torch: false, ssr: true, taps: 10, lamps: false, desk: false, wet: false, ash: false, seas: false, taa: false, mic: 2 };
+export const Q = { /* the light in the air: 0 none of its own, 1 in a house, 2 a town's (rooms: and those of a tower), 3 a big building's */ gi: undefined, rooms: false, fell: false, gone: false, dock: false, torch: false, ssr: true, taps: 10, lamps: false, /* lamps throw shadows: how often each is asked */ lsh: 0, desk: false, wet: false, ash: false, seas: false, taa: false, mic: 2 };
 export const COMMON = /* glsl */`
 #define PI 3.14159265
 uniform float uTime, uSkyK, uPuffK, uEnvO, uEnvR, uPrevOn, uShOn, uVm, uFr; uniform vec3 uSunDir, uSunCol, uSH[9], uCam, uEye; uniform vec4 uCsmC[4]; uniform mat4 uCsm[4], uPrevVP, uPrevV, uVmM; uniform vec4 uCsmFar, uCsmTex, uSkyP, uPL[16], uLie; uniform vec2 uRes, uWind; uniform vec4 uGust;
@@ -107,7 +107,18 @@ vec3 irr(vec3 n){ return max(vec3(0.),uSH[0]*.886227+uSH[1]*1.023328*n.y+uSH[2]*
 vec3 fogCol(vec3 d){ d.y=max(d.y,.015); vec3 c=envAt(normalize(d),.42); if(uFogH>0.) c=mix(c,skyAt(normalize(vec3(d.x,.012*length(d.xz),d.z)),5.)*1.11,uFogH); /* far off it takes the colour the sky has where it comes down */ float s=max(dot(d,uSunDir),0.); c=c*.90+uSunCol*(.018*pow(s,8.)+.07*pow(s,90.)); return mix(c,uFogC.rgb,uFogC.a); }
 float fogAmt(vec3 a,vec3 b){ float L=length(b-a), ka=uFogP.y*max(a.y-uFogB,0.), kb=uFogP.y*max(b.y-uFogB,0.), d=kb-ka, e=abs(d)<.002?exp(-ka):(exp(-ka)-exp(-kb))/d; return 1.-exp(-(L*uFogP.x*e+max(L-uFogP.w,0.)*uFogP.z)); }
 `;
+/** is there anything between a lamp and this spot? at, d: where it hangs and which way it looks; t: its tile on the sheet and how wide it looks; z: how its depths are written down, and how many points its tile has */
+export const LSHG = /* glsl */`
+uniform sampler2DShadow uLsT; uniform sampler2D uBnc; uniform vec4 uLsP,uBnP; uniform float uBnT; float ign();
+float lsh(vec3 P,vec3 n,vec3 at,vec3 d,vec4 t,vec4 z){ vec3 e=P-at; float dz=dot(e,d); if(dz<.06) return 1.; float tx=2.*t.w*dz/z.z; e+=n*tx*1.25; dz=dot(e,d); vec3 r=abs(d.y)>.995?vec3(1.,0.,0.):normalize(cross(d,vec3(0.,1.,0.))), q=cross(r,d); vec2 u=vec2(dot(e,r),dot(e,q))/(dz*t.w); if(max(abs(u.x),abs(u.y))>.985) return 1.;
+ float D=z.x-z.y/max(dz-tx*.9-.03,.05), a=ign()*6.2831853, s=0.; vec2 k=vec2(t.z,t.z*uLsP.z), c=t.xy+(u*.5+.5)*k, g=vec2(cos(a),sin(a)), lo=t.xy+uLsP.xy*1.5, hi=t.xy+k-uLsP.xy*1.5; for(int i=0;i<LSH;i++){ s+=texture(uLsT,vec3(clamp(c+g*sqrt((float(i)+.5)/float(LSH))*uLsP.xy*2.3,lo,hi),D)); g=vec2(g.x*-.737369-g.y*.675490,g.x*.675490+g.y*-.737369); } return s/float(LSH); }
+/* the light that comes up from the ground: the higher something hangs, the wider the stretch of it that it sees */
+vec3 bnc(vec3 P,vec3 n){ float k=.5-.5*n.y; if(k<.02) return vec3(0.); float h=max(P.y-uBnP.w,0.); return textureLod(uBnc,(P.xz+n.xz*(.5+h*.8)-uBnP.xy)*uBnP.z,log2(1.+(h*1.1+.4)*uBnT)).rgb*k; }
+`;
 export const LIGHT = /* glsl */`
+#ifdef LSH
+${LSHG}
+#endif
 /* how much of the sun gets to this spot, as far as the surface itself knows (a front whose windows are only painted: lv/boston/city.js) */ float gSun=1.; float gRef=0.;
 float ign(){ return fract(52.9829189*fract(dot(gl_FragCoord.xy+uFr*5.588238,vec2(.06711056,.00583715)))); }   /* another grain each frame when frames are averaged */
 float shAt(vec3 c,float i,vec2 o,float r){ vec2 q=clamp(c.xy+o*r,.0015,.9985)*.5+vec2(mod(i,2.),floor(i*.5))*.5; return texture(uShadow,vec3(q,c.z)); }
@@ -121,9 +132,15 @@ struct Surf{ vec3 alb,n,em; float rough,metal,ao,spec,trans,wet; };
 #ifdef LAMPS
 /* fixed lights: which eight matter here is looked up on a grid. Each has a reach, a cone if it wants one, and a floor and ceiling it cannot shine through */
 vec3 brdf(vec3 f0,float a,vec3 n,vec3 v,vec3 l,float nl,float nv);
-vec3 gLd=vec3(0.); float gLw=0.;   /* which way most of the light comes from here, and how much of it there is */
+vec3 gLd=vec3(0.), gGn=vec3(0.,1.,0.); float gLw=0.;   /* which way most of the light comes from here, and how much of it there is */
 vec3 lamps(Surf s,vec3 P,vec3 V,vec3 dif,vec3 f0,float a,float nv,float wr){ vec3 c=vec3(0.); vec2 g=(P.xz-uLampP.xy)*uLampP.z; if(g.x<0.||g.y<0.||g.x>=64.||g.y>=64.) return c; ivec2 i=ivec2(g); if(P.y>uLampP.w) i.y+=64;
- for(int k=0;k<2;k++){ vec4 q=texelFetch(uLampG,ivec2(i.x+k*64,i.y),0)*255.; for(int j=0;j<4;j++){ int id=int(q[j]+.5); if(id==0) return c; vec4 p=texelFetch(uLampD,ivec2(0,id),0), h=texelFetch(uLampD,ivec2(1,id),0), u=texelFetch(uLampD,ivec2(2,id),0), b=texelFetch(uLampD,ivec2(3,id),0); vec3 L=p.xyz-P; float d2=dot(L,L), w=d2/(p.w*p.w); if(w>=1.||P.y<b.x||P.y>b.y) continue; if(b.z>0.){ vec2 q_=floor(b.zw/4096.), r_=(b.zw-q_*4096.)/16.-128.; q_=q_/16.-128.; if(P.x<q_.x||P.x>r_.x||P.z<q_.y||P.z>r_.y) continue; } L/=sqrt(d2+1e-4); w=1.-w*w; w*=w/(d2+.5); if(h.w>-1.5) w*=smoothstep(h.w,mix(h.w,1.,.45),-dot(L,u.xyz)); { float e_=dot(h.rgb,vec3(.3,.5,.2))*w; gLd+=L*e_; gLw+=e_; } float l=(dot(s.n,L)+wr)/(1.+wr), dk_=max(uLdk,u.w); c+=h.rgb*w*.09*dif*s.ao*dk_; if(l<=0.) continue; c+=h.rgb*w*l*(dif*dk_+brdf(f0,max(a,.05),s.n,V,L,l,nv)*(wr>0.?.3:1.)); } } return c; }
+ for(int k=0;k<2;k++){ vec4 q=texelFetch(uLampG,ivec2(i.x+k*64,i.y),0)*255.; for(int j=0;j<4;j++){ int id=int(q[j]+.5); if(id==0) return c; vec4 p=texelFetch(uLampD,ivec2(0,id),0), h=texelFetch(uLampD,ivec2(1,id),0), u=texelFetch(uLampD,ivec2(2,id),0), b=texelFetch(uLampD,ivec2(3,id),0); vec3 L=p.xyz-P; float d2=dot(L,L), w=d2/(p.w*p.w); if(w>=1.||P.y<b.x||P.y>b.y) continue; if(b.z>0.){ vec2 q_=floor(b.zw/4096.), r_=(b.zw-q_*4096.)/16.-128.; q_=q_/16.-128.; if(P.x<q_.x||P.x>r_.x||P.z<q_.y||P.z>r_.y) continue; } L/=sqrt(d2+1e-4); w=1.-w*w; w*=w/(d2+.5); if(h.w>-1.5) w*=smoothstep(h.w,mix(h.w,1.,.45),-dot(L,u.xyz)); { float e_=dot(h.rgb,vec3(.3,.5,.2))*w; gLd+=L*e_; gLw+=e_; } float l=(dot(s.n,L)+wr)/(1.+wr), dk_=max(uLdk,u.w), sh_=1.;
+#ifdef LSH
+  { vec4 t_=texelFetch(uLampD,ivec2(4,id),0); if(t_.w>0.&&w*max(h.r,h.g)>.0008) sh_=lsh(uVm>.5?P+L*1.1:P,gGn,p.xyz,u.xyz,t_,texelFetch(uLampD,ivec2(5,id),0)); c+=h.rgb*w*.028*(.35+.65*sh_)*dif*s.ao*dk_; if(l<=0.||sh_<=0.) continue; w*=sh_; }
+#else
+  c+=h.rgb*w*.09*dif*s.ao*dk_; if(l<=0.) continue;
+#endif
+  c+=h.rgb*w*l*(dif*dk_+brdf(f0,max(a,.05),s.n,V,L,l,nv)*(wr>0.?.3:1.)); } } return c; }
 #ifdef DESK
 /* the lamp you work by: one that throws real shadows (into the map that otherwise belongs to the hands). uDesk: where, how far; uDeskD: which way, how wide */
 vec3 desk(Surf s,vec3 P,vec3 gn,vec3 V,vec3 dif,vec3 f0,float a,float nv){ vec3 L=uDesk.xyz-P; float d2=dot(L,L), r2=uDesk.w*uDesk.w; if(uDesk.w<=0.||d2>=r2) return vec3(0.); float d=sqrt(d2); L/=d; float l=dot(s.n,L), w=1.-d2*d2/(r2*r2); w*=w/(d2+.03)*smoothstep(uDeskD.w,mix(uDeskD.w,1.,.55),-dot(L,uDeskD.xyz)); if(w<=0.||(l<=0.&&s.trans<=0.)) return vec3(0.);
@@ -163,7 +180,11 @@ vec3 rods(vec3 a){ return mix(a,vec3(dot(a,vec3(.16,.56,.28)))*vec3(.84,1.,1.16)
 #endif
 float csmLeaf(vec3 p){ if(uShOn<.5) return 1.; float z=ign(); int i=csI(p,1.+.16*z); if(i>3) return .72; float tx=uCsmTex[i], a=z*6.2831853, r=(i==0?5.:i==1?3.:1.8)/2048., s=0.; vec2 e=vec2(cos(a),sin(a));
   for(int k=0;k<10;k++){ float t=(float(k)+z)/10.; vec3 c=(uCsm[i]*vec4(p+uSunDir*(tx*1.4+.015+DEEP*t*t),1.)).xyz; s+=c.z>=1.||c.z<=0.?1.:shAt(c,float(i),e*sqrt(fract(t*3.7)),r); e=vec2(e.x*-.737369-e.y*.675490,e.x*.675490+e.y*-.737369); } return s*.1; }
-vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nl=dot(s.n,uSunDir), sh=csmLeaf(P), nv=clamp(abs(dot(s.n,V)),.05,1.), a=max(s.rough*s.rough,.01), th=s.trans; vec3 thru=s.alb*vec3(1.22,1.30,.46)+vec3(.010,.013,.002)*th, f0=vec3(.04);
+vec3 shade(Surf s,vec3 P,vec3 gn){
+#ifdef LAMPS
+  gGn=gn;
+#endif
+  vec3 V=normalize(cameraPosition-P); float nl=dot(s.n,uSunDir), sh=csmLeaf(P), nv=clamp(abs(dot(s.n,V)),.05,1.), a=max(s.rough*s.rough,.01), th=s.trans; vec3 thru=s.alb*vec3(1.22,1.30,.46)+vec3(.010,.013,.002)*th, f0=vec3(.04);
   float wrap=clamp((nl+.30)/1.30,0.,1.), back=clamp((.35-nl)/1.35,0.,1.), glow=pow(max(dot(-V,uSunDir),0.),4.);
   vec3 c=s.em+uSunCol*sh*rods(s.alb*wrap*wrap*1.05+thru*th*(back*.62+glow*1.15))/PI; if(nl>0.) c+=uSunCol*sh*nl*brdf(f0,a,s.n,V,uSunDir,nl,nv)*.55*s.spec*2.*smoothstep(.35,.9,s.ao);
   for(int i=0;i<8;i++){ vec4 p=uPL[i*2]; if(p.w<=0.) continue; vec3 L=p.xyz-P; float d2=dot(L,L), w=d2/(p.w*p.w); if(w>=1.) continue; w=1.-w*w; float l=dot(s.n,L)/sqrt(d2+1e-4); c+=uPL[i*2+1].rgb*(w*w/(d2+.35))*(s.alb*clamp((l+.3)/1.3,0.,1.)+thru*th*clamp(.4-l,0.,1.)*.5)/PI; }
@@ -186,7 +207,11 @@ vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nl=
 /* what a pane in a street mirrors below the roofs: the other side of the street. R: which way, e: the sky there */
 vec3 street(vec3 P,vec3 R,vec3 e,float ro){ float h=max(length(R.xz),.05), D=15.+9.*n3(vec3(P.xz*.02,3.)); vec2 q=R.xz/h; vec3 p=P+vec3(q.x*D,R.y/h*D,q.y*D); float al=dot(p.xz,vec2(-q.y,q.x))+dot(P.xz,vec2(.7,.3)), lot=floor(al/13.), top=P.y*.25+15.+24.*h3(vec3(lot,2.,7.)), sm=.010+ro*.55, grn=smoothstep(5.,12.,dot(p.xz-vec2(69.,9.),vec2(-.782,-.624))); if(grn>.5){ /* across the street are the trees of the Common */ float t=al*.115+P.x*.03, n1=n3(vec3(al*.8,p.y*.8,7.)), n2=n3(vec3(al*2.9,p.y*2.9,4.)), n4=n3(vec3(al*8.5,p.y*8.5,1.)), tp_=P.y*.25+8.+5.*n3(vec3(t,1.,2.))+2.2*n3(vec3(t*4.1,p.y*.5,5.))+1.6*(n2-.5), g_=smoothstep(sm*D*.3+.25,-sm*D*.3-.25,p.y-tp_); vec3 lf=mix(vec3(.40,.165,.035),vec3(.42,.285,.05),n3(vec3(t*1.7,3.,1.))); lf=mix(lf,vec3(.13,.14,.045),smoothstep(.5,.85,n3(vec3(t*1.1,9.,4.))))*(.22+.62*n1+.55*n2+.35*n4); lf=mix(lf*.35,lf,smoothstep(1.5,5.,p.y-P.y*.8)); return mix(e,lf*(irr(vec3(-q.x,.3,-q.y))*1.1)/PI,g_*(1.-.42*smoothstep(.50,.72,n1*.35+n2*.40+n4*.25))); } float u=smoothstep(sm*D*.4,-sm*D*.4,p.y-top); if(u<=0.) return e; vec2 w=vec2(fract(al/3.1),fract(p.y/3.6)); vec2 b=smoothstep(vec2(sm),vec2(-sm),abs(w-.5)-vec2(.22,.26)); vec3 c=mix(vec3(.30,.145,.095),vec3(.47,.44,.38),step(.45,h3(vec3(lot,5.,1.))))*(.8+.4*h3(vec3(lot,9.,1.))); c=mix(c,vec3(.035,.042,.05),b.x*b.y*.9); float sl=max(dot(uSunDir,vec3(-q.x,0.,-q.y)),0.)*smoothstep(-2.,9.,p.y-top*.45); return mix(e,(c*(irr(vec3(-q.x,0.,-q.y))*.75+irr(vec3(0.,1.,0.))*.18)+c*uSunCol*sl/max(uSkyK,.05)*.8)/PI*.8,u); }
 #endif
-vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nv=clamp(dot(s.n,V),.03,1.), a=max(s.rough*s.rough,.003); vec3 f0=mix(vec3(.08*s.spec),s.alb,s.metal), dif=s.alb*(1.-s.metal)/PI;
+vec3 shade(Surf s,vec3 P,vec3 gn){
+#ifdef LAMPS
+  gGn=gn;
+#endif
+  vec3 V=normalize(cameraPosition-P); float nv=clamp(dot(s.n,V),.03,1.), a=max(s.rough*s.rough,.003); vec3 f0=mix(vec3(.08*s.spec),s.alb,s.metal), dif=s.alb*(1.-s.metal)/PI;
   float nl=dot(s.n,uSunDir), sh=1.; vec3 c=s.em;
 #ifdef LAMPS
   float ft=gn.y>.7?foot(P):0.; s.ao*=1.-.8*ft;
@@ -201,6 +226,9 @@ vec3 shade(Surf s,vec3 P,vec3 gn){ vec3 V=normalize(cameraPosition-P); float nv=
 #endif
 #ifdef LAMPS
   c+=lamps(s,P,V,dif,f0,a,nv,.06)*(1.-.86*ft)*(1.-uSeas.w);
+#ifdef LSH
+  c+=bnc(P,s.n)*(dif+f0*.25)*s.ao;
+#endif
 #ifdef DESK
   c+=desk(s,P,gn,V,dif,f0,a,nv);
 #endif
@@ -281,8 +309,9 @@ void seas(inout Surf s,vec3 P,vec3 N,float k){ if(uVm>.5) return; s.em*=1.-.88*u
 #endif
 float soft_=0.;   /* how much of this is cloth: it goes dark in the rain, but it does not shine like a raincoat */
 #ifdef WET
+float low_=0.; /* how low the ground lies here: above nought the rain collects, below it runs off */
 vec2 ripples(vec2 p){ vec2 r=vec2(0.); for(int k=0;k<2;k++){ vec2 q=p*(k==0?2.9:4.3)+float(k)*7.3, c=floor(q), f=fract(q)-.5; float h=hash12(c+float(k)*31.), t=fract(uTime*(.8+h*.5)+h*7.); vec2 d=f-(hash22(c)-.5)*.5; float l=length(d), w=sin((l-t*.5)*44.)*exp(-abs(l-t*.5)*20.)*(1.-t); r+=d/max(l,.01)*w; } return r; }
-void soak(inout Surf s,vec3 P,vec3 N){ float e=smoothstep(-.45,-.05,P.y-textureLod(uRoof,(P.xz-uRoofP.xy)*uRoofP.z,0.).r)*uWet; if(uVm>.5) e*=.8; if(e<=0.) return; float up=clamp(N.y*.75+.42,0.,1.); e*=up; s.alb*=1.-.42*e*(1.-s.metal); s.rough=mix(s.rough,mix(s.rough*.30+.025,clamp(s.rough*.70,.46,.72),soft_),e); s.spec=mix(s.spec,mix(.6,.36,soft_),e); if(N.y>.75&&uVm<.5){ float d=length(P-cameraPosition), n=vnoise(P.xz*.35)*.6+vnoise(P.xz*1.7)*.4, pud=smoothstep(.48,.62,n)*e; s.rough=mix(s.rough,.05,pud); s.n=normalize(mix(s.n,N,pud*.9)); s.n.xz+=ripples(P.xz)*e*(.10+.22*pud)*(1.-smoothstep(8.,26.,d)); s.wet=max(s.wet,.35+.6*pud*e); } }
+void soak(inout Surf s,vec3 P,vec3 N){ float e=smoothstep(-.45,-.05,P.y-textureLod(uRoof,(P.xz-uRoofP.xy)*uRoofP.z,0.).r)*uWet; if(uVm>.5) e*=.8; if(e<=0.) return; float up=clamp(N.y*.75+.42,0.,1.); e*=up; s.alb*=1.-.42*e*(1.-s.metal); s.rough=mix(s.rough,mix(s.rough*.30+.025,clamp(s.rough*.70,.46,.72),soft_),e); s.spec=mix(s.spec,mix(.6,.36,soft_),e); if(N.y>.75&&uVm<.5){ float d=length(P-cameraPosition), n=vnoise(P.xz*.35)*.6+vnoise(P.xz*1.7)*.4, pud=smoothstep(.48,.62,n+low_)*e; s.rough=mix(s.rough,.05,pud); s.n=normalize(mix(s.n,N,pud*.9)); s.n.xz+=ripples(P.xz)*e*(.10+.22*pud)*(1.-smoothstep(8.,26.,d)); s.wet=max(s.wet,.35+.6*pud*e); } }
 #endif
 float mg_=0.;   /* which way the grain runs, where a thing knows it: 0 up, .5 along x, 1 along z */
 #ifdef MIC
@@ -392,7 +421,7 @@ attribute float aK; uniform highp sampler2D tK;
  { int k_=int(aK+.5); vec4 q_=texelFetch(tK,ivec2(0,k_),0), d_=texelFetch(tK,ivec2(1,k_),0), c_=texelFetch(tK,ivec2(2,k_),0); vec3 e_=w.xyz-c_.xyz; w.xyz=c_.xyz+d_.xyz+e_+2.*cross(q_.xyz,cross(q_.xyz,e_)+q_.w*e_); wn=wn+2.*cross(q_.xyz,cross(q_.xyz,wn)+q_.w*wn); if(d_.w<.5) w.xyz=vec3(0.,-9999.,0.); }
 #endif${RUINM}${hangs(o) ? '\n if(uFn>0) w.xyz=fell(w.xyz);' : ''}
  vW=w.xyz; vN=wn; gl_Position=projectionMatrix*viewMatrix*w; ${o.vend || ''} }`;
-  const side = o.side ?? T.FrontSide, uni = { ...G, ...(o.uniforms || {}) }, defs = { TAPS: Q.taps, ...(Q.gi === undefined ? {} : { GI: Q.gi }), ...(Q.rooms ? { ROOMS: 1 } : {}), ...(o.defines || {}) }; if ((o.ssr || (Q.wet && o.puddles)) && Q.ssr) defs.SSR = 1; if (Q.lamps) defs.LAMPS = 1; if (Q.desk) defs.DESK = 1; if (Q.dock) defs.DOCK = +Q.dock; if (Q.torch) defs.TORCH = 1; if (o.lm) defs.LM = 1; if (Q.gone) defs.GONE = 1; if (Q.wet) defs.WET = 1; if (Q.ash) defs.ASH = 1; if (Q.seas) defs.SEAS = 1; const mic = o.mic && Q.mic ? (Array.isArray(o.mic) ? o.mic : MICS[o.mic]) : null; if (mic) defs.MIC = Q.mic;
+  const side = o.side ?? T.FrontSide, uni = { ...G, ...(o.uniforms || {}) }, defs = { TAPS: Q.taps, ...(Q.gi === undefined ? {} : { GI: Q.gi }), ...(Q.rooms ? { ROOMS: 1 } : {}), ...(o.defines || {}) }; if ((o.ssr || (Q.wet && o.puddles)) && Q.ssr) defs.SSR = 1; if (Q.lamps) { defs.LAMPS = 1; if (Q.lsh) defs.LSH = Q.lsh } if (Q.desk) defs.DESK = 1; if (Q.dock) defs.DOCK = +Q.dock; if (Q.torch) defs.TORCH = 1; if (o.lm) defs.LM = 1; if (Q.gone) defs.GONE = 1; if (Q.wet) defs.WET = 1; if (Q.ash) defs.ASH = 1; if (Q.seas) defs.SEAS = 1; const mic = o.mic && Q.mic ? (Array.isArray(o.mic) ? o.mic : MICS[o.mic]) : null; if (mic) defs.MIC = Q.mic;
   if (mic) uni.uMc = { value: new T.Vector4(...mic) }; const gv = goes(o) ? 'if(gone_(vW).r>.5) discard; ' : '', F = `${COMMON}${LIGHT}\nvarying vec3 vW, vN; varying vec2 vUv; ${mic ? 'uniform vec4 uMc; ' : ''}${mark_(o.fpars, '(', ')')}${RUINF}\nvoid main(){ ${RUINC}${gv}${o.alpha ? (Q.taa ? `float A_=(${o.alpha}); A_=clamp((A_-.5)/clamp(fwidth(A_),.05,.45)+.5,0.,1.); ${o.cover ? `A_=mix(A_,clamp(${o.cover[1]},0.,1.),${o.cover[0]});` : ''} if(A_<=ign()*.98+.01) discard;` : o.a2c ? `float A_=(${o.alpha}); A_=clamp((A_-.5)/clamp(fwidth(A_),.05,.45)+.5,0.,1.); ${o.cover ? `A_=mix(A_,clamp(${o.cover[1]},0.,1.),${o.cover[0]});` : ''} if(A_<.04) discard;` : `if((${o.alpha})<.5) discard;`) : ''} vec3 N=normalize(vN); ${side === T.DoubleSide ? 'if(!gl_FrontFacing) N=-N;' : ''} Surf s; s.alb=vec3(.5); s.n=N; s.em=vec3(0.); s.rough=.8; s.metal=0.; s.ao=1.; s.spec=.5; s.trans=0.; s.wet=0.; ${mark_(o.surf, '<', '>')}\n${mic ? `micro(s,${o.micp || 'vW'},vW,uMc);` : ''}${Q.wet && !o.dry ? 'soak(s,vW,N);' : ''}${Q.ash && !o.dry ? 'seared(s,vW,N); ashen(s,vW,N);' : ''}${Q.seas && !o.dry ? `seas(s,vW,N,${o.defines?.LEAFY || o.ever ? '0.' : '1.'});` : ''} ${RUINS} s.n=normalize(s.n); gl_FragColor=vec4(shade(s,vW,N),${o.a2c && !Q.taa ? 'A_' : '1.'}); ${o.fend || ''}${Q.salt ? ` gl_FragColor.r+=${Q.salt}e-9;` : ''} }`;
   const m = new T.ShaderMaterial({ userData: { /* its corners are not where the numbers say */ free: !!(o.world || o.vend) }, uniforms: uni, vertexShader: V, fragmentShader: o.raw ? `${COMMON}${LIGHT}\nvarying vec3 vW, vN; varying vec2 vUv; ${o.fpars || ''}\n${o.raw}` : F, side, defines: defs, transparent: !!o.blend, depthWrite: o.depthWrite ?? !o.blend, blending: o.blend || T.NoBlending });
   m.toneMapped = false; if (o.a2c && !Q.taa) m.alphaToCoverage = true;
@@ -590,7 +619,7 @@ void main(){ vec3 c; vec2 U=vUv; float ds=0.; if(tear>.004){ float L=floor(U.y*2
   }
   render(cam, vmCam, time) {
     const { r, m, w, h } = this, nf = [cam.near, cam.far], tan = Math.tan(cam.fov * Math.PI / 360), pr = [tan * cam.aspect, tan, 0, 0], hw = this.half.width, hh = this.half.height; r.info.reset(); G.uRes.value.set(w, h); G.uCam.value.copy(cam.position); cam.updateMatrixWorld(); settle(this.scene); settle(this.vm); if (!this.have) this.cnt = 0; const J = Q.taa && !this.still, jn = this.frame % 8 + 1, jx = J ? halton(jn, 2) - .5 : 0, jy = J ? halton(jn, 3) - .5 : 0; G.uFr.value = J ? this.frame % 64 : 0;
-    this.scene.matrixWorldAutoUpdate = this.vm.matrixWorldAutoUpdate = false; if (this.noShadow !== true) { this.shadows(cam); if (this.vm.visible && vmCam && this.vmRT) this.vmShadow(cam); if (this.dk) this.deskShadow() }
+    this.scene.matrixWorldAutoUpdate = this.vm.matrixWorldAutoUpdate = false; if (this.noShadow !== true) { this.shadows(cam); this.shade?.tick(cam); if (this.vm.visible && vmCam && this.vmRT) this.vmShadow(cam); if (this.dk) this.deskShadow() }
     G.uPrevC.value = this.prevC.texture; G.uPrevD.value = this.prevD.texture; G.uPrevOn.value = this.have && Q.ssr ? 1 : 0;
     const eC = cam.projectionMatrix.elements, eV = vmCam?.projectionMatrix.elements, nudge = k => { eC[8] += k * jx * 2 / w; eC[9] += k * jy * 2 / h; if (eV) { eV[8] += k * jx * 2 / w; eV[9] += k * jy * 2 / h } }; if (J) nudge(1);
     if (this.panes) for (const p of this.panes) if (p.on && (this.frame + p.k) % (p.every || 1) === 0) this.pane(p, cam);

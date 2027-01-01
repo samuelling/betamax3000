@@ -51,12 +51,12 @@ def jobs():
     for k, f in (('pines_b', 'x/pines_b.webp'), ('pines_n', 'x/pines_n.jpg')): add('pines', k, ('one', f), 1024, 6)
     for f in sorted(os.listdir(R+'/x')):
         m = re.match(r'(.+)_([bn])\.(webp|jpg)$', f)
-        if m and not re.match(r'pines|w_|ld_|g2', f): add('t_'+m[1], f'tile_{m[1]}_{m[2]}', ('one', 'x/'+f), 1024, 8)
+        if m and not re.match(r'pines|w_|ld_|g2|gp_', f): add('t_'+m[1], f'tile_{m[1]}_{m[2]}', ('one', 'x/'+f), 1024, 8)
         if m and f.startswith('w_'): add('arms', m[1]+'_'+m[2], ('one', 'x/'+f), 1024, 6)
         m = re.match(r'sky_(\w+)\.jpg$', f)
         if m: add('sky_'+m[1], 'sky_'+m[1], ('one', 'x/'+f), 4096, 5)
     add('sky', 'sky', ('one', 'sky.jpg'), 4096, 5); g = lambda c: L.get('ground_'+c, f'ground_{c}.jpg')
-    for s in 'AN': add('ground', 'ground'+s, ('ground', g('a'), g('n'), g('h'), s), 1024, 6); add('g2', 'g2'+s, ('ground', 'x/g2_a.webp', 'x/g2_n.webp', 'x/g2_h.webp', s), 1024, 6)
+    for s in 'AN': add('ground', 'ground'+s, ('ground', g('a'), g('n'), g('h'), s), 1024, 6); [add(q, q+s, ('ground', f'x/{q}_a.webp', f'x/{q}_n.webp', f'x/{q}_h.webp', s), 1024, 6) for q in ('g2', 'gp')]
     for s in 'la': add('fx', 'fx'+s.upper()+'_', ('fx', s), 768, 5)
     return o
 if __name__ == '__main__':
