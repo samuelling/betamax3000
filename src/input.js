@@ -12,9 +12,9 @@ export function lock() { if (inp.touch || PD.PAD.on) return; try { const p = el.
 export function poll() {
   const h = c => held.has(c) ? 1 : 0; let mx = h('KeyD') + h('ArrowRight') - h('KeyA') - h('ArrowLeft'), mz = h('KeyW') + h('ArrowUp') - h('KeyS') - h('ArrowDown'); let fire = !!mb[0], aim = !!mb[2], run = held.has('ShiftLeft') || held.has('ShiftRight'); inp.lx = inp.ly = 0; if (inp.nolock && !inp.locked && !T && !PD.PAD.on) { const q = (v, a) => Math.sign(v) * Math.max(0, (Math.abs(v) - a) / (1 - a)); inp.lx = q(cur[0], .72); inp.ly = q(cur[1], .85) * .5 }
   const g = PD.poll(inp, press, inp.active); inp.pad = PD.PAD.on; inp.cr = !!g?.cr; if (g) { if (g.move) { mx = g.mx; mz = g.mz } if (PD.PAD.on) { inp.lx = PD.PAD.lx; inp.ly = PD.PAD.ly } fire ||= g.fire; aim ||= g.aim; run ||= g.run; if (once.has('pause')) { once.delete('pause'); inp.onPause?.() } }
-  if (T) { if (T.m) { mx = T.mx; mz = T.mz; run = run || T.run } fire = fire || T.fire; aim = aim || T.aim } inp.hop = held.has('Space') || !!g?.hop || !!T?.hop; inp.mx = mx; inp.mz = mz; inp.fire = fire; inp.aim = aim; inp.run = run;
+  if (T) { if (T.m) { mx = T.mx; mz = T.mz; run = run || T.run } fire = fire || T.fire; aim = aim || T.aim } inp.hop = held.has('Space') || !!g?.hop || !!T?.hop; inp.mx = mx; inp.mz = mz; inp.fire = fire; inp.aim = aim; inp.run = run; if (inp.nomel > 0) inp.nomel--;
 }
-/** for a mission in which some keys mean nothing: forget these, or everything but these */ export const drop = l => { for (const k of l) once.delete(k) }, keep = l => { for (const k of [...once]) if (!l.includes(k)) once.delete(k) };
+/** for a mission in which some keys mean nothing: forget these, or everything but these */ export const drop = l => { for (const k of l) once.delete(k); if (l.includes('melee')) inp.nomel = 2 }, keep = l => { for (const k of [...once]) if (!l.includes(k)) once.delete(k) };
 export function clear() { once.clear(); inp.dx = inp.dy = 0 } export const release = () => { held.clear(); mb[0] = mb[2] = false; if (T) T.fire = T.hop = T.cr = T.ff = false; once.clear() };
 /** the sights, or whatever else that button holds up, come down again without a tap */ export const lower = () => { if (T?.aim) { T.aim = false; document.querySelector('.tb.aim')?.classList.remove('on') } };
 export function touch(root) {
