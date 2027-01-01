@@ -1,6 +1,6 @@
 // Mayflower Beach: tidal flats to the north (-Z), beach face, foredune, and the lot, road and houses behind. One half-metre height grid
 // feeds the drawn ground, the bullets, the men and the craters, which are dug into it while you play.
-import * as T from 'three'; import { G, mk, cast } from './gl.js'; import { A } from './assets.js'; import { clamp, lerp, sstep, rng, noise2, cell2, R, TAU } from './util.js'; import { FARH, FARM } from './far/glsl.js'; import { F as FAR, height as beyond, outside } from './far/map.js';
+import * as T from 'three'; import { G, mk, cast } from './gl.js'; import { A } from './assets.js'; import { clamp, lerp, sstep, rng, noise2, cell2, R, TAU } from './util.js'; import { FARH, FARM } from './far/glsl.js'; import { F as FAR, height as beyond, outside } from './far/map.js'; import { S } from './state.js';
 export const X0 = -320, Z0 = -440, ST = .5, NX = 1281, NZ = 1281;
 export const CUTS = [[-128, 7], [0, 3.6], [142, 5.5]], PADS = [[-66, 66, 76, 114, 3.25], [-320, 320, 122, 132, 3.3], [-150, -100, 70, 100, 3.2]];
 const na = noise2(11), nb = noise2(23), nc = cell2(37); export const hm = new Float32Array(NX * NZ), solid = new Float32Array(NX * NZ), grd = new Uint8Array(NX * NZ * 4); export const craters = [];
@@ -162,7 +162,7 @@ ${FAR.p ? ' float fo_=uCa.z>.5?smoothstep(0.,80.,length(uv-clamp(uv,vec2(-318.,-
 }
 export function sky(scene) {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(6), 2));
-  const m = mk({ shadow: false, depthWrite: false, uniforms: { iv: { value: new T.Matrix4() } }, vpars: 'uniform mat4 iv; varying vec3 vR;', world: 'w=vec4(0.); wn=vec3(0.);', vend: 'gl_Position=vec4(position.xy,.99999,1.); vec4 q=inverse(projectionMatrix)*vec4(position.xy,1.,1.); vR=transpose(mat3(viewMatrix))*(q.xyz/q.w);', fpars: `varying vec3 vR;
+  const m = mk({ shadow: false, depthWrite: false, uniforms: { iv: { value: new T.Matrix4() }, /* is it to be seen through the clouds */ uDisc: { value: S.lv?.sun?.disc ?? 1 } }, vpars: 'uniform mat4 iv; varying vec3 vR;', world: 'w=vec4(0.); wn=vec3(0.);', vend: 'gl_Position=vec4(position.xy,.99999,1.); vec4 q=inverse(projectionMatrix)*vec4(position.xy,1.,1.); vR=transpose(mat3(viewMatrix))*(q.xyz/q.w);', fpars: `varying vec3 vR;
 #ifdef SEAS
 float cl_(vec2 p){ float a=0., w=.5; for(int i=0;i<5;i++){ a+=w*vnoise(p); p=mat2(1.6,1.2,-1.2,1.6)*p+3.1; w*=.5; } return a; }
 /* the sky while the years run: a clear one worked out from where the sun is, stars going round the pole, and clouds in a hurry */
@@ -171,11 +171,11 @@ vec3 lap_(vec3 d){ float h=max(d.y,0.), mu=max(dot(d,uSunDir),0.); vec3 c=mix(uL
  if(h>.008){ vec2 p=d.xz/(h+.11)*1.05+vec2(uLap.y*1.3,uLap.y*.5); float n=cl_(p), m=cl_(p*2.4+9.), k=smoothstep(.70-uLap.z*.46,.86-uLap.z*.36,n*.78+m*.26), e=cl_(p+uSunDir.xz*.11), lit=clamp(.55+(n-e)*4.,0.,1.); vec3 C=mix(uLapH*.62+uLapZ*.35,uLapH*.92+uLapS*1.25,lit); c=mix(c,C,k*smoothstep(.008,.10,h)*.95); }
  return c; }
 #endif
-`, raw: `uniform float uFogS; void main(){ vec3 d=normalize(vR); /* the sea may lean (a ship that goes down): the sky comes down where it does */ d.y-=d.x*uTilt.x+d.z*uTilt.y; d=normalize(d); vec3 c=skyAt(vec3(d.x,max(d.y,.0015),d.z),0.);
+`, raw: `uniform float uFogS,uDisc; void main(){ vec3 d=normalize(vR); /* the sea may lean (a ship that goes down): the sky comes down where it does */ d.y-=d.x*uTilt.x+d.z*uTilt.y; d=normalize(d); vec3 c=skyAt(vec3(d.x,max(d.y,.0015),d.z),0.);
 #ifdef SEAS
  if(uLap.x>0.) c=mix(c,lap_(d),uLap.x);
 #endif
- float s=max(dot(d,uSunDir),0.); c+=uSunCol*(.9*smoothstep(.99985,.99996,s)*2.+.020*pow(s,900.)+.010*pow(s,60.)); float h=exp(-max(d.y,0.)*26.); c=mix(c,fogCol(d),h*.55); if(d.y<0.) c=fogCol(d); else if(uFogS>0.) c=mix(c,fogCol(d),1.-exp(-uFogS/max(d.y,.06))); gl_FragColor=vec4(c*uSkyK*1.15,1.); }` });
+ float s=max(dot(d,uSunDir),0.); c+=uSunCol*uDisc*(.9*smoothstep(.99985,.99996,s)*2.+.020*pow(s,900.)+.010*pow(s,60.)); float h=exp(-max(d.y,0.)*26.); c=mix(c,fogCol(d),h*.55); if(d.y<0.) c=fogCol(d); else if(uFogS>0.) c=mix(c,fogCol(d),1.-exp(-uFogS/max(d.y,.06))); gl_FragColor=vec4(c*uSkyK*1.15,1.); }` });
   const me = new T.Mesh(g, m); me.frustumCulled = false; me.renderOrder = 4; scene.add(me); return me;
 }
 

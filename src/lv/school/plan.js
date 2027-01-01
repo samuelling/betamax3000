@@ -119,6 +119,8 @@ export function shell() {
 }
 // ------------------------------------------------------------------ light. Eight kinds, each of which can be turned up and down by itself; what each looks like is in school.js
 export const GROUP = { mains: 0, gym: 1, moon: 2, spare: 3, exit: 4, lab: 5, fire: 6, trucks: 7 };
+/** the two lorries of the camp, behind the building: where and how they stand, and which number each has. Nobody walks there */
+export const LORRY = [[-27, 38.4, .05, 0], [24.9, 36.2, -.07, 2]];
 /** [group, x, y, z, half sizes x y z, how strong, dir or null (all round), cos of the half angle] */
 export function lamps() {
   const l = [], a = (g, x, y, z, hx, hy, hz, e, o = {}) => l.push({ g: GROUP[g], at: [x, y, z], h: [hx, hy, hz], e, dir: o.dir || null, cos: o.cos ?? -2, r: o.r || 14, k: o.k || '', in: o.in || null, on: o.on ?? 1 });
@@ -143,8 +145,8 @@ export function lamps() {
   for (const [x, y, z, dx, dz] of [[-23, 1.75, -7.9, 0, 1], [-34.9, 1.45, 14.36, 0, -1], [-17.8, 1.45, 14.36, 0, -1], [-11.54, 1.45, 5, -1, 0], [-38.4, 2.85, -15.1, 0, -1], [38.4, 2.85, -15.1, 0, -1], [-38.4, F2 + 2.85, -15.1, 0, -1], [38.4, F2 + 2.85, -15.1, 0, -1], [21, 2.85, -7.9, 0, 1], [27.1, 2.62, 11.46, 0, -1], [13.54, 2.62, 2.25, 1, 0], [4.3, 1.80, -8.55, 0, -1], [-4.3, 1.80, -8.55, 0, -1]]) a('exit', x, y, z, dx ? .02 : .17, .10, dz ? .02 : .17, 1.5, { k: 'exit', dir: [dx, -.05, dz], cos: -.05, r: 9 });
   // what burns: the laboratory after the gas, a heap of bedding in the gym
   a('lab', 10.8, .9, -11.4, 1.5, .5, .8, 26, { k: 'none', r: 26 }); a('lab', 9.6, .2, -6.9, .8, .4, .5, 8, { k: 'none', r: 20 }); a('fire', -24.6, GY + .75, 3.0, 1.1, .5, .8, 24, { k: 'none', r: 30 });
-  // lamps on two trucks behind the building
-  for (const x of [-27, 21]) for (const e of [-1, 1]) a('trucks', x + e * .8, GY + 1.3, 33, .12, .12, .05, 420, { k: 'none', dir: [e * .06, .05, -1], cos: .80, r: 60 });
+  // lamps on two lorries behind the building: where those stand is in LORRY
+  for (const [x, z, yaw] of LORRY) for (const e of [-1, 1]) a('trucks', x + e * .77 * Math.cos(yaw) - 3.44 * Math.sin(yaw), GY + 1.17, z - e * .77 * Math.sin(yaw) - 3.44 * Math.cos(yaw), .12, .12, .05, 420, { k: 'none', dir: [e * .06 - Math.sin(yaw), .03, -1], cos: .80, r: 60 });
   return l;
 }
 /** things that stand in the way of light without being part of the building: [x0, x1, y0, y1, z0, z1] */

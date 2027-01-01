@@ -1,5 +1,5 @@
 // Rounds that take their time: they leave at nine hundred metres a second, slow down, and fall. What they meet, they meet when they get there.
-import * as T from 'three'; import { S } from './state.js'; import * as FX from './fx.js'; import * as M from './men.js'; import { W, ray, hit, inBox } from './world.js'; import { wake } from './ruin.js'; import { play3, playD } from './audio.js'; import { R, TAU, clamp } from './util.js'; import { mine } from './score.js';
+import * as T from 'three'; import { S } from './state.js'; import * as FX from './fx.js'; import * as M from './men.js'; import { W, ray, hit, inBox } from './world.js'; import { meet, dent } from './ruin.js'; import { play3, playD } from './audio.js'; import { R, TAU, clamp } from './util.js'; import { mine } from './score.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), G_ = 9.81, a = V(), b = V(), d = V(), SOFT = /wood|plaster|cloth|glass/;
 export const live = []; export const H = { hit: null, done: null, fired: null };         // for a mission: who was hit, where a round ended, that one has left
 /** how far below the line of sight a round is after s metres, and when it gets there: zeroed at z metres */
@@ -20,12 +20,12 @@ export function foresee(w, o, d_, who, men) {
 function go(r, dt) {
   const v = r.v.length(); r.v.y -= G_ * dt; r.v.multiplyScalar(1 - clamp(r.w.drag * v * v * dt / v, 0, .2)); a.copy(r.p); let l = v * dt; d.copy(r.v).normalize(); r.t += dt; let guard = 0, o = a.clone();
   while (l > 1e-3 && guard++ < 8) {
-    let wall = ray(o, d, l); if (wall && hit.site && !hit.site.r) { wake(hit.site); wall = ray(o, d, l) } const wt = wall ? hit.t : l, wn = hit.n.clone(), ws = hit.surf, wr = hit.ref, ru = hit.ruin; let best = wt, man = null, hs = false;
+    let wall = ray(o, d, l); const si = wall && hit.site; if (si && !si.r && meet(si)) wall = ray(o, d, l); const wt = wall ? hit.t : l, wn = hit.n.clone(), ws = hit.surf, wr = hit.ref, ru = hit.ruin; let best = wt, man = null, hs = false;
     for (const s of S.rw ? M.list : M.teams[1 - r.who.team]) { if (r.seen.has(s)) continue; const q = r.who.test(o, d, s, best); if (q) { best = q[0]; man = s; hs = q[1] } } const dr = S.battle.drones?.test(o, d, best); if (dr) { best = dr.t; man = null } const e = o.clone().addScaledVector(d, best), st = S.battle.stats; r.far += best;
     if (dr) { dr.o.damage(r.dm, r.who, r.how); st.hits++; return end(r, e) }
     if (man) { r.seen.add(man); r.men++; const dm = r.dm * (hs ? r.w.hs : 1); if (dm >= man.hp) man.shove = r.w.metal > 20 ? 6.5 : 3.4; man.damage(dm, r.o, r.by, hs); st.hits++; FX.impact(e, d.clone().negate(), 'flesh'); H.hit?.(man, r, hs, e); if (man.alive) { man.shove = 0; S.hud.marker(false, hs) } r.dm *= .72; l -= best + .3; r.far += .3; o = e.addScaledVector(d, .3); if (r.men > (r.w.metal > 20 ? 5 : 2)) return end(r, e); continue }
     if (!wall) { r.p.copy(e); return true }
-    if (wr?.damage) { wr.damage(r.w.metal, r.o, r.by); S.hud.marker(false) } if (ru) ru.shot(e, r.w.wall); FX.impact(e, wn, ws); if (r.w.metal > 20 && !ru) burst(e, wn, ws); play3(ws === 'hard' ? 'impact_metal' : 'impact_rock', e, -4, R.r(.7, .9), 260, 14);
+    if (wr?.damage) { wr.damage(r.w.metal, r.o, r.by); S.hud.marker(false) } if (ru) ru.shot(e, r.w.wall); else if (si && !si.r) dent(si, e, r.w.wall); FX.impact(e, wn, ws); if (r.w.metal > 20 && !ru) burst(e, wn, ws); play3(ws === 'hard' ? 'impact_metal' : 'impact_rock', e, -4, R.r(.7, .9), 260, 14);
     const soft = SOFT.test(ws), thick = soft ? .55 : ws === 'hard' ? (r.w.metal > 20 ? (wr ? 2.4 : .5) : .12) : r.w.metal > 20 ? .42 : 0; if (r.pen-- <= 0 || !thick || (wr && r.w.metal < 20)) return end(r, e); let q = null; for (let t = best + .05; t < best + thick; t += .05) { const c = o.clone().addScaledVector(d, t); if (!inBox(c)) { q = c; l -= t; r.far += t - best; break } } if (!q) return end(r, e);
     FX.impact(q, d, ws); r.dm *= soft ? .86 : .62; r.v.multiplyScalar(soft ? .96 : .74); o = q.addScaledVector(d, .02)
   }
