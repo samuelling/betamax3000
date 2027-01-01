@@ -1,6 +1,6 @@
 // The woods of the country. Where trees stand, how closely and how high is known for every ten metres (tools/country); each tree in between is made up, always the same one in the same place.
 // Near by there is a card for every tree, further off one for every five or so, and beyond that only what the ground makes of their tops (glsl.js). All of them come from one sheet of pictures.
-import * as T from 'three'; import { mk, G } from '../gl.js'; import { F, toQ, fromQ, outside, TS } from './map.js'; import * as TR from '../terrain.js'; import { clamp } from '../util.js';
+import * as T from 'three'; import { mk, G } from '../gl.js'; import { F, toQ, fromQ, outside, TS } from './map.js'; import * as TR from '../terrain.js'; import { clamp, grab } from '../util.js';
 let mat = null, near = null, mid = null, rows = null;
 const hash = (a, b, c) => { let h = Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(c, 1274126177) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296 };
 /** one ring of them: squares of L metres, n of them across, a place for a tree every g metres */
@@ -24,9 +24,9 @@ class Ring {
   }
   tick(e, s, ms) { if (!this.q.length) this.look(e, s); const t = performance.now(); while (this.q.length && performance.now() - t < ms) this.plant(this.q.pop()) }
 }
-const img = async u => { const im = await createImageBitmap(await (await fetch(u)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: 'flipY' }), t = new T.Texture(im); t.flipY = false; t.colorSpace = T.NoColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.anisotropy = 4; t.premultiplyAlpha = false; t.needsUpdate = true; return t };
+const img = async u => { const im = await createImageBitmap(await grab(u, r => r.blob()), { premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: 'flipY' }), t = new T.Texture(im); t.flipY = false; t.colorSpace = T.NoColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.anisotropy = 4; t.premultiplyAlpha = false; t.needsUpdate = true; return t };
 export async function open() {
-  const [r, a, b] = await Promise.all([fetch('c/trees.json').then(q => q.json()), img('c/trees.webp'), img('c/trees_n.webp')]); rows = r; const n = r.length;
+  const [r, a, b] = await Promise.all([grab('a/c/trees.json', q => q.json()), img('a/c/trees.webp'), img('a/c/trees_n.webp')]); rows = r; const n = r.length;
   mat = mk({ a2c: true, defines: { LEAFY: 1 }, uniforms: { tI: { value: a }, tJ: { value: b }, uRow: { value: r.map(q => new T.Vector4(...q)) }, uTr: { value: new T.Vector4(0, 0, 0, 0) } }, vpars: `attribute vec4 aP,aT,aF; uniform vec4 uRow[${n}]; varying vec4 vA,vB; varying vec4 vT; varying vec3 vC;`, world: `
  vec3 o_=aP.xyz; vec2 d_=uCam.xz-o_.xz; float D=length(d_),kd=floor(aT.a*255./16.+.02),dy=step(.4,fract(aT.a*255./16.+.02)),sc=aP.w*smoothstep(aF.x,aF.y,D)*(1.-smoothstep(aF.z,aF.w,D)),hs=hash12(floor(o_.xz*3.7+.5)),th=hs*6.2831853; vec4 R=uRow[int(kd)];
  float ca=atan(d_.x,d_.y),f=mod((ca-th)/6.2831853*8.+16.,8.),i0=floor(f),i1=mod(i0+1.,8.); vec3 rt=vec3(cos(ca),0.,-sin(ca)),fw=vec3(sin(ca),0.,cos(ca)); float mh=R.z*.62*sc,el=atan(uCam.y-o_.y-mh,max(D,.5)),ti=clamp(el,0.,1.45)*.86,cu=smoothstep(.45,.95,el); vec3 up=vec3(0.,cos(ti),0.)-fw*sin(ti); float vy=max(position.y,cu*R.w); vec2 wb=uWind*(sin(uTime*1.3+o_.x*.21+o_.z*.17)*.5+.5)*.05*position.y*sc;

@@ -20,4 +20,4 @@ SKIP={'Dunes Landing Beach','Bayview Beach','Mayflower Beach','Dennis Fire Tower
 REN={'Grays Beach':"Gray's Beach",'Steamship Authority':'Hyannis Docks','Dennis Pines Golf Course':'Dennis Pines Golf Course','Aunt Bettys Pond':"Aunt Betty's Pond",'Kelleys Bay':"Kelley's Bay",'Cummaquid Golf Club':'Cummaquid Golf Club'}
 O=[[REN.get(n,n),e+E0,s+S0,r] for n,e,s,r,sz,k in B if n not in SKIP]
 for n,e,s,r in [('Chapin Beach',-760,640,300),('Sandy Neck',-8400,1700,800),('Barnstable Harbor',-7300,2850,600),('Cape Cod Bay',0,-5600,2600),('Cape Cod Bay',-7000,-4000,2600),('Cape Cod Bay',7000,-7000,2600),('Scargo Tower',3150,560,170),('Brewster Flats',9300,-3300,900)]: O.append([n,e+E0,s+S0,r])
-json.dump(O,open('/home/claude/betamax3000/public/c/ne/names.json','w'),separators=(',',':')); print(len(O))
+json.dump(O,open('/home/claude/betamax3000/public/a/c/ne/names.json','w'),separators=(',',':')); print(len(O))

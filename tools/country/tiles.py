@@ -1,6 +1,6 @@
 # cuts the country into squares of 4,096 m, 512 cells of 8 m each: python3 tiles.py ne 4 13 2 11   (east from, to; south from, to; in squares)
 import sys, struct, json, gzip, time, zlib, io; from layers import *; from vec import *; from scipy import ndimage as nd
-T, N, CE = 4096, 512, 8.; OUT = '/home/claude/betamax3000/public/c'
+T, N, CE = 4096, 512, 8.; OUT = '/home/claude/betamax3000/public/a/c'
 def fill(G, e0, s0, n, c, ss=2):      # share of every cell covered by these shapes
     A = np.zeros((n * ss, n * ss), 'u1'); k = ss / c * 16
     for g in G:
