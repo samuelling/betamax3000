@@ -12,5 +12,7 @@ export const ARMS = {
   // six forty-millimetre rounds, lobbed
   m32: { name: 'M32  40 mm', mag: 6, res: 12, dt: .40, auto: false, dmg: 0, hs: 1, k: [2.0, .6], hip: 1.2, sight: .25, zoom: .80, rl: true, snd: 'shot_40', how: 'forty', long: true, shells: true, lob: 78, flash: 1.0, ads: 4.2, back: .8, mz: [0, .036, -.42], kick: [1.8, 1.3, 1.5, .8, 1.1], hp: [.135, -.130, -.36], hr: [2, 6, -5], ap: [0, -.1105, -.255] }
 };
+/** with a silencer on it: a cough, no flash, and a round slow enough not to crack. The tube makes it a hand longer (view.js: can) */
+export const QUIET = { mk22: { name: 'Mk 22, silenced', hush: true, snd: 'shot_hush', flash: .11, v: 560, dt: 1.22, k: [1.9, .4], kick: [1.7, 1.4, 1.4, .8, 1], mz: [0, .036, -1.02] }, m18: { name: 'M18, silenced', hush: true, snd: 'shot_hushp', flash: .09, k: [1.05, .35], mz: [0, 0, -.245] } };
 /** one of them, loaded (or, with 0, still lying somewhere) */
-export const arm = (id, own = true) => ({ id, ammo: own ? ARMS[id].mag : 0, own: !!own, ...ARMS[id], ...(own ? {} : { res: 0 }) });
+export const arm = (id, own = true, hush = false) => ({ id, ammo: own ? ARMS[id].mag : 0, own: !!own, ...ARMS[id], ...(own ? {} : { res: 0 }), ...(hush ? QUIET[id] : {}) });
