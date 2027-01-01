@@ -75,10 +75,10 @@ export function lights(scene, H, fire) {
     ex.fk = flames(scene, [[H.hearth[0] - .02, H.hearth[1] + .04, H.hearth[2], .46, .27], [fire[0], height(...fire) + .06, fire[1], .95, .42]]);
 }
 export default {
-  id: 'home', no: '9', title: 'Home', card: 'Home, on the Cape', where: 'Mayflower Beach, that August', tape: 'a/ash.tape', done: true, peace: true, gi: 'home', go: 'Go in', clock: 19 * 3600 + 12 * 60, date: 'AUG 22 2026', build1: 'leaving the porch light on',
+  id: 'home', no: '9', title: 'Home', card: 'Home, on the Cape', where: 'Mayflower Beach, that August', tape: 'a/ash.tape', done: true, peace: true, gi: 'home', go: 'Go in', mown: .46, clock: 19 * 3600 + 12 * 60, date: 'AUG 22 2026', build1: 'leaving the porch light on',
   blurb: 'The last tape, and the only one that runs the right way round. Nobody is shooting at you. There is coffee, there is a garden, and the stone wall has had a gap in it since spring. The photographs are of places you have already been, and it has not happened yet.',
   sky: 'dusk', sun: { el: 6, az: 300, col: [3.7, 1.32, .34] }, skyK: .50, expo: 1.10, lamps: true, desk: true, haze: { p: [.0026, .030, .0010, 160], v: [.0026, .055, 2.2, .0022] }, wind: [.9, -.35], amb: [['surf_loop', -13]],
-  extra: { bare: bare(CAPE), build() { clear(CAPE) } },
+  extra: { bare: bare(CAPE), build() { clear(CAPE); /* August: the dunes are green yet, and nothing has turned */ W.june.value = .9 } },
   build(scene, q, msg) {
     for (const [x, z, a] of [...CHAIR, CAPE.chair]) { put('adirondack', mat4(x, height(x, z) - .02, z, a)); addBox(x, height(x, z) + .3, z, .34, .3, .38, a, 'wood') } for (const [x, z] of TREE) { put('pine_1', mat4(x, height(x, z) - .1, z, x, 1.15)); addBox(x, height(x, z) + 2, z, .16, 2.2, .16, 0, 'wood') }
     WD.build(scene, q); msg('putting the lamps on'); const H = W.house; dress(scene, H, PLACE); outside(scene); { const M = ex.M; M.bulb ||= em([1, .66, .30], 7); M.post ||= pbr({ c: [.19, .165, .14], r: .9, still: 1, surf: 's.alb*=.55+.85*fb3(vec3(vW.x*23.,vW.y*2.1,vW.z*23.));' }); yard(scene, CAPE, M) } lights(scene, H, FIRE); W.floors = false; return { smokes: [], far: [] };
