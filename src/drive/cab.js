@@ -14,7 +14,8 @@ class Motor {
 export class Cab {
   constructor(t, o = {}) { Object.assign(this, { t, o, view: o.view || (S.set.seat === 'in' ? 'in' : 'out'), la: 0, pi: -.05, idle: 9, cy: t.yaw, bl: 1, bt: o.quick ? .01 : .75, from: S.cam.position.clone(), fq: S.cam.quaternion.clone(), f0: S.cam.fov, dist: 5, on: true, lx: 0, lz: 0, hz: 0 }); t.mine = t.on = true; t.inside = this.view === 'in'; const w = t.k.sw; this.eye = t.k.eye; this.helm = t.helm ||= new Helm(t.inn, w, this.eye, S.player.team ?? 0); void this.helm.h; if (t.inside) this.helm.take(.7); this.en = new Motor(t.tone); this.be = new Behind(t, 2.4); this.first = true; this.ui(true); AU.play('car_door', -3, t.s.t > 2 ? .88 : 1); this.en.start(); S.player.view.hide(true) }
   ui(on) { S.aboard = on ? this : null; G.uLfT.value.w = 0; for (const e of [$('#ui'), document.body]) { e.classList.toggle('tnk', on); e.classList.toggle('car', on) } if (on) inp.aim = false, IN.lower() }
-  leave() { const t = this.t; this.on = false; this.en.stop(); this.be.gone(); this.helm.gone(); t.helm = null; t.mine = t.on = t.inside = false; this.ui(false); S.hud.prompt(''); t.leave(); AU.play('car_door', -4, t.s.t > 2 ? .92 : 1.05) }
+  /** roll: it goes on without him */
+  leave(roll, quiet) { const t = this.t; this.on = false; this.en.stop(); this.be.gone(); this.helm.gone(); t.helm = null; t.mine = t.on = t.inside = false; this.ui(false); S.hud.prompt(''); if (roll) t.man?.show(false); else t.leave(); if (!quiet) AU.play('car_door', -4, t.s.t > 2 ? .92 : 1.05) }
   get ya() { return this.t.yaw + this.la } get still() { return Math.abs(this.t.v) < 1.3 }
   glide(d) { const c = S.cam; this.first = false; this.from.copy(c.position).applyMatrix4(m1.copy(this.t.g.matrixWorld).invert()); this.loc = true; this.fq.copy(q3.copy(this.t.g.quaternion).invert()).multiply(c.quaternion); this.f0 = c.fov; this.bl = 1; this.bt = d }
   tick(dt) {

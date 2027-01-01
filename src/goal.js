@@ -71,12 +71,12 @@ export class Goal {
   /** how far along his way back you are */
   find() { const r = this.rw, m = r.me, p = S.player.pos, t = r.tau; let b = 1e9; for (let s = Math.min(t + 8, this.t1); ; s -= STEP) { if (s < m.th) s = m.th; where(m, s, q); const d = Math.hypot(q.x - p.x, q.z - p.z) + Math.max(0, Math.abs(q.y - p.y) - .6) * .8, c = d + Math.abs(s - t) * .10; if (c < b) { b = c; this.on = s; this.stray = d } if (s === m.th) break } this.lag = this.on - t; /* on the way up to a way out that is high above everything he ever walked on, nobody has strayed */ const e = this.exit; if (e.up) this.stray = Math.min(this.stray, Math.max(0, Math.hypot(e.p.x - p.x, e.p.z - p.z) - 16)) }
   /** seconds you are ahead of the tape, when you really are somewhere else on the way */
-  get ahead() { return this.rw.past > 8 && this.stray < 14 ? Math.max(0, -this.lag) : 0 }
+  get ahead() { return this.rw.past > 8 && this.stray < (S.aboard ? 32 : 14) ? Math.max(0, -this.lag) : 0 }
   /** seconds until the tape gets to where you are already standing: to when he came there, or to when there was somebody to come for it */
   get early() { const c = this.cur; return !this.hold && this.dist < 5 && !this.stop ? Math.max(0, this.rw.tau - (c.stand ? c.tf ?? c.t1 : c.t1)) : 0 }
   pick(quiet) {
     const r = this.rw, t = r.tau, p = S.player.pos, L = this.list; let k = Math.max(0, this.k);
-    for (; k < L.length; k++) { const s = L[k]; if (s.ok || s.clr) continue; if (s.on || s.les && r.guide?.mute) break; /* the tape has left it behind, or he has: he is further along his way already */ if (t < s.T0 + 1.3 || !(quiet && s.stand) && this.on < s.T0 - 1 && this.stray < 9 && r.past > 10 && t - this.on < (r.L.knot ?? 1e9) && (!s.stand || Math.hypot(s.p1.x - p.x, s.p1.z - p.z) > 24)) continue; if (s.stand || quiet) break; if (s.at) q.copy(s.at); else where(r.me, s.t1, q); if (Math.hypot(q.x - p.x, q.z - p.z) > 4.4 || Math.abs(q.y - p.y) > 2.2) break; s.ok = true; r.guide?.on('pass', s) }
+    for (; k < L.length; k++) { const s = L[k]; if (s.ok || s.clr) continue; if (s.on || s.les && r.guide?.mute) break; /* the tape has left it behind, or he has: he is further along his way already */ if (t < s.T0 + 1.3 || !(quiet && s.stand) && this.on < s.T0 - 1 && this.stray < 9 && r.past > 10 && t - this.on < (r.L.knot ?? 1e9) && (!s.stand || Math.hypot(s.p1.x - p.x, s.p1.z - p.z) > 24)) continue; if (s.stand || quiet) break; if (s.at) q.copy(s.at); else where(r.me, s.t1, q); if (Math.hypot(q.x - p.x, q.z - p.z) > (S.aboard ? 8 : 4.4) || Math.abs(q.y - p.y) > 2.2) break; s.ok = true; r.guide?.on('pass', s) }
     if (k !== this.k) { const was = this.cur; this.wasN = was?.name; this.k = k; this.ping = 1; if (!quiet) { play('ui_tick', -5, 1.35); if (this.cur !== was) this.fresh(was) } }
   }
   /** the next one lights up. A new part of the chapter says its name */

@@ -227,6 +227,7 @@ Built on December 31. Everything is in `src/drive/`; nothing was bought except t
 | `garage.js` | who gets in and out, and all of them on the clock. `lots.js` says what stands where in Explore |
 | `wreck.js` | what is left of them, and how they come back |
 | `war.js` `foe.js` | the machines in the forward battle of the beach (`S.battle.war`), what the other side does about it, and an enemy tank with somebody in it (`Driver` can be used for any tank) |
+| `fleet.js` | the parked cars in a chapter that runs backwards (`S.rw.cars`): a `Garage` with a door that opens in the middle of the battle. `ride` takes the place of his own second, `struck` shares a hit between him and the car, `mow` runs people over, `pack`/`unpack` go with every mark, `drop` gets him out of it before anything else begins (a body change, a mission, the way home), `home` puts every car back where it was parked before a mission. A car that has been driven or knocked aside has `hull.taken`, and the tape leaves it alone from then on (`lot.js`) |
 | `rail.js` | a way by the metre |
 
 While you sit in one, `S.aboard` is the seat. In a mission the mission runs it (`cine`), in the forward battle `main.js` does (`war.ride` in place of `player.tick`).

@@ -11,7 +11,7 @@ export class War {
     /** whatever would have hit you hits it */ t.struck = (a, from) => { if (ARM(t)) { if (a < 30 && from?.isVector3 && S.clock > (this.pT || 0)) { this.pT = S.clock + .06; const c = a1.copy(t.pos).setY(t.y + 1.3), d = a2.copy(c).sub(from), L = d.length(); if (ray(from, d.divideScalar(L), L)) { const p = V().copy(from).addScaledVector(d, hit.t); FX.impact(p, hit.n.clone(), 'hard'); AU.play3('impact_metal', p, 0, R.r(.85, 1.15), 60, 5) } } return } t.hp -= a * .28; t.hurt(a * .28, from); if (t.hp <= 0) t.destroy(from, null) }; return t
   }
   eject() { const s = this.gar.seat; if (!s) return; s.leave(); this.gar.seat = null; this.gar.stopping = false; this.host.cine = null }
-  get on() { return !!this.gar.seat } offer(p) { return this.gar.offer(p) }
+  get on() { return !!this.gar.seat || !!this.host.cine } offer(p) { return this.gar.offer(p) }
   /** in place of the player's own second */ ride(dt) { const p = S.player; this.host.cine?.(dt); { const k = Math.exp(-dt * 5); p.sup *= k; p.conc *= k } if (p.alive) p.hp = Math.min(100, p.hp + dt * 12); if (!p.alive && this.gar.seat) this.eject() }
   tick(dt) {
     this.gar.tick(dt); const s = this.gar.seat, t = s?.t, b = this.b; for (const f of this.foes) f.tick(dt); for (const v of [...this.gar.l, ...this.foes.map(f => f.t)]) if (v.alive && v.hp < v.hp0) { if (S.clock - this.hitT > 14 && v.team === CAPE && v.hp < v.hp0 * .7) v.hp += dt * 16; this.smoke(v, dt) } if (!t || !t.alive) { this.rt = Math.max(this.rt, 7); return }

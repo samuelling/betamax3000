@@ -124,6 +124,7 @@ const q = new T.Quaternion(), m4 = new T.Matrix4(), v1 = V(), one = V(1, 1, 1);
 let TL = null; export const setTape = t => { TL = t };
 /** which fires are burning now; and putting out all the others, with everything that is in the air */
 export const keep = () => emit.slice(); export const douse = l => { for (let i = emit.length - 1; i >= 0; i--) if (!l.includes(emit[i])) { const e = emit[i]; if (e.lt) { e.lt.t = 0; e.lt = null } emit.splice(i, 1) } P.length = beams.length = cloths.length = smokes.length = 0; trauma.v = 0 };
+/** everything that burns and smokes just now (rewind.js keeps it with a mark: what was set on fire after that is out again when he comes back to it) */ export const burning = () => emit.slice();
 export const still = () => emit.filter(e => e.k === 'fire' && e.life > 1e8); export const holdFires = on => { for (const e of emit) if (e.lt) { e.lt.t = 0; e.lt = null } if (on) held = emit.splice(0); else { emit.push(...(held || [])); held = null } }; let held = null;
 const inner = { puff: puff_, beam: beam_, light: light_, tracer: tracer_, muzzle: muzzle_, impact: impact_, shake: shake_, explosion: explosion_, collapse: collapse_, debris: debris_, water: water_, spray: spray_, dust: dust_, trail: trail_, smoke: smokeOf, flame: flameOf, screen: screenOf, mark: markOf };
 /** Run an effect and keep what it makes instead of showing it. The same seed always makes the same thing. */
