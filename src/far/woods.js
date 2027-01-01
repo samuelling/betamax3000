@@ -24,7 +24,7 @@ class Ring {
   }
   tick(e, s, ms) { if (!this.q.length) this.look(e, s); const t = performance.now(); while (this.q.length && performance.now() - t < ms) this.plant(this.q.pop()) }
 }
-const img = async u => { const im = await createImageBitmap(await grab(u, r => r.blob()), { premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: 'flipY' }), t = new T.Texture(im); t.flipY = false; t.colorSpace = T.NoColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.anisotropy = 4; t.premultiplyAlpha = false; t.needsUpdate = true; return t };
+const img = async u => { const im = await createImageBitmap(await grab(u, r => r.blob()), { premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: 'flipY', ...(F.phone ? { resizeWidth: 768, resizeHeight: 1248, resizeQuality: 'high' } : {}) }), t = new T.Texture(im); t.flipY = false; t.colorSpace = T.NoColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.anisotropy = 4; t.premultiplyAlpha = false; t.needsUpdate = true; return t };
 export async function open() {
   const [r, a, b] = await Promise.all([grab('a/c/trees.json', q => q.json()), img('a/c/trees.webp'), img('a/c/trees_n.webp')]); rows = r; const n = r.length;
   mat = mk({ a2c: true, defines: { LEAFY: 1 }, uniforms: { tI: { value: a }, tJ: { value: b }, uRow: { value: r.map(q => new T.Vector4(...q)) }, uTr: { value: new T.Vector4(0, 0, 0, 0) } }, vpars: `attribute vec4 aP,aT,aF; uniform vec4 uRow[${n}]; varying vec4 vA,vB; varying vec4 vT; varying vec3 vC;`, world: `
