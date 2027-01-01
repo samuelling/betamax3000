@@ -15,7 +15,7 @@ export default {
   credit: 'Map of Boston © OpenStreetMap contributors', stack: 'g2', grove: true, plan: 'boston', beyond: 'boston_far', fall: 'boston.fall', gi: 'boston', sky: 'boston', sun: { el: 27, az: 131, col: [11.5, 9.6, 7.2] }, skyK: .80, wet: .40, tex: ['rock_boulder_dry', 'concrete_wall_008'], maples: true, turf: { tint: [.86, .98, .80], leaves: [[.46, .10, .035], [.52, .27, .05], [.42, .17, .05], [.26, .13, .055], [.55, .36, .08]] }, expo: 1, haze: { p: [.00016, .012, .00024, 420], v: [.0012, .035, .9, .0008], h: 1 }, wind: [.5, .35], tall: .10, leaves: { top: 52, k: .55, c: [[.46, .10, .02], [.55, .26, .03], [.56, .42, .06]], sp: .55, size: .042 },
   bounds: [-158, 158, -174, 158], area: [-160, 160, -176, 160], amb: [['battle_loop', -20], ['wind_loop', -24]], calm: 8, last: 24, late: 60, kin: m => m.rode && m.th < 26, dull: m => m.t0 < 1 && m.pos.x < -88 && m.pos.z > 70,
   land: {
-    flat: true, h: GR.H, veg(x, z) { return GR.green(x, z) > .3 && GR.path(x, z) < 0 ? .8 : 0 },
+    flat: true, dry: true, h: GR.H, veg(x, z) { return GR.green(x, z) > .3 && GR.path(x, z) < 0 ? .8 : 0 },
     pat(x, z, o) { const g = clamp(GR.green(x, z) / .5 + .5, 0, 1), p = clamp(GR.path(x, z) / .5 + .5, 0, 1); o[0] = Math.max(1 - g, g * p); o[1] = 0; o[2] = g * (1 - p) * .35; o[3] = g * (1 - p) },
     craters: () => [], woods: 0, edge: 1, tint: [[.62, .58, .50], [.72, .70, .68], [.62, .80, .42], [.8, .8, .78], [1, 1, 1], [1, 1, 1], [.86, .86, .88]]
   },

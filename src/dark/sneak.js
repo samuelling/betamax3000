@@ -56,7 +56,7 @@ export class Sneak {
   /** something can be heard, as far away as r */
   noise(p, r, k = 1) { if (this.over) return; for (const w of this.l) w.hear(p, r, k); for (const z of this.z) z.hear(p, r, k) }
   lure(p, r = 17) { let n = 0; for (const w of this.l.slice().sort((a, b) => a.off(p) - b.off(p))) if (n < 1 && w.lure(p, r)) n++; for (const z of this.z) z.hear(p, 7, .7); return n }
-  found(w) { if (this.over) return; if (this.al) { this.al.seen(w); return } this.over = true; this.onfound?.(w) } woke(z) { if (this.over) return; this.over = true; this.onwoke?.(z) } stir(w) { AU.play('notice', -10, .92); this.onstir?.(w) } turnover(z) { this.onturn?.(z) }
+  found(w) { if (this.over) return; if (this.al) { this.al.seen(w); return } this.over = true; this.onfound?.(w) } woke(z) { if (this.over) return; if (this.al) { /* he has only half woken up, but he says so, and somebody comes */ z.sus = .2; z.turned = 1; this.al.rouse(z.m.pos); this.onwoke?.(z); return } this.over = true; this.onwoke?.(z) } stir(w) { AU.play('notice', -10, .92); this.onstir?.(w) } turnover(z) { this.onturn?.(z) }
   say(m, t, vol) { this.talk ? this.talk(m, t, vol) : AU.play3(key(t), m.pos, vol, 1, 45, 5) }
   tick(dt) {
     const p = S.player, q = p.pos; this.gr -= dt; if (this.al) { this.al.tick(dt); if (this.ms.back > 0) return } if ((this.ht -= dt) <= 0) { this.ht = .15; this.hid = this.hide ? this.hide(p) : this.tall ? 1 : cover(q.x, q.z) } if (this.lum) this.lum_ = this.lum(p, dt);

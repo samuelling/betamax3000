@@ -1,0 +1,65 @@
+# Being seen is not the end of it (dark/alarm.js, ms/grass.js, ms/lights.js, ms/hour.js), and the thumb on the tape (ms/rew.js).
+# @ name | voice | treatment          = take          key: [how it is said] what is said
+
+@ nell | OtHu0lbpdNTqJVqaxDtR Maven | near .03
+= nell, the thumb on the tape, and the long grass
+this_part_runs: [quickly] [clearly] This part runs FORWARDS. [conspiratorial] Hold rewind, and I take back the last few seconds. [wry] Go easy. There's only so much tape.
+he_isnt_going: [quietly] He isn't going home. [pause] He wants the VOICE on that radio.
+two_men_on: [whispers] [focused] Two men on the bank, looking at the marsh. [conspiratorial] His rifle hardly makes a sound. [quickly] Up on one knee when the wind blows.
+take_the_one: [whispers] Take the one the other can't SEE. [pause] Then the other one.
+nobody_heard_that: [exhales] [whispers] Nobody heard that. [quickly] Down again, and crawl. [softly] Follow the voice.
+two_more_coming: [alarmed] [whispers] Two more, coming straight at you! [urgent] Lie flat and let them pass. Or take them both, FAST.
+
+= nell, the long grass, going on
+both_of_them: [impressed] [whispers] Both of them. And not a sound.
+one_by_the: [whispers] [conspiratorial] One by the house, and he likes to turn his back. [pause] Go up BEHIND him.
+now_under_the: [urgent] [whispers] Now. Under the floor.
+theyve_seen_him: [alarmed] They've SEEN him! [quickly] Fight, or get down in the grass and crawl away from there!
+theyve_lost_him: [exhales] [whispers] They've lost him. Stay down. [pause] Let them look.
+they_give_up: [relieved] [whispers] They give up. [pause] Go on, slowly.
+that_was_loud: [out of breath] That was LOUD. [pause] [darkly] But there's nobody left to tell.
+theyve_found_one: [tense] They've found one of them. [whispers] Now they're looking.
+
+@ crocker, aloud | MsKSBhZOyNTOZbNgQ6fv Mike | shout .2
+= crocker, aloud
+there_he_is: [shouting] THERE he is!
+where_did_he: [shouting] [confused] Where did he GO?
+hes_gone_keep: [loudly] [frustrated] He's gone. Keep your EYES on that grass!
+man_down_in: [shouting] [alarmed] MAN DOWN! In the MARSH!
+
+@ harlan on cricket's radio | 0GKwxxcRYcg0OlQ1l822 David Texan | radio
+= lieutenant harlan, when somebody has seen her
+he_saw_you: [alarmed] [whispers] He SAW you. Run! [urgent] Get out of his light!
+he_has_lost: [exhales] [whispers] He's lost you. [firmly] Stay where you are.
+he_is_going: [quietly] [relieved] He's going back. [pause] Carry on.
+he_has_found: [alarmed] [whispers] He's found the one you put to sleep. [urgent] Out of there!
+
+@ cricket | DCJ53Jyl6Yue4JEOi4o9 Sugarling | near .01
+= cricket, when one of them has gone to sleep
+good_night: [whispers] [deadpan] Good night.
+shh_sleep: [whispers] [soothing] Shh. [pause] Sleep.
+and_you: [whispers] [out of breath] And you.
+
+@ the watchman, aloud | Zg15Et3nnFl0MqqzwK3w Hayden | shout .15
+= the watchman, aloud
+there_over_there: [shouting] THERE! Over THERE!
+where_did_you: [loudly] [out of breath] Where did you GO?
+kids_it_is: [annoyed] [muttering] Kids. It's always kids.
+hey_hey_wake: [alarmed] Hey. HEY! Wake UP!
+got_you: [out of breath] [triumphant] GOT you!
+
+@ ruth | 6WqQP8EHCQCXw4eUGFPj Jesia | near .02
+= ruth, when somebody has seen her
+run_ruth_and: [panicked] [whispers] RUN, Ruth! [breathless] And mind the lights!
+he_lost_me: [out of breath] [whispers] He lost me. [pause] Down, and quiet.
+thats_it_back: [exhales] [whispers] That's it. Back to your fire.
+they_found_him: [alarmed] [whispers] They found him. [pause] Keep away from the torches.
+sorry_sleep_it: [whispers] [apologetic] Sorry. [pause] Sleep it off.
+you_too: [whispers] [wry] You too.
+
+@ kessler, aloud, on watch | BAa4mkwD2kJCAJebRztV Modern Alpha Texan | shout .2
+= kessler, aloud, on watch
+there_i_saw: [shouting] THERE! I saw something!
+come_out_who: [shouting] [nervous] Come OUT! Who's THERE?
+hey_hey_get: [alarmed] Hey. HEY! Get UP!
+gotcha: [out of breath] [triumphant] GOTCHA!
