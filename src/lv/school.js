@@ -29,7 +29,7 @@ export default {
   },
   /** which of them are one scene */ part: n => /GYM|LOCKER|WEST STAIRS/.test(n) ? 'gym' : /CAFETERIA|KITCHEN|STORE|CHEMISTRY|112/.test(n) ? 'caf' : /UPSTAIRS|LIBRARY|PROJECTION|ROOM 2|^THE ROOF/.test(n) ? 'up' : /BOILER|TUNNEL|EAST STAIRS|CELLAR/.test(n) ? 'cellar' : /YARD|FIELD|LOT|STREET|GROUNDS/.test(n) ? 'out' : 'hall', zone(x, y, z) { for (const [n, a, b, c, d, e, f] of P.ROOMS) if (x > a && x < b && z > c && z < d && y > e - .4 && y < f) return n; if (y > -5 && x > -42 && x < 42 && z > -29 && z < 15 && !(x > -11.4 && x < 13.4 && z > -8)) { let b = null, m = 1e9; for (const [n, a, c, d, e] of P.ROOMS) { const q = Math.hypot(Math.max(a - x, x - c, 0), Math.max(d - z, z - e, 0)); if (q < m && !/ROOF|COURT/.test(n)) { m = q; b = n } } if (m < 1.5) return b } return z > 60 ? 'THE FOOTBALL FIELD' : z > 14 ? 'THE BACK LOT' : z < -29 ? 'COLUMBIA STREET' : 'THE SCHOOL GROUNDS' },
   /** whoever goes home while everybody is still asleep is at the end of it, and what was before that is a film */
-  arrive(rw) { rw.reel = (rw.quick || rw.tau < 125) && !ROUNDS.bad; if (!rw.reel) return; ROUNDS.load(); TELL.hush(); if (rw.quick) rw.card = ['Watertown High, October 27, 2026', 'The Rounds', 'An hour later they came up out of that cellar.'] },
+  arrive(rw) { rw.reel = (rw.quick || rw.tau < 125) && !ROUNDS.bad; if (!rw.reel) return; ROUNDS.load(); TELL.hush(); if (rw.quick) rw.card = ['Watertown High, October 27, 2026', 'The Rounds', 'An hour later thirteen men came in through that hatch.'] },
   /** and the last one sees of it otherwise: down between the rows, to the fourth cot from the window */
   home(rw, dt) {
     if (ROUNDS.on) return ROUNDS.tick(dt);

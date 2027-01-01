@@ -23,7 +23,7 @@ const LINES = [[7.4, EL, 'That was going to be me, sir. I was at the door.'], [1
 /** how he reads them out, and how he says it when he sees one of them */ const READ = { Avery: ['Avery, Thomas.', 'Avery.'], Baxter: ['Baxter, William.', 'Baxter.'], Cabral: ['Cabral, Joseph.'], Gomes: ['Gomes, Michael.', 'Gomes.'], Higgins: ['Higgins, Daniel.', 'Higgins.'], Mayo: ['Mayo, John.', 'Mayo.'], Rosa: ['Rosa, Lucia.', 'Rosa.'], Snow: ['Snow, Peter.'] };
 /** The boy with the radio, who has the captain's watch */
 class Boy {
-  constructor() { const b = this.b = new C.Body(CAPE); Object.assign(b, { pack: false, nvg: false, scale: 1, open: true, hd: 1, nogun: true, live: true }); b.pos = V(); b.play('call', 0); this.h = { p: V(), k: 0, el: [.45, -.80, .10] }; b.reach = [this.h]; this.tw = 0; this.st = '' }
+  constructor() { const b = this.b = new C.Body(CAPE); Object.assign(b, { pack: false, nvg: false, scale: 1, open: true, hd: 3 /* the faces they have in the film about that night (tools/film/rounds.mjs) */, nogun: true, live: true }); b.pos = V(); b.play('call', 0); this.h = { p: V(), k: 0, el: [.45, -.80, .10] }; b.reach = [this.h]; this.tw = 0; this.st = '' }
   go(st, clip, bl = .35) { if (this.st === st) return; this.st = st; this.b.play(clip, bl) }
   /** t: the tape; dt: how much of it went by */
   tick(t, dt, ms) {
@@ -85,7 +85,7 @@ const YOU = { rank: 'Capt.', first: 'Nathan', last: 'Doane', age: 51, town: 'Har
 /** what is kept when the tape has to go back */ const KEEP = ['si', 'ai', 'took', 'saved', 'pick', 'nk'];
 export default class Dome extends Rewind {
   /** M: the chapter's own tape */ static async prep(M) { Dome.tape = M || Dome.tape || await fetchTape(S.lv.tape); await fetched(2, 0).catch(() => { }) }
-  static stage(on) { S.lv.perch().stage(on); if (!on && Dome.prop) Dome.prop.removeFromParent() } static dress(b) { b.open = true; b.hd = 0; S.lv.perch().at(S.rw?.tau ?? 0) }
+  static stage(on) { S.lv.perch().stage(on); if (!on && Dome.prop) Dome.prop.removeFromParent() } static dress(b) { b.open = true; b.hd = 1; S.lv.perch().at(S.rw?.tau ?? 0) }
   /** in Nell's lens: a man up there with something before his eyes */
   static film(q) { const b = q.her, g = Dome.prop ||= device(); if (!b) return; if (!g.parent) { S.scene.add(g); g.traverse(o => { if (o.isMesh) cast(o, 1) }) } const s = Math.sin(b.yaw), c = Math.cos(b.yaw); g.position.set(b.pos.x - s * .24, b.pos.y + 1.60, b.pos.z - c * .24); g.rotation.set(0, b.yaw, 0); g.visible = !b.hide }
   constructor(def) {

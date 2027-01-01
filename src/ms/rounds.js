@@ -36,7 +36,7 @@ const BT = [8.20, 1.02, -12.9], BU = [8.33, .905, -13.02]; let BM = null; const 
 export default class Rounds extends told(live(School)) {
   // ---------------------------------------------------------------- what the camera in the gymnasium saw (turn.js): somebody at the foot of a cot, with a light
   static stage(on) { if (!on && S.lv.ex?.torch) S.lv.ex.torch.own = null }
-  static dress(b) { b.bare = true; b.hd = 0 }
+  static dress(b) { b.bare = true; b.hd = 1 }
   static film(q, t) { const b = q.her, o = Rounds.own ||= { p: V(), d: V(), k: .9, cos: .90, e: 22, c: [1, .9, .8] }; if (!b) return; const s = Math.sin(b.yaw), c = Math.cos(b.yaw), w = .05 * Math.sin(t * .7); o.p.set(b.pos.x - .42 * s - .10 * c, b.pos.y + 1.12, b.pos.z - .42 * c + .10 * s); o.d.set(-s + w * c, -.62, -c - w * s).normalize(); S.lv.ex.torch.own = o }
   static prep() { return Rounds.pp ||= (async () => { await fetched(2, 0); wear(2, 0); const g = new T.Group(); g.visible = false; g.position.y = -90; g.add(chalk(), chalk(1), watch(), mug(), burner(), trough()); for (const f of FEET) g.add(feet(BEDS[f[0]], f[1], 0)); g.add(feet(BEDS[SON], 6, 0)); S.scene.add(g); if (S.warm) await S.pipe.prewarm(S.cam, S.vmc, () => { }, 2); S.scene.remove(g); g.traverse(o => o.isMesh && uncast(o)) })().catch(e => { console.warn('not prepared', e) }) }
   constructor(def) {

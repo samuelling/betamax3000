@@ -1,5 +1,5 @@
 // The inside of a car as whoever drives it sees it: dashboard with its clocks, the wheel and what sticks out of the column, the middle with the radio and the lever, doors, seats, the mirror. Made to fit whatever car it is.
-import * as T from 'three'; import { pbr, BUMP } from '../assets.js'; import { Forge } from './forge.js'; import { clamp, TAU } from '../util.js';
+import * as T from 'three'; import { pbr, BUMP } from '../assets.js'; import { cast } from '../gl.js'; import { Forge } from './forge.js'; import { clamp, TAU } from '../util.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), PI = Math.PI, C = { soft: 0, trim: 1, cloth: 2, hide: 3, chrome: 4, gloss: 5, roof: 6, rubber: 7, mirror: 8, vent: 9, black: 10 };
 /** where he sits in it, and where the wheel is. q: its measures (cars.js) */
 export function fit(q) { const fy = q.y0 + .10, zs = Math.min((q.df + q.dm) / 2 + .10, q.dr - .55), ze = clamp(Math.max(zs + .02, q.zH + .84), q.zH + .70, q.dr - .20), x = -q.hw * .42, ye = Math.min(q.top - .225, q.belt + .285); return { fy, ze, x, eye: V(x, ye, ze), sw: { c: V(x, Math.min(q.belt - .025, ye - .27), ze - .47), r: .183, tilt: 1.10 }, zd: ze - .67 } }
@@ -39,4 +39,6 @@ export class Clocks {
   constructor(o) { const g = this.g = new T.Group(), W = .30, H = W * 384 / 1024, F = faces(); g.position.set(o.x, o.eye.y - .285 + .0, o.zd - .052); g.position.y = Math.max(g.position.y, 0); const p = new T.Mesh(new T.PlaneGeometry(W, H), F.m); g.add(p); this.k = [322, 702].map(u => { const a = new T.Group(); a.position.set((u / 1024 - .5) * W, 0, .003); const geo = new T.BoxGeometry(.0022, .042, .0014); geo.translate(0, .016, 0); a.add(new T.Mesh(geo, F.n)); g.add(a); return a }); g.rotation.x = -.20 }
   /** both from 0 to 1 */ set(a, b) { const f = u => PI * .75 - clamp(u, 0, 1) * PI * 1.5; this.k[0].rotation.z = f(a); this.k[1].rotation.z = f(b) }
 }
+/** One of each kind, out of sight. The inside of a car is only drawn for whoever sits in it, and as soon as a window is broken: by then the chip has to know how, or everything stands still for a second at the first lamp post */
+export function warm(scene) { if (warm.in === scene) return; warm.in = scene; const F = faces(), add = (g, m, c) => { const o = new T.Mesh(g, m); o.visible = o.frustumCulled = false; o.userData.only = 9; scene.add(o); if (c !== undefined) cast(o, c) }; add(wheel(.183), stuff(), 1); add(new T.PlaneGeometry(.1, .1), F.m); add(new T.BoxGeometry(.01, .01, .01), F.n) }
 export { C as STUFF };

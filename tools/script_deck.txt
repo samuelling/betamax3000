@@ -1,0 +1,29 @@
+# Nell at her deck, before every chapter (tools/film/deck.py): which way each side goes home. What happened there she says with the line the chapter begins with.
+# @ name | voice | treatment          = take          key: [how it is said] what is said
+
+@ nell | OtHu0lbpdNTqJVqaxDtR Maven | near .03
+= nell, at her deck: which way out
+everybody_goes_out: [quietly] [matter-of-fact] Everybody goes out the way he came IN. [pause] The South came out of the water. [pointing] The North landed here, behind the dune.
+up_here_in: [matter-of-fact] Up here in the meadow, that's where the North came down. [pause] The South came out of the woods, [thoughtful] across the road.
+the_north_came: [low] The North came down on ropes, at both ends of her. [pause] The South came up from below, and out of the island.
+the_north_fell: [wry] The North fell out of the sky. So that's where you go: UP. [pause] The South came in by bus, from the west.
+the_hayfield_is: [matter-of-fact] The hayfield is how the North got in. The South came down Main Street, from the west. [pause] [darkly] And in between them comes the WIND.
+past_the_state: [matter-of-fact] Past the State House, that's the North's way in. The South came up Winter Street. [pause] [quietly] And the tower stands between them.
+if_you_belong: [softly] [wry] If you belong here, you go back to bed. [pause] If you DON'T... it's the cellar stairs.
+along_the_shore: [quietly] Along the shore, that's us. Up on the hill, that's them. [pause] [sadly] And in the middle of this path is where it started.
+
+= nell, the rounds, told in one go
+captain_doane_was: [quietly] Captain Doane was a CHEMISTRY teacher. [pause] Tonight he writes his own name next to the guns.
+then_he_did: [softly] Then he did his rounds. Every cot. Every night.
+he_always_kept: [softly] [warmly] He always kept his son for last.
+
+= nell, the rounds, the end
+thirteen_men_came: [quietly] An hour later... [pause] [darkly] THIRTEEN men came in through it.
+
+@ caleb | 9DBpq4d3I5VhJDVjADwk Dillan | near .05
+= caleb, the coal hatch
+its_the_stairs: [casual] [quietly] It's the stairs. There's an old coal hatch down there.
+
+@ doane | n534w4THNGoXM5mLDi4g Gary | near .02
+= doane, the coal hatch
+thats_been_nailed: [quietly] [dismissive] That's been nailed shut since before you were born.

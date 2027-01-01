@@ -124,10 +124,7 @@ inez_quintana_from: [fondly] Inez Quintana, from Marfa. They called her Cricket.
 she_never_fired: [impressed] [quietly] She never fired a shot, and she never went inside.
 and_now_they: [whispers] [excited] And now they come on again. Watch.
 stop_that_voice: [quickly] Stop. [softly] That voice.
-captain_doane_again: [quietly] Captain /ˈdoʊn/ again. This is eight hours before the dome.
-he_did_this: [gently] He did this every night.
 he_looked_in: [tenderly] He looked in on everybody that night, awake or asleep.
-he_never_went: [regretful] He never went down those stairs.
 eight_hours_later: [grave] Eight hours later he stood on that dome, with a light in his hand.
 and_he_knew: [voice breaking] And he knew what every one of them had on his feet.
 
