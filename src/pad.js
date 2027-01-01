@@ -1,8 +1,8 @@
 // The controller: sticks, triggers and buttons coming in; rumble, the push of the triggers and the light going out. Any pad works. A DualSense gets the most, and in Chrome or Edge on
 // a computer, once it has been allowed to, the game talks to it directly: then the triggers push back.
 import { S, TEXAS } from './state.js'; import { rect } from './screen.js'; import { clamp, lerp, sstep } from './util.js';
-/** on: the last thing anybody touched was the pad. ds: it is a DualSense. xb: it is an Xbox one. hid: the direct line is open */
-export const PAD = { on: false, ds: false, xb: false, hid: false, name: '', lx: 0, ly: 0, l2: 0, r2: 0, hum: 0, buz: 0, fps: 0 };
+/** on: the last thing anybody touched was the pad. tp: there is a trackpad beside the keys, and no mouse (input.js). ds: it is a DualSense. xb: it is an Xbox one. hid: the direct line is open */
+export const PAD = { on: false, tp: false, ds: false, xb: false, hid: false, name: '', lx: 0, ly: 0, l2: 0, r2: 0, hum: 0, buz: 0, fps: 0 };
 const B = { x: 0, o: 1, s: 2, t: 3, l1: 4, r1: 5, l2: 6, r2: 7, cr: 8, op: 9, l3: 10, r3: 11, up: 12, dn: 13, lt: 14, rt: 15, ps: 16, tp: 17 };
 const now = new Uint8Array(18), was = new Uint8Array(18), hw = new Uint8Array(18), ax = [0, 0, 0, 0], tr = [0, 0]; let G = null, dev = null, last = null, bt = false, seq = 0, held = 0, full = 0, squareT = -1, squareU = false, run = false, stale = 0;
 export const canHid = () => !!navigator.hid, has = () => PAD.hid || !!G; const set = () => S.set;
@@ -79,8 +79,9 @@ export function init() {
 }
 
 // ------------------------------------------------------------------ what the buttons are called on the screen
-const PS = { E: '□', R: '□', T: '▶', X: 'L1', G: 'R1', C: '○', V: 'R3', Q: '△', F: '□', 4: '▲', 5: '◀', 6: '▶', TAP: '□', Space: '✕', Shift: 'L3', Use: '□', Fire: 'R2' }, XB = { E: 'X', R: 'X', T: '▶', X: 'LB', G: 'RB', C: 'B', V: 'RS', Q: 'Y', F: 'X', 4: '▲', 5: '◀', 6: '▶', TAP: 'X', Space: 'A', Shift: 'LS', Use: 'X', Fire: 'RT' };
-export const cap = k => PAD.on ? (PAD.xb ? XB : PS)[k] ?? k : k;
+const PS = { E: '□', R: '□', T: '▶', X: 'L1', G: 'R1', C: '○', V: 'R3', Q: '△', F: 'L2', Click: 'R2', 4: '▲', 5: '◀', 6: '▶', TAP: '□', Space: '✕', Shift: 'L3', Use: '□', Fire: 'R2', 'Left mouse': 'R2', 'Right mouse': 'L2' }, XB = { E: 'X', R: 'X', T: '▶', X: 'LB', G: 'RB', C: 'B', V: 'RS', Q: 'Y', F: 'LT', Click: 'RT', 4: '▲', 5: '◀', 6: '▶', TAP: 'X', Space: 'A', Shift: 'LS', Use: 'X', Fire: 'RT', 'Left mouse': 'RT', 'Right mouse': 'LT' }, KB = { Fire: 'Left mouse' }, TP = { Fire: 'Click', 'Left mouse': 'Click', 'Right mouse': 'F', Mouse: 'Trackpad', 'Mouse wheel': 'Two fingers' };
+export const cap = k => (PAD.on ? PAD.xb ? XB : PS : PAD.tp ? TP : KB)[k] ?? k;
+/** what one keeps pressed to fire, in a sentence that begins with Hold */ export const squeeze = () => PAD.on ? cap('Fire') : PAD.tp ? 'the trackpad down' : 'the mouse button';
 /** put the right names on every key that is on the screen; called again whenever somebody picks up the other thing */
 export function relabel(root = document) { document.body.classList.toggle('pad', PAD.on); for (const e of root.querySelectorAll('#ui kbd')) { const k = e.dataset.k ||= e.textContent, c = cap(k); if (e.textContent !== c) e.textContent = c; e.classList.toggle('pk', PAD.on && c !== k); e.dataset.g = PAD.on && !PAD.xb ? { '□': 's', '○': 'o', '△': 't', '✕': 'x' }[c] || '' : '' } }
 

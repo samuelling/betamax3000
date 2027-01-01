@@ -1,9 +1,9 @@
 // The films between the chapters are shot in the game itself: this one holds the camera.
 //   node build.mjs --dev && node tools/film/shoot.mjs <film> look|shoot [shot ...]      a film is a file beside this one (sunday.mjs)
 // look: a few stills of each shot, and all of them on one sheet; shoot: every frame, in order of time (what runs backwards is turned round when it is cut, in cut.py)
-// env: DIST=dist  OUT=/tmp/film  W=1280 H=720  SUB=2 (pictures to a frame, averaged: that is what a shutter does)
+// env: DIST=dist  OUT=/tmp/film  W=1280 H=720  SUB=2 (pictures to a frame, averaged: that is what a shutter does)  STEP=2 (every other frame, for a slow shot: between.py makes the rest)
 import http from 'http'; import fs from 'fs'; import path from 'path'; import { execFileSync } from 'child_process'; const { chromium } = await import('playwright').catch(() => import('/opt/npm-tools/node_modules/playwright/index.mjs'));
-const [, , NAME, DO, ...WHICH] = process.argv, E = process.env, DIST = E.DIST || 'dist', OUT = (E.OUT || '/tmp/film') + '/' + NAME, W = +(E.W || 1280), H = +(E.H || 720), SUB = +(E.SUB || 2), FPS = 24, F = (await import(path.join(import.meta.dirname, NAME + '.mjs'))).default, L = WHICH.length ? WHICH : Object.keys(F.shots);
+const [, , NAME, DO, ...WHICH] = process.argv, E = process.env, DIST = E.DIST || 'dist', OUT = (E.OUT || '/tmp/film') + '/' + NAME, W = +(E.W || 1280), H = +(E.H || 720), SUB = +(E.SUB || 2), FPS = 24, STEP = +(E.STEP || 1), F = (await import(path.join(import.meta.dirname, NAME + '.mjs'))).default, L = WHICH.length ? WHICH : Object.keys(F.shots);
 const MT = { html: 'text/html', js: 'text/javascript', json: 'application/json', jpg: 'image/jpeg', webp: 'image/webp', png: 'image/png' }, srv = http.createServer((q, r) => fs.readFile(path.join(DIST, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')), (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': MT[q.url.split('?')[0].replace(/\/$/, '/i.html').split('.').pop()] || 'application/octet-stream' }); r.end(d || '') })).listen(0); await new Promise(r => srv.once('listening', r));
 /** in the page: a camera that somebody holds, and a frame made of several pictures */
 const stage = ([w, h]) => {
@@ -23,7 +23,7 @@ for (const pgq of [...new Set(L.map(k => F.shots[k].page || F.page))]) {
   for (const k of l) {
     const s = F.shots[k], t = Date.now(), SUB_ = s.sub || SUB; s.n ||= 72; await pg.evaluate(([k, o, fn, after, begin]) => { const s = window.SHOT[k] = o, ev = q => q && (0, eval)('(' + q + ')'); s.fn = ev(fn); s.after = ev(after); window.CUR = s; if (s.cam) window.FREE?.(); ev(begin)?.(s) }, [k, { ...s, fn: 0, after: 0, begin: 0 }, s.fn?.toString(), s.after?.toString(), s.begin?.toString()]); fs.mkdirSync(`${OUT}/${k}`, { recursive: true });
     if (DO === 'look') for (const [i, q] of (s.at || [0, .5, 1]).entries()) { await pg.evaluate(([k, q]) => { const s = window.SHOT[k]; for (let i = 7; i > 0; i--) { s.warm = i < 4; TAKE(s, Math.max(0, q - i / s.n), 1 / 24, 1, false) } s.warm = 0 }, [k, q]); save(`${OUT}/look_${k}_${i}.jpg`, await pg.evaluate(([k, q]) => TAKE(window.SHOT[k], q, 1 / 24, window.SHOT[k].sub || 3, true), [k, q])) }
-    else { await pg.evaluate(k => { const s = window.SHOT[k]; for (let i = 8; i > 0; i--) { s.warm = i < 5; TAKE(s, 0, 1 / 24, 1, false) } s.warm = 0 }, k); for (let i = +(E.FROM || 0); i < s.n; i++) save(`${OUT}/${k}/${String(i).padStart(4, '0')}.jpg`, await pg.evaluate(([k, q, n]) => TAKE(window.SHOT[k], q, 1 / 24, n, true), [k, i / (s.n - 1), SUB_])) }
+    else { await pg.evaluate(k => { const s = window.SHOT[k]; for (let i = 8; i > 0; i--) { s.warm = i < 5; TAKE(s, 0, 1 / 24, 1, false) } s.warm = 0 }, k); for (let i = +(E.FROM || 0); i < s.n; i += STEP) save(`${OUT}/${k}/${String(i).padStart(4, '0')}.jpg`, await pg.evaluate(([k, q, n, d]) => TAKE(window.SHOT[k], q, d / 24, n, true), [k, i / (s.n - 1), SUB_, STEP])) }
     console.log(k, ((Date.now() - t) / 1000).toFixed(0) + ' s')
   } await pg.close()
 } await b.close(); srv.close();

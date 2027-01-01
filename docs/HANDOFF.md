@@ -1,6 +1,6 @@
 # Working on Betamax3000
 
-For whoever goes on with this, with no memory of how it was made. The README tells what the game is; this tells how to change it without breaking it. State: Tuesday, December 29, 2026, in the evening.
+For whoever goes on with this, with no memory of how it was made. The README tells what the game is; this tells how to change it without breaking it. State: Friday, January 1, 2027, in the morning.
 
 - **Live:** https://linglab.org/betamax3000/ is the branch `main`. Every push to `main` is built by GitHub (`.github/workflows/site.yml`) and is there after one to two minutes. There is no other step, and nothing between a push and the players: so nothing goes on `main` that has not been looked at as a preview.
 - **Branches:** `main` (live), `next` (only the newest preview, overwritten each time). Work on a branch of your own.
@@ -66,7 +66,13 @@ What to check before anything goes live: the thing itself, seen, from the player
 | where a place ends | `lv/cordon.js` (the fence), `lv/pale.js` (the belt of wire around everything in the open country), deep water in `player.js` |
 | missions | `ms/index.js` (list), `ms/live.js` (what they share), one file each; `ms/stroll.js` is Explore |
 | marks | `ms/slip.js` (getting up again a few seconds back), `rewind.js` `save` `restore` `goOn` (the marks of a chapter), `bookmark.js` (what is written down on the device), `open.js` (which chapter the plain address opens) |
-| drawing | `gl.js` (materials, light, passes), `quick.js` (draws most things without three.js), `assets.js`, `weld.js`, `lamps.js`, `fx.js` |
+| drawing | `gl.js` (materials, light, passes), `quick.js` (draws most things without three.js), `assets.js`, `weld.js`, `lamps.js`, `shade.js` (the shadows of lamps), `fx.js`, `plume.js` (smoke far away is one body, not a string of clouds) |
+| what grows | `plants.js`, `maple.js` (also the red oaks, `roak_*`), `oak.js` (Texas), `pines.js`, `turf.js`, `impostor.js`; a wood for the hills: `woodland()` in `lv/kit.js`. Leaves hang from the ends of twigs that exist; a spray seen edge-on fades |
+| beyond the sets | `far/*` (the real country, see below) |
+| films | `cutscene.js`, `public/a/f`, `tools/film/` (see below) |
+| the keys | `input.js` (also which of the two it is, mouse or trackpad: `pointer()`), `pad.js` (the controller, and what every key is called on the screen: `cap()`), `keys.js` (the controls as a picture, on H, and the first few keys down the left side until each has been used), `now.js` (what every key does in this mission; both are made of that) |
+| handwriting | `lv/pen.js` `write()` `chalk()`, real people's strokes in `lv/scribes.js` (`tools/hands.py`) |
+| The Port | `lv/steelwork.js`, `lv/yard.js`, `lv/harbour.js`, `lv/machines.js`; its models come from `tools/forge/port*.py` |
 
 Axes: x east, z south, y up, metres. A thing's front is −z; `yaw` turns to the left. Boxes in `world.js`: local x = dx·c − dz·s, local z = dx·s + dz·c.
 
@@ -141,71 +147,42 @@ Decided by the owner, still true:
 
 ## The phone, and what is left of the looks
 
-Two pieces of work were stopped in the middle on December 29. The chat that built the game goes on with them when the owner says so there, probably on Thursday, December 31. Another session worked on vehicles and tanks in this repository on that day (see below). So: small commits, `git fetch` before every push (`publish.sh` refuses if `main` has something new: `git rebase origin/main`, build and check again).
-
-**1. Texts and buttons on a phone** (844 x 390, `tools/bench/page/phones.js` on a real graphics chip: chapters with `PNB`/`PR`, missions with `PMS`/`PSS`; or `tools/bench/phone.mjs`). No name, hint or marker under a button, one text at a time, hints that fit what is happening. The eight chapters are done. Of the missions these are done, for their first half minute: The Dome, Follow It Home, The Long Grass, The Rounds, The Way Up, Lights Out, The Steeple, The Gate, The Hour Before, The Last Bus, The Range; Home Movie all the way through. Still to do:
+**Texts and buttons on a phone** (844 x 390, `tools/bench/page/phones.js` on a real graphics chip: chapters with `PNB`/`PR`, missions with `PMS`/`PSS`; or `tools/bench/phone.mjs`). No name, hint or marker under a button, one text at a time, hints that fit what is happening. The eight chapters are done. Of the missions these are done, for their first half minute: The Dome, Follow It Home, The Long Grass, The Rounds, The Way Up, Lights Out, The Steeple, The Gate, The Hour Before, The Last Bus, The Range; Home Movie all the way through. Still to do:
 - the rides home: Osprey Six, The Sunday, Anything on the Water, All OK. They have no `load` in `SIDES`, so `D.ms()` does not start them, `D.rw()` does (`PMS()` in `phones.js` knows that). All OK writes its first hint over a picture that is still black: only once one sees something.
 - The Dome after the collapse (tape 321): the register's name against the button that opens it. A rule for it is in `dome.js`, nobody has seen it work.
 - later parts of the missions, the last page (end card), both homes.
 - Follow It Home begins with three texts at once. Wanted: `this.osd.hush(4.4)` before the `teach` in `begin()`, so that the voice in the ear comes first, and on a phone the shorter text: "You could take him now. *But so far you are the only one back on your feet.* Wait, and the others get up too."
 - The lesson from the bridge: whatever a thumb has to hold down while it also aims should be a tap that stays on.
 
-**2. Seen by the owner while playing** (December 29, all "for later"). These come before the looks.
-- The helicopter out of Mayflower Beach looks weird from inside, "like there is no front of it". Probably `cabin()` in `ride.js`, not checked yet: it needs a cockpit, seats, two pilots, a windscreen. The Sagamore Bridge flies home in the same cabin, so look at both.
-- The beach right after that ride (The Sunday, `lv/june.js`, "just married" in the sand): "an odd cutoff in the perimeter" where the waves run in and out. If the scene becomes a film (next point), it only has to be right in the shots that are shown.
-- **Quiet scenes become films.** The owner, about The Rounds: "Almost all feels more like it should be a fully rendered cutscene instead. Same for a lot of the intermissions I've seen, like the 'just married' in the sand. That way the faces and such are less strange looking." **Decided December 29, 19:09:** quiet moments become films, "we'll work on creative direction and editing", so that later work goes into action and gameplay. How:
-  - What has something to do in it is played: shoot, climb, sneak, drive, hold on. What is only looked at or listened to is a film, 20 to 40 seconds, and can be skipped. The home at the end is the one exception and stays played: "the final home piece is beautiful and I want that not as cutscene. We will work on that too later, but that's the one quiet that is necessary to be played."
-  - **Not yet.** The owner, December 29, 19:03: "If we do this, let's also not fully do these until punchlist is greenlit." Until he has given the green light: a storyboard of The Sunday at most, a few still frames, no film. Everything that is played comes first.
-  - Then The Sunday first, as a test. Then The Rounds, a minute or so, with the scenes listed below as shots and no walking in between. Then the talk at the beginning and the end of missions.
-  - Rendered once and played as a video. The way there exists: `tools/intro/` made the opening like that (24 seconds, 1408 x 640, 4 MB: the game filmed by `clips.mjs`, a room in Blender, turned into tape by `film.py`, shown by `open.js`). The next chapter can load behind it. Picture muted and inline because of the iPhone, sound through the game.
-  - Rendering alone does nothing for the faces: the same heads, only sharper. Shots do: from behind, against the light, hands, far away through a long lens, half in the dark. No phone has to draw these people, so they may have as much hair, skin and eye as it takes. And all of it is on Nell's tape: grain, soft edges, her hand on the camera.
-  - The owner on top of that: "This could help with the overall story telling, and we could play with the VCR aspect to the cutscenes." Ideas suggested to him:
-    - Nell sits at the deck. She stops the picture, winds back, shows who somebody is and where it goes next. So the film before a chapter also says what to do in it (he keeps asking for more guidance).
-    - The war was recorded over a wedding. Now and then a second of the wedding comes through between two scenes, from the first chapter on, until The Sunday shows what it was.
-    - Skipping is winding forward: the picture races by with lines across it, one still sees what happens, and one can let go and look on.
-  - Generated video (ElevenLabs): the owner has said yes to it for some of the close-ups. Everything else is filmed in the game or in Blender and cut together here. Four seconds at a time, the lowest resolution is enough for a picture off an old tape; a frame from the game as the first picture, and one reference picture per person, so that they look the same from shot to shot. The list of shots with its price goes to him before anything is generated.
-  - The Sunday, about 30 seconds, as suggested to him (all of it backwards):
-    1. The picture of the war tears. Nell: "Wait. That is not the war." (recorded)
-    2. Sunrise, empty chairs, a fire that has burnt down, gulls flying backwards.
-    3. Far off, through a long lens: two people in what they were married in, barefoot, hand in hand, walking backwards along the water.
-    4. Close-up (generated): she looks round at him and laughs.
-    5. A wave runs out and leaves JUST MARRIED in the sand.
-    6. The same place and the same minute in October, the same frame: the war is back.
-- **Stealth has to be fun** (the biggest of the three). The ghillie mission is cool when you can "snipe with silencers, taking out people along the way, or come up behind them and take them down. Build that in." Also: more handholding about where to go from moment to moment. And in general: "a lot of the stealth missions are strictly stealth, and if you're seen it's over. That's not necessarily very fun."
-  - What is there: The Long Grass, Lights Out and The Hour Before all call `fail` as soon as somebody has seen you (`Sneak.found` in `dark/sneak.js`; the tape slips back a few seconds). In The Long Grass Dell has a knife and no gun.
-  - The Long Grass: a silenced rifle in his hands from the start, men along the way who can be shot from far off or taken from behind, bodies the others can find.
-  - All three: being seen is the start of something, not the end. First one man wonders, then he comes to look (and can still be stopped), then there is a fight one can win or get away from and hide again. The tape only slips back when one is dead. Staying unseen is worth something (score, a line of Nell's), but nobody has to.
-  - The Hour Before is about nobody having fired a shot yet, and stays that way (decided December 29): no shooting there. Takedowns without killing, running and hiding again once seen; the first shot still ends it.
-  - The Long Grass stays a mission that runs forwards, and says so when it begins (decided December 29).
-  - Guidance like on the Sagamore Bridge: goal and marker change with every step, reachable in a straight line, a voice says each thing when it is needed: crawl now, wait, this man first, now go.
-- **The rewind as a tool, in every mission that runs forwards** (decided December 29: "a great mechanic throughout those pieces that are forward moving"). Hold a key and the last seconds run back: the man you shot gets up, the round flies home into the rifle, nobody has seen you yet. Let go, and it goes on from there.
-  - Where: The Long Grass, The Steeple, Lights Out, The Hour Before, The Gate, The Last Bus. Not in what runs backwards already, not on the Sagamore Bridge (the camcorder does it there), not in The Rounds (nothing can go wrong) or The Range (T sets everything up again). The forward battle at the beach stays as it is.
-  - What it takes back: a miss, or the shot that gave you away (The Steeple); the wrong man first, a body somebody found (The Long Grass); being seen, a fall off the pipe (Lights Out); a mine, a man you woke, and the first shot, which otherwise ends it (The Hour Before); still being below when the gate opens (The Gate); somebody you drove past, a wrong road (The Last Bus).
-  - A limit: a short length of tape that one can see, a little of it back with every step done. When one goes down it is the same key; with no tape left it slips back by itself, as today (`ms/slip.js`).
-  - One key everywhere, T, like in Explore mode, and a button on a phone. T is free in these missions except The Hour Before, where it shows the plan: that needs another key. Nell says once, at the start, that this part runs forwards and what the key does.
-  - What is there: `src/again.js` (from the camcorder: men on their feet, men who have fallen, grenades, each written down and played back), `ms/slip.js` (`trace`, `mem`: where he and everybody else has been), `RU.mend` and `RU.D.back` (what is broken). To write: his own way back, his own rounds, what the guards know (`Sneak`), lamps, doors, mines, the bus.
-- **The Rounds in Watertown High: cut most of it.** The owner: "a little bit sappy and weird", "the animations are bizarre", "downright bizarre when we're playing piano in it"; the sleepers "look like mannequins laying there; having to interact with mannequins is awkward". "Prune and edit that significantly. It's OK to have some of it."
-  - Goes: covering feet and the socks, the piano and the duet, taking Caleb to bed, lying down oneself, the soup and the gas. No close-up of hands on another person.
-  - Stays, as a film rather than played (see above), all of it with people who are awake and on their feet: the board with Major Alden and Weeks, shorter; the front door and the watch (The Dome needs it: "You have my watch"); Mayo at the generator that coughs every night, "nobody even gets up for it any more"; the walk through the dark school, past the open doors of the gymnasium.
-  - New end: Caleb stands awake at the top of the boiler room stairs instead of at the piano. They talk about the tower ("Weeks has put me down for the tower" to "That is a long way back"), then the draft, and the tape stops on "Nobody fits down a coal chute". An hour later that is the way in. All of these lines are recorded already.
-  - Afterwards change the blurb in `SIDES`, the help in `now.js` ("At the piano"), the end card (cold feet, woken up), the scene marks (`SCENES`, `from`), and the calls in `story.js`. The `pn_` sounds stay: the start screen plays them.
-- **Sleepers anywhere** (the same gymnasium during the raid, the camps in The Hour Before): one never has to touch one. They breathe, lie on their sides, blanket up to the ears, now and then one turns over; faces in the dark or turned away.
-- **Order:** the front of the helicopter first, then this tool together with the stealth missions, then the phone check of all missions (these six change, so they are looked at once, afterwards), then the looks. The films (The Sunday with its waves, The Rounds) only after the owner's green light.
-
-**3. Looks.** What two inspections found and nobody has looked at since. Look first, some of it may be done; pictures from the real chip decide.
+**Looks.** What two inspections found and nobody has looked at since. Look first, some of it may be done; pictures from the real chip decide.
 - Climbing by day (The Port: ledge, ladder, pipe): the right upper arm filled a quarter of the picture like a barrel. Shoulder further back, elbow in sight.
 - Comrades inside your rifle: East Sandwich, tape 61 from (58, -10); Watertown High, tape 191. Your own people keep 1.2 m off the line of sight, or the rifle goes down.
 - The green glow at the way out has visible steps on the ground: Ashland, tape 19, (102, -30) along the road.
 - Thin lines that turn into dashes: power lines at the beach from (10, -60) towards (104, -72), white trim at Ashland's bathhouse, tape 227. Never thinner than a pixel, less cover instead.
 - The Dome, on the lantern after the collapse: broken columns end in square golden sticks. Pine: grey-yellow, torn fibres, white paint only outside.
 - Ashland, tape 161 from (-71, 14) and 125 from (-64, -36): the dry walls were the brightest thing in the wood.
-- The Rounds: the torch lights itself up (`dark/flash.js`, `lv/school/torch.js`). The pianist's hands, the mug and the socks need no work, they go (see 2).
 - Lights Out: the hand at the bulb has a glove and a sleeve like the rest of her (`lights.js`, `dark/reach.js`).
 - The Dome, the end: the arm that writes the last name comes from the lower right (`dome.js`, `dark/book.js`).
 - Ashland before sunrise: leaves in noon colours in the dark (`lv/ash.js` `dawn()`). Little light, little colour.
 - A white thread on every helmet from two metres, for instance beach (4.7, 105), tape 330.
 - The start page: the picture in the television is a flat rectangle in a round tube; the settings look like a web form.
-- Arms where the body is not in the middle of the picture (`Hands.mid` not set): `ms/rounds.js`, `ms/gate.js`, `home/fencing.js`. Then the rest of the arms: rifles, climbing hands, the soldiers'.
+- Arms where the body is not in the middle of the picture (`Hands.mid` not set): `ms/gate.js`, `home/fencing.js`. Then the rest of the arms: rifles, climbing hands, the soldiers'.
+- Seen on January 1: soldiers in the street shade of Boston are very dark; windows round the courtyards (Explore) mirror a teal horizon; rubble up close is a mosaic; a far plume seen end-on is a mushroom; at home the mirror over the fireplace is a flat white and the wood of the bookcase soft; in Texas the trees along the ridge are cut off flat. The battle in East Sandwich needs 26 to 30 ms for the slowest twentieth of its pictures on an M6, the others about 17.
+
+## Quiet moments are films
+
+Decided by the owner on December 29, and begun on January 1. What has something to do in it is played: shoot, climb, sneak, drive, hold on. What is only looked at or listened to is a film of half a minute, a minute and a half at most, and can be wound on. The home at the end is the one quiet part that stays played.
+
+- **There are two.** The Sunday (Mayflower Beach, the end of the tape, in `levels.js`) and The Rounds (Watertown High, the end of the tape, in `lv/school.js`). Both come by themselves when somebody goes home from there, and both are in the list of scenes (`SIDES`, with `way: { now: true }`).
+- **Made** in four steps, all in `tools/film/`: `<film>.mjs` says what is shot (a camera that moves from key to key, and what happens in front of it), `shoot.mjs <film> look` shows a few stills of it, `shoot` takes every picture (two seconds each without a graphics chip), `<film>.py <folder> look|sound|make` cuts, grades, puts it on tape (`vhs.py`), mixes the sound (`mix.py`, `piano.py`) and writes `public/a/f/<film>.{mp4,mp3,json}`. The json tells the game what the machine writes over the picture and who says what, when. `make` needs the free recordings (`FREE`) and the piano's samples (`PNO`); both are named in the credits.
+- **Where they are shot** stays in the test build only: `?june` for the wedding (`lv/june.js`), `?shoot` for the school (`ms/rounds.js`).
+- **Shown** by `class Movie` in `cutscene.js`: `load()` ahead of time, `begin(whose tape it is, what comes after)`, then `tick(dt)`. The sound keeps the time and the picture follows. While one runs `S.reel` is set and nothing else is drawn. No grain in the file: that would be three quarters of it. The game lays it over.
+- **Faces:** rendering does nothing for them. Shots do: from behind, against the light, hands, far away, half in the dark. Nobody is ever shown asleep from near by. For the eight closest ones the owner has agreed to generated pictures (Seedance, 4 seconds, 480p, about 6,250 credits each; one portrait per person first, about 190). He sees the list and the price before anything is made. **Three are made** (January 1, The Sunday): the two of them at the water, her laugh, the wave over the writing. They are in `tools/film/clips`, `clips.py <folder>` unpacks them, `sunday.py` cuts them in. How: a still of our own frame, turned into a photograph by the picture model (433 credits with a picture to start from), that as `start_frame` of the clip, and a prompt that only says what moves. Her face is the one in `clips/close.mp4`: Nell, and it has to stay hers when she is seen at the deck. The film runs backwards, so a clip is made forwards and what has to be read stands at its beginning.
+- **Ideas he liked:** Nell sits at the deck, stops, winds back, shows who somebody is and where it goes next, so a film before a chapter also says what to do in it. The war was recorded over a wedding, and now and then a second of it comes through.
+
+## The country beyond the sets
+
+On Mayflower Beach one can fly or drive out of the battle into the real Cape Cod; past that the tape runs out. `tools/country/` cuts public maps (named in the credits) into squares of four kilometres, `src/far/` draws them: ground and sea floor (`map.js`), woods (one card for every tree near by, for every five further off), houses where they stand, roads, what grows at your feet. `index.js` has `plan` (before anything is compiled), `open` (fetch), `tick`. The raw maps are not in here. Wanted next: the same round East Sandwich, the Sagamore Bridge, Boston, Watertown, Ashland and Galveston, and then from one to the other.
 
 ## Vehicles you drive, and the tank scenes
 
@@ -235,6 +212,8 @@ While you sit in one, `S.aboard` is the seat. In a mission the mission runs it (
 There is no winding back a few seconds with T in these two (`slips` is false): in the first the tape is the game itself, the second goes back to its last mark.
 
 **Tested** in the cloud machine's browser only: every chapter with the test players, both scenes from the turn to the way back, a failure and a second try, closing the page in the middle, the forward battle from the first phase to the last with somebody in the machines. **Not tested:** a real graphics chip (how fast it is, above all Boston with everything breakable), a real controller, a real phone, and nobody has listened to the engines or the guns. The buttons for a phone are there (`body.fly`, `body.gun_`, `body.car` in `index.html`) and have only been looked at in a small window.
+
+Since then: every vehicle is seen from behind by itself when one gets in (V changes it), E gets out again wherever there is room, the keys are on the picture, helicopter and hovercraft leave the beach freely, and a tank's blast takes trees down with it.
 
 Not done: a hand on the helicopter's stick; anybody riding along; an enemy tank anywhere but on the beach.
 

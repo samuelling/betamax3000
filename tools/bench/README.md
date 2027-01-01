@@ -37,6 +37,7 @@ On the running game (`?peek&quiet&…`) load what is needed the same way: `(0, e
 | `look.js` `cam.js` `top.js` | a camera anywhere; several views in one picture (`SHEETS`); the place from above with a grid |
 | `cmp.js` | the same views on two builds, one after the other in one tab, and what is different: `SAVE_`, `DIFF_`, `SHOWC`, `CLEAN_`. `WHO` says whose surface is at a spot of the picture |
 | `sc.js` | Watertown High in Explore, after `ex.js`: `INN()` goes in, `BM_([[x,y,z]…])` charges, `SEE([[x,y,z,dx,dz,pitch,name]…])` those views on one sheet, `HOLD_(s,[moments])` holds T. All of it works in every chapter |
+| `veh.js` | every vehicle of a place from outside: `LOT_()` what there is, `RIDE_(kind, [[keys], seconds …], [moments])` rides it and takes pictures |
 | `edge.js` | the end of a place from the eye of whoever walks up to it, after the two above: `EDG(metres inside)` and `SEE(EL.slice(0,16),1.4,4)`, `PUSH_(x,z,dx,dz,s)` walks against it |
 | `ex.js` | Explore: `EX()` goes in, `STAND(x,z,dx,dz)`, `BLOW(…)`, `SHOOT_(seconds,[moments])`, `PUT(SH_)` shows them, `GPUT` how much the chip has to do |
 | `bk.js` | brings houses and landmarks down step by step: `TICK`, `BOOMQ`, `BM`, `VM`, `STILLS`, `REEL` |

@@ -3,8 +3,7 @@ It begins and ends in October; between them is what was on the tape before. All 
 import sys, os, subprocess, numpy as np, cv2; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import vhs as V, mix as M, piano as P; from vhs import FPS, ss
 IN, DO = sys.argv[1:3]; OUT = 'public/a/f'; os.makedirs(OUT, exist_ok=True)
 # what, where it is, first and last frame of it (backwards if the first is the later one), how it comes in, and how badly the tape runs there
-EDIT = [('war', 'october/war', 8, 83, None, .85), ('aisle', 'sunday/aisle', 131, 4, ('under', 20), .14), ('ember', 'sunday/ember', 92, 9, ('jump', 0), .07), ('far', 'sunday/far', 128, 9, ('jump', 0), .07), ('wave', 'sunday/wave', 186, 5, ('jump', 0), .06), ('sand', 'october/sand', 0, 84, ('under', 18), .10)]; HOLD = 20     # the last picture stands still
-if os.path.isdir(f'{IN}/sunday/close'): EDIT.insert(4, ('close', 'sunday/close', 88, 4, ('jump', 0), .07))
+EDIT = [('war', 'october/war', 8, 83, None, .85), ('aisle', 'sunday/aisle', 131, 4, ('under', 20), .14), ('ember', 'sunday/ember', 92, 9, ('jump', 0), .07), ('far', 'sunday/r_walk', 96, 0, ('jump', 0), .07), ('close', 'sunday/r_close', 94, 1, ('jump', 0), .07), ('wave', 'sunday/r_wave', 157, 0, ('jump', 0), .06), ('sand', 'october/sand', 0, 84, ('under', 18), .10)]; HOLD = 20     # the last picture stands still
 AT = {}; LEN = 0
 for n, d, a, b, c, t in EDIT: LEN -= c[1] if c else 0; AT[n] = LEN; LEN += abs(b-a)+1
 END = LEN; LEN += HOLD; sec = lambda n, f=0: (AT[n]+f)/FPS
@@ -18,8 +17,8 @@ def frames(step=1):
         if len(P_) > 1: y = V.under(P_[0][3], y, (k+.5)/c[1], f)
         elif c and c[0] == 'jump': y = V.jump(y, k, f)
         yield f, y
-ZOOM = {'far': (.47, .535, 1.0, 1.28), 'ember': (.5, .55, 1.0, 1.06)}                        # somebody turns the ring on the lens: toward where, from how near to how near
-LOOK = {'war': dict(contrast=.34, sat=1.0, warm=.7), 'sand': dict(contrast=.30, sat=.94, warm=.5), 'aisle': dict(sat=1.12), 'ember': dict(sat=1.12, warm=1.2), 'far': dict(contrast=.40, sat=1.22, warm=1.3, gain=.90), 'wave': dict(sat=1.12)}
+ZOOM = {'far': (.475, .50, 1.0, 1.15), 'wave': (.50, .66, 1.0, 1.10), 'ember': (.5, .55, 1.0, 1.06)}                        # somebody turns the ring on the lens: toward where, from how near to how near
+LOOK = {'war': dict(contrast=.34, sat=1.0, warm=.7), 'sand': dict(contrast=.30, sat=.94, warm=.5), 'aisle': dict(sat=1.12), 'ember': dict(sat=1.12, warm=1.2), 'far': dict(contrast=.24, sat=1.02, warm=.5), 'close': dict(contrast=.22, sat=1.0, warm=.4), 'wave': dict(contrast=.26, sat=1.08, warm=.6)}
 def sound():
     T = LEN/FPS; june = (sec('aisle')+.45, sec('sand')+.30); r = np.random.default_rng(6); m = M.Track(T+.6)
     # the war, wound back: what was loud comes in before it happens; the deck is working hard
@@ -36,13 +35,12 @@ def sound():
     cl = M.eq(M.free(43307), 90, 3400); ce = np.array([(cl[i:i+4800]**2).mean() for i in range(0, len(cl)-4800, 4800)]); ck = [int(q) for q in np.argsort(-ce)[:60]]
     for t, v, q in ((3.3, -30, 2), (4.5, -33, 9), (5.6, -31, 17), (6.9, -34, 25), (8.9, -37, 33)): x = cl[max(0, ck[q]*4800-7200):ck[q]*4800+24000]; j.put(M.level(M.fade(M.rev(x), .12, .2), v), t)              # muslin
     for i in range(9): s = np.arange(int(.5*M.SR))/M.SR; f = r.uniform(3300, 5200); y = sum(np.sin(2*np.pi*f*h*s)*np.exp(-s*q) for h, q in ((1, 16), (1.51, 24), (2.27, 38))); j.put(M.pan(np.stack([y, y], 1)[::-1]*r.uniform(.003, .008), r.uniform(-.7, .7)), june[0]+.6+i*.62+r.uniform(-.2, .2))                                     # two bulbs on a wire
-    t0 = sec('wave'); b = M.cut(M.free(45722), 0, 32); be = np.array([(b[i:i+4800]**2).mean() for i in range(0, len(b)-4800, 480)]); top = int(np.argmax(be))*480; W_ = M.fade(M.rev(b[max(0, top-int(.55*M.SR)):top+int(5.2*M.SR)]), .9, .22); crest = len(W_)/M.SR-.55; j.put(W_, t0+4.55-crest, -1.5); W2 = M.fade(M.rev(M.free(7961)[int(1*M.SR):int(7*M.SR)]), .5, .4); j.put(W2, t0-.3, -12)           # the one that writes it
+    t0 = sec('wave'); b = M.cut(M.free(45722), 0, 32); be = np.array([(b[i:i+4800]**2).mean() for i in range(0, len(b)-4800, 480)]); top = int(np.argmax(be))*480; W_ = M.fade(M.rev(b[max(0, top-int(.55*M.SR)):top+int(5.2*M.SR)]), .9, .22); crest = len(W_)/M.SR-.55; j.put(W_, t0+1.35-crest, -1.5); W2 = M.fade(M.rev(M.free(7961)[int(1*M.SR):int(7*M.SR)]), .5, .4); j.put(W2, t0-.3, -12)           # the one that writes it
     j.x = M.camcorder(j.x); j.auto([(0, -60), (june[0]-.02, -60), (june[0]+.25, 0), (t0+4.7, 0), (t0+5.3, -2), (june[1]-.15, -2), (june[1]+.05, -60), (T, -60)]); m.put(j.x, 0, 1.5)
     # and October again: wind, something that burns, the sea a long way out
     o = M.Track(T); a = sec('sand')+.25; o.put(M.fade(M.cut(M.snd('wind_loop'), 0, 5.0), .25, .4), a, -13); o.put(M.fade(M.cut(M.snd('fire_loop'), 0, 5.0), .3, .4), a, -27); o.put(M.fade(M.eq(M.cut(M.snd('surf_loop'), 2, 7), None, 1500), .3, .4), a, -24); o.put(M.room(M.eq(M.snd('explosion_big_3'), None, 420), 2.2, .5, 900), a+1.25, -17); o.put(M.snd('crows') if os.path.exists('sounds/crows.mp3') else np.zeros((9, 2)), a+1.9, -22); m.put(o.x, 0, 0); m.put(M.snd('static'), sec('sand')+.15, -9); m.put(M.fade(M.cut(M.snd('hiss_loop'), 0, .8), .1, .5), sec('sand')+.05, -18)
     # a piano that somebody plays on the other side of the tape: every note grows, and stops where it was struck
-    hit = [(june[0]+.55, 'Eb2 Bb2 G3', 5.0, -9.5), (sec('ember'), 'Ab2 Eb3 C4 G4', 5.2, -10.5), (sec('far')+.05, 'F2 C3 Ab3 Eb4', 5.4, -9.5), (sec('wave')+.05, 'G2 D3 Bb3 F4', 5.4, -10), (sec('wave', 124), 'Eb2 Bb2 G3 Eb4 Bb4', 7.2, -6.5)]
-    if 'close' in AT: hit.insert(3, (sec('close')+.05, 'Ab2 Eb3 C4 G4', 5.8, -9))
+    hit = [(june[0]+.55, 'Eb2 Bb2 G3', 5.0, -9.5), (sec('ember'), 'Ab2 Eb3 C4 G4', 5.2, -10.5), (sec('far')+.05, 'F2 C3 Ab3 Eb4', 5.4, -9.5), (sec('wave')+.05, 'G2 D3 Bb3 F4', 5.4, -10), (sec('wave', 84), 'Eb2 Bb2 G3 Eb4 Bb4', 7.2, -6.5), (sec('close')+.05, 'Ab2 Eb3 C4 G4', 5.8, -9)]; hit.sort(key=lambda h: h[0])
     for i, (t, n, v, g_) in enumerate(hit): l = min(4.3, (t-(hit[i-1][0] if i else 1.0))*1.25); x = P.chord(n, v, l+.4); x = M.peak(M.room(M.eq(x[:int(l*M.SR)], 70, 5600), 1.8, .5, 4200), 90, -4.5, .8); x = M.fade(M.rev(x[:int(l*M.SR)]), l*.45, .012); m.put(x, t-len(x)/M.SR, g_)
     m.put(M.room(P.chord('C1 C2 G2', 8.5, 5.5), 2.4, .35, 3000), sec('sand')+.62, -7)
     # she sits at the deck
