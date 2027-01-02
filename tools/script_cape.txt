@@ -125,6 +125,8 @@ now_it_is: [breathless] Now it's raining. [pause] [dry] Of course it is.
 they_are_going: [shouting] They're going for the field!
 let_them_go: [tired] Let them go. Captain wants everybody inside.
 captain_they_are: [screaming] Captain, they're on the roof WITH us!
+= sergeant weeks, who has heard her
+was_that_you: [puzzled] [whispers] Was that you, Ruthie? [pause] Keep your voice down. They'll hear you.
 
 @ eldredge | LOo9Bth4vwKVICRwk2QF Ezra Holt | near .06
 = private eldredge, at the door
@@ -249,9 +251,18 @@ weeks_wait_do: [urgent] [quietly] Weeks, WAIT! Don't move!
 no_no_the: [panicked] No. NO! The lights are the MINES!
 that_is_teddy: [horrified] [whispers] That's Teddy Snow, in front. He had the beach office.
 teddy_do_not: [very calm] [softly] Teddy. [pause] Don't move your foot.
+= ruth, as her lights go dark
+six_lights_to: [horrified] [whispers] Six lights to go.
+now_five: [whispers] [holding her breath] Now five.
+now_four: [whispers] [frightened] Now four.
+now_three: [whispers] [pleading] Now three.
+now_two: [whispers] [trembling] Now TWO.
+only_one_left: [whispers] [close to tears] Only one left.
 @ ruth aloud | 6WqQP8EHCQCXw4eUGFPj Jesia | shout .1
 = ruth, aloud
 stop_those_are: [screaming] [desperate] STOP! Those are the MINES!
+= ruth, across the camp
+stay_where_you: [shouting] [desperate] Stay where you ARE! Do not MOVE!
 
 @ teddy | 3XOBzXhnDY98yeWQ3GdM Brayden | near .07
 = teddy

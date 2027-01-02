@@ -12,7 +12,7 @@ function mend(D, tape) {
     /* where one track goes over into the other he takes a second and a half to get from here to there */ if (/^m\.(x|y|z|yaw)$/.test(k)) for (const j of p.J) { const w = 8, u = N[n + j - 1], v = N[n + j], d = k === 'm.yaw' ? wrap(v - u) : v - u; for (let i = -w; i < w; i++) { const e = i < 0 ? (i + w) / w * .5 : .5 - (i + 1) / w * .5, s = i < 0 ? 1 : -1; if (n + j + i >= n && j + i < p.n) N[n + j + i] = N[n + j + i] + s * e * d } } n += p.n } D[k] = N }
   /* he fell with one and got in with the other; what they fired goes with them */ for (const p of plan) { p.q[2] = p.t0; p.q[3] = p.o; p.q[4] = p.n } const W = D['shots.1'], T = D['shots.0'], who = (w, t) => w === A ? t >= UP ? A : t >= DN - BACK ? -1 : B : w === B ? t >= DN ? B : A : w; for (let i = 0; i < W.length; i++) W[i] = who(W[i], T[i]); const K = D['deaths.2'], Q = D['deaths.0']; if (K) for (let i = 0; i < K.length; i++) { const w = who(K[i], Q[i]); if (w !== K[i]) K[i] = w }
 }
-const is = (...l) => m => l.includes(m.i), N_ = (q, l) => q.team === (S.rw?.me?.team ?? S.player.team) && l.includes(q.i), mark = (t, at, what) => t > at ? what + Math.floor((t - at) / 60) + ':' + String(Math.round(t - at) % 60).padStart(2, '0') : '';
+const is = (...l) => m => l.includes(m.i), N_ = (q, l) => q.team === (S.rw?.me?.team ?? S.rw?.was_ ?? S.player.team) && l.includes(q.i), mark = (t, at, what) => t > at ? what + Math.floor((t - at) / 60) + ':' + String(Math.round(t - at) % 60).padStart(2, '0') : '';
 export const cut = {
   mend, /* he got in on the street, and on foot */ know(rw) { const m = rw.men[A]; if (m && rw.M.cut) { m.th = m.s0 + .4; m.rode = false } },
   posts: [
