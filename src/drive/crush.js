@@ -1,5 +1,5 @@
 // What is in the way of sixty tons. A car goes flat under them, a fence and a hedge go down, a wall is broken through; and where a place ends, the wire holds.
-import * as T from 'three'; import { S } from '../state.js'; import * as WD from '../world.js'; import { W } from '../world.js'; import * as FR from '../frail.js'; import * as RB from '../rubble.js'; import * as FX from '../fx.js'; import * as CARS from '../cars.js'; import { D } from '../ruin.js'; import { play3, playD } from '../audio.js'; import { Reel } from './reel.js'; import { R, clamp } from '../util.js';
+import * as T from 'three'; import { S } from '../state.js'; import * as WD from '../world.js'; import { W } from '../world.js'; import * as FR from '../frail.js'; import * as RB from '../rubble.js'; import * as FX from '../fx.js'; import * as CARS from '../cars.js'; import { D, sites } from '../ruin.js'; import { play3, playD } from '../audio.js'; import { Reel } from './reel.js'; import { R, clamp } from '../util.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), a1 = V(), m1 = new T.Matrix4(), m2 = new T.Matrix4(), q1 = new T.Quaternion(), UP = V(0, 1, 0), s1 = V(), e1 = new T.Euler(0, 0, 0, 'YXZ');
 /** every solid box a circle of radius r at (x, z) touches, between y0 and y1 */
 export function boxesIn(x, z, r, y0, y1, out = []) { const seen = b => { if (b.dead || b.ghost || b.y + b.hy < y0 || b.y - b.hy > y1 || out.includes(b)) return; const px = x - b.x, pz = z - b.z, lx = px * b.c - pz * b.s, lz = px * b.s + pz * b.c, dx = Math.max(0, Math.abs(lx) - b.hx), dz = Math.max(0, Math.abs(lz) - b.hz); if (dx * dx + dz * dz < r * r) out.push(b) }; const k = new Set(); for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) { const l = WD.boxesAt(x + i * Math.min(r, 7.9), z + j * Math.min(r, 7.9)); if (l && !k.has(l)) { k.add(l); for (const b of l) seen(b) } } for (const b of W.mov) seen(b); return out }
@@ -42,6 +42,8 @@ export const all = () => [...FLAT.keys()], pack = () => [...FLAT.values()].map(f
 // ------------------------------------------------------------------ everything else
 /** something small gives way to a push at p. s: how hard */
 export const brush = (p, s) => { FR.blast(p, s); RB.blow(p, s * .5) };
+/** what one of Boston's houses has inside it, where that weight drives through: walls a hand thick, beds, tables */
+export function plough(x, z, yaw, hw, hl, y, top) { for (const q of sites) if (q.city && q.r?.plough && !q.o.dead?.() && Math.hypot(q.c.x - x, q.c.z - z) < q.R + hl) q.r.plough(x, z, Math.cos(yaw), Math.sin(yaw), hw, hl, y, top) }
 /** a wall. k: how hard it is rammed. What stands behind it comes after it by itself (ruin.js) */
 let rmT = 0, rmK = 0;
 export function ram(p, k, dir) {

@@ -8,7 +8,7 @@ export class Mover {
   get pos() { return this.p } get fx() { return -Math.sin(this.yaw) } get fz() { return -Math.cos(this.yaw) }
   /** somewhere, standing still */
   reset(x, z, yaw, y = null) { this.zero(); this.p.set(x, 0, z); this.yaw = yaw; this.y = y ?? this.under(x, z, 300); for (let i = 0; i < 40; i++) { this.lie(); this.y = this.gy; this.P = this.gp; this.Q = this.gr } this.place(); this.reel = null; this.home = this.row(); return this }
-  under(x, z, y, st = .42) { return floorAt(x, z, y, st) }
+  /** (a house in a street that slopes has its ground floor as much as a man's height above the pavement: sixty tons climb up to it. Before that they drove about below the floorboards) */ under(x, z, y, st = .42) { let f = floorAt(x, z, y, st); if (this.s.t > 20) for (const r of W.ruins) if (r.plough) f = Math.max(f, r.floor(x, z, y, f, 1.75)); return f }
   /** a point of its own in the world */ out(x, y, z, o = V()) { return o.set(x, y, z).applyMatrix4(this.g.matrixWorld) }
   /** What it lies on: under each side the line that carries it, front to back, over whatever sticks up highest before and behind its middle. So it bridges a ditch, and tips over a wall when its middle is past it */
   lie() {
@@ -47,7 +47,7 @@ export class Mover {
   }
   drag(dt, k) { this.v -= Math.sign(this.v) * Math.min(Math.abs(this.v), k * dt) }
   /** grass, hedges, everything that lies about and is not solid: it goes down under the front of it, a little at a time */
-  mow(dt) { const q = Math.abs(this.v), s = this.s; this.digT += q * dt; if (this.digT < .55) return; this.digT = 0; const e = this.v > 0 ? -s.hl : s.hl, k = s.t > 20 ? .62 : clamp(q * .05, .2, .5); for (const x of [-s.tx, s.tx]) CR.brush(this.out(x, .35, e, V()), k) }
+  mow(dt) { const q = Math.abs(this.v), s = this.s; this.digT += q * dt; if (this.digT < .55) return; this.digT = 0; const e = this.v > 0 ? -s.hl : s.hl, k = s.t > 20 ? .62 : clamp(q * .05, .2, .5); for (const x of [-s.tx, s.tx]) CR.brush(this.out(x, .35, e, V()), k); if (s.t > 20) CR.plough(this.p.x, this.p.z, this.yaw, s.hw, s.hl, this.y, s.top) }
   /** nobody drives further than the place goes */
   bound() { const b = S.pen_ || S.ms?.pen || S.lv?.bounds; if (!b) return; const m = this.s.hw; const x = clamp(this.p.x, b[0] + m, b[1] - m), z = clamp(this.p.z, b[2] + m, b[3] - m); if (x !== this.p.x || z !== this.p.z) { this.p.x = x; this.p.z = z; this.v *= .9 } }
   /** and none of them swims */ wade(x0, z0) { const L = S.lv?.land; if (L?.dry || W.sea || !this.s.ford) return; const wl = L ? L.sea?.[2] ?? 0 : 0, d = (x, z) => wl - TR.height(x, z), e = this.v < 0 ? -1 : 1, X = this.p.x + this.fx * e * this.s.hl * .8, Z = this.p.z + this.fz * e * this.s.hl * .8; if (d(X, Z) > this.s.ford && d(X, Z) > d(x0, z0)) { this.p.x = x0; this.p.z = z0; this.v *= .6 } }

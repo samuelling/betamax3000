@@ -30,7 +30,7 @@ TAPES = {
    marks=[('ring', NORTH, (-24, 2, 3), (128, 62), .9, .6), ('word', NORTH, 'NORTH', (-24, 2, 3), (-96, -150), 1.9, .6), ('ring', SOUTH, (39, 2, -14), (64, 40), 3.8, .5), ('word', SOUTH, 'SOUTH', (39, 2, -14), (-20, -124), 4.35, .6)]),
  'ash': dict(label=('ASHLAND, THE LAKE', 'OCT 26'), date='OCT 26 2026', clock=25460, a=(4.1, 1.15), stop=4.9, say=[('monday_before_sunrise', 'Monday, before sunrise. Two camps asleep in the pines, and a dozen of ours on the path.')],
    way=('along_the_shore', "Along the shore, that's us. Up on the hill, that's them. And in the middle of this path is where it started."),
-   marks=[('way', NORTH, [(20, 2, 42), (-26, 2, 41), (-72, 3, 34)], .1, .9), ('word', NORTH, 'NORTH', (-72, 3, 34), (20, 44), 1.2, .6), ('ring', SOUTH, (60, 11, -74), (200, 52), 2.4, .6), ('word', SOUTH, 'SOUTH', (60, 11, -74), (-110, -150), 3.4, .6), ('x', WAX, (-20, 7, -7), 46, 5.2, .5)], look=dict(contrast=.55, sat=1.12, gain=1.18))
+   marks=[('way', NORTH, [(20, 2, 42), (-26, 2, 41), (-72, 3, 34)], .1, .9), ('word', NORTH, 'NORTH', (-72, 3, 34), (20, 44), 1.2, .6), ('ring', SOUTH, (60, 11, -74), (200, 52), 2.4, .6), ('word', SOUTH, 'SOUTH', (60, 11, -74), (-110, -150), 3.4, .6), ('x', WAX, (-20, 7, -7), 46, 5.2, .5)], clear=((.205, .162, .130), (.80, .69, .615), 1.0), look=dict(contrast=.30, sat=1.0, gain=1.04))
 }
 # ---------------------------------------------------------------- her hand (src/lv/pen.js, here as lines)
 HANDS = json.loads(open('src/lv/scribes.js', encoding='utf8').read().split('export const HANDS = ')[1].rstrip().rstrip(';')); code = lambda s, i: ord(s[i])-(36 if ord(s[i]) > 92 else 35)
@@ -110,6 +110,18 @@ def name(t):
     return B(m, 1.6)
 def handed(i, Q, N):
     im = V.load(f'{IN}/deck/r_hand/{i:04d}.jpg'); h, w = N.shape; T = cv2.getPerspectiveTransform(np.float32([(0, 0), (w, 0), (w, h), (0, h)]), np.float32(Q[i])); k = B(cv2.warpPerspective(N, T, (W, H), flags=cv2.INTER_AREA), .8)[..., None]; return im*(1-k*np.array([.90, .88, .80], np.float32))
+# ---- and it goes in: the clip has the hand for that, but not the machine. So behind his fingers stands the recorder as it was while it was open, the tape is drawn back into it, and the flap falls (as it is at the end of the clip)
+FROM, IN_AT = 30, 25; FINGERS = (55, 57, 59, 61, 64, 68, 72, 76, 79, 81, 83, 84, 85, 86); SLOT, FLAP, TAPE = (340, 282, 966, 402), (341, 292, 965, 392), (436, 306, 898, 388); PLATE = {}
+def hand_(i):
+    im = cv2.imread(f'{IN}/deck/r_hand/{i:04d}.jpg'); q = cv2.cvtColor(im, cv2.COLOR_BGR2LAB); m = ((q[..., 1].astype(int) > 134) & (q[..., 0] > 48)).astype(np.uint8); m[398:] |= ((q[398:, :, 1].astype(int) > 131) & (q[398:, :, 0] > 34)).astype(np.uint8); m[:, :760] = 0; m[:262] = 0; E = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n)); m = np.vstack([cv2.morphologyEx(m, cv2.MORPH_CLOSE, E(17))[:398], cv2.morphologyEx(m, cv2.MORPH_CLOSE, E(41))[398:]]); n, l, st, _ = cv2.connectedComponentsWithStats(m); k = 1+int(st[1:, 4].argmax()); c, _ = cv2.findContours((l == k).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); o = np.zeros(m.shape, np.float32); cv2.drawContours(o, c, -1, 1., -1); return B(o, 1.4)[..., None]
+def taken(j, Q, N):
+    if not PLATE: PLATE.update(a=handed(54, Q, N), c=V.load(f'{IN}/deck/r_hand/0094.jpg'))
+    a, c = PLATE['a'], PLATE['c']; y = c.copy(); x0, y0, x1, y1 = TAPE; s0, t0, s1, t1 = SLOT; f0, g0, f1, g1 = FLAP; l = a[t0:t1, s0:x0-2]; n = s1-x1; y[t0:t1, s0:x0-2] = l; y[t0:t1, x0-2:x1] = B(l[:, -14:-2].mean(1, keepdims=True)[:, :, :], 1.)[:, None].reshape(t1-t0, 1, 3)*.55; y[t0:t1, x1:s1] = l[:, :n][:, ::-1]     # open and empty: what one sees of it on the left, the same on the right, and nothing in between
+    if j < 6: k = 1-.045*(j+1); g = (.80, .52, .30, .17, .10, .06)[j]; w, h = int((x1-x0)*k), int((y1-y0)*k); t = cv2.resize(a[y0:y1, x0:x1], (w, h), interpolation=cv2.INTER_AREA)*g; X, Z = (x0+x1-w)//2, y0+3*(j+1); y[Z:Z+h, X:X+w] = np.maximum(t, y[Z:Z+h, X:X+w]); y = y if j > 2 else cv2.GaussianBlur(y, (0, 0), sigmaX=.4, sigmaY=.5)
+    d = (0, 0, 0, 0, .34, .78)[j] if j < 6 else 1.
+    if d >= 1: y[t0:t1, s0:s1] = c[t0:t1, s0:s1]
+    elif d: h = int((g1-g0)*d); y[g0:g0+h, f0:f1] = cv2.resize(c[g0:g1, f0:f1], (f1-f0, h), interpolation=cv2.INTER_AREA)*(.55+.45*d)
+    base = V.load(f'{IN}/deck/r_hand/{FINGERS[j]:04d}.jpg'); R = np.zeros(a.shape[:2], np.float32); R[262:500, 186:960] = 1; R = B(R, 5)[..., None]; m = R*(1-hand_(FINGERS[j])); return base*(1-m)+y*m
 # ---------------------------------------------------------------- the monitor
 F_ = {}; font = lambda z: F_.setdefault(z, ImageFont.truetype(FONT, z))
 def written(im, state, t, T, day=True):
@@ -147,14 +159,17 @@ def film(im, f, gain=1.):
 LONG = {}; long = lambda k: LONG.setdefault(k, len(M.snd('vo_'+k))/M.SR)
 def plan(T):
     """when everything happens"""
-    s = [.55]; HAND = 55/FPS
+    s = [.55]; HAND = (IN_AT+len(FINGERS))/FPS
     for k, _ in T['say'][:-1]: s.append(s[-1]+long(k)+.25)
     e = s[-1]+long(T['say'][-1][0]); two = len(s) > 1; f0 = s[1]+.35 if two else max(HAND+1.9, e-1.45); f1 = e+.10 if two else max(f0+1.75, e+.05); way = f1+.12; end = way+long(T['way'][0])+.15; r = lambda t: round(t*FPS)/FPS; return dict(hand=r(HAND), face=r(f0), b=r(f1), say=s, way=way, stop=r(way+min(1.0, T['marks'][0][-2]-.05) if T['marks'][0][-2] > .3 else f1+.25), go=r(end), all=r(end+.95))
+def clear(im, k):
+    """what the morning lays over it taken off again: k, how dark the darkest and how bright the brightest of it is"""
+    return im if k is None else np.clip((im-np.float32(k[0]))/(np.float32(k[1])-np.float32(k[0])), 0, 1.2)**k[2]
 def frames(n, step=1, only=None):
-    T = TAPES[n]; p = plan(T); Q = label(); N = name(T['label']); ta, va, na, _ = camera(n+'_a'); tb, vb, nb, cam = camera(n+'_b'); pick = lambda k, i: V.load_(f'{IN}/deck/{n}_{k}', i); hold = min(nb-1, int(T['stop']*FPS)); g = draw(cam(hold/(nb-1)), T['marks'], p['way'])
+    T = TAPES[n]; p = plan(T); Q = label(); N = name(T['label']); ta, va, na, _ = camera(n+'_a'); tb, vb, nb, cam = camera(n+'_b'); pick = lambda k, i: clear(V.load_(f'{IN}/deck/{n}_{k}', i), T.get('clear') if k == 'b' else None); hold = min(nb-1, int(T['stop']*FPS)); g = draw(cam(hold/(nb-1)), T['marks'], p['way'])
     for f in (only if only is not None else range(0, int(p['all']*FPS), step)):
         t = f/FPS; dx, dy = 2.2*np.sin(t*1.1)+1.1*np.sin(t*2.7+1), 1.6*np.sin(t*.9+2)
-        if t < p['hand']: yield f, film(V.closer(handed(min(54, f), Q, N), .5, .53, 1.03, 1.10, t/p['hand']), f, 1.22); continue
+        if t < p['hand']: yield f, film(V.closer(handed(FROM+f, Q, N) if f < IN_AT else taken(min(f-IN_AT, len(FINGERS)-1), Q, N), .5, .53, 1.03, 1.10, t/p['hand']), f, 1.22); continue
         if p['face'] <= t < p['b']: u = t-p['face']; i = int((22 if len(p['say']) < 2 else 10)+u*FPS); yield f, film(V.closer(V.load(f'{IN}/deck/r_nell/{min(96, i):04d}.jpg'), .42, .5, 1.02, 1.06, u/3), f, 1.20); continue
         glass = B(V.load(f'{IN}/deck/r_nell/{int(t*FPS) % 90:04d}.jpg'), 3)
         if t < p['face']:
@@ -182,7 +197,7 @@ def sound(n):
     # her room: a clock, the lamp, the set
     m.put(M.fade(M.eq(loop('hum_loop', A, 2.), 50, 700), .2, .1), 0, -40); m.put(M.fade(M.room(M.eq(loop('clock_loop', A), 300, 5200), .5, .3), .3, .1), 0, -27)
     # the tape slides in between its two rails, and the machine takes it
-    x = M.eq(M.speed(M.snd('cloth_2'), .62), 700, 7000); m.put(M.fade(M.pan(x, .1), .08, .2), .32, -13); x = M.fade(M.eq(M.cut(M.free(1679), 21.0, 22.9), 260, 8000), .05, .2); m.put(M.pan(x, .05), .42, -1); m.put(M.rev(M.free(13864)), p['hand']-1.34, 3); m.put(M.fade(M.cut(M.snd('tape_in'), .42, 2.2), .01, .5), p['hand']-.06, -12)
+    x = M.eq(M.speed(M.snd('cloth_2'), .62), 700, 7000); m.put(M.fade(M.pan(x, .1), .08, .2), .05, -13); x = M.fade(M.eq(M.cut(M.free(1679), 21.6, 22.9), 260, 8000), .05, .2); m.put(M.pan(x, .05), .08, -1); m.put(M.rev(M.free(13864)), (IN_AT+4)/FPS-.80, 4); m.put(M.fade(M.cut(M.snd('tape_in'), .42, 2.2), .01, .5), p['hand']-.06, -12)
     # it runs back, until she stops it
     def whir(a, b, g, k=1.): x = M.eq(M.speed(M.cut(M.free(11893), 46, 46+(b-a)*k+1), k)[:int((b-a)*M.SR)], 200, 6500); under.put(M.fade(x*M.db(-30-M.rms(x)), .12, .03), a, g)
     a, b, go = p['hand']+.08, p['stop'], p['go']; m.put(M.snd('tape_go'), a-.05, -17); whir(a, b, 1.5); m.put(M.snd('tape_stop'), b-.04, -12); m.put(M.fade(M.eq(loop('hiss_loop', go-b), 300, 6000), .05, .05), b, -37); m.put(M.snd('tape_go'), go-.05, -11); whir(go, A-.02, 5, 1.25)
