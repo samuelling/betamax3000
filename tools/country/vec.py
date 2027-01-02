@@ -49,45 +49,78 @@ def boxes(p):
     for R0, R1, C0, C1 in out: u = np.array([(C0 + C1) / 2 - 1, (R0 + R1) / 2 - 1]) * g + q0; e, s_ = u @ R.T + o; res.append((e, s_, (C1 - C0) * g, (R1 - R0) * g, th))
     return res
 FLAT = {'commercial', 'industrial', 'medical', 'education', 'civic', 'transportation', 'service', 'entertainment', 'military'}
-def houses(fr, E0, S0, E1, S1):   # -> rows: e, s, half width across the ridge, half length along it, angle of the ridge, eaves, rise of the roof, kind, seed
-    rows = []; n = 0
-    for r in pull(fr, 'building', E0, S0, E1, S1, 'height, num_floors, class, subtype, roof_shape, has_parts, is_underground'):
-        if r['is_underground']: continue
-        for p in polys(r['g']):
+CITY = {'ne': [(-33800, -39400, 9000), (-36800, -42800, 6000)], 'gx': []}     # where three-deckers stand (Boston, Cambridge, Somerville): middle, how far
+def houses(fr, E0, S0, E1, S1):   # -> rows: e, s, half width across the ridge, half length along it, angle ACROSS the ridge (the game adds the quarter turn), eaves, rise of the roof, kind, seed, which of its boxes
+    """kinds: 0 gabled, 1 flat, 2 shed, 3 church, 4 garage, 5 masonry with a flat roof, wall to wall or a block of flats, 6 tower, 7 three-decker"""
+    rows = []; n = 0; L = []
+    for r in pull(fr, 'building', E0 - 30, S0 - 30, E1 + 30, S1 + 30, 'height, num_floors, class, subtype, roof_shape, has_parts, is_underground'):
+        if r['is_underground'] or r['class'] == 'roof': continue
+        for p in polys(r['g']): L.append((p, r))
+    tree = shapely.STRtree([p for p, r in L]) if L else None; big = np.array([p.area > 26 for p, r in L])
+    for k, (p, r) in enumerate(L):
             c = p.centroid
             if not (E0 <= c.x < E1 and S0 <= c.y < S1) or p.area < 7: continue
-            p = p.simplify(.25); 
+            near = tree.query(p, predicate='dwithin', distance=.45); near = [q for q in near if q != k and big[q]]; rows_ = len(near) if p.area > 30 else 0       # how many lean against it
+            p = p.simplify(.25)
             if p.is_empty or p.geom_type != 'Polygon': continue
-            B = boxes(p); A = p.area; h = r['height']; cl = r['class'] or ''; st = r['subtype'] or ''; n += 1; seed = (int(abs(c.x) * 7.3) * 31 + int(abs(c.y) * 5.1) * 17) % 251 + 1
-            tall = h if h else (r['num_floors'] or 0) * 3.1 or None; flat = (A > 520 and (st in FLAT or not st or cl in ('apartments', 'warehouse', 'retail', 'supermarket')) and not (A < 900 and tall and tall > 6 and st == 'residential')) or (tall or 0) > 14
-            church = cl in ('church', 'chapel') or st == 'religious' and A > 90
+            B = boxes(p); A = p.area; h = r['height']; fl_ = r['num_floors'] or 0; cl = r['class'] or ''; st = r['subtype'] or ''; rs = r['roof_shape'] or ''; n += 1; seed = (int(abs(c.x) * 7.3) * 31 + int(abs(c.y) * 5.1) * 17) % 251 + 1
+            if not B: continue
+            tall = h if h else fl_ * 3.1 or None; t = tall or 0; guess = bool(h) and abs(h * 10 - round(h * 10)) > 1e-3     # (a number nobody has measured: the mean of its roof, not the ridge)
+            church = cl in ('church', 'chapel', 'cathedral') or st == 'religious' and A > 90; town = max((1 - math.hypot(c.x - a, c.y - b) / q for a, b, q in CITY[fr]), default=0)
+            flat = (A > 520 and (st in FLAT or not st or cl in ('apartments', 'warehouse', 'retail', 'supermarket')) and not (A < 900 and tall and tall > 6 and st == 'residential')) or t > 14
+            deck = not church and A > 66 and A < 240 and rows_ < 2 and 8.4 < t < 13.2 and (rs == 'flat' or not rs and town > 0 and (fl_ == 3 or seed % 100 < 62 * min(1, town * 2.4)))
+            stone = not church and not deck and (t > 7.4 and A < 560 and rows_ and (town > 0 or t > 10.5) and rs not in ('gabled', 'hipped') or t > 12.4 and A < 560 or 12.4 < t < 31 and A < 2600 and (town > .55 or st == 'residential' or cl == 'apartments') and seed % 7 > 1)
             for i, (e, s, w, l, th) in enumerate(B):
                 if w > l: w, l, th = l, w, th + math.pi / 2
-                a = w * l; small = A < 52 and not church
-                if flat: ev, ri, kd = max(3.2, tall or (4.6 if A < 1800 else 6.2)), 0., 1
-                elif church: ev, ri, kd = (5.2 if i == 0 else 3.2), w * .52, 3 if i == 0 else 0
+                a = w * l; small = A < 52 and not church and t < 5
+                if deck: ev, ri, kd = (min(t, 10.6) if i == 0 else min(t, 9.4)), 0., 7
+                elif church: ev, ri, kd = ((min(max(5.2, t * .42), 14) if A > 220 else 4.2) if i == 0 else 3.2), w * (.52 if A < 500 else .6), 3 if i == 0 else 0
+                elif t > 44: ev, ri, kd = t, 0., 6
+                elif stone: ev, ri, kd = t, 0., 5
+                elif flat: ev, ri, kd = max(3.2, tall or (4.6 if A < 1800 else 6.2)), 0., 1
                 elif small: ev, ri, kd = min(2.6, 1.9 + A * .012), w * (.30 + .12 * (seed % 5) / 4), 2
                 else:
-                    two = (tall or 0) > 5.7 or (not tall and A > 95 and seed % 5 < 2); ev = (5.25 if two else 2.72) if i == 0 else (2.62 if a < B[0][2] * B[0][3] * .55 or not two else 5.0); ri = min(w * (.33 if two and seed % 3 else .44 if seed % 4 else .38), 4.6 if i == 0 else 3.8); kd = 0
+                    top = t + (1.7 if guess else 0); two = top > 5.7 or (not tall and A > 95 and seed % 5 < 2); ri = min(w * (.33 if two and seed % 3 else .44 if seed % 4 else .38), 4.6 if i == 0 else 3.8)
+                    ev = (5.25 if two else 2.72) if i == 0 else (2.62 if a < B[0][2] * B[0][3] * .55 or not two else 5.0); kd = 0
+                    if top > 8.2 and i == 0: ri = min(w * .50, 4.4); ev = min(max(top - ri, 5.25), 8.6)       # two and a half storeys: a steep roof with a room under it
+                    elif top > 8.2 and i and a > B[0][2] * B[0][3] * .45: ev = 5.25
                     if i and a < 46 and l < 7.6 and w > 4.6: kd = 4       # most likely where the car stands
                 rows.append((e, s, w / 2, l / 2, th % math.pi, ev, ri, kd, seed, i))
     return rows, n
 # ---- streets
 KIND = {'motorway': (0, 5.6), 'trunk': (1, 5.0), 'primary': (2, 4.9), 'secondary': (3, 4.3), 'tertiary': (4, 3.9), 'residential': (5, 3.1), 'unclassified': (5, 3.0), 'living_street': (5, 2.8), 'service': (6, 2.0), 'unknown': (6, 1.7), 'track': (7, 1.5), 'path': (8, .7), 'footway': (8, .7), 'cycleway': (9, 1.5), 'pedestrian': (9, 2.0), 'bridleway': (8, .8), 'steps': (8, .8)}
+LEAST = lambda k: 9. if k < 7 or k == 10 else 14.      # a shorter bridge than this is a pipe under the road
+def pieces(r):   # a street in the order it runs: [what, line]: 0 on the ground, 1 on a bridge; what is in a tunnel is left out
+    g = r['g']; cut = {0., 1.}; fl = [(v, *(x.get('between') or [0., 1.])) for x in (r['road_flags'] or []) for v in x['values'] if v in ('is_bridge', 'is_tunnel', 'is_abandoned')]
+    if r['subtype'] == 'rail': fl += [('is_bridge' if x['value'] > 0 else 'is_tunnel', *(x.get('between') or [0., 1.])) for x in (r['level_rules'] or []) if x['value']]
+    if not fl: return [(0, g)]
+    for _, a, b in fl: cut |= {a, b}
+    out = []; c = sorted(cut); L = g.length
+    for a, b in zip(c, c[1:]):
+        if (b - a) * L < .05: continue
+        m = (a + b) / 2; on = {v for v, p, q in fl if p <= m <= q}
+        if on & {'is_tunnel', 'is_abandoned'}: continue
+        out.append((int('is_bridge' in on), shapely.ops.substring(g, a, b, normalized=True)))
+    return out
+def sort(r):     # what kind of street, and half its width; or nothing
+    if r['subtype'] == 'rail': k, w = 10, 1.6
+    elif r['subtype'] == 'road' and r['class'] in KIND: k, w = KIND[r['class']]
+    else: return None
+    if r['subclass'] in ('driveway',): w = 1.45
+    elif r['subclass'] == 'parking_aisle': w = 2.7
+    elif r['subclass'] == 'link': w = min(w, 3.4)
+    elif r['subclass'] in ('sidewalk', 'crosswalk', 'cycle_crossing'): return None
+    return k, w
 def streets(fr, E0, S0, E1, S1):  # -> [kind, half width, bridge, [[e, s], …]]
     out = []; B = sbox(E0, S0, E1, S1)
     for r in pull(fr, 'segment', E0, S0, E1, S1, "subtype, class, subclass, road_flags, level_rules"):
-        if r['subtype'] == 'rail': k, w = 10, 1.6
-        elif r['subtype'] == 'road' and r['class'] in KIND: k, w = KIND[r['class']]
-        else: continue
-        fl = str(r['road_flags'] or '')
-        if 'is_tunnel' in fl or 'abandoned' in fl: continue
-        if r['subclass'] in ('driveway',): w = 1.45
-        elif r['subclass'] == 'parking_aisle': w = 2.7
-        elif r['subclass'] == 'link': w = min(w, 3.4)
-        elif r['subclass'] in ('sidewalk', 'crosswalk', 'cycle_crossing'): continue
-        for g in lines(r['g'].intersection(B)):
-            g = g.simplify(.35 if k < 7 else .6); P = np.asarray(g.coords)[:, :2]
-            if g.length < 3: continue
-            out.append((k, w, int('is_bridge' in fl), P))
+        q = sort(r)
+        if not q: continue
+        k, w = q
+        for b, l in pieces(r):
+            b = int(b and l.length >= LEAST(k))
+            for g in lines(l.intersection(B)):
+                g = g.simplify(.35 if k < 7 else .6); P = np.asarray(g.coords)[:, :2]
+                if g.length < (1. if b or l.length < r['g'].length - 1 else 3.): continue
+                out.append((k, w, b, P))
     return out

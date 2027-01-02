@@ -1,6 +1,6 @@
 # the coarse map of everything as far as one can see from a place: python3 wide.py beach
 import sys, struct, json; from tiles import *
-PL = {'beach': ('ne', 35807, 28545)}
+PL = {'beach': ('ne', 35807, 28545), 'sandwich': ('ne', 18001, 29122), 'school': ('ne', -43441, -41206), 'boston': ('ne', -33976, -39670), 'ash': ('ne', -68088, -27654), 'bomb': ('ne', -67115, -29333), 'bridge': ('ne', 8866, 24830), 'port': ('gx', 5220, 4613)}
 def wide(k):
     fr, e, s = PL[k]; m, c = 1024, 64.; e0, s0 = e - m * c / 2, s - m * c / 2; X, Y = grid(e0, -s0, m, m, c); H = np.nan_to_num(heights(X, Y, fr, c), nan=-25.); D = np.nan_to_num(dye(X, Y, fr, c, ('B04', 'B03', 'B02', 'B08')), nan=.02); K, TH = canopy(X, Y, fr, c); print('maps', H.min(), H.max(), K.mean())
     low = np.clip((.6 - H) / .8, 0, 1); flat = np.array([.17, .145, .105])[:, None, None]; V = D[:3] * (1 - low) + flat * low; K = K * np.clip((H - 1.3) / .8, 0, 1)

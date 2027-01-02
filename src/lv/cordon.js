@@ -88,7 +88,7 @@ export function cordon(scene, o) {
   /** none of it: a mission from before there was a war here, or one that drives through */
   out.show = on => { if (on === !out.off) return; out.off = !on; for (const q of out.all) { if (!on) { q[2] = q[1].clone(); q[1].makeScale(0, 0, 0).setPosition(q[2].elements[12], -99, q[2].elements[14]) } else q[1].copy(q[2]); touch(q[0]) } for (const b of out.boxes) b.dead = !on; for (const m of out.signs) if (m) m.visible = on; for (const g of out.gates) { g.leaf.visible = g.fix.visible = on; if (on) g.k = -1 } };
   /** t: the moment on the tape. A gate opens for whoever drives or runs through it, and is shut again behind him */
-  out.at = t => { if (out.off) return; for (const g of out.gates) { let k = 0; for (const [a, b] of g.open) k = Math.max(k, sstep(a - 2.4, a - .3, t) * (1 - sstep(b + .3, b + 2.4, t))); if (k !== g.k) { g.k = k; g.leaf.position.copy(g.p0).addScaledVector(g.d, k * g.w * 1.01); g.leaf.updateMatrixWorld(); g.box.dead = k > .35 && !(out.down && g.lo) || !!(out.down && g.lo && !o.raise) } } }; void clamp; void S; return out;
+  out.at = t => { if (out.off) return; for (const g of out.gates) { let k = out.free ? 1 : 0; for (const [a, b] of g.open) k = Math.max(k, sstep(a - 2.4, a - .3, t) * (1 - sstep(b + .3, b + 2.4, t))); if (k !== g.k) { g.k = k; g.leaf.position.copy(g.p0).addScaledVector(g.d, k * g.w * 1.01); g.leaf.updateMatrixWorld(); g.box.dead = k > .35 && !(out.down && g.lo) || !!(out.down && g.lo && !o.raise) } } }; void clamp; void S; return out;
 }
 /** a gate as wide as the street needs it: a frame on wheels with the same mesh in it, that is pushed aside behind the fence */
 function gate(scene, M, a, b, d, g, sign, out) {
