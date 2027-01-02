@@ -242,7 +242,9 @@ In Explore, every place outdoors stands in the real country, and one can leave i
 
 **Pictures:** put `const CV = [[x, y, z, tx, ty, tz, fov], …];` in front of `tools/bench/body/country.js` (y over the ground), run it with `&side=walk`, then `python3 tools/bench/sheet.py out.json sheet.jpg 2 900`.
 
-Wanted next: from one place to the other without a menu; the country behind Mayflower Beach and East Sandwich, where a helicopter and a hovercraft leave by the water.
+**From one place to the next** (`ms/hop.js`, `cross` and `arrive` in `ms/stroll.js`): whoever is nearer to another place on the same map than to the one he comes from gets two seconds of noise, the name and the date of the other tape, and its page; `HOP.go` writes down where he is, in the numbers of that place, in what, and how fast, and `gar.bring` puts him there in the same kind of machine. A browser wants one key before it gives a page sound and the mouse, so there is one ("Any key: fly on"). To try it: `&tape=beach&side=walk`, put the helicopter at (-8350, -2260).
+
+Wanted next: the country behind Mayflower Beach and East Sandwich, where a helicopter and a hovercraft leave by the water.
 
 ## How it sounds
 

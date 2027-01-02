@@ -27,6 +27,8 @@ export function ground(x, z) { if (!F.on) return ''; if (outside(x, z) && DE.ove
 /** how high the tree tops are here (far below everything where there are none): what flies goes over them */
 export function canopy(x, z) { if (!outside(x, z)) return -1e9; let k = 0, h = 0; for (const [a, b] of [[0, 0], [9, 0], [-9, 0], [0, 9], [0, -9]]) { k += MP.woods(x + a, z + b) / 5; h = Math.max(h, MP.tall(x + a, z + b)) } return k > .26 ? height(x, z) + h * .80 * sstep(.26, .5, k) : -1e9 }
 /** how many of his own kind of metres it is to the place, and where it lies */ export const back = (x, z) => { const b = F.p.box, X = clamp(x, b[0] + 60, b[1] - 60), Z = clamp(z, Math.min(b[2] + 300, (b[2] + b[3]) / 2), b[3] - 40); return [Math.hypot(X - x, Z - z), X, Z] };
+/** the other places on the same map (ms/hop.js) */ export const others = (x, z) => F.on ? MP.others(x, z) : [], into = MP.into, rise = MP.rise;
+/** until the ground round (x, z) is there, and not only the coarse map of it: at most ms */ export async function settle(x, z, ms = 7000) { const t0 = performance.now(); while (F.ready && performance.now() - t0 < ms) { for (let i = 0; i < 3; i++) MP.tick(x, z, .05); await new Promise(r => setTimeout(r, 20)); if (performance.now() - t0 > 300 && F.tiles.size >= (F.phone ? 4 : 9) && F.r1 > 1500) break } }
 /** how far the top of a pond is over its bottom */ export const pool = (x, z) => F.on && outside(x, z) ? MP.deep(x, z) : 0;
 export const name = (x, z) => F.on ? outside(x, z) ? MP.name(x, z) : '' : '', called = () => F.p?.name || '';
 void AU; void air0; void D;
