@@ -71,6 +71,7 @@ What to check before anything goes live: the thing itself, seen, from the player
 | beyond the sets | `far/*` (the real country, see below) |
 | films | `cutscene.js`, `public/a/f`, `tools/film/` (see below) |
 | the keys | `input.js` (also which of the two it is, mouse or trackpad: `pointer()`), `pad.js` (the controller, and what every key is called on the screen: `cap()`), `keys.js` (the controls as a picture, on H, and the first few keys down the left side until each has been used), `now.js` (what every key does in this mission; both are made of that) |
+| on the walls at home | `painting.js`: paintings where mirrors hung (a mirror in there would show a room with nobody in it), made with `tools/paint.py` out of pictures of the game |
 | handwriting | `lv/pen.js` `write()` `chalk()`, real people's strokes in `lv/scribes.js` (`tools/hands.py`) |
 | The Port | `lv/steelwork.js`, `lv/yard.js`, `lv/harbour.js`, `lv/machines.js`; its models come from `tools/forge/port*.py` |
 
@@ -188,18 +189,13 @@ Decided by the owner, still true:
 
 **Looks.** What two inspections found and nobody has looked at since. Look first, some of it may be done; pictures from the real chip decide.
 - Climbing by day (The Port: ledge, ladder, pipe): the right upper arm filled a quarter of the picture like a barrel. Shoulder further back, elbow in sight.
-- Comrades inside your rifle: East Sandwich, tape 61 from (58, -10); Watertown High, tape 191. Your own people keep 1.2 m off the line of sight, or the rifle goes down.
-- The green glow at the way out has visible steps on the ground: Ashland, tape 19, (102, -30) along the road.
-- Thin lines that turn into dashes: power lines at the beach from (10, -60) towards (104, -72), white trim at Ashland's bathhouse, tape 227. Never thinner than a pixel, less cover instead.
+- Wires through the air are soft strips now (`wires()` in `lv/kit.js`), never `T.LineSegments`: a hard line one pixel wide falls apart into dashes. Still to look at: white trim at Ashland's bathhouse, tape 227.
 - The Dome, on the lantern after the collapse: broken columns end in square golden sticks. Pine: grey-yellow, torn fibres, white paint only outside.
-- Ashland, tape 161 from (-71, 14) and 125 from (-64, -36): the dry walls were the brightest thing in the wood.
 - Lights Out: the hand at the bulb has a glove and a sleeve like the rest of her (`lights.js`, `dark/reach.js`).
 - The Dome, the end: the arm that writes the last name comes from the lower right (`dome.js`, `dark/book.js`).
-- Ashland before sunrise: leaves in noon colours in the dark (`lv/ash.js` `dawn()`). Little light, little colour.
 - A white thread on every helmet from two metres, for instance beach (4.7, 105), tape 330.
-- The start page: the picture in the television is a flat rectangle in a round tube; the settings look like a web form.
 - Arms where the body is not in the middle of the picture (`Hands.mid` not set): `ms/gate.js`, `home/fencing.js`. Then the rest of the arms: rifles, climbing hands, the soldiers'.
-- Seen on January 1: windows round the courtyards (Explore) mirror a teal horizon; rubble up close is a mosaic; a far plume seen end-on is a mushroom; at home the mirror over the fireplace is a flat white and the wood of the bookcase soft; in Texas the trees along the ridge are cut off flat. The battle in East Sandwich needs 26 to 30 ms for the slowest twentieth of its pictures on an M6, the others about 17.
+- Seen on January 1: windows round the courtyards (Explore) mirror a teal horizon; rubble up close is a mosaic; a far plume seen end-on is a mushroom; the hand in the opening film has no nails. The battle in East Sandwich needs 26 to 30 ms for the slowest twentieth of its pictures on an M6, the others about 17.
 
 ## Quiet moments are films
 

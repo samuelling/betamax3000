@@ -1,6 +1,8 @@
 // Sound: positioned in stereo, dulled by distance, late by the speed of sound, with a wide outdoor echo on the loud things.
 import { S } from './state.js'; import { R, grab, clamp, bytes as unpack } from './util.js'; import { SP, feel } from './space.js'; import { buzz } from './pad.js';
 const bytes = s => unpack(s).buffer; let ctx, master, dry, verb, duck, gd, hot, hotL, mix, film, warG, raw = {}; const buf = {}; let voices = 0; const db = v => Math.pow(10, v / 20);
+/* a number that is none (somebody fell out of the world for a moment) must not stop the game over a sound: that one is left out. On a dev page it is an error, as it should be */
+if (!__DEV__ && window.AudioParam) for (const k of ['setTargetAtTime', 'setValueAtTime', 'linearRampToValueAtTime', 'exponentialRampToValueAtTime']) { const f = AudioParam.prototype[k]; if (f) AudioParam.prototype[k] = function (...a) { return a.every(Number.isFinite) ? f.apply(this, a) : this } }
 export async function fetchAll(tick, id = 'beach', side = null) { await Promise.all(['sounds', ...(S.lv?.only ? [] : (S.lv?.voices || [id]).map(i => 'vo_' + i)), ...(side ? ['vo_' + side] : [])].map(async f => { try { const o = await grab(`a/${f}.json`, r => r.json()); for (const n in o) raw[n] = bytes(o[n]) } catch (e) { console.warn('no sound', e) } })); tick() }
 /** one more bundle, later: a chapter that turns into something else needs other voices */
 export async function also(f) { try { const o = await grab(`a/${f}.json`, r => r.json()); if (!ctx) { for (const n in o) raw[n] = bytes(o[n]); return } for (const n in o) if (!there(n)) try { await unpacked(n, bytes(o[n])) } catch (e) { } } catch (e) { console.warn('no sound', e) } }
