@@ -1,0 +1,7 @@
+/* the two homes, after `await D.hm()` and bn.js: benches, garden, wall, fence */
+(() => { HM.think = () => {}; const st_ = document.createElement('style'); st_.textContent = '#pause,#ttl,#end,#menu,#mega{display:none!important}'; document.head.append(st_);
+  window.SB = async (b, sx, sz, t = 1.4) => { const o = HM.H.o; HM.step(HM[b], { x: o.x + sx, z: o.z + sz }); await RUN(t) }; window.GOO = async P => { for (const p of P) { TO(...p); await RUN(.22) } }; window.AT = async (x, z, t) => { TO(x, z); await RUN(.4); CLICK(); await RUN(t) };
+  window.WPUT = async (x, z, yaw, pitch, y) => { HM.st = 'walk'; HM.p.set(x, y ?? D.WD.floorAt(x, z, 60, 1), z); HM.v.set(0, 0, 0); HM.yaw = yaw; HM.pitch = pitch; await RUN(.4) };
+  window.STO = async i => { const w = HM.walling, s = w.st[i], p = w.at(s); HM.st = 'walk'; HM.p.set(p.x + .8, HM.p.y, p.z - .4); HM.p.y = D.WD.floorAt(HM.p.x, HM.p.z, 60, 1); HM.v.set(0, 0, 0); HM.yaw = Math.atan2(HM.p.x - p.x, HM.p.z - p.z); HM.pitch = Math.atan2(p.y - HM.p.y - 1.64, .9); await RUN(.4) };
+  window.LK = (x, y, z, px, pz) => { HM.p.set(px, 8, pz); HM.p.y = D.WD.floorAt(px, pz, 8, .76); HM.v.set(0, 0, 0); HM.yaw = Math.atan2(px - x, pz - z); HM.pitch = Math.atan2(y - HM.p.y - 1.64, Math.hypot(px - x, pz - z)) }; window.BAL = () => { const s = F.setb; s.cur.x = -s.ox / .40; s.cur.z = -s.oz / .40 };
+  window.SAY = () => (HM.bench?.label || HM.bench?.constructor.name || '') + ' | ' + HM.st + ' ' + ERR.length; return 1 })()

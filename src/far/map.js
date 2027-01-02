@@ -18,7 +18,7 @@ export const F = { p: null, on: false, k: 0, n: 2048, z: 1, c: 8, tn: 512, phone
 let ca = 1, sa = 0; const key = (i, j) => i * 1000 + j;
 /** which place this is, before anything is compiled. Without one everything stays as it was */
 /** free: whoever is there may leave the place (Explore). In a chapter the country is only to be looked at */
-export function plan(id, phone, free = true) { const p = PLACES[id]; if (!p) return null; F.free = free; F.p = p; F.id = id; F.phone = phone; F.z = phone ? 2 : 1; F.c = 8 * F.z; F.tn = 512 / F.z; F.n = F.tn * W4; ca = Math.cos(p.a); sa = Math.sin(p.a); return F }
+export function plan(id, phone, free = true, rich = true) { const p = PLACES[id]; if (!p) return null; F.free = free; F.rich = rich; F.p = p; F.id = id; F.phone = phone; F.z = phone ? 2 : 1; F.c = 8 * F.z; F.tn = 512 / F.z; F.n = F.tn * W4; ca = Math.cos(p.a); sa = Math.sin(p.a); return F }
 export const toQ = (x, z) => [x * ca + z * sa, z * ca - x * sa], fromQ = (e, s) => [e * ca - s * sa, e * sa + s * ca], turn = () => F.p.a;
 /** the corners of the place, for the graphics chip */ export const lo = () => { const b = F.p?.box || [-318, 318, -438, 198]; return `vec2(${b[0].toFixed(1)},${b[2].toFixed(1)})` }, hi = () => { const b = F.p?.box || [-318, 318, -438, 198]; return `vec2(${b[1].toFixed(1)},${b[3].toFixed(1)})` };
 /** in the place itself; or there is nothing beyond it */ export const within = () => F.p ? `if(any(lessThan(vW.xz,${lo()}))||any(greaterThan(vW.xz,${hi()}))) discard;` : '';

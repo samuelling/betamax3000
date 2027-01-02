@@ -1,0 +1,1 @@
+window.F = HM.walling; window.HOLD = v => { HM.hold_ = v }; window.PLUNGE = async (up = .62, dn = .5) => { HOLD(true); await RUN(up); HOLD(false); await RUN(dn) }; window.STAND = async (x, z, yaw, pitch) => { HM.p.set(x, D.WD.floorAt(x, z, 60, 1), z); HM.yaw = yaw; HM.pitch = pitch; HM.v.set(0, 0, 0); await RUN(.4) }; F.slots.length + ' ' + F.rails.length + ' ' + F.posts.length

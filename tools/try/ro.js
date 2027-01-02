@@ -1,0 +1,4 @@
+(() => { window.HM = () => D.S.ms; window.AT_ = k => { const m = HM(); m.k = k; m.said_ = { ttl: 1 }; m.inbed = false; m.canb = false; m.again(); go(.3); return m.st + ' ' + PL.pos.toArray().map(v => v.toFixed(1)) };
+  window.PIC = () => { D.pipe.fx.vcr = 0; D.pipe.fx.fade = 0; D.pipe.fx.flash = 0; D.pipe.have = false; for (let i = 0; i < 6; i++) D.render(); return 1 };
+  window.LOOK = (x, y, z) => { for (let i = 0; i < 2; i++) { const c = D.S.cam.position, p = PL; p.yaw = Math.atan2(c.x - x, c.z - z); p.pitch = Math.atan2(y - c.y, Math.hypot(x - c.x, z - c.z)); go(.12) } return 1 }; window.PUT3 = (x, y, z, u, v, w) => { PL.pos.set(x, y, z); PL.vel.set(0, 0, 0); go(.1); LOOK(u, v, w); return 1 };
+  /* let it run until f() is true, at most n seconds of the game */ window.UNT = (f, n = 20, h = 1 / 60) => { let t = 0; while (!f() && t < n) { D.step(h); t += h } return +t.toFixed(2) }; return 1 })()

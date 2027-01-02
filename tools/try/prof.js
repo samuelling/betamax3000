@@ -1,0 +1,8 @@
+/* on a ?peek page: what holds the picture up while something is made ready. PF0() before the scene starts; PF() reads */
+window.PF0 = () => { const S = PEEK.S, P = S.pipe, r = P.r, gl = P.gl, L = window.PL = []; const nm = q => q && q.children ? q.children.slice(0, 4).map(m => { const M = m.material || {}; return (m.name || M.name || M.type || '?') + '/' + (m.geometry?.attributes.position?.count || 0) + (m.isInstancedMesh ? 'I' : '') }).join(' ') : ''; const now = () => performance.now();
+  const c0 = r.compile; r.compile = function (s, c, t) { const a = now(), n = r.info.programs.length, v = c0.call(this, s, c, t), d = now() - a, k = r.info.programs.length - n; L.push([a, 'compile', d, k + ' new ' + nm(s)]); return v };
+  const r0 = r.render; let last = ''; r.render = function (s, c) { const a = now(), v = r0.call(this, s, c), d = now() - a; last = nm(s); if (d > 8) L.push([a, 'render', d, last]); return v }; const g0 = gl.readPixels.bind(gl); gl.readPixels = (...q) => { const a = now(), v = g0(...q), d = now() - a; if (d > 4) L.push([a, 'read', d, last]); return v };
+  const p0 = P.prewarm; P.prewarm = async function (...a) { const t = now(); L.push([t, 'prewarm', 0, 'start']); const v = await p0.apply(this, a); L.push([now(), 'prewarm', now() - t, 'end ' + v]); return v };
+  let l = now(); const f = () => { const t = now(); if (t - l > 26) L.push([l, 'FRAME', t - l, '']); l = t; if (!window.PSTOP) requestAnimationFrame(f) }; requestAnimationFrame(f); return 1 };
+window.PF = (a = 0, b = 14, w = 0) => CL(JSON.stringify([PL.length, PL.filter(l => l[2] >= w || l[1] === 'prewarm').slice(a, a + b).map(l => [Math.round(l[0]), l[1], Math.round(l[2]), l[3].slice(0, 60)])]));
+1;
