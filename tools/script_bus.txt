@@ -75,7 +75,6 @@ last_stop_watch: [gently] Last stop. Watch your step.
 which_side_do: [uncertain] Which side do WE sit on?
 every_car_on: [baffled] Every car on this road just DIED. How come WE didn't?
 four: [hoarse] Four.
-and_those_are: [quietly] And those are ours. Up there.
 thank_you_mr: [sincerely] Thank you, Mr. Doane.
 = ives counts
 ninety_seconds: [shouting] Ninety seconds!
@@ -89,7 +88,6 @@ ten: [screaming] TEN!
 theres_nobody_in: [tired] [bitter] There's NOBODY in Kenmore Square.
 is_that_boston: [stunned] [whispers] Is that Boston?
 one: [hoarse] One.
-thats_ours_out: [listening] [quietly] That's ours. Out on the road.
 thanks_mister: [shyly] Thanks, mister.
 
 @ quintana on the bus | DCJ53Jyl6Yue4JEOi4o9 Sugarling | near .07

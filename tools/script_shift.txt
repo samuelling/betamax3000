@@ -26,12 +26,9 @@ how_many_you: [calling out] [serious] How many you got down there?
 @ nell | OtHu0lbpdNTqJVqaxDtR Maven | near .03
 = nell at the traffic camera
 stop_the_station: [suddenly] Stop. [pause] The station.
-a_traffic_camera: [matter of fact] A traffic camera, Tremont and Park. [pause] Two minutes after the tower came down.
 one_tank_of: [curious] One tank of ours, and one of theirs. [slowly] Side by side.
-josie_furtado_drove: [warm] Josie Furtado drove trolleys under that street for nineteen years. [pause] She is the one on the right.
 five_rounds_each: [thoughtful] Five rounds each, at a hundred yards. [pause] [quietly] That was not BAD shooting.
 that_night_both: [softly] That night both of those tanks went first, down the same road.
-and_nobody_gave: [softly] And nobody gave the order.
 = nell on the way back
 now_take_it: [calm] Now take it back, and see how they got there.
 red_line_that: [urgent] Red line. That one is HIS, on its way back to him. Stay OUT of it.

@@ -93,21 +93,17 @@ that_list_got: [moved] That list got out because of her. And nobody ever knew.
 boston_the_day: [exhales] [serious] Boston, the day before the bomb. One tower over all of it, and both of them wanted it.
 it_came_down: [numb] It came down at fourteen minutes to ten... with everybody in it.
 stay_on_it: [quickly] [excited] Stay on it. It's going to stand up again.
-somebody_gave_the: [quietly] [intense] Somebody gave the guns this address. Listen for him.
 captain_doane_taught: [sad] [gently] Captain /ˈdoʊn/ taught chemistry, in Harwich. Half of them up there had been in his class.
-by_that_evening: [quietly] By that evening there was nobody left in Boston. [pause] When the bomb came, it came down on empty streets.
-they_walked_out: [wondering] They walked out of there that night, both sides, on the same road. Nobody gave the order.
 it_only_says: [puzzled] It only says that the day before, both of them were in Boston.
 everybody_in_galveston: [rueful] Everybody in Galveston had heard about the bomb. Nobody down there had heard about the tower.
 the_south_knew: [cold] The South knew which road we would take, and at what hour. That was written down in ONE place.
 you_knew_which: [accusing] [quietly] You knew which road we would take, and at what hour. [pause] I always wondered who told you.
-stop_listen_to: [quickly] Stop. [softly] Listen to that voice.
-that_is_captain: [gently] That's Captain /ˈdoʊn/. He taught chemistry in Harwich until August.
 he_is_up: [uneasy] He's up on the gold dome, and the guns go where he looks.
-three_minutes_before: [quickly] Three minutes before this, he was still climbing.
-he_read_that: [sorrowful] [quietly] He read that list every morning, at ten past eight.
-he_found_the: He found the boy at noon. He'd been at the station all morning, giving out water.
-they_had_two: [holding back tears] They had two days.
+
+= nell, who called it down
+stop_who_told: [sharply] Stop. [pause] [quietly] [intense] Who told the guns where to SHOOT?
+there_captain_doane: [recognising him] There. [pause] Captain /ˈdoʊn/. [gently] The man with the bus.
+he_put_the: [stunned] [quietly] He put the light on it HIMSELF.
 
 = nell, the school
 nineteen_hours_before: [inviting] [quietly] Nineteen hours before that, nobody had shot anybody. [darkly] Come and see who did.

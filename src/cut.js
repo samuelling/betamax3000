@@ -1,0 +1,29 @@
+// A film that is cut out of the tape itself, in the middle of a chapter: nobody plays it, it is as sharp as the game is, and every bit of it really happened in this battle. The tape runs the right way round
+// for once, one place after another, and at the end it stops and all of it races back to where you are (turn.js, whose states these are). A film: { shots, stage(on, turn) }. A shot: at: which second of the tape
+// it begins with, T: how long it lasts, v: how fast the tape runs, cam: [[when 0..1, where x, y, z, at what x, y, z, how wide], ...] or a function of the time, hand: how much the camera trembles, say: [[when, who, what], ...],
+// on(film): once, when it begins, tick(t, dt, film): in every picture.
+import * as T from 'three'; import { S } from './state.js'; import * as FX from './fx.js'; import * as AU from './audio.js'; import { inp } from './input.js'; import { cap } from './pad.js'; import { long } from './turn.js'; import { hush } from './battle.js'; import { clamp, lerp, sstep } from './util.js';
+const $ = q => document.querySelector(q), n1 = (t, s) => Math.sin(t * 1.31 + s) * .5 + Math.sin(t * 2.17 + s * 2.3) * .3 + Math.sin(t * 4.1 + s * 3.7) * .13 + Math.sin(t * 9.3 + s * 5.1) * .05, two = n => String(Math.floor(n)).padStart(2, '0');
+/** a camera between its keys */ const keys = (K, k) => { let i = 0; while (i < K.length - 2 && k > K[i + 1][0]) i++; const a = K[i], b = K[i + 1] || a, u = b === a ? 0 : clamp((k - a[0]) / (b[0] - a[0]), 0, 1), e = K.ease === 0 ? u : u * u * (3 - 2 * u); return a.map((v, j) => v + (b[j] - v) * e) };
+export class Cut {
+  constructor(turn, film) {
+    const rw = turn.rw; Object.assign(this, { turn, rw, film, n: -1, t: 0, all: 0, wind: false, st: '▶ PLAY', shake: 0, vcr: 0 }); film.stage?.(true, this); this.amb = (rw.amb || []).slice(); for (const l of this.amb) l?.vol(-60); this.own = (film.amb || []).map(([n, v]) => AU.loop2(n, v, false)); AU.H.back = false; AU.muffle(20000); rw.ease = 60; this.next(); AU.play('static', -13); AU.play('tape_go', -9); S.pipe.fx.fade = 0; document.body.classList.add('reeling'); this.sign()
+  }
+  /** what one can do about it */
+  sign() { const e = $('#o-sk'); if (!e) return; e.dataset.tap = 'skip'; e.innerHTML = S.touch ? 'Tap to skip' : `<kbd>${cap('E')}</kbd> Skip`; e.classList.toggle('on', this.all > .9 && !this.back) }
+  next() { const q = this.q = this.film.shots[++this.n], rw = this.rw; if (!q) return false; this.t = 0; this.said = 0; if (q.at !== undefined) { rw.tau = q.at; rw.v = rw.want = q.v ?? 1; rw.TL.jump(); rw.world(.001); FX.douse(FX.burning()) } else rw.want = q.v ?? 1; if (q.st) this.st = q.st; S.pipe.fx.tear = this.n ? .22 : .6; S.pipe.fx.flash = 0; /* a tape that stands still does not stand quite still */ this.vcr = q.v === 0 ? 1 : 0; FX.rate.v = q.v === 0 ? 0 : 1; q.on?.(this); return true }
+  /** how long it is, without the way back */ get len() { return this.film.shots.reduce((a, q) => a + q.T, 0) }
+  tick(dt) {
+    const rw = this.rw, c = S.cam, fx = S.pipe.fx; this.all += dt; this.t += dt; if (this.back) return this.home(dt); const hit = ['use', 'jump', 'fire', 'skip'].map(k => inp.hit(k)).some(Boolean); if (this.all > .9 && !this.sg) { this.sg = 1; this.sign() } if (hit && this.all > .6) { this.rewind(true); return true }
+    let q = this.q; if (this.t >= q.T) { const over = this.t - q.T; if (!this.next()) { this.rewind(); return true } this.t = Math.min(over, .05); q = this.q } const k = clamp(this.t / q.T, 0, 1); rw.want = q.v ?? 1; for (const l = q.say || []; this.said < l.length && this.t >= l[this.said][0]; this.said++) { const [, w, s] = l[this.said]; S.battle.say(w, s, long(s) + .5) }
+    q.tick?.(this.t, dt, this); this.look(q, k, c); fx.tear = Math.max(0, (fx.tear || 0) - dt * 2.4); fx.fade = q.fade ? q.fade(this.t) : 0; return true
+  }
+  look(q, k, c) { const p = typeof q.cam === 'function' ? [0, ...q.cam(this.t, this)] : keys(q.cam, k), t = this.all, h = (q.hand ?? .5) * .006 + this.shake * .03; this.shake = Math.max(0, this.shake - .016 * 1.6 * this.shake - .002); c.position.set(p[1], p[2], p[3]); c.up.set(0, 1, 0); c.lookAt(p[4], p[5], p[6]); c.rotateX(n1(t, 1) * h); c.rotateY(n1(t, 4) * h * 1.2); c.rotateZ(n1(t, 9) * h * .7); c.fov = p[7] || 45; c.updateProjectionMatrix(); c.updateMatrixWorld() }
+  /** all of it, back to where the tape was stopped */
+  rewind(now) { const rw = this.rw; this.back = true; this.t = 0; this.t0 = rw.tau; this.B = now ? .55 : this.film.back ?? 1.5; this.st = '◀◀ REW'; this.vcr = FX.rate.v = 1; FX.douse(FX.burning()); $('#o-sk')?.classList.remove('on'); hush(); S.hud.cap = []; S.hud.caps?.(); AU.play('tape_stop', -8); AU.play('tape_go', -5, 1.35); for (const l of this.own) l?.stop?.(); this.own = []; AU.H.back = true; this.film.stage?.(false, this) }
+  home() { const rw = this.rw, k = clamp(this.t / this.B, 0, 1), fx = S.pipe.fx; rw.want = rw.v = 0; rw.tau = lerp(this.t0, this.turn.to_ ?? this.turn.tau, k * k * (3 - 2 * k)); fx.tear = .25 + .55 * sstep(.5, 1, k); fx.fade = 0; if (k < 1) return true; this.end(); return false }
+  end() { document.body.classList.remove('reeling'); $('#o-sk')?.classList.remove('on'); for (const l of this.own) l?.stop?.(); (this.rw.L.amb || []).forEach(([, v], i) => this.amb[i]?.vol(v)); this.rw.ease = 7; FX.rate.v = 1 }
+  /** what the machine writes over it */
+  draw(x, W, H) { const k = clamp(H / 900, .55, 1.4), L = S.lv, c = (L.clock || 0) + this.rw.tau, h = c / 3600 % 24, m = 46 * k + (S.safe?.l || 0), f = (s, a, b, z) => { x.font = `${Math.round(z * k)}px VT323,monospace`; x.fillText(s, a, b) }; x.save(); x.textAlign = 'left'; x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.85)'; x.shadowBlur = 5; f(this.st, m, 68 * k, 50); f(L.date, m, H - 74 * k, 34); f(`${h < 12 ? 'AM' : 'PM'} ${Math.floor((h + 11) % 12 + 1)}:${two(c / 60 % 60)}:${two(c % 60)}`, m, H - 42 * k, 34); x.restore() }
+}
+void T;

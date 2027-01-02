@@ -9,6 +9,14 @@ export const LOTS = {
   boston: [['tank', -19.5, 113.5, -.70, 0, 0], ['carrier', -28.8, 131.3, -.62, 1, 0], ['bird', -46, 78, .5, 0, 0]],
   bridge: [['carrier', -153, 0, -1.55, 1, 0]]
 };
+/** And in the chapters that run backwards: one that has been left standing with its hatch open, where nobody on the tape ever walks through it, and not far from the way most of them take (fleet.js) */
+export const LEFT = {
+  beach: [['tank', 1, 81, -.4, 0, 0]],
+  sandwich: [['tank', 20, -24, 0, 1, 1]],
+  port: [['tank', -19, 50, 0, 1, 3]],
+  ash: [['tank', 56, -28, 2.09, 0, 4]],
+  boston: [['tank', -22, 122, -.70, 0, 0]]
+};
 /** what is said when one arrives */ const ANY = 'Nobody is here but you. Drive anything you find'; export const NOTE = Object.fromEntries(Object.keys(LOTS).map(k => [k, ANY]));
 export const sides = id => [...new Set((LOTS[id] || []).map(l => l[4]))];
 export function stock(g, id) { for (const [k, x, z, yaw, side, n] of LOTS[id] || []) g[k](x, z, yaw, { side, n }) }
