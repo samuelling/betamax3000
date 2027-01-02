@@ -113,6 +113,7 @@ A new mission needs: `memo()` and `recall(o)` if there is more to it than the nu
 - After a chapter is built, surfaces that differ only in their own text are put into one program (`families()` in `gl.js`): 182 surfaces of Boston become 75. So **whatever belongs to a chapter from the start has to be in the scene before `families()` runs in `boot()`** (invisible is fine), and a surface's `surf` must not leave a variable behind that later code reads (such a surface is kept apart; in a dev page `LEAK` lists them).
 - The graphics chip needs a program for every kind of surface, and learning one takes it 50 to 300 milliseconds. Before the menu comes up only what fills its picture is made; the rest while it is up (`heatUp`), and what is still missing when somebody presses play is made behind the first picture of the tape, which stands still while Nell speaks (`behind`). Things made during play stay invisible until `S.pipe.prewarm(cam, vmc)` has run: call it before they are needed.
 - `Q.gi` in `main.js` says which kind of indirect light a chapter has (0 none, 1 around a house, 2 a town's, 3 a big building's). A new chapter needs its number there; without one everything is built in, which works and is slower. A dev page complains if the number is wrong.
+- `fill: 1` on a material (people, tanks, whatever moves; it goes with `still`) lets it have more of the indirect light where the town's own light says it is very dark (`FILL` in `gl.js`, only with `Q.gi === 2`). Without it everybody in a street's shade was a black cut-out.
 - Memory: geometry goes to the chip and its arrays are thrown away after the first picture (`weld.js`). `hold(g, true)` for what is still needed.
 
 ## Story and missions
@@ -179,11 +180,10 @@ Decided by the owner, still true:
 
 ## The phone, and what is left of the looks
 
-**Texts and buttons on a phone** (844 x 390, `tools/bench/page/phones.js` on a real graphics chip: chapters with `PNB`/`PR`, missions with `PMS`/`PSS`; or `tools/bench/phone.mjs`). No name, hint or marker under a button, one text at a time, hints that fit what is happening. The eight chapters are done. Of the missions these are done, for their first half minute: The Dome, Follow It Home, The Long Grass, The Rounds, The Way Up, Lights Out, The Steeple, The Gate, The Hour Before, The Last Bus, The Range; Home Movie all the way through. Still to do:
-- the rides home: Osprey Six, The Sunday, Anything on the Water, All OK. They have no `load` in `SIDES`, so `D.ms()` does not start them, `D.rw()` does (`PMS()` in `phones.js` knows that). All OK writes its first hint over a picture that is still black: only once one sees something.
-- The Dome after the collapse (tape 321): the register's name against the button that opens it. A rule for it is in `dome.js`, nobody has seen it work.
-- later parts of the missions, the last page (end card), both homes.
-- Follow It Home begins with three texts at once. Wanted: `this.osd.hush(4.4)` before the `teach` in `begin()`, so that the voice in the ear comes first, and on a phone the shorter text: "You could take him now. *But so far you are the only one back on your feet.* Wait, and the others get up too."
+**Texts and buttons on a phone** (844 x 390, `tools/bench/page/phones.js` on a real graphics chip: chapters with `PNB`/`PR`, missions with `PMS`/`PSS`; or `tools/bench/phone.mjs`). No name, hint or marker under a button, one text at a time, hints that fit what is happening. `PHL`, `PHG` and `MK_` in the same file run one phone at its own speed and jump to the later marks of a mission. The eight chapters are done, and so are the missions: The Dome, Follow It Home, The Long Grass, The Rounds, Lights Out, The Steeple, The Gate, The Hour Before, The Range, Home Movie, and the rides home Osprey Six, The Sunday, Anything on the Water and All OK; the last page, and the first minutes of both homes. Still to look at: the later parts of The Way Up, The Last Bus, Second Shift and of the homes.
+- The rides home have no `load` in `SIDES`, so `D.ms()` does not start them, `D.rw()` does (`PMS()` knows that).
+- A class that a mission puts on `body` and `#ui` (The Long Grass: `lg`) must not be the name of anything else in `index.html`: for a while every text in that mission ran off the picture because a legend had the same one.
+- One word for the same thing everywhere: a film is skipped ("Tap to skip", "[E] Skip").
 - The lesson from the bridge: whatever a thumb has to hold down while it also aims should be a tap that stays on.
 
 **Looks.** What two inspections found and nobody has looked at since. Look first, some of it may be done; pictures from the real chip decide.
@@ -199,7 +199,7 @@ Decided by the owner, still true:
 - A white thread on every helmet from two metres, for instance beach (4.7, 105), tape 330.
 - The start page: the picture in the television is a flat rectangle in a round tube; the settings look like a web form.
 - Arms where the body is not in the middle of the picture (`Hands.mid` not set): `ms/gate.js`, `home/fencing.js`. Then the rest of the arms: rifles, climbing hands, the soldiers'.
-- Seen on January 1: soldiers in the street shade of Boston are very dark; windows round the courtyards (Explore) mirror a teal horizon; rubble up close is a mosaic; a far plume seen end-on is a mushroom; at home the mirror over the fireplace is a flat white and the wood of the bookcase soft; in Texas the trees along the ridge are cut off flat. The battle in East Sandwich needs 26 to 30 ms for the slowest twentieth of its pictures on an M6, the others about 17.
+- Seen on January 1: windows round the courtyards (Explore) mirror a teal horizon; rubble up close is a mosaic; a far plume seen end-on is a mushroom; at home the mirror over the fireplace is a flat white and the wood of the bookcase soft; in Texas the trees along the ridge are cut off flat. The battle in East Sandwich needs 26 to 30 ms for the slowest twentieth of its pictures on an M6, the others about 17.
 
 ## Quiet moments are films
 
@@ -218,7 +218,7 @@ Decided by the owner on December 29, and begun on January 1. What has something 
 
 ## The country beyond the sets
 
-In Explore, every place outdoors stands in the real country, and one can leave it: on foot, by car, by hovercraft, in the helicopter. Cape Cod as far as the canal and beyond, Ashland, Watertown, Boston and its suburbs, and Galveston with its bay. Eight to thirteen kilometres out the tape runs out. In the chapters it is not there (`LAND_` in `main.js`; `?country` on a test page switches it on).
+In Explore, every place outdoors stands in the real country, and one can leave it: on foot, by car, by hovercraft, in the helicopter. Cape Cod as far as the canal and beyond, Ashland, Watertown, Boston and its suburbs, and Galveston with its bay. Eight to thirteen kilometres out the tape runs out. On a computer it also lies behind the three chapters one sees from high up, the battle of Boston, the Port and the Sagamore Bridge, and behind the missions that play there (`BACK_` in `main.js`). There it is only to be looked at: the fences stay, `CO.free()` says no, and the chapter waits up to six seconds for it behind Nell's film. In the other chapters and on a phone it is not there (`?country` on a test page switches it on, `?nocountry` off).
 
 **What is fetched.** `public/a/c/ne` and `public/a/c/gx`: squares of 4,096 m, each a few hundred kilobytes: heights, what grows, water, streets, houses, bridges, and the colour of the ground from above. `list.json` which ones there are, `names.json` what the map in the corner says, `tall.json` towers one sees from afar, `w_<place>` everything round about in one coarse piece, so that there is never nothing. Two frames, each a flat map of its own: `ne` around 42 N 70.65 W, `gx` around 29.35 N 94.85 W; `e` counts metres to the east, `s` metres to the SOUTH.
 
@@ -238,13 +238,15 @@ In Explore, every place outdoors stands in the real country, and one can leave i
 **Rules learnt the hard way**
 - **Sixteen pictures.** A real graphics chip reads at most sixteen textures in one fragment shader; the software one of the test bench takes thirty-two and says nothing. The ground of a country with lamps had nineteen, and on a real machine it was simply not there. `lean: true` on a material leaves out what open ground can do without. `tools/bench/ask.mjs <dist> "&tape=port&side=walk" tools/bench/body/shaders.js out.json` counts them for every program of a place: nothing may be over 16.
 - **`gl.pixelStorei` is off limits.** three.js remembers what it set last and does not look. Call `renderer.state.pixelStorei`, or the next sign somebody paints is upside down.
+- **A set has to come out the same with and without it**, or the people on the tape walk through cars that were not there when it was made. Whatever is left out throws its dice all the same (`r.seed`, `r.skip` in `lv/boston.js`). `tools/bench/body/same.js` gives the sum of everything solid and of everything put about inside the set: run it with `&nocountry` and without, the numbers must be equal.
+- The haze belongs to the chapter, which writes it whenever the hour or the dust changes; `tick` only makes the haze of every day thinner with the height. Dust from a fallen tower stays as thick on a roof as in the street.
 - The set keeps its trees inside `box`; `rag` lets the country's trees in among them so that the wood has no straight edge, `bare` and `onway` keep them off streets and out of houses.
 - Anything a set had put on its horizon to look like a world beyond (`beyond`, `horizon`, the bridges in `boston/skyline.js`) has to go when `FAR.p` is there, or it stands there twice.
 - The rods of the eye (`RODS` in `gl.js`: no colours by moonlight) belong to Watertown High by night. They had come along with the headlights to every place that has lamps, and the autumn in Ashland was grey.
 
 **Pictures:** put `const CV = [[x, y, z, tx, ty, tz, fov], …];` in front of `tools/bench/body/country.js` (y over the ground), run it with `&side=walk`, then `python3 tools/bench/sheet.py out.json sheet.jpg 2 900`.
 
-Wanted next: from one place to the other without a menu, and the country behind the chapters that are seen from high up.
+Wanted next: from one place to the other without a menu; the country behind Mayflower Beach and East Sandwich, where a helicopter and a hovercraft leave by the water.
 
 ## How it sounds
 
