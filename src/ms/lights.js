@@ -150,7 +150,7 @@ export default class Lights extends live(School) {
   }
   /** he has seen a shape, it is running, and it is dark: most of it goes into the wall beside her */
   fire_(h) {
-    const p = S.player, m = h.m, o = m.eye(V()); o.y -= .15; const c = p.chest(V()), d = o.distanceTo(c), v = Math.hypot(p.vel.x, p.vel.z), yes = R() < (d < 10 ? .30 : .17) * (v > 3.5 ? .5 : 1) * (p.clb ? .7 : 1) * S.battle.diff, r = yes ? .04 : R.r(.35, 1.2) * (.6 + d / 26), dir = c.clone().add(V(R.r(-r, r), R.r(-r * .6, r * .8), R.r(-r, r))).sub(o).normalize(); FX.muzzle(o.clone().addScaledVector(dir, .72), dir); AU.playD('shot_m4', o, 4, R.r(.96, 1.04), 900, 60); m.b.kick = 1;
+    const p = S.player, m = h.m, o = m.eye(V()); o.y -= .15; const c = p.chest(V()), d = o.distanceTo(c), v = Math.hypot(p.vel.x, p.vel.z), yes = R() < (d < 10 ? .30 : .17) * (v > 3.5 ? .5 : 1) * (p.clb ? .7 : 1) * S.battle.diff, r = yes ? .04 : R.r(.35, 1.2) * (.6 + d / 26), dir = c.clone().add(V(R.r(-r, r), R.r(-r * .6, r * .8), R.r(-r, r))).sub(o).normalize(); FX.muzzle(o.clone().addScaledVector(dir, .72), dir); { const [n, v0, u, x] = AU.rifle(0, d); AU.play3(n, o, v0 + 2, R.r(.96, 1.04), x, u) } m.b.kick = 1;
     const w = yes ? d : ray(a1.copy(o).addScaledVector(dir, .8), dir, 90) ? hit.t + .8 : 90, n = hit.n?.clone(), sf = hit.surf, e = o.clone().addScaledVector(dir, w); FX.tracer(o.clone().addScaledVector(dir, 1.4), e, 0); if (yes) { p.damage(R.r(10, 16), o, null); return } if (w < 89 && n) FX.impact(e, n, sf); AU.play3('whiz', c.add(V(R.r(-1, 1), .3, R.r(-1, 1))), -2, R.r(.9, 1.2), 30, 3); p.sup = Math.min(1, p.sup + .16)
   }
   /** the tall windows of the gymnasium, from outside, while it is going on in there */

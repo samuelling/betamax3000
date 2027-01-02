@@ -66,7 +66,7 @@ export class Wireless {
   /** quiet: how far to turn it down for something else (0..1). fast: years go by, so there is more news */
   tick(dt, { off = false, quiet = 1, fast = false, busy = false } = {}) {
     if (this.dead) return; if (!this.sp && !this.wire()) return; const c = S.cam.position, H = this.home.H, d = c.distanceTo(this.at), in_ = H.inside(c), near = d < 10 && !off, t = this.sp.ctx.currentTime; this.t = (this.t || 0) + dt;
-    this.on = lerp(this.on ?? 0, off ? 0 : 1, 1 - Math.exp(-dt * 9)); this.lvl = lerp(this.lvl, quiet, 1 - Math.exp(-dt * 2.4)); this.out.gain.setTargetAtTime(this.on * this.lvl * .46, t, .05); this.sp.at(this.at, in_ ? 2 : 1, in_ ? d < 6.5 ? 2e4 : 3400 : 2300, dt);
+    this.on = lerp(this.on ?? 0, off ? 0 : 1, 1 - Math.exp(-dt * 9)); this.lvl = lerp(this.lvl, quiet, 1 - Math.exp(-dt * 2.4)); this.out.gain.setTargetAtTime(this.on * this.lvl * .46, t, .05); this.sp.at(this.at, in_ ? .36 : .40 + .30 * clamp((d - 10) / 25, 0, 1), in_ ? d < 6.5 ? 2e4 : 3400 : 2300, dt); /* it is in the house, and not on your ears */
     // the weather between here and the station
     const w = this.t; this.fade.gain.setTargetAtTime(clamp(.86 + .16 * Math.sin(w * .43) + .13 * Math.sin(w * .171 + 1), .5, 1.1), t, .2); this.slice.frequency.setTargetAtTime(1500 + 900 * Math.sin(w * .19) + 250 * Math.sin(w * .53), t, .2); this.slice.gain.setTargetAtTime(-5 - 6 * Math.sin(w * .27) ** 2, t, .2); this.hiss.gain.setTargetAtTime(1.15 - .4 * Math.sin(w * .43) + (this.cur ? 0 : .35), t, .2); this.wh.frequency.setTargetAtTime(2740 + 190 * Math.sin(w * .061), t, .4);
     if (off) { if (this.want) { this.want = false; this.el.pause(); this.was = 1 } return } if (this.was) { this.was = 0; if (this.st === 'song') { this.want = true; this.go() } }

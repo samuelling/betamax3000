@@ -219,6 +219,28 @@ Decided by the owner on December 29, and begun on January 1. What has something 
 On Mayflower Beach one can fly or drive out of the battle into the real Cape Cod; past that the tape runs out. `tools/country/` cuts public maps (named in the credits) into squares of four kilometres, `src/far/` draws them: ground and sea floor (`map.js`), woods (one card for every tree near by, for every five further off), houses where they stand, roads, what grows at your feet. `index.js` has `plan` (before anything is compiled), `open` (fetch), `tick`. The raw maps are not in here. Wanted next: the same round East Sandwich, the Sagamore Bridge, Boston, Watertown, Ashland and Galveston, and then from one to the other.
 - **A film in the middle of a chapter** does not have to be a file. `cut.js` (`Cut`) makes one out of the chapter's own tape while it runs: a list of shots, each with the second of the tape it begins at, how long it lasts, a camera that moves between keys, who says what, and what happens in front of it. It is as sharp as the game, costs nothing to load, and can be changed in a minute. The Dome is made that way (`lv/boston/called.js`); `turn.js` runs it for every entry in `TURNS` with `film: true` (states `solo`, `cine`), and `way: { film: 'dome' }` in `SIDES` plays it by itself. Such an entry may give each side its own hour (`tau`, `to`: [North, South]). On January 1 the owner found the played mission on the dome "a bit too melodramatic, too much exposition play": it is still in `ms/dome.js`, only for building (`?side=dome&long` on a test page).
 
+## How it sounds
+
+**The desk** (`first_()` in `src/audio.js`). Five ways lead to the last stage, and what is on which decides what you understand:
+
+| way | what | on its way |
+|---|---|---|
+| `dry` | the war: everything with a place in the world | `gd` (steps back for your own shot), `space` and `gap` (step back for whoever speaks), the compressor, `MIX.war` (in peace `MIX.calm`) |
+| `own` | your hands, feet and gear | the compressor |
+| `say` | whoever speaks to you (`vo_` without a place) | its own evener and filters, past the compressor; louder in a storm of fire (`hot_`) |
+| `hot` | your own gun, and what goes off beside you | past the compressor, a little rounder (2.3 kHz down, 125 Hz up) |
+| `film` | the sound of a film | straight to the last stage |
+
+The last stage (`half` by `MIX.out`, then `lean`) bends over from .58 and never goes above .88. Nothing else limits.
+
+**What to aim at** (whole minutes of play, the volume knob at the top): a fight -13 to -16 LUFS, quieter stretches -17 to -20, films and menu about -17, no peak over -1 dB; whoever speaks stands 6 dB or more above the war for most of the line. Before this was measured, a fight had -9 and peaks of +1.
+
+**Measuring** needs a real machine: on a trial page (`tools/ship/preview.sh`) load `next/try-<sha>/audit.js` and `ear.js`, then `await LOAD_(); window.S = PEEK.S; window.AU = PEEK.AU; await GO_(0); await EAR_(); PILOT_(1)`, wait forty seconds, `EARS_('name')` gives one line of numbers and `EARW_()` the lines that were hardest to understand. `?quiet` does not matter, it listens before the volume knob. A page that nobody has ever clicked stays silent: one real click in the tab is enough for all pages after it.
+
+**Rooms** (`where()`, `hall()`): the feelers of `src/space.js` say whether there is a roof, how big it is and how much of it is steel; then everything is heard in one of five real rooms (`tools/rooms.py`) or, under an open sky, in the made-up one. They are brought to the same energy, so a send of .34 means the same everywhere.
+
+**Where sounds come from.** Guns `tools/guns.py` (the tank's too; it wants `FREE=<folder of recordings>`), everything else `tools/reels.py`, `tools/motors.py`, `tools/house.py`. `house.py` keeps every sound at the loudness the game was tuned to (`LEVEL`); change a recording and the balance stays. Loops: the game leaves out the first and last .06 s. What is used has to be in `tools/reels.json`, and the count in the README has to follow. `node tools/sounds.mjs` says `NO SUCH SOUND` for a name nobody has recorded: such a call is silent, and for a week the last four shots of The Battle of Boston were.
+
 ## Vehicles you drive, and the tank scenes
 
 Built on December 31. Everything is in `src/drive/`; nothing was bought except the voices.
