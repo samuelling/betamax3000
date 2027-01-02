@@ -8,9 +8,10 @@ export class Take {
   constructor(ms, sn, o = {}) { Object.assign(this, { ms, sn, words: 'Take him from behind', on: false }, o); sn.tk = this }
   /** is there one of them he could get hold of just now? */
   who(p) {
-    if (this.on || !p.alive || !p.gnd || p.clb || this.ms.cine) return null; let b = null, m = 1.62; for (const w of this.sn.l) { const s = w.m; if (!s.alive || !w.on || w.st === 'chase' || w.st === 'seen' || w.up === false) continue; const dx = p.pos.x - s.pos.x, dz = p.pos.z - s.pos.z, d = Math.hypot(dx, dz); if (d >= m || Math.abs(p.pos.y - s.pos.y) > .7) continue; /* he must not be looking this way, and you have to be looking at him */ if (Math.abs(angd(s.yaw, Math.atan2(-dx, -dz))) < 1.5 || Math.abs(angd(p.yaw, yawTo(p.pos.x, p.pos.z, s.pos.x, s.pos.z))) > 1.0) continue; m = d; b = w } return b
+    if (this.on || !p.alive || !p.gnd || p.clb || this.ms.cine) return null; let b = null, m = 9; for (const w of this.sn.l) { const s = w.m; if (!s.alive || !w.on || w.st === 'chase' || w.st === 'seen' || w.up === false) continue; const dx = p.pos.x - s.pos.x, dz = p.pos.z - s.pos.z, d = Math.hypot(dx, dz); /* whoever lies flat while they look for him may let one of them come close, and is up behind him the moment he looks the other way */ const low = this.low_(p, w); if (d >= m || d >= (low ? 2.0 : 1.62) || Math.abs(p.pos.y - s.pos.y) > .7) continue; /* he must not be looking this way, and you have to be looking at him */ if (Math.abs(angd(s.yaw + (low ? w.turn || 0 : 0), Math.atan2(-dx, -dz))) < (low ? .95 : 1.5) || Math.abs(angd(p.yaw, yawTo(p.pos.x, p.pos.z, s.pos.x, s.pos.z))) > (low ? 1.5 : 1.0)) continue; m = d; b = w } return b
   }
-  offer(p) { const w = this.who(p); return w ? [this.words, () => this.go(w), true] : null }
+  low_(p, w) { return !!p.prone && w.st === 'hunt' }
+  offer(p) { const w = this.who(p); return w ? [this.low_(p, w) ? 'Up, and take him' : this.words, () => this.go(w), true] : null }
   go(w) {
     S.hud.prompt('');
     const ms = this.ms, m = w.m, p = S.player, r = this.r ||= new Reach(), yaw = m.yaw, k = m.b.scale || 1, at = V(m.pos.x, m.pos.y + 1.47 * k, m.pos.z), P = m.pos.clone(), sn = Math.sin(yaw), cs = Math.cos(yaw); this.on = true; w.took = true; w.on = false; w.mad = false; w.sus = 0; w.loose?.(); m.only = m.blind = false; m.moving = false; m.path = null; m.crouch = false; this.y = 0; this.sh = 0;

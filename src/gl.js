@@ -241,7 +241,7 @@ vec3 shade(Surf s,vec3 P,vec3 gn){
 #endif
   vec3 R=reflect(-V,s.n); R.y=mix(R.y,abs(R.y),step(.5,s.wet)); float so=clamp(pow(nv+s.ao,exp2(-12.*a-1.))-1.+s.ao,0.,1.); vec3 er=envAt(normalize(R),s.rough);
 #ifdef CITY
- if(gRef>0.) er=mix(er,street(P,normalize(R),er,s.rough),gRef);
+ if(gRef>0.){ vec3 r_=normalize(R); er=mix(er,street(P,r_,er,s.rough),gRef); /* (and in a street full of dust a pane does not mirror a blue sky) */ er=mix(er,fogCol(r_),gRef*fogAmt(P,P+r_*80.)); }
 #endif
 #ifdef SSR
   if(s.wet>.12&&s.rough<.5){ vec4 r=ssr(P+s.n*.03,normalize(R),s.rough); er=mix(er,r.rgb/max(uSkyK*1.25,.01),r.a*smoothstep(.5,.25,s.rough)); }
